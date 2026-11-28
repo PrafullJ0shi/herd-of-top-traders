@@ -165,25 +165,38 @@ function calibTable(bt) {
 }
 
 let COHORT_CHOICE = null;
-function selectiveBlock(d, edge, kit) {
-  const v2 = edge && edge.v2; if (!v2 || !v2.cap_pick) return "";
-  const nm = v2.cap_pick.captier || v2.cap_pick.cap1, det = v2.detail[nm]; if (!det) return "";
-  const cells = Object.entries(det.cells);
-  const up = cells.filter(([, c]) => c.oos_usd > 100).length;
-  const tpd = cells.map(([, c]) => c.trades_per_day), lo = Math.min(...tpd), hi = Math.max(...tpd);
+const CALLS = { status: null, calls: null, grades: null };
+const usd2 = (v) => (v == null ? "–" : `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const px4 = (v) => (v == null ? "–" : v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(3) : v.toFixed(5));
+function callCard(c) {
+  const ev = c.evidence || {};
+  return `<div class="callcard"><p class="lede"><b>CALL: ${c.side} ${c.coin}</b> at 10× <span class="cap">${esc(c.created_ist)}</span></p>
+    <div class="t-wrap"><table><tbody>
+    <tr><th>Entry</th><td>Limit order at <b>${px4(c.entry)}</b> (zone ${px4(c.entry_zone[0])} to ${px4(c.entry_zone[1])})</td></tr>
+    <tr><th>Stop loss</th><td><b>${px4(c.sl)}</b> (${nf(100 * c.stop_pct, 2)}% away, 3 ATR)</td></tr>
+    <tr><th>TP1</th><td><b>${px4(c.tp1)}</b>, book ${nf(100 * c.split[0], 0)}% of the position, then the stop moves to breakeven</td></tr>
+    <tr><th>TP2</th><td><b>${px4(c.tp2)}</b>, book the other ${nf(100 * c.split[1], 0)}%</td></tr>
+    <tr><th>Size on $100</th><td>${usd2(c.notional_usd)} position (${usd2(c.margin_usd)} margin at 10×)</td></tr>
+    <tr><th>Risk / reward</th><td>risk <b>${usd2(c.risk_usd)}</b> if stopped; reward ${usd2(c.reward_tp1_usd)} at TP1 plus ${usd2(c.reward_tp2_usd)} at TP2 = <b>${usd2(c.reward_if_all_usd)}</b>. R:R ${nf(c.rr, 1)}. Worst-case fees ${usd2(c.fees_usd_worst)}.</td></tr>
+    <tr><th>Probability and expected ROI</th><td>${ev.win_rate != null ? `In the backtest of this exact format, ${nf(100 * ev.win_rate, 0)}% of ${ev.n} trades closed in profit and the average trade made ${usd2(100 * ev.avg_trade_pct_of_account)} on $100 after fees and slippage. That is a prior from ${esc(ev.caveat || "a short sample")} It is not a forecast.` : "no backtest evidence attached"}</td></tr>
+    <tr><th>Valid</th><td>${esc(c.validity)}</td></tr>
+    <tr><th>Invalidation</th><td>${esc(c.invalidation)}</td></tr>
+    <tr><th>Why</th><td>Funding ${nf(100 * c.why.funding_hourly, 4)}% an hour (${nf(100 * c.why.funding_pct, 0)}th percentile of its last 7 days) and the real-trader herd ${nf(100 * c.why.herd_p_long, 0)}% long with ${c.why.herd_voters} voters: both crowded on the paying side, so fade it.</td></tr>
+    </tbody></table></div></div>`;
+}
+function callsBlock(cs, calls, gr) {
+  const today = Math.floor(Date.now() / 86400000);
   const rows = COINS.map((coin) => {
-    const m = d.assets[coin].market, w = ((d._view || d.assets)[coin].windows || {}).now || {};
-    const fe = m.fund_ext, p = w.p_long;
-    const herdSide = p == null ? 0 : p > 0.5 ? 1 : p < 0.5 ? -1 : 0;
-    const armed = fe != null && fe !== 0 && herdSide === fe && (w.n_voters || 0) >= 3;
-    const dir = armed ? (-fe > 0 ? "LONG" : "SHORT") : null;
-    const why = fe == null ? "no funding history read yet" : fe === 0 ? "funding is not at an extreme (not in the top or bottom 10% of its own last 7 days)" : (w.n_voters || 0) < 3 ? `funding is extreme (${fe > 0 ? "longs pay" : "shorts pay"}) but the herd has only ${w.n_voters || 0} voters` : herdSide !== fe ? "funding is extreme but the herd is on the other side, so the crowd is not stacked" : `funding extreme and the herd is stacked on the paying side (${nf(100 * p, 0)}% long)`;
-    return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}</div><p class="lede"><b>${armed ? `ARMED: fade it, go ${dir}` : "No shot right now"}</b></p><p class="cap">${why}.${m.fund_pct != null ? ` Funding sits at the ${nf(100 * m.fund_pct, 0)}th percentile of its last 7 days.` : ""}</p></div>`;
+    const st = cs && cs.coins && cs.coins[coin];
+    const open = calls ? calls.calls.filter((c) => c.coin === coin && !(gr && gr.final && gr.final[c.id])) : [];
+    const last = calls ? calls.calls.filter((c) => c.coin === coin).slice(-1)[0] : null;
+    const shown = open[0] || (last && last.day_utc === today ? last : null);
+    return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}</div>${shown ? callCard(shown) : `<p class="lede"><b>NO CALL</b></p><p class="cap">${st ? esc(st.reason) : "The call checker has not run yet."}</p>`}</div>`;
   }).join("");
-  return `<div class="block rule-top">${heading(2, "h-select", "One or two shots a day", "ink", 70)}
-    <p class="lede">Selective mode, the default plan: normally 1 or 2 trades a day, a hard maximum of 4, nothing at all on a day with no setup. Trades 1 and 2 need one confirmation; trades 3 and 4 need three. Only one trade open at a time, with a 30 minute cooldown after an exit. The setup: funding at an extreme and the herd stacked on the side that pays, so fade both. Enter in three limit orders, stop 3 ATR away, trail, 24 hour hold, risk $2 of a $100 account per trade.</p>
+  return `<div class="block rule-top">${heading(2, "h-todaycall", "Today's call", "ink", 70)}
+    <p class="lede">The rule: at most ONE call a day per asset, or no call. A call needs funding at an extreme and the real-trader herd stacked on the side that pays: then fade both. Every call is logged with its timestamp on the <a href="#track" data-go="track">Track Record</a> tab and graded from public candles. Past calls are never edited.${cs && cs.updated_ist ? ` Checked ${esc(cs.updated_ist)}.` : ""}</p>
     <div class="cols">${rows}</div>
-    <p class="cap">Backtest, second half (${nf(v2.oos_days, 0)} days), <code>${nm}</code>, the tiered rule, picked on the first half only: ${up} of ${cells.length} coin and timeframe cells ended above $100, between ${nf(lo, 2)} and ${nf(hi, 2)} trades per day per cell. Trades per day are per coin and timeframe cell; most days a cell takes zero. Reality check p ${nf(v2.reality_check_p, 2)} over the ${(edge.stress ? edge.stress.n_variants : 0) + v2.n_variants_total + 30 + (edge.long ? edge.long.long.reality.n_variants + edge.long.ml.reality.n_variants + edge.long.pairs.reality.n_variants : 0)} variants tried: <b>promising, not proven</b>. It is the default plan here only because it is the one honest rule that stayed positive in both halves; the playbook below still says what each herd state did. Not financial advice.</p></div>`;
+    <p class="cap">Honest status: this is the strongest lead found, not a proven edge. After counting every variant tried, the reality check is nowhere near significant, and the funding half alone lost money over two years of history. Treat a call as a small, defined-risk bet, not a sure thing. Not financial advice.</p></div>`;
 }
 
 async function renderLive(bt, edge, kit) {
@@ -223,7 +236,7 @@ async function renderLive(bt, edge, kit) {
       if (!a.length) return [["v-nothing", "blue", "DO NOTHING"], ["v-nothing-s", "blue", "no edge here, keep your cash"]];
       return a[0].act === "FOLLOW" ? [["v-follow", "green", "FOLLOW THEM"], ["v-follow-s", "green", "the numbers say go with the herd"]] : [["v-fade", "red", "FADE THEM"], ["v-fade-s", "red", "the numbers say bet against the herd"]];
     };
-    html += selectiveBlock(d, edge, kit);
+    html += callsBlock(CALLS.status, CALLS.calls, CALLS.grades);
     html += `<div class="block">${heading(2, "h-meter", "The edge meter", "ink", 51)}
       <div class="cols">${COINS.map((coin) => { const b = big(coin); return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}<span class="px">${fmtPx(d.assets[coin].market.mark)}</span></div><div class="verdict">${H(...b[0])}<div class="line">${H(...b[1])}</div></div></div>`; }).join("")}</div>
       <p class="lede">The playbook, not the herd's mood, decides what you do. Below: where each coin's herd stands right now, what that state did on the second half of the backtest, and the maths on it.</p>
@@ -236,7 +249,7 @@ async function renderLive(bt, edge, kit) {
 
   html += `<div class="block rule-top">${heading(2, "h-call", "The call", "ink", 8)}
     <div><div><div class="t-wrap"><table><caption class="sr">Table C, the call</caption><thead><tr><th>Coin</th><th>Call</th><th>P(long) (95% interval)</th><th>Voters</th><th>Shift</th></tr></thead><tbody>${callLedger(d, bt)}</tbody></table></div>
-    <p class="cap">Table C. The call is the backtested rule: LONG at P(long) of 0.60 or more, SHORT at 0.40 or less, otherwise no trade, and no trade at all with fewer than 8 voters. "Shift" is context only; it is not part of the rule.</p></div>
+    <p class="cap">Table C. The herd reading for context. The words come from the herd-lean bar of 0.60 and 0.40 and are not a trade. The only calls that count are the ones in "Today's call" above: one a day per asset at most, and only when funding is extreme and the herd is stacked. "Shift" is context only; it is not part of the rule.</p></div>
     </div></div></div>
     <div class="block rule-top">${heading(2, "h-ignore", "If you ignore all that anyway", "red", 9)}<p class="lede">This is the plan the old strategy would set right now on a $100 account at 10×, if you took the herd's call regardless of the playbook. It is here so you can see the size of the risk, not as a recommendation.</p><div class="t-wrap">${planBlock(d)}</div></div>`;
   html += `<div class="block rule-top">${heading(2, "h-calib", "Does the lean mean shit?", "ink", 12)}${calibTable(bt)}</div>`;
@@ -258,7 +271,7 @@ function renderStrategy(bt) {
     rule("2", "Weights", `skill × equity × conviction. Skill is log(1 + PnL), equity shrinks linearly below $100k, conviction is position notional over equity capped at 3. Same as the BTC plate.`),
     rule("3", "Lean", `P(long) is the long weight divided by long plus short weight. Wallets that are flat in the coin do not vote. A 95% bootstrap interval resamples wallets.`),
     rule("4", "Signal", `LONG when P(long) is at least ${P.p_long}, SHORT at ${P.p_short} or less, otherwise nothing. Fewer than ${P.min_voters} voters in the backtest (8 live): nothing.`),
-    rule("5", "Timeframes", `Decide on the close of a 30m, 1h, 4h or 1d bar. Enter at the next bar's open. One position per coin at a time.`),
+    rule("5", "Timeframes", `Decide on the close of a 30m, 1h, 4h or 1d bar. Enter at the next bar's open. One position per coin at a time, and at most one trade per UTC day per coin and timeframe: the first bar of the day that clears the signal bar, no lookahead.`),
     rule("6", "Leverage", `${P.leverage}× isolated. Liquidation distance is 1/${P.leverage} minus the maintenance margin${LD.HYPE ? ` (about ${pct0(LD.HYPE, 1)} for HYPE, ${pct0(LD.SOL, 1)} for SOL)` : ""}. A candle that touches it loses the whole margin.`),
     rule("7", "Stop", `${P.sl_atr} × ATR(14) of the timeframe (R), floored at ${pct0(P.sl_min, 1)} and capped at ${pct0(P.sl_cap_of_liq, 0)} of the liquidation distance. If a stop and a target are in the same candle, the stop wins.`),
     rule("8", "Time stop", `Close at the open after ${P.max_hold_bars} bars of the chosen timeframe.`),
@@ -266,7 +279,7 @@ function renderStrategy(bt) {
     rule("10", "Costs", `Taker fee ${pct0(P.taker_fee, 3)} per fill, slippage ${pct0(P.slippage.HYPE, 2)} (HYPE) and ${pct0(P.slippage.SOL, 2)} (SOL) per fill against us, and the real hourly funding rate for every hour held.`),
   ].join("");
   $("#strategy").innerHTML = `
-    <div class="block">${heading(2, "h-rules", "The rules", "ink", 21)}<p class="lede">Follow the herd. When the top wallets lean hard one way in HYPE or SOL, copy them at 10x, set a stop, book profit in steps, and get out when the herd changes its mind. That is the entire idea, called Herd v1. It is tested, not trusted, and the test says it loses money. The Edge maths tab explains why, and the playbook there (do nothing unless a state is statistically proven) is the current recommendation.</p>
+    <div class="block">${heading(2, "h-rules", "The rules", "ink", 21)}<p class="lede">Follow the herd, but only when it leans hard (0.75 long or 0.25 short) and only once a day per asset: the first bar of the day that clears the bar is the one trade, copied at 10x with a stop, profit booked in steps, and out when the herd changes its mind. That is Herd v1, now with a one-trade-a-day cap. It is tested, not trusted, and the test says it still loses money. The Edge maths tab explains why, and the playbook there (do nothing unless a state is statistically proven) is the current recommendation.</p>
       <div class="ledger">${rows}</div></div>
     <div class="block rule-top">${heading(2, "h-flow", "The whole flow", "ink", 22)}<figure>${flow({ thresholds: [P.p_long.toFixed(2), P.p_short.toFixed(2)] })}<figcaption>Fig. S1. The strategy as seven steps. Nothing connects to an exchange.</figcaption></figure></div>
     <div class="block rule-top">${heading(2, "h-booking", "Profit booking", "ink", 23)}
@@ -288,9 +301,9 @@ function mainTable(bt, coin) {
   for (const tf of TFS) {
     const c = bt.main[coin][tf], s = c.stats, o = c.out_of_sample, r = c.random;
     const k = classOf(bt, coin, tf), wd = WORD[k];
-    rows += `<tr><td>${tf}</td><td>${s.n}</td><td>${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</td><td>${s.profit_factor == null ? "–" : s.profit_factor.toFixed(2)}</td><td class="${cls(s.total_return)}">${pct(s.total_return, 1)}</td><td class="${cls(s.total_return)}"><b>${d100(s.total_return)}</b></td><td class="num-r">${pct(s.max_dd, 1)}</td><td>${s.sharpe == null ? "n/a" : s.sharpe.toFixed(2)}</td><td class="${cls(o.total_return)}">${o.n ? `${pct(o.total_return, 1)} · ${d100(o.total_return)}` : "–"} <span class="cap">(${o.n})</span></td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 1)} · ${d100(c.buy_hold_unlevered)}</td><td>${d100(r.median)} <span class="cap">[${d100(r.p05)}, ${d100(r.p95)}]</span></td><td>${pct0(r.share_ge_herd, 0)}</td><td>${s.liquidations}</td><td>${H(...wd, "")}</td></tr>`;
+    rows += `<tr><td>${tf}</td><td>${s.n}</td><td>${nf(s.n / bt.window.days, 2)}</td><td>${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</td><td>${s.payoff == null ? "–" : s.payoff.toFixed(2)}</td><td>${s.profit_factor == null ? "–" : s.profit_factor.toFixed(2)}</td><td class="${cls(s.total_return)}">${pct(s.total_return, 1)}</td><td class="${cls(s.total_return)}"><b>${d100(s.total_return)}</b></td><td class="num-r">${pct(s.max_dd, 1)}</td><td>${s.sharpe == null ? "n/a" : s.sharpe.toFixed(2)}</td><td class="${cls(o.total_return)}">${o.n ? `${pct(o.total_return, 1)} · ${d100(o.total_return)}` : "–"} <span class="cap">(${o.n})</span></td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 1)} · ${d100(c.buy_hold_unlevered)}</td><td>${d100(r.median)} <span class="cap">[${d100(r.p05)}, ${d100(r.p95)}]</span></td><td>${pct0(r.share_ge_herd, 0)}</td><td>${s.liquidations}</td><td>${H(...wd, "")}</td></tr>`;
   }
-  return `<div class="t-wrap"><table><caption class="sr">Backtest, ${coin}</caption><thead><tr><th>Timeframe</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Total return</th><th>$100 becomes</th><th>Max drawdown</th><th>Sharpe</th><th>Second half (trades)</th><th>Just holding, 1×</th><th>Coin-flip median ($100 becomes)</th><th>Flips beating it</th><th>Liqs</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="t-wrap"><table><caption class="sr">Backtest, ${coin}</caption><thead><tr><th>Timeframe</th><th>Trades</th><th>Trades a day</th><th>Win rate</th><th>Payoff (avg win / avg loss)</th><th>Profit factor</th><th>Total return</th><th>$100 becomes</th><th>Max drawdown</th><th>Sharpe</th><th>Second half (trades)</th><th>Just holding, 1×</th><th>Coin-flip median ($100 becomes)</th><th>Flips beating it</th><th>Liqs</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function curves(bt, coin) {
@@ -375,25 +388,46 @@ function examplesBlock(bt) {
   <p class="cap">Table E. Real trades from the backtest, each replayed on a fresh $100 account at 10× (so $1,000 notional), not compounded. They are the middle trade of their group, not the best or worst. Slippage is already inside the price result. Funding is what the hourly rate cost while the trade was open (a minus sign in green means it paid us).</p>`;
 }
 
-function renderBacktest(bt, err) {
+function barTable(bt) {
+  const cb = bt.extra.conviction_bar; let rows = "";
+  for (const hb of Object.keys(cb)) {
+    const cells = COINS.flatMap((c) => TFS.map((tf) => cb[hb][c][tf]));
+    rows += `<tr${Math.abs(+hb - bt.params.p_long) < 1e-9 ? ' class="win"' : ""}><td>${hb} / ${nf(1 - +hb, 2)}</td>${COINS.flatMap((c) => TFS.map((tf) => { const x = cb[hb][c][tf]; return `<td>${d100(x.total_return)} <span class="cap">(${x.n})</span></td>`; })).join("")}<td>${cells.reduce((a, x) => a + x.n, 0)}</td></tr>`;
+  }
+  return `<div class="t-wrap"><table><caption class="sr">Conviction bar</caption><thead><tr><th>Long at or above / short at or below</th>${COINS.flatMap((c) => TFS.map((tf) => `<th>${c} ${tf}</th>`)).join("")}<th>All trades</th></tr></thead><tbody>${rows}</tbody></table></div><p class="cap">$100 becomes, with the number of trades in brackets. Same exit model, same costs, same one-a-day cap.</p>`;
+}
+
+function archiveBlock(old) {
+  if (!old) return "";
+  let rows = "";
+  for (const c of COINS) for (const tf of TFS) { const s = old.main[c][tf].stats; rows += `<tr><td>${c} ${tf}</td><td>${s.n}</td><td>${nf(s.n / old.window.days, 2)}</td><td>${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</td><td>${d100(s.total_return)}</td></tr>`; }
+  return `<div class="block rule-top"><details><summary class="lede"><b>Archive: the first version had no daily cap.</b> Kept for the record, not the strategy.</summary>
+    <p class="cap">This was Herd v1 as first run: act on any bar where the herd leaned 0.60 long or 0.40 short, with no limit per day. It traded up to ${Math.max(...COINS.flatMap((c) => TFS.map((tf) => old.main[c][tf].stats.n)))} times in ${nf(old.window.days, 1)} days, which is far too much, and lost money in all 8 cells. It is archived so the history is honest. It is not the default anywhere on this site.</p>
+    <div class="t-wrap"><table><caption class="sr">Archive, uncapped</caption><thead><tr><th>Cell</th><th>Trades</th><th>Trades a day</th><th>Win rate</th><th>$100 becomes</th></tr></thead><tbody>${rows}</tbody></table></div></details></div>`;
+}
+
+function renderBacktest(bt, err, old) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
   const winLab = bt.variants[bt.winner].label;
   root.innerHTML = `
-    <div class="block">${heading(2, "h-verdict", "The verdict", "ink", 31)}
+    <div class="block"><p class="lede"><b>The rule behind every number on this tab: at most ONE trade per day per asset, or no trade.</b> The herd must lean at least ${nf(bt.params.p_long, 2)} long or ${nf(bt.params.p_short, 2)} short (a bar fixed before the run), and the first decision bar of the UTC day that clears it is the only trade that day. No lookahead: the bar is checked at each close, in order. ${bt.params.daily_cap === 1 ? "" : ""}Every cell starts from $100 at 10×. Trades a day, win rate, payoff and the final $ are in each row. The older uncapped table (up to 398 trades) is archived at the bottom, not shown as the strategy.</p></div>
+    <div class="block rule-top">${heading(2, "h-verdict", "The verdict", "ink", 31)}
       <div class="verdict-big">${H(bv[0], bv[1], bv[2])}${H(bv[3], bv[4], bv[5], "sub")}</div>
-      <p class="lede">${v.printed} of ${v.cells} asset and timeframe cells came out profitable and held up: positive over the whole window, positive on the second half, at least 30 trades, and better than 90% of coin-flip runs using the same exits. ${v.positive} cells made money on 10 or more trades and ${v.bad} lost money. Exit model used: <b>${winLab}</b>, picked on the first half of the data. ${W.days.toFixed(1)} days of data is a short window, and it is one market regime.</p>
+      <p class="lede">${v.printed} of ${v.cells} asset and timeframe cells came out profitable and held up: positive over the whole window, positive on the second half, at least 15 trades, and better than 90% of coin-flip runs using the same exits. ${v.positive} cells made money on 8 or more trades and ${v.bad} lost money. Exit model used: <b>${winLab}</b>, picked on the first half of the data. ${W.days.toFixed(1)} days of data is a short window, and it is one market regime.</p>
       <p class="cap">Window: ${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC (${W.days.toFixed(1)} days). Pool: ${pl.wallets} wallets, of which about ${pl.avg_top_size.toFixed(0)} are in the herd at any time. Reading rule for the verdict is on the Method tab.</p></div>
     <div class="block rule-top">${heading(2, "h-results", "Does it print or get rekt?", "ink", 32)}
       ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}${mainTable(bt, c)}</div>`).join("")}
-      <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, otherwise n/a. "Second half" is the out-of-sample half. "Flips beating it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
+      <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, which the one-a-day cap rarely allows, so it reads n/a. "Second half" is the out-of-sample half. "Flips beating it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
     <div class="block rule-top">${heading(2, "h-curves", "Equity curves", "ink", 33)}
       ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: a $100 account following the strategy at 10× (blue) against $100 just holding the coin at 1× (dashed), on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
     <div class="block rule-top">${heading(2, "h-examples", "Three real trades, 100 bucks each", "ink", 38)}${examplesBlock(bt)}</div>
     <div class="block rule-top">${heading(2, "h-variants", "Which exit won", "ink", 34)}${variantTable(bt)}</div>
     <div class="block rule-top">${heading(2, "h-baselines", "Versus coin flips", "ink", 35)}${baselineTable(bt)}</div>
     <div class="block rule-top">${heading(2, "h-bias", "The bias we know about", "ink", 36)}${biasTable(bt)}</div>
+    ${bt.extra && bt.extra.conviction_bar ? `<div class="block rule-top"><p class="lede"><b>Does the conviction bar matter?</b> The same one-trade-a-day cap with other bars. Reported for information; the ${nf(bt.params.p_long, 2)} bar was fixed first and is the one used above.</p>${barTable(bt)}</div>` : ""}
+    ${archiveBlock(old)}
     ${nfaBlock()}`;
 }
 
@@ -418,7 +452,7 @@ function renderMethod(bt) {
       ])}</div>
     <div class="block rule-top">${heading(2, "h-wrong", "What can go wrong", "ink", 43)}
       ${list([
-        `<b>Short window.</b> ${bt ? W.days.toFixed(0) : "A few"} days is one regime. A result here can flip in the next month.`,
+        `<b>Short window.</b> ${bt ? W.days.toFixed(0) : "A few"} days is one regime, and with at most one trade a day each cell has only 7 to 20 trades, so every cell is a small sample. A result here can flip in the next month.`,
         "<b>Survivorship.</b> The pool is drawn from wallets that are active and funded today. Wallets that blew up and stopped trading are mostly missing, which flatters following the herd. Direction of the bias: toward looking better than it is.",
         "<b>Equity scale.</b> Historic account equity is not public. Conviction weights use the equity at fetch time. Direction and rank never use the future; only the size scale does.",
         "<b>Rolling rank, not the live rank.</b> The backtest ranks wallets by realised PnL over the prior 7 days (closed PnL minus fees, no funding, no open PnL). Live uses one-month perp PnL from the portfolio endpoint. They are close cousins, not the same list.",
@@ -430,6 +464,38 @@ function renderMethod(bt) {
         "<b>Not financial advice.</b> The backtest shows what would have happened, not what will.",
       ])}</div>
     ${nfaBlock()}`;
+}
+
+/* ---------- TRACK RECORD ---------- */
+const STATUS_WORD = { tp2: "TP2 hit", tp1_then_breakeven: "TP1 hit, stopped at breakeven", sl: "Stop hit", expired: "Expired, closed at market", expired_after_tp1: "TP1 hit, then expired", no_fill: "Not filled, void", liquidated: "Liquidated", open: "Open" };
+function trackStats(s, title) {
+  return `<div class="grid3"><div class="stat"><div class="k">${title}: win rate</div><div class="v">${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</div><div class="cap">${s.wins ?? 0} wins of ${s.traded ?? s.n ?? 0} filled trades</div></div>
+    <div class="stat"><div class="k">Total ROI on $100</div><div class="v ${cls(s.roi_total_pct)}">${s.roi_total_pct == null ? "–" : `${s.roi_total_pct >= 0 ? "+" : ""}${nf(s.roi_total_pct, 1)}%`}</div><div class="cap">compounded, balance ${usd2(s.final_balance ?? 100)}</div></div>
+    <div class="stat"><div class="k">Max drawdown</div><div class="v">${nf(s.max_drawdown_pct ?? 0, 1)}%</div><div class="cap">on closed-trade equity</div></div></div>`;
+}
+function renderTrack(CL, tb) {
+  const el = $("#track");
+  if (!el) return;
+  const gr = CL.grades, calls = CL.calls ? CL.calls.calls : [];
+  const live = gr && gr.stats ? gr.stats : { calls: 0, traded: 0, wins: 0, win_rate: null, roi_total_pct: 0, final_balance: 100, max_drawdown_pct: 0, no_fill: 0, open: 0 };
+  const grade = (c) => (gr && gr.final && gr.final[c.id]) || (gr && gr.open && gr.open[c.id]) || { status: "open" };
+  const rows = calls.slice().reverse().map((c) => { const g = grade(c); return `<tr><td>${esc(c.created_ist)}</td><td>${c.coin}</td><td>${c.side}</td><td>${px4(c.entry)}</td><td>${px4(c.sl)}</td><td>${px4(c.tp1)} / ${px4(c.tp2)}</td><td>${usd2(c.risk_usd)}</td><td>${esc(STATUS_WORD[g.status] || g.status)}</td><td class="${cls(g.roi_usd)}">${g.final && g.roi_usd != null ? usd2(g.roi_usd) : "–"}</td></tr>`; }).join("");
+  const liveBlock = `<div class="block">${heading(2, "h-track", "Track record", "ink", 60)}
+    <p class="lede">Every live call, logged with its timestamp the moment it is made, and graded automatically from public Hyperliquid 15 minute candles: TP2, TP1 then breakeven, SL, expired, or not filled (void, not counted as a win or a loss). Past calls are never edited: the log is append only and lives in the repo history. The backtest below is kept apart and is not live.</p>
+    <p class="cap">Live-forward record, calls made after ${calls.length ? esc(calls[0].created_ist) : "the first call"}. ${live.calls} calls so far: ${live.traded} filled, ${live.no_fill} void, ${live.open} open.</p>
+    ${trackStats({ ...live, n: live.traded }, "Live")}
+    ${calls.length ? `<div class="t-wrap"><table><caption class="sr">Live calls</caption><thead><tr><th>Called</th><th>Coin</th><th>Side</th><th>Entry</th><th>Stop</th><th>TP1 / TP2</th><th>Risk</th><th>Result</th><th>ROI on $100</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="lede"><b>No live calls yet.</b> The rule is strict (at most one a day per coin, and only when funding is extreme and the herd is stacked), so most days there is no call. The first row appears here when the first call is made.</p>`}</div>`;
+  let bt = "";
+  if (tb) {
+    const pts = tb.curve.map(([t, v]) => [t, v]);
+    const chart = pts.length > 1 ? lineChart({ series: [{ pts, color: C.blue, label: "backtest", w: 3 }], w: 520, h: 200, title: "Backtest equity", desc: "Equity of the call format replayed on 39 days of candles, starting at 100 dollars.", ymin: 90, yfmt: (v) => `$${Math.round(v)}`, xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) }) : "";
+    bt = `<div class="block rule-top"><p class="lede"><b>Backtest, NOT live.</b> ${esc(tb.label)}. The format (limit entry, stop 3 ATR, TP1 2R and TP2 4R, half each, breakeven after TP1, 24 hour expiry, 2% risk) was picked on the first half. The second half is the only part it did not see: ${tb.second_half.n} trades, ${pct0(tb.second_half.win_rate, 0)} winners, ${tb.second_half.roi_total_pct >= 0 ? "+" : ""}${nf(tb.second_half.roi_total_pct, 1)}%.</p>
+      ${trackStats({ win_rate: tb.win_rate, wins: tb.wins, traded: tb.n, roi_total_pct: tb.roi_total_pct, final_balance: tb.final_balance, max_drawdown_pct: tb.max_drawdown_pct }, "Backtest, all 39 days")}
+      <figure>${chart}<figcaption class="cap">Fig. T1. Backtest equity, 1h decisions, HYPE and SOL pooled, one trade a day at most. This is the past replayed with hindsight about the format, not a track record.</figcaption></figure>
+      <details><summary class="cap">The ${tb.n} backtest trades</summary><div class="t-wrap"><table><thead><tr><th>When</th><th>Coin</th><th>Side</th><th>Result</th><th>ROI on $100</th></tr></thead><tbody>${tb.trades.map((t) => `<tr><td>${esc(t.when)}</td><td>${t.coin}</td><td>${t.side}</td><td>${esc(t.status)}</td><td class="${cls(t.roi_usd)}">${usd2(t.roi_usd)}</td></tr>`).join("")}</tbody></table></div></details>
+      <p class="cap">Costs charged: maker 0.015% on the entry and targets, taker 0.045% plus slippage on stops and expiry, real funding, 10× isolated. 39 days is one regime and the format was chosen after looking, so read the live record, not this, to judge the caller. Not financial advice.</p></div>`;
+  }
+  el.innerHTML = liveBlock + bt + nfaBlock();
 }
 
 /* ---------- JOURNAL ---------- */
@@ -467,8 +533,11 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr);
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null));
   try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); }
+  try { CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
+  let tb = null; try { tb = await getJSON("data/track_backtest.json"); } catch (e) { /* optional */ }
+  renderTrack(CALLS, tb);
   let live = null;
   try { live = await getJSON("data/herd.json"); } catch (e) { /* renderLive shows the error */ }
   const el = $("#edge");

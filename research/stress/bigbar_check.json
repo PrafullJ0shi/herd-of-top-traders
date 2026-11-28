@@ -1,0 +1,500 @@
+{
+ "k2.5 sl2.5 tp3 24h": {
+  "HYPE": {
+   "base": {
+    "trades": 11,
+    "win": 0.9090909090909091,
+    "growth": 121.23425585442556,
+    "mean_pnl_pct": 1.783627823210162,
+    "growth_first_half": 108.25743354542625,
+    "growth_second_half": 111.98700346388135,
+    "boot_ci95_mean_pct": [
+     0.7761880761940336,
+     3.013978560788847
+    ]
+   },
+   "costs_x2": {
+    "trades": 11,
+    "win": 0.9090909090909091,
+    "growth": 120.81836136753472,
+    "mean_pnl_pct": 1.7518030586408193,
+    "growth_first_half": 108.17611422678426,
+    "growth_second_half": 111.68672699247341,
+    "boot_ci95_mean_pct": [
+     0.7365781954479147,
+     2.9814008824869958
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 11,
+    "win": 0.9090909090909091,
+    "growth": 120.28328895173388,
+    "mean_pnl_pct": 1.7107837064743077,
+    "growth_first_half": 108.0582015907008,
+    "growth_second_half": 111.31342848675085,
+    "boot_ci95_mean_pct": [
+     0.6804385965921533,
+     2.8839674122905214
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 15.354608936981876,
+   "actual_total_pnl_pct": 19.61990605531178,
+   "share_placebo_ge_actual": 0.006666666666666667
+  },
+  "SOL": {
+   "base": {
+    "trades": 19,
+    "win": 0.631578947368421,
+    "growth": 113.77275592027509,
+    "mean_pnl_pct": 0.7004621372010422,
+    "growth_first_half": 99.36073604003587,
+    "growth_second_half": 114.50474347777799,
+    "boot_ci95_mean_pct": [
+     -0.14443736494488507,
+     1.6305715493955244
+    ]
+   },
+   "costs_x2": {
+    "trades": 19,
+    "win": 0.5789473684210527,
+    "growth": 112.89978937267927,
+    "mean_pnl_pct": 0.6595543079137881,
+    "growth_first_half": 99.20273908385508,
+    "growth_second_half": 113.80712913304356,
+    "boot_ci95_mean_pct": [
+     -0.1762390694144817,
+     1.5907818672344654
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 19,
+    "win": 0.5789473684210527,
+    "growth": 112.20827204107506,
+    "mean_pnl_pct": 0.6269254583812379,
+    "growth_first_half": 99.07944918642103,
+    "growth_second_half": 113.25080323160834,
+    "boot_ci95_mean_pct": [
+     -0.21808591629932672,
+     1.5264264169099695
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 14.593576766899119,
+   "actual_total_pnl_pct": 13.308780606819804,
+   "share_placebo_ge_actual": 0.08333333333333333
+  },
+  "BTC": {
+   "base": {
+    "trades": 37,
+    "win": 0.5405405405405406,
+    "growth": 93.75299915399822,
+    "mean_pnl_pct": -0.16312862565497194,
+    "growth_first_half": 96.60460160149171,
+    "growth_second_half": 97.04817120486997,
+    "boot_ci95_mean_pct": [
+     -0.6669121860037951,
+     0.33194702744757715
+    ]
+   },
+   "costs_x2": {
+    "trades": 37,
+    "win": 0.5405405405405406,
+    "growth": 91.2947603892499,
+    "mean_pnl_pct": -0.2348758204981942,
+    "growth_first_half": 95.43199727594774,
+    "growth_second_half": 95.6647277592496,
+    "boot_ci95_mean_pct": [
+     -0.7185815859839566,
+     0.24289289894394417
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 37,
+    "win": 0.5405405405405406,
+    "growth": 89.83705193835658,
+    "mean_pnl_pct": -0.2781329022234511,
+    "growth_first_half": 94.96879800487886,
+    "growth_second_half": 94.5963872615734,
+    "boot_ci95_mean_pct": [
+     -0.7772156561789604,
+     0.17431463653834608
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 9.339688166027841,
+   "actual_total_pnl_pct": -6.035759149233962,
+   "share_placebo_ge_actual": 0.44333333333333336
+  },
+  "ETH": {
+   "base": {
+    "trades": 42,
+    "win": 0.5,
+    "growth": 116.08834754301085,
+    "mean_pnl_pct": 0.3835032238132845,
+    "growth_first_half": 112.96447831058518,
+    "growth_second_half": 102.76535533925706,
+    "boot_ci95_mean_pct": [
+     -0.3282808223176134,
+     1.1237663287886852
+    ]
+   },
+   "costs_x2": {
+    "trades": 42,
+    "win": 0.5,
+    "growth": 113.62960159500663,
+    "mean_pnl_pct": 0.33244797036553286,
+    "growth_first_half": 112.3131539554541,
+    "growth_second_half": 101.17212240346728,
+    "boot_ci95_mean_pct": [
+     -0.34456672830707863,
+     1.0686688405590445
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 42,
+    "win": 0.5,
+    "growth": 111.6247425412732,
+    "mean_pnl_pct": 0.2902682990908734,
+    "growth_first_half": 111.96140430000987,
+    "growth_second_half": 99.69930552332615,
+    "boot_ci95_mean_pct": [
+     -0.39239477892600877,
+     1.0644504756099185
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 23.72076721880002,
+   "actual_total_pnl_pct": 16.107135400157947,
+   "share_placebo_ge_actual": 0.15
+  }
+ },
+ "k2.0 sl2.5 tp3 24h": {
+  "HYPE": {
+   "base": {
+    "trades": 25,
+    "win": 0.64,
+    "growth": 125.58226374553337,
+    "mean_pnl_pct": 0.9334971037051186,
+    "growth_first_half": 109.57904536004355,
+    "growth_second_half": 114.60426884803393,
+    "boot_ci95_mean_pct": [
+     0.23998254480571096,
+     1.7326241987447915
+    ]
+   },
+   "costs_x2": {
+    "trades": 25,
+    "win": 0.64,
+    "growth": 124.70976646032965,
+    "mean_pnl_pct": 0.9053107977110031,
+    "growth_first_half": 109.34635003160193,
+    "growth_second_half": 114.05023251739775,
+    "boot_ci95_mean_pct": [
+     0.17914225768368386,
+     1.7141503426207108
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 25,
+    "win": 0.64,
+    "growth": 123.57589599947056,
+    "mean_pnl_pct": 0.8684115689128004,
+    "growth_first_half": 109.02337140984564,
+    "growth_second_half": 113.34807794093835,
+    "boot_ci95_mean_pct": [
+     0.15762495154727404,
+     1.6418290488069407
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 18.775610038022215,
+   "actual_total_pnl_pct": 23.337427592627964,
+   "share_placebo_ge_actual": 0.016666666666666666
+  },
+  "SOL": {
+   "base": {
+    "trades": 56,
+    "win": 0.5,
+    "growth": 99.60628133808667,
+    "mean_pnl_pct": 0.007094494380902795,
+    "growth_first_half": 105.14217397900303,
+    "growth_second_half": 94.73485050630407,
+    "boot_ci95_mean_pct": [
+     -0.41497534702117445,
+     0.45495038918248015
+    ]
+   },
+   "costs_x2": {
+    "trades": 56,
+    "win": 0.44642857142857145,
+    "growth": 97.46905039445383,
+    "mean_pnl_pct": -0.03161894346254405,
+    "growth_first_half": 104.40494409742256,
+    "growth_second_half": 93.35673826280042,
+    "boot_ci95_mean_pct": [
+     -0.45896380926022695,
+     0.42585838475473714
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 56,
+    "win": 0.44642857142857145,
+    "growth": 95.83215899649858,
+    "mean_pnl_pct": -0.06188302134400006,
+    "growth_first_half": 103.79527781920947,
+    "growth_second_half": 92.32805288446649,
+    "boot_ci95_mean_pct": [
+     -0.48740577997440765,
+     0.4135443002235973
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 16.01005586832091,
+   "actual_total_pnl_pct": 0.3972916853305565,
+   "share_placebo_ge_actual": 0.36333333333333334
+  },
+  "BTC": {
+   "base": {
+    "trades": 81,
+    "win": 0.48148148148148145,
+    "growth": 89.24806250326264,
+    "mean_pnl_pct": -0.12595848913553712,
+    "growth_first_half": 90.95851887755101,
+    "growth_second_half": 98.11952041942219,
+    "boot_ci95_mean_pct": [
+     -0.49738718926110087,
+     0.23992510148110913
+    ]
+   },
+   "costs_x2": {
+    "trades": 81,
+    "win": 0.48148148148148145,
+    "growth": 84.10877941902974,
+    "mean_pnl_pct": -0.1991520207546729,
+    "growth_first_half": 88.51141898482896,
+    "growth_second_half": 95.02590782489449,
+    "boot_ci95_mean_pct": [
+     -0.5671123166667569,
+     0.1840657182968874
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 81,
+    "win": 0.4691358024691358,
+    "growth": 79.52415108913621,
+    "mean_pnl_pct": -0.2679680920739415,
+    "growth_first_half": 85.21689323694683,
+    "growth_second_half": 93.31970231303569,
+    "boot_ci95_mean_pct": [
+     -0.6256576135936374,
+     0.11181336455881104
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 14.909835134560566,
+   "actual_total_pnl_pct": -10.202637619978509,
+   "share_placebo_ge_actual": 0.49333333333333335
+  },
+  "ETH": {
+   "base": {
+    "trades": 83,
+    "win": 0.43373493975903615,
+    "growth": 98.75133411699775,
+    "mean_pnl_pct": 0.004302851959549143,
+    "growth_first_half": 99.25439109481034,
+    "growth_second_half": 99.49316400789553,
+    "boot_ci95_mean_pct": [
+     -0.41433168656109354,
+     0.4360781838450744
+    ]
+   },
+   "costs_x2": {
+    "trades": 83,
+    "win": 0.42168674698795183,
+    "growth": 94.93802046326597,
+    "mean_pnl_pct": -0.043126547927128174,
+    "growth_first_half": 97.70205968951649,
+    "growth_second_half": 97.17095091440828,
+    "boot_ci95_mean_pct": [
+     -0.44506152366918456,
+     0.404409562646877
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 83,
+    "win": 0.42168674698795183,
+    "growth": 92.24817867700398,
+    "mean_pnl_pct": -0.0776331042999498,
+    "growth_first_half": 96.82494881535091,
+    "growth_second_half": 95.27314995324707,
+    "boot_ci95_mean_pct": [
+     -0.48573660236472865,
+     0.3753918352385091
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 22.378042648768982,
+   "actual_total_pnl_pct": 0.3571367126425789,
+   "share_placebo_ge_actual": 0.48333333333333334
+  }
+ },
+ "k1.5 sl2.5 tp3 48h": {
+  "HYPE": {
+   "base": {
+    "trades": 88,
+    "win": 0.5113636363636364,
+    "growth": 135.6462594842234,
+    "mean_pnl_pct": 0.37095574186376834,
+    "growth_first_half": 118.00088441022439,
+    "growth_second_half": 114.95359561260207,
+    "boot_ci95_mean_pct": [
+     -0.08174887992497061,
+     0.8442201422479825
+    ]
+   },
+   "costs_x2": {
+    "trades": 88,
+    "win": 0.5113636363636364,
+    "growth": 132.44716912464725,
+    "mean_pnl_pct": 0.3437203017104397,
+    "growth_first_half": 116.95969729401116,
+    "growth_second_half": 113.24171675282643,
+    "boot_ci95_mean_pct": [
+     -0.09581083160842875,
+     0.8295608987304908
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 88,
+    "win": 0.5,
+    "growth": 128.9355378781579,
+    "mean_pnl_pct": 0.312995301170224,
+    "growth_first_half": 115.81390209086861,
+    "growth_second_half": 111.32993151115318,
+    "boot_ci95_mean_pct": [
+     -0.1406812445359871,
+     0.8077299136219425
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 26.044731122263514,
+   "actual_total_pnl_pct": 32.644105284011616,
+   "share_placebo_ge_actual": 0.02666666666666667
+  },
+  "SOL": {
+   "base": {
+    "trades": 143,
+    "win": 0.46853146853146854,
+    "growth": 114.11959243765554,
+    "mean_pnl_pct": 0.11458784877827835,
+    "growth_first_half": 130.64322484721083,
+    "growth_second_half": 87.3520938962736,
+    "boot_ci95_mean_pct": [
+     -0.22560875052249127,
+     0.4699765761271464
+    ]
+   },
+   "costs_x2": {
+    "trades": 143,
+    "win": 0.46153846153846156,
+    "growth": 108.10281277699572,
+    "mean_pnl_pct": 0.07668936685763593,
+    "growth_first_half": 127.82946048028758,
+    "growth_second_half": 84.56799580536925,
+    "boot_ci95_mean_pct": [
+     -0.27677695717933026,
+     0.4210235151504296
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 143,
+    "win": 0.46153846153846156,
+    "growth": 100.81702236977918,
+    "mean_pnl_pct": 0.028122573181860525,
+    "growth_first_half": 124.08038329977393,
+    "growth_second_half": 81.25137889541217,
+    "boot_ci95_mean_pct": [
+     -0.3218628447181323,
+     0.39582477513207526
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 23.12865428737615,
+   "actual_total_pnl_pct": 16.386062375293804,
+   "share_placebo_ge_actual": 0.09333333333333334
+  },
+  "BTC": {
+   "base": {
+    "trades": 174,
+    "win": 0.47701149425287354,
+    "growth": 109.24729359869112,
+    "mean_pnl_pct": 0.07372264014706259,
+    "growth_first_half": 114.84008316514642,
+    "growth_second_half": 95.12993250064753,
+    "boot_ci95_mean_pct": [
+     -0.24034826233678463,
+     0.3915069354802122
+    ]
+   },
+   "costs_x2": {
+    "trades": 174,
+    "win": 0.45977011494252873,
+    "growth": 96.88656934993924,
+    "mean_pnl_pct": 0.004675042323592892,
+    "growth_first_half": 108.7189778830743,
+    "growth_second_half": 89.11651970655882,
+    "boot_ci95_mean_pct": [
+     -0.2979498540068508,
+     0.34637227335236204
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 174,
+    "win": 0.4482758620689655,
+    "growth": 88.88321939376411,
+    "mean_pnl_pct": -0.0447557290126222,
+    "growth_first_half": 102.89474550463729,
+    "growth_second_half": 86.3826611921192,
+    "boot_ci95_mean_pct": [
+     -0.35459273035581046,
+     0.2822747651260597
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 28.73388303196625,
+   "actual_total_pnl_pct": 12.82773938558889,
+   "share_placebo_ge_actual": 0.14
+  },
+  "ETH": {
+   "base": {
+    "trades": 161,
+    "win": 0.45962732919254656,
+    "growth": 166.78482520900258,
+    "mean_pnl_pct": 0.3449503961447933,
+    "growth_first_half": 141.1785948714115,
+    "growth_second_half": 118.13747357445641,
+    "boot_ci95_mean_pct": [
+     -0.012998447377915166,
+     0.7088425150448836
+    ]
+   },
+   "costs_x2": {
+    "trades": 161,
+    "win": 0.45962732919254656,
+    "growth": 154.93744802308612,
+    "mean_pnl_pct": 0.2990723419180401,
+    "growth_first_half": 137.02104046265745,
+    "growth_second_half": 113.0756615917768,
+    "boot_ci95_mean_pct": [
+     -0.06544983988561144,
+     0.6714784861448126
+    ]
+   },
+   "costs_x2_slip3": {
+    "trades": 161,
+    "win": 0.453416149068323,
+    "growth": 146.10854819742912,
+    "mean_pnl_pct": 0.2626556846830731,
+    "growth_first_half": 134.84088884272649,
+    "growth_second_half": 108.35626303816856,
+    "boot_ci95_mean_pct": [
+     -0.08313343704501294,
+     0.621879262925314
+    ]
+   },
+   "placebo_total_pnl_pct_p95": 35.49860987760392,
+   "actual_total_pnl_pct": 55.537013779311714,
+   "share_placebo_ge_actual": 0.013333333333333334
+  }
+ }
+}

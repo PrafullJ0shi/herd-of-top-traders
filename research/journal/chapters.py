@@ -136,6 +136,22 @@ def chapters():
         taught="The edge-triggered signals were already selective (well under one trade per day per cell), so capping changes little: herd-following still loses, with or without the cap. The only family that stays positive in all six cells is the funding-plus-herd fade, at 0.3 to 1.0 trades a day. Selective mode is the default plan on the Live tab, labelled promising, not proven.",
         dead="Capping a losing rule. Fewer trades of a bad bet is a smaller loss, not a profit.",
         images=[("08-cap.svg", "Trades per day and second-half result for each cap mode.")]))
+    bt1 = J("site/data/backtest.json"); bt0 = J("site/data/backtest_uncapped.json")
+    cb = bt1["extra"]["conviction_bar"]; B = bt1["main"]; B0 = bt0["main"]; dd = bt1["window"]["days"]
+    cell_ = lambda c, t: B[c][t]["stats"]
+    CH.append(dict(id="oneaday", hand="h-ch14", ts="28 Nov 2026, 23:35 IST", batch="Chapter 8b",
+        title="One trade a day: the Backtest tab, rebuilt with the hard cap",
+        question="'330+ trades on HYPE 30m looks like bs.' New hard rule everywhere: at most ONE trade per day per asset, or no trade, and only the first setup of the day that clears a high bar, with no lookahead. Re-run the Backtest tab for 30m, 1h, 4h and 1d, HYPE and SOL, $100, 10x.",
+        did=[f"Pre-committed the bar before running: the herd must lean at least {bt1['params']['p_long']:.2f} long or {bt1['params']['p_short']:.2f} short (the old rule acted at 0.60 and 0.40). Never tuned.",
+             "Added the cap to the engine: the first decision bar of the UTC day that clears the bar is the day's only trade; later signals that day are skipped. Checked bar by bar in order, so there is no lookahead. The exit model is still picked on the first half only.",
+             "Replaced every number in the Backtest tab. The old uncapped table is kept in an archive section at the bottom, labelled as not the strategy."],
+        numbers=[f"{c} {t}: {cell_(c,t)['n']} trades, {cell_(c,t)['n']/dd:.2f} a day, win rate {cell_(c,t)['win_rate']*100:.0f}%, payoff {cell_(c,t)['payoff'] if cell_(c,t)['payoff'] else 0:.2f}, $100 became ${100*(1+cell_(c,t)['total_return']):.2f}" for c in ("HYPE","SOL") for t in ("30m","1h","4h","1d")] + [
+                 f"before: HYPE 30m took {B0['HYPE']['30m']['stats']['n']} trades and SOL 30m {B0['SOL']['30m']['stats']['n']}; now {cell_('HYPE','30m')['n']} and {cell_('SOL','30m')['n']}",
+                 f"{bt1['verdict']['bad']} of {bt1['verdict']['evaluated']} cells with 8 or more trades lost money; {bt1['verdict']['printed']} printed",
+                 "conviction bar (information only), pooled $100 outcomes: " + "; ".join(f"{h}: {sum(1 for c in ('HYPE','SOL') for t in ('30m','1h','4h','1d') if cb[h][c][t]['total_return']>0)} of 8 cells positive, {sum(cb[h][c][t]['n'] for c in ('HYPE','SOL') for t in ('30m','1h','4h','1d'))} trades" for h in cb)],
+        taught="Cutting the trade count from hundreds to about 20 a cell cut the damage: the worst cells now keep $0 to $23 instead of $0.01, and the 30m cells keep $56 to $64. But the cap does not create a direction. Win rates sit near 30% with payoffs of 1.0 to 1.6, so the herd's lean still loses to costs and noise even when it is extreme. A cap on a signal with no edge is a smaller loss, not a profit.",
+        dead="Herd v1 with a conviction bar and a one-a-day cap: still loses in every cell.",
+        images=[("02-v1-equity.svg", "The uncapped equity curves, for contrast.")]))
     # chapter 9: humans (needs the live sweep)
     try:
         import datetime as _d
@@ -218,6 +234,43 @@ def chapters():
             taught="Inside the 20 day window the lead is sturdy: thresholds, stops, holds and costs barely move it, the bootstrap range sits above $100 and no placebo beats it. That is what a real edge and a lucky regime both look like from the inside. The long history decides it: the funding half alone lost almost everything over two years and the last 39 days were its best stretch, so this window flatters it. The herd gate may add something, but it cannot be tested before the wallet history is longer. Reality-check p stays far from 0.05 once the search is counted. Verdict: still a promising, unproven lead, and a regime bet.",
             dead="Reading the bootstrap as proof: it measures luck inside the window, not whether the window is typical.",
             images=[("13-sensitivity.svg", "Range of the second-half result as each setting is changed."), ("14-bootstrap.svg", "Bootstrap of the average second-half balance, with trade-level and day-block ranges."), ("14b-long-funding.svg", "The funding half alone on the full history against the herd window.")]))
+    # ---- Chapter 15: the call system and the Track Record; Chapter 16: the hunt under the one-a-day cap
+    import datetime as _dt2
+    IST_ = _dt2.timezone(_dt2.timedelta(hours=5, minutes=30))
+    tb = J("site/data/track_backtest.json"); cs_ = J("research/stress/calls_spec.json")
+    CH.append(dict(id="calls", hand="h-ch15", ts="29 Nov 2026, 00:20 IST", batch="Chapter 10",
+        title="Calls with a price, and a Track Record nobody can edit",
+        question="'Be a good caller with real calls and real ROI.' Every call needs a side, entry zone, stop, two targets with the booking split, 10x, dollars at risk and at reward on $100, the risk to reward, a probability and an expected ROI after fees, how long it stays valid and what invalidates it. Log every call with a timestamp, grade it automatically from public candles and keep the live record apart from any backtest.",
+        did=["Pinned a single call format before grading anything: a limit at the last close valid for an hour, a stop 3 ATR away, half off at 2R, half at 4R, the stop to breakeven after the first target, a 24 hour expiry, 2% of the account risked at 10x. The format was picked on the first half of 39 days only.",
+             "Wrote the call rule: funding at an extreme and the real-trader herd stacked on the paying side, then fade both. At most one call a day per coin; otherwise the page says NO CALL and why.",
+             "Calls are appended to a file that is never edited. Each call is graded by replaying the public 15 minute candles with the same simulator as the backtest, and its final grade is written once. The Track Record tab shows live calls and, separately, the backtest of the same format labelled as a backtest."],
+        numbers=[f"backtest of the format (not live), 39 days, both coins, 1 per day cap: {tb['n']} filled trades, {tb['win_rate']*100:.0f}% winners, payoff {tb['payoff']:.2f}, $100 became ${tb['final_balance']:.0f}, max drawdown {tb['max_drawdown_pct']:.1f}%",
+                 f"second half, the only part that did not choose the format: {tb['second_half']['n']} trades, {tb['second_half']['win_rate']*100:.0f}% winners, {tb['second_half']['roi_total_pct']:+.1f}%",
+                 "live record at launch: 0 calls. Both coins read NO CALL at the first check, so the live win rate and ROI are empty until real calls close"],
+        taught="A call is only worth something with a record that cannot be improved afterwards. The backtest number is a prior, not a forecast: 20 days, one regime, chosen after looking. The first real evidence is whatever the live Track Record shows after enough closed calls.",
+        dead=None, images=[]))
+    try:
+        oa = J("research/stress/oneaday_long.json"); bb = J("research/stress/bigbar_check.json"); wf = oa["walk_forward"]; rl = oa["reality"]; fm = oa["families"]
+        k15 = bb["k1.5 sl2.5 tp3 48h"]; k25 = bb["k2.5 sl2.5 tp3 24h"]
+        CH.append(dict(id="hunt", hand="h-ch16", ts="29 Nov 2026, 00:50 IST", batch="Chapter 11",
+            title="The hunt under the one-a-day cap: nothing passes, one family is worth watching",
+            question="Find the best strategy that is profitable out of sample with at most one trade a day per coin, validated walk-forward, with a reality check and costs. If nothing passes, say so, name the strongest candidate and say what would confirm it.",
+            did=[f"Built a new one-trade-a-day tester on every 4 hour bar there is ({oa['days']:.0f} days of HYPE and SOL; BTC and ETH only as cross-checks), with real funding, fees, slippage, 2% risk per trade, notional capped at 3x.",
+                 f"Tried six families not run in this form before: volatility squeeze breakout, prior-day high/low sweep reversal, big-bar continuation and reversal, RSI extremes, and the funding fade with and without a trend or chop gate: {oa['n_variants']} variants, all counted.",
+                 "Selection was walk-forward only: 60 day blocks, pick the best training Sharpe, trade the next block. Then a studentised reality check, deflated Sharpe, doubled costs, a random-side placebo, and BTC and ETH as coins the choice never saw."],
+            numbers=[f"walk-forward pick: $100 became ${wf['growth']:.0f}; random picks: median ${wf['random_pick_median']:.0f} (5th to 95th ${wf['random_p05']:.0f} to ${wf['random_p95']:.0f})",
+                     f"reality check over {oa['n_variants']} variants: raw p = {rl['p_raw']:.2f}, studentised p = {rl['p_studentised']:.2f}; deflated Sharpe of the best = {rl['dsr_best']:.2f}",
+                     "by family, median Sharpe in the second period: " + ", ".join(f"{k} {v['median_sharpe_test']:+.2f}" for k, v in fm.items()),
+                     "never positive in the exam: big-bar reversal, RSI extremes, the funding fade with and without a chop gate. The trend-gated funding fade was positive in only 31% of settings",
+                     f"strongest candidate: big-bar continuation (a 4 hour bar closing 1.5 ATR or more from its open, trade the same way; stop 2.5 ATR, target 3R, 48 hour limit): HYPE ${k15['HYPE']['base']['growth']:.0f} in {k15['HYPE']['base']['trades']} trades, SOL ${k15['SOL']['base']['growth']:.0f} in {k15['SOL']['base']['trades']}; on BTC ${k15['BTC']['base']['growth']:.0f} and ETH ${k15['ETH']['base']['growth']:.0f}, coins it was never tuned on",
+                     f"the same candidate with costs doubled and slippage tripled: HYPE ${k15['HYPE']['costs_x2_slip3']['growth']:.0f}, SOL ${k15['SOL']['costs_x2_slip3']['growth']:.0f}, BTC ${k15['BTC']['costs_x2_slip3']['growth']:.0f}, ETH ${k15['ETH']['costs_x2_slip3']['growth']:.0f}",
+                     f"the 2.5 ATR version: only {k25['HYPE']['base']['trades']} HYPE and {k25['SOL']['base']['trades']} SOL trades in two years; placebo with random sides matched or beat HYPE in {k25['HYPE']['share_placebo_ge_actual']*100:.1f}% of draws",
+                     "both sides pay: long and short legs were each positive on HYPE and ETH, so it is not a bull-market lean (HYPE rose 4.6x over the window)"],
+            taught="Nothing here passes the bar. The walk-forward pick did no better than random picks, and after counting 128 variants the reality check is nowhere near 0.05. The one family that keeps showing up positive is continuation after a very large 4 hour bar. Over the whole window it is positive on all four coins in the 1.5 ATR version, and on both the long and the short side for HYPE and ETH. But SOL and BTC lost in the second half, BTC loses a little with costs doubled, the trade-level confidence intervals on BTC and ETH still reach zero, and the family was found by looking. Only a forward sample of its own, with the rule frozen first, can confirm it.",
+            dead="Squeeze breakouts, prior-day sweep fades, big-bar reversals, RSI extremes, and the funding fade without the herd: none beat random.",
+            images=[]))
+    except Exception as e:
+        print("hunt chapter skipped:", e)
     return CH
 
 

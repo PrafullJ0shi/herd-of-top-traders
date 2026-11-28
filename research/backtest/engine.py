@@ -42,7 +42,11 @@ TF_MS = {"30m": 30 * MIN, "1h": H1, "4h": 4 * H1, "1d": DAY}
 LOOKBACK_MS = 7 * DAY          # rank wallets on realised PnL over the prior 7 days
 TOP_FRAC = 0.25                # top quarter of the covered pool, PnL > 0
 MIN_VOTERS = 5                 # pool is a ~16% random sample of active wallets, so the live floor of 8 scales to about 5
-P_LONG, P_SHORT = 0.60, 0.40   # same thresholds as the BTC plate
+P_LONG, P_SHORT = 0.60, 0.40   # herd-lean thresholds used by the calibration table and the live verdict words
+# The trading rule (pre-committed before this backtest was run, never tuned): at most ONE trade per UTC day per coin and timeframe,
+# and only on a high-conviction herd lean. The first decision bar of the day that clears the bar is the trade; nothing else that day.
+CAP_P_LONG, CAP_P_SHORT = 0.75, 0.25
+DAILY_CAP = 1
 from app.strategy import (LEVERAGE, TAKER_FEE, SLIP, SL_ATR, SL_MIN, SL_CAP_OF_LIQ, START_EQUITY,  # noqa: E402
                           VARIANT_SPECS)
 MAX_HOLD_BARS = 12             # time stop, in bars of the decision timeframe
@@ -334,7 +338,7 @@ def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_
 
 
 def decision_list(m: Market, tf: str, p_series: np.ndarray, nv_series: np.ndarray, grid: np.ndarray,
-                  t_from: int, t_to: int) -> tuple[dict[str, np.ndarray], np.ndarray, list[tuple[int, int, int]]]:
+                  t_from: int, t_to: int, p_hi: Optional[float] = None, p_lo: Optional[float] = None) -> tuple[dict[str, np.ndarray], np.ndarray, list[tuple[int, int, int]]]:
     """(bi, i_entry, herd_signal) for every decision bar inside [t_from, t_to]."""
     bars = tf_bars(m, tf)
     A = atr(bars)
@@ -352,13 +356,14 @@ def decision_list(m: Market, tf: str, p_series: np.ndarray, nv_series: np.ndarra
         p, nv = p_series[gi], nv_series[gi]
         sig = 0
         if not np.isnan(p) and nv >= MIN_VOTERS:
-            sig = 1 if p >= P_LONG else (-1 if p <= P_SHORT else 0)
+            hi_, lo_ = (P_LONG if p_hi is None else p_hi), (P_SHORT if p_lo is None else p_lo)
+            sig = 1 if p >= hi_ else (-1 if p <= lo_ else 0)
         out.append((bi, int(bars["i15"][bi] + per), sig))
     return bars, A, out
 
 
 def run_strategy(m: Market, tf: str, bars, A, decisions: list[tuple[int, int, int]], variant: str,
-                 mode: str = "follow", rng: Optional[random.Random] = None) -> list[Trade]:
+                 mode: str = "follow", rng: Optional[random.Random] = None, daily_cap: Optional[int] = None) -> list[Trade]:
     """mode: follow | fade | random (coin-flip direction wherever the herd had a signal) |
     always_long | always_short (every bar, herd ignored)."""
     tfms = TF_MS[tf]
@@ -377,11 +382,17 @@ def run_strategy(m: Market, tf: str, bars, A, decisions: list[tuple[int, int, in
     trades: list[Trade] = []
     flat_from = 0
     k = 0
+    per_day: dict[int, int] = {}
     while k < len(sigs):
         bi, ie, s = sigs[k]
         if s == 0 or ie < flat_from or np.isnan(A[bi]) or ie >= len(m.t):
             k += 1
             continue
+        if daily_cap is not None and per_day.get(int(m.t[ie]) // DAY, 0) >= daily_cap:
+            k += 1
+            continue
+        if daily_cap is not None:
+            per_day[int(m.t[ie]) // DAY] = per_day.get(int(m.t[ie]) // DAY, 0) + 1
         R = A[bi] / bars["c"][bi] * SL_ATR
         R = max(SL_MIN, min(R, SL_CAP_OF_LIQ * m.liq_dist))
         max_i = ie + MAX_HOLD_BARS * per
@@ -416,7 +427,9 @@ def stats_from_trades(trades: list[Trade], span_days: float) -> dict[str, Any]:
     if n >= 30 and rets.std() > 0:
         per_year = n / span_days * 365.0
         sharpe = float(rets.mean() / rets.std() * math.sqrt(per_year))
-    return {"n": n, "win_rate": float((rets > 0).mean()), "profit_factor": pf,
+    aw = float(wins.mean()) if len(wins) else None
+    al = float(-losses.mean()) if len(losses) else None
+    return {"n": n, "win_rate": float((rets > 0).mean()), "profit_factor": pf, "avg_win": aw, "avg_loss": al, "payoff": (aw / al) if (aw and al) else None,
             "total_return": float(eq[-1] - 1), "max_dd": dd, "avg_trade": float(rets.mean()),
             "liquidations": int(sum(t.liquidated for t in trades)), "sharpe": sharpe,
             "avg_hold_bars": float(np.mean([t.bars_held for t in trades]))}

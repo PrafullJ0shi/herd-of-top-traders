@@ -1,0 +1,484 @@
+{
+ "label": "Backtest, NOT live: the same call format replayed on the 39 days of 15m candles, 1h decisions, at most one trade a day per coin",
+ "n": 37,
+ "wins": 22,
+ "win_rate": 0.5945945945945946,
+ "roi_total_pct": 58.83211086675413,
+ "final_balance": 158.83211086675414,
+ "max_drawdown_pct": 6.37822416668784,
+ "avg_roi_usd": 1.291784686045765,
+ "payoff": 2.194050253127238,
+ "second_half": {
+  "n": 20,
+  "win_rate": 0.65,
+  "roi_total_pct": 35.052040965371624,
+  "max_drawdown_pct": 6.378224166687851,
+  "note": "the second half is the only part not used to pick the format"
+ },
+ "split_ms": 1794182400000,
+ "curve": [
+  [
+   1792746900000,
+   99.516
+  ],
+  [
+   1792754100000,
+   99.946
+  ],
+  [
+   1792851300000,
+   103.78
+  ],
+  [
+   1792854900000,
+   107.098
+  ],
+  [
+   1792941300000,
+   104.863
+  ],
+  [
+   1792955700000,
+   104.372
+  ],
+  [
+   1793026800000,
+   102.218
+  ],
+  [
+   1793056500000,
+   103.665
+  ],
+  [
+   1793232900000,
+   104.14
+  ],
+  [
+   1793276100000,
+   110.359
+  ],
+  [
+   1793427300000,
+   109.296
+  ],
+  [
+   1793463300000,
+   113.389
+  ],
+  [
+   1793553300000,
+   112.631
+  ],
+  [
+   1793761200000,
+   110.282
+  ],
+  [
+   1793855700000,
+   113.957
+  ],
+  [
+   1793999700000,
+   113.908
+  ],
+  [
+   1794240900000,
+   117.608
+  ],
+  [
+   1794356100000,
+   121.425
+  ],
+  [
+   1794411900000,
+   118.931
+  ],
+  [
+   1794539700000,
+   119.274
+  ],
+  [
+   1794550500000,
+   123.726
+  ],
+  [
+   1794654900000,
+   127.68
+  ],
+  [
+   1794662100000,
+   133.625
+  ],
+  [
+   1794735900000,
+   136.248
+  ],
+  [
+   1794788100000,
+   134.405
+  ],
+  [
+   1794863700000,
+   132.988
+  ],
+  [
+   1794931200000,
+   130.234
+  ],
+  [
+   1795088700000,
+   127.558
+  ],
+  [
+   1795232700000,
+   135.208
+  ],
+  [
+   1795234500000,
+   132.461
+  ],
+  [
+   1795536900000,
+   137.707
+  ],
+  [
+   1795540500000,
+   143.871
+  ],
+  [
+   1795599000000,
+   140.895
+  ],
+  [
+   1795691700000,
+   145.603
+  ],
+  [
+   1795702500000,
+   152.15
+  ],
+  [
+   1795839300000,
+   153.798
+  ],
+  [
+   1795871700000,
+   158.832
+  ]
+ ],
+ "trades": [
+  {
+   "coin": "HYPE",
+   "when": "27 Nov, 18:30 IST",
+   "t_in": 1795784400000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 3.2734817795589533
+  },
+  {
+   "coin": "SOL",
+   "when": "27 Nov, 09:30 IST",
+   "t_in": 1795752000000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 1.0825658820185011
+  },
+  {
+   "coin": "HYPE",
+   "when": "25 Nov, 19:30 IST",
+   "t_in": 1795615200000,
+   "side": "LONG",
+   "status": "expired after TP1",
+   "roi_usd": 4.49687860659072
+  },
+  {
+   "coin": "SOL",
+   "when": "25 Nov, 16:30 IST",
+   "t_in": 1795604400000,
+   "side": "LONG",
+   "status": "expired after TP1",
+   "roi_usd": 3.341178729206447
+  },
+  {
+   "coin": "HYPE",
+   "when": "25 Nov, 01:30 IST",
+   "t_in": 1795550400000,
+   "side": "LONG",
+   "status": "SL",
+   "roi_usd": -2.0683860666666645
+  },
+  {
+   "coin": "HYPE",
+   "when": "23 Nov, 22:45 IST",
+   "t_in": 1795454100000,
+   "side": "SHORT",
+   "status": "expired after TP1",
+   "roi_usd": 4.476071127786926
+  },
+  {
+   "coin": "SOL",
+   "when": "23 Nov, 21:30 IST",
+   "t_in": 1795449600000,
+   "side": "SHORT",
+   "status": "expired after TP1",
+   "roi_usd": 3.9609319184269296
+  },
+  {
+   "coin": "SOL",
+   "when": "21 Nov, 05:30 IST",
+   "t_in": 1795219200000,
+   "side": "LONG",
+   "status": "SL",
+   "roi_usd": -2.0321981911111076
+  },
+  {
+   "coin": "HYPE",
+   "when": "20 Nov, 12:30 IST",
+   "t_in": 1795158000000,
+   "side": "SHORT",
+   "status": "TP2",
+   "roi_usd": 5.997367166666657
+  },
+  {
+   "coin": "HYPE",
+   "when": "19 Nov, 06:00 IST",
+   "t_in": 1795048200000,
+   "side": "SHORT",
+   "status": "SL",
+   "roi_usd": -2.0546419133333256
+  },
+  {
+   "coin": "HYPE",
+   "when": "17 Nov, 07:30 IST",
+   "t_in": 1794880800000,
+   "side": "LONG",
+   "status": "SL",
+   "roi_usd": -2.0705185066666703
+  },
+  {
+   "coin": "HYPE",
+   "when": "16 Nov, 02:30 IST",
+   "t_in": 1794776400000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": -1.0544636114444446
+  },
+  {
+   "coin": "SOL",
+   "when": "15 Nov, 05:30 IST",
+   "t_in": 1794700800000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": -1.3531199768943478
+  },
+  {
+   "coin": "HYPE",
+   "when": "14 Nov, 21:30 IST",
+   "t_in": 1794672000000,
+   "side": "SHORT",
+   "status": "TP1 then breakeven",
+   "roi_usd": 1.9631439400000075
+  },
+  {
+   "coin": "HYPE",
+   "when": "13 Nov, 18:30 IST",
+   "t_in": 1794574800000,
+   "side": "SHORT",
+   "status": "expired after TP1",
+   "roi_usd": 4.656017671977795
+  },
+  {
+   "coin": "SOL",
+   "when": "13 Nov, 16:30 IST",
+   "t_in": 1794567600000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 3.1962445470608216
+  },
+  {
+   "coin": "SOL",
+   "when": "12 Nov, 11:30 IST",
+   "t_in": 1794463200000,
+   "side": "SHORT",
+   "status": "expired after TP1",
+   "roi_usd": 3.732253687969337
+  },
+  {
+   "coin": "HYPE",
+   "when": "12 Nov, 08:30 IST",
+   "t_in": 1794452400000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 0.28852043194684585
+  },
+  {
+   "coin": "SOL",
+   "when": "11 Nov, 14:30 IST",
+   "t_in": 1794387600000,
+   "side": "SHORT",
+   "status": "SL",
+   "roi_usd": -2.053794420878335
+  },
+  {
+   "coin": "HYPE",
+   "when": "10 Nov, 05:30 IST",
+   "t_in": 1794268800000,
+   "side": "SHORT",
+   "status": "expired after TP1",
+   "roi_usd": 3.2452670435495934
+  },
+  {
+   "coin": "HYPE",
+   "when": "08 Nov, 21:30 IST",
+   "t_in": 1794153600000,
+   "side": "SHORT",
+   "status": "expired after TP1",
+   "roi_usd": 3.2486123699322014
+  },
+  {
+   "coin": "SOL",
+   "when": "06 Nov, 02:30 IST",
+   "t_in": 1793912400000,
+   "side": "LONG",
+   "status": "expired",
+   "roi_usd": -0.043304902103288315
+  },
+  {
+   "coin": "SOL",
+   "when": "04 Nov, 10:30 IST",
+   "t_in": 1793768400000,
+   "side": "LONG",
+   "status": "expired after TP1",
+   "roi_usd": 3.332525882563844
+  },
+  {
+   "coin": "SOL",
+   "when": "03 Nov, 19:30 IST",
+   "t_in": 1793714400000,
+   "side": "LONG",
+   "status": "SL",
+   "roi_usd": -2.0854881602551174
+  },
+  {
+   "coin": "HYPE",
+   "when": "31 Oct, 22:30 IST",
+   "t_in": 1793466000000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": -0.6684087137647678
+  },
+  {
+   "coin": "HYPE",
+   "when": "30 Oct, 21:30 IST",
+   "t_in": 1793376000000,
+   "side": "SHORT",
+   "status": "expired after TP1",
+   "roi_usd": 3.744506681985432
+  },
+  {
+   "coin": "SOL",
+   "when": "30 Oct, 11:30 IST",
+   "t_in": 1793340000000,
+   "side": "LONG",
+   "status": "expired",
+   "roi_usd": -0.9633455792387412
+  },
+  {
+   "coin": "HYPE",
+   "when": "29 Oct, 07:30 IST",
+   "t_in": 1793239200000,
+   "side": "LONG",
+   "status": "TP2",
+   "roi_usd": 5.971448326666655
+  },
+  {
+   "coin": "HYPE",
+   "when": "28 Oct, 05:30 IST",
+   "t_in": 1793145600000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 0.45858132709161575
+  },
+  {
+   "coin": "SOL",
+   "when": "26 Oct, 04:30 IST",
+   "t_in": 1792969200000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 1.4152772739781465
+  },
+  {
+   "coin": "HYPE",
+   "when": "26 Oct, 05:30 IST",
+   "t_in": 1792972800000,
+   "side": "SHORT",
+   "status": "SL",
+   "roi_usd": -2.0632826492457244
+  },
+  {
+   "coin": "SOL",
+   "when": "25 Oct, 00:30 IST",
+   "t_in": 1792868400000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": -0.4684614459036519
+  },
+  {
+   "coin": "HYPE",
+   "when": "25 Oct, 16:30 IST",
+   "t_in": 1792926000000,
+   "side": "SHORT",
+   "status": "SL",
+   "roi_usd": -2.086765779236568
+  },
+  {
+   "coin": "HYPE",
+   "when": "23 Oct, 20:30 IST",
+   "t_in": 1792767600000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 3.196797592877277
+  },
+  {
+   "coin": "SOL",
+   "when": "23 Oct, 19:30 IST",
+   "t_in": 1792764000000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 3.836209751859596
+  },
+  {
+   "coin": "SOL",
+   "when": "22 Oct, 16:30 IST",
+   "t_in": 1792666800000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": 0.43188941113340135
+  },
+  {
+   "coin": "HYPE",
+   "when": "22 Oct, 14:30 IST",
+   "t_in": 1792659600000,
+   "side": "SHORT",
+   "status": "expired",
+   "roi_usd": -0.4835578504116435
+  }
+ ],
+ "format": {
+  "n_fills": 1,
+  "stop": 3.0,
+  "tp1": 2.0,
+  "tp2": 4.0
+ },
+ "all_cells_second_half": {
+  "n": 61,
+  "win": 0.5901639344262295,
+  "mean": 0.011260007437030855,
+  "payoff": 1.7286944326970075,
+  "p_tp1": 0.3770491803278688,
+  "p_tp2": 0.03278688524590164,
+  "p_stop": 0.36065573770491804,
+  "p_expired": 0.6065573770491803,
+  "growth": 193.51509873962937
+ }
+}

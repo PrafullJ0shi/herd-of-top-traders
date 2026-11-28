@@ -66,7 +66,7 @@ def main() -> None:
     print("herd series", round(time.time() - t_start), "s", flush=True)
 
     def dl(coin, tf, series, lo, hi):
-        return E.decision_list(mk[coin], tf, series[coin]["p"], series[coin]["nv"], grid, lo, hi)
+        return E.decision_list(mk[coin], tf, series[coin]["p"], series[coin]["nv"], grid, lo, hi, E.CAP_P_LONG, E.CAP_P_SHORT)
 
     # ---- variants: in-sample vs out-of-sample ---------------------------------
     var_tab = {}
@@ -77,7 +77,7 @@ def main() -> None:
             for coin in mk:
                 for part, (lo, hi) in {"full": (t_lo, t_hi), "is": (t_lo, t_mid), "oos": (t_mid, t_hi)}.items():
                     bars, A, d = dl(coin, tf, herd, lo, hi)
-                    tr = E.run_strategy(mk[coin], tf, bars, A, d, v)
+                    tr = E.run_strategy(mk[coin], tf, bars, A, d, v, daily_cap=E.DAILY_CAP)
                     days = (hi - lo) / day
                     cells[f"{coin}:{part}"] = {"stats": cell_stats(tr, days),
                                                "logg": sum(math.log(max(1e-6, 1 + t.ret)) for t in tr), "n": len(tr)}
@@ -101,17 +101,17 @@ def main() -> None:
         bh = float(m.c[i1 - 1] / m.o[i0] - 1)
         for tf in TFS:
             bars, A, d = dl(coin, tf, herd, t_lo, t_hi)
-            tr = E.run_strategy(m, tf, bars, A, d, winner)
+            tr = E.run_strategy(m, tf, bars, A, d, winner, daily_cap=E.DAILY_CAP)
             st = cell_stats(tr, span_days)
             # random direction
             rr = []
             for _ in range(E.N_RANDOM):
-                trr = E.run_strategy(m, tf, bars, A, d, winner, mode="random", rng=rng)
+                trr = E.run_strategy(m, tf, bars, A, d, winner, mode="random", rng=rng, daily_cap=E.DAILY_CAP)
                 rr.append(E.stats_from_trades(trr, span_days)["total_return"])
             rr = np.array(rr)
             base = {}
             for mode in ("fade", "always_long", "always_short"):
-                tb = E.run_strategy(m, tf, bars, A, d, winner, mode=mode)
+                tb = E.run_strategy(m, tf, bars, A, d, winner, mode=mode, daily_cap=E.DAILY_CAP)
                 base[mode] = cell_stats(tb, span_days)
             # signal share
             sig = np.array([s for _, _, s in d])
@@ -168,7 +168,7 @@ def main() -> None:
         for (coin, tf), (bars, A, d) in win_ctx.items():
             if tf not in ("30m", "1h", "4h"):
                 continue
-            trs = E.run_strategy(mk[coin], tf, bars, A, d, "full")
+            trs = E.run_strategy(mk[coin], tf, bars, A, d, "full", daily_cap=E.DAILY_CAP)
             partial += [((coin, tf), t) for t in trs if any(w == "target" for w, _, _ in t.legs) and len(t.legs) >= 2]
     examples = []
     for label, group, var in (("A typical winner", wins, winner), ("A typical loser", losses, winner),
@@ -193,9 +193,21 @@ def main() -> None:
             extra[label][coin] = {}
             for tf in TFS:
                 bars, A, d = dl(coin, tf, hs, t_lo, t_hi)
-                tr = E.run_strategy(mk[coin], tf, bars, A, d, winner)
+                tr = E.run_strategy(mk[coin], tf, bars, A, d, winner, daily_cap=E.DAILY_CAP)
                 extra[label][coin][tf] = cell_stats(tr, span_days)
         print("extra", label, round(time.time() - t_start), "s", flush=True)
+
+    # ---- how much does the conviction bar matter? Same one-a-day cap, other bars. Reported only; the 0.75 bar was fixed before the run.
+    bars_tab = {}
+    for hb in (0.60, 0.65, 0.70, 0.75, 0.80):
+        bars_tab[f"{hb:.2f}"] = {}
+        for coin in mk:
+            bars_tab[f"{hb:.2f}"][coin] = {}
+            for tf in TFS:
+                bb, AA, dd = E.decision_list(mk[coin], tf, herd[coin]["p"], herd[coin]["nv"], grid, t_lo, t_hi, hb, 1 - hb)
+                tr = E.run_strategy(mk[coin], tf, bb, AA, dd, winner, daily_cap=E.DAILY_CAP)
+                bars_tab[f"{hb:.2f}"][coin][tf] = cell_stats(tr, span_days)
+    extra["conviction_bar"] = bars_tab
 
     # ---- chart series: herd P(long) and price, hourly ------------------------------
     chart = {}
@@ -237,15 +249,15 @@ def main() -> None:
             st, oo, rd = c["stats"], c["out_of_sample"], c["random"]
             if st["n"] == 0:
                 k = "none"
-            elif st["n"] < 10:
+            elif st["n"] < 8:
                 k = "thin"
             elif st["total_return"] <= -0.5 or (st["liquidations"] > 0 and st["total_return"] < 0):
                 k = "rekt"
             elif st["total_return"] <= 0:
                 k = "cooked"
-            elif oo["n"] > 0 and oo["total_return"] > 0 and st["n"] >= 30 and rd["share_ge_herd"] <= 0.10:
+            elif oo["n"] > 0 and oo["total_return"] > 0 and st["n"] >= 15 and rd["share_ge_herd"] <= 0.10:
                 k = "printed"
-            elif st["n"] < 30:
+            elif st["n"] < 15:
                 k = "thin"
             else:
                 k = "alive"
@@ -253,8 +265,8 @@ def main() -> None:
     flat = [k for d in classes.values() for k in d.values()]
     n_print = flat.count("printed")
     n_bad = flat.count("cooked") + flat.count("rekt")
-    n_pos = sum(1 for coin in main_tab for tf, c in main_tab[coin].items() if c["stats"]["n"] >= 10 and c["stats"]["total_return"] > 0)
-    n_eval = sum(1 for coin in main_tab for tf, c in main_tab[coin].items() if c["stats"]["n"] >= 10)
+    n_pos = sum(1 for coin in main_tab for tf, c in main_tab[coin].items() if c["stats"]["n"] >= 8 and c["stats"]["total_return"] > 0)
+    n_eval = sum(1 for coin in main_tab for tf, c in main_tab[coin].items() if c["stats"]["n"] >= 8)
     if n_print >= 5 and n_bad <= 1:
         vkey = "prof"
     elif n_print >= 1:
@@ -266,8 +278,8 @@ def main() -> None:
     else:
         vkey = "notprof"
     verdict = {"key": vkey, "printed": n_print, "positive": n_pos, "bad": n_bad, "evaluated": n_eval, "cells": len(flat),
-               "rule": "printed = return>0 and out-of-sample return>0 and >=30 trades and better than 90% of coin-flip runs; "
-                       "cooked = return<=0; rekt = return<=-50% or a liquidation with a loss; thin = fewer than 30 trades"}
+               "rule": "printed = return>0 and out-of-sample return>0 and >=15 trades and better than 90% of coin-flip runs; "
+                       "cooked = return<=0; rekt = return<=-50% or a liquidation with a loss; thin = fewer than 15 trades"}
 
     bh_curve = {}
     for coin, m in mk.items():
@@ -279,7 +291,7 @@ def main() -> None:
         "window": {"from_ms": int(t_lo), "to_ms": int(t_hi), "split_ms": int(t_mid), "days": span_days,
                    "data_start_ms": start_ms, "data_end_ms": now_ms},
         "params": {"lookback_days": E.LOOKBACK_MS / day, "top_frac": E.TOP_FRAC, "min_voters": E.MIN_VOTERS,
-                   "p_long": E.P_LONG, "p_short": E.P_SHORT, "leverage": E.LEVERAGE, "taker_fee": E.TAKER_FEE,
+                   "p_long": E.CAP_P_LONG, "p_short": E.CAP_P_SHORT, "daily_cap": E.DAILY_CAP, "lean_p_long": E.P_LONG, "lean_p_short": E.P_SHORT, "leverage": E.LEVERAGE, "taker_fee": E.TAKER_FEE,
                    "slippage": E.SLIP, "sl_atr": E.SL_ATR, "sl_min": E.SL_MIN, "sl_cap_of_liq": E.SL_CAP_OF_LIQ,
                    "max_hold_bars": E.MAX_HOLD_BARS, "start_equity": E.START_EQUITY, "random_runs": E.N_RANDOM,
                    "max_leverage": {c: m.max_lev for c, m in mk.items()},

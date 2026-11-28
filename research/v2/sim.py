@@ -39,6 +39,8 @@ def sim_trade(m, i0, d, ref, atr_px, P, max_i=None):
     end_i = min(len(m.t), i0 + P["hold"] + 1) if max_i is None else max_i
     hwm, trail_on, avg = None, False, None
     exit_px, reason, exit_i, liquidated = None, "", None, False
+    tp_plan = list(P.get("tps") or [])      # [(R multiple of the stop distance, share of the position)], booked as limit orders
+    tp_legs, tp_taken, remaining = [], False, 1.0
     t_first = None
     for i in range(i0, end_i):
         o, h, l, c = float(m.o[i]), float(m.h[i]), float(m.l[i]), float(m.c[i])
@@ -54,6 +56,8 @@ def sim_trade(m, i0, d, ref, atr_px, P, max_i=None):
             lim = plan[k]
             touched = (l <= lim * (1 - 0.0001)) if d > 0 else (h >= lim * (1 + 0.0001))
             if k > 0 and not filled:
+                continue
+            if k > 0 and tp_taken:
                 continue
             if touched:
                 filled.append(k); prices.append(lim); fees += FEE_M
@@ -73,6 +77,19 @@ def sim_trade(m, i0, d, ref, atr_px, P, max_i=None):
             exit_px = (min(o, stop) if d > 0 else max(o, stop)) * (1 - d * slip)
             reason, exit_i = ("trailing stop" if trail_on else "stop"), i
             break
+        if tp_plan:
+            while tp_plan and remaining > 1e-9:
+                tpx = avg * (1 + d * tp_plan[0][0] * stop_dist)
+                if (d > 0 and h >= tpx) or (d < 0 and l <= tpx):
+                    rm, fr = tp_plan.pop(0); fr = min(fr, remaining)
+                    tp_legs.append((fr, tpx)); remaining -= fr; tp_taken = True
+                    if P.get("be"):
+                        stop = max(stop, avg) if d > 0 else min(stop, avg)
+                else:
+                    break
+            if remaining <= 1e-9:
+                reason, exit_i = "tp", i
+                break
         favour = h if d > 0 else l
         hwm = favour if hwm is None else (max(hwm, favour) if d > 0 else min(hwm, favour))
         if d * (hwm - avg) >= P["act"] * atr_px:
@@ -86,13 +103,16 @@ def sim_trade(m, i0, d, ref, atr_px, P, max_i=None):
         reason = "time stop"
         if not filled:
             return None, exit_i + 1
+    if reason == "tp":
+        exit_px = tp_legs[-1][1]
     ntl_filled = ntl_k * len(prices)
     if liquidated:
         pnl = -ntl_filled / LEV_CAP
         fees_total = 0.0
     else:
-        pnl = sum((ntl_k / p) * d * (exit_px - p) for p in prices)
-        fees_total = sum((FEE_M if (k > 0 or maker) else FEE_T) for k in filled) * ntl_k + FEE_T * ntl_filled
+        legs = list(tp_legs) + ([(remaining, exit_px)] if remaining > 1e-9 else [])
+        pnl = sum(fr * sum((ntl_k / p) * d * (px - p) for p in prices) for fr, px in legs)
+        fees_total = sum((FEE_M if (k > 0 or maker) else FEE_T) for k in filled) * ntl_k + ntl_filled * (sum(fr for fr, _ in tp_legs) * FEE_M + (remaining * FEE_T if remaining > 1e-9 else 0.0))
         pnl -= fees_total
     t_exit = int(m.t[exit_i]) + (M15 if reason != "time stop" else 0)
     fund = funding_sum(m, t_first, t_exit) * d * ntl_filled
@@ -101,7 +121,7 @@ def sim_trade(m, i0, d, ref, atr_px, P, max_i=None):
     return {"t_in": t_first, "t_out": t_exit, "ret": float(ret), "win": ret > 0, "fills": len(prices), "reason": reason,
             "hold_min": (t_exit - t_first) / 60000.0, "d": d, "avg": avg, "exit": float(exit_px) if exit_px else None,
             "ntl": ntl_filled, "fees": float(fees_total), "stop_dist": stop_dist, "liquidated": liquidated,
-            "ntl_plan": ntl_tot, "risk_plan": P["risk"]}, exit_i + 1
+            "ntl_plan": ntl_tot, "risk_plan": P["risk"], "tp_hits": len(tp_legs)}, exit_i + 1
 
 
 TIER = dict(max=4, normal=2, thr_normal=1, thr_high=3, cooldown_15m=2)    # trades 1-2 need >=1 confirmation, trades 3-4 need >=3, never more than 4, 30 min cooldown

@@ -25,20 +25,24 @@ It reads public data only. No keys, no orders, no wallet connect. It trades noth
 
 ## The honest result
 
-**Not profitable.** On 450 randomly drawn active wallets, 22 Oct to 28 Nov 2026 (37.5 days), following the herd at 10x lost money in all 8 asset and timeframe cells, and the best of them kept $3.15 of the $100. The herd's direction was up-right slightly less than half the time (HYPE and SOL both fell over the window), and fees and slippage at 10x on every trade did the rest.
+**Not profitable.** Hard rule everywhere: at most ONE trade per day per asset, or none. On 450 randomly drawn active wallets, 22 Oct to 28 Nov 2026 (37.5 days), following the herd at 10x lost money in 7 of 8 asset and timeframe cells (SOL 4h is flat, 16 trades), and the cells that printed are not significant. The first decision bar of the UTC day on which the herd leans at least 75% one way is the day's only trade (bar fixed before running, no lookahead). The old uncapped table (365 trades on HYPE 30m) is archived on the Backtest tab and is not the strategy.
 
-| Asset | Timeframe | Trades | Win rate | $100 becomes | Second half only |
-|---|---|---:|---:|---:|---:|
-| HYPE | 30m | 365 | 44% | $0.01 | $1.20 |
-| HYPE | 1h | 185 | 43% | $0.05 | $7.32 |
-| HYPE | 4h | 49 | 41% | $0.70 | $6.61 |
-| HYPE | 1d | 22 | 36% | $3.15 | $19.32 |
-| SOL | 30m | 398 | 47% | $0.05 | $0.44 |
-| SOL | 1h | 195 | 47% | $0.59 | $6.25 |
-| SOL | 4h | 51 | 41% | $1.99 | $5.97 |
-| SOL | 1d | 14 | 29% | $0.00 | $0.00 |
+| Asset | Timeframe | Trades | Trades/day | Win rate | Payoff | $100 becomes |
+|---|---|---:|---:|---:|---:|---:|
+| HYPE | 30m | 18 | 0.48 | 33% | 1.28 | $63.73 |
+| HYPE | 1h | 18 | 0.48 | 28% | 1.58 | $46.19 |
+| HYPE | 4h | 13 | 0.35 | 31% | 1.14 | $23.48 |
+| HYPE | 1d | 8 | 0.21 | 25% | 1.38 | $21.19 |
+| SOL | 30m | 20 | 0.53 | 30% | 1.25 | $56.01 |
+| SOL | 1h | 20 | 0.53 | 35% | 1.30 | $53.37 |
+| SOL | 4h | 16 | 0.43 | 50% | 1.00 | $0.00 |
+| SOL | 1d | 7 | 0.19 | 29% | 1.45 | $13.02 |
 
-Exit model: ladder + breakeven + trail (picked on the first half of the data; no exit model grew the account on the second half). Coin-flip entries with the same exits lose too on the short timeframes, so the herd is not the problem so much as 10x all-in on a month this ugly. Full tables, equity curves in dollars, baselines, three worked trades ($1,000 notional each, with liquidation price, fees and funding) and the bias tests are on the Backtest tab.
+Exit model picked on the first half only. Full tables, equity curves in dollars, baselines, worked trades and bias tests are on the Backtest tab.
+
+**Live calls and Track Record.** The Live tab shows today's call (side, entry zone, stop, TP1/TP2 with the booking split, 10x, $ risk and reward on $100, R:R, probability and expected ROI after fees, validity, invalidation) or NO CALL. Calls are appended to `data/calls.json` and never edited; `python -m app.calls` grades them from public candles into `data/grades.json`; the Track Record tab shows the live record, kept separate from the backtest of the same format.
+
+**Research verdict so far.** Nothing passes the bar (out of sample, one trade a day, walk-forward, reality check, costs). Strongest candidates: the funding-extreme plus herd fade (good over 20 days, bad on two years of funding alone) and big-bar continuation on 4h bars. See the Journal.
 
 Treat it as a sketch, not a verdict on copy-trading in general. It is one short, one-regime window.
 
