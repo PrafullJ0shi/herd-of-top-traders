@@ -71,7 +71,7 @@ async def main() -> None:
                 if not x["hok"]:
                     reasons[x["hreason"]] = reasons.get(x["hreason"], 0) + 1
             top = sorted(ok, key=lambda a: -info[a]["roi"])[:100]
-            payload = {"updated_unix": time.time(), "updated_ist": time.strftime("%d %b %Y, %H:%M IST", time.localtime()),
+            payload = {"updated_unix": time.time(), "updated_ist": time.strftime("%d %b %Y, %H:%M IST", time.gmtime(time.time() + 19800)),
                        "universe": total, "screened": len(verdict), "real_humans": len(ok), "target": 100, "complete": done >= total,
                        "reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])), "ranked_by": "month ROI % on account value (size gives no weight)",
                        "top": [info[a] for a in top], "elapsed_min": round((time.time() - started) / 60, 1),

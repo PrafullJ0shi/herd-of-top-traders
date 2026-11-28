@@ -344,7 +344,7 @@ function censusBlock(c) {
   return `<div class="block census"><p class="kicker">The hunt for 100 real traders</p>
     <h3 class="fh2">${c.real_humans} real traders found in ${c.screened.toLocaleString()} of ${c.universe.toLocaleString()} wallets checked${c.complete ? "" : " (still running)"}</h3>
     <div class="bar" role="img" aria-label="${c.real_humans} of ${c.target} real traders"><span style="width:${pct.toFixed(1)}%"></span></div>
-    <p class="cap">${c.real_humans} of ${c.target} (target). Wallets are checked best one-month ROI % first, with the same fixed tests as the funnel above; nothing is loosened to hit ${c.target}. ${esc(c.updated_ist || "")}. The check covers ${sp.toFixed(0)}% of the pool so far.</p>
+    <p class="cap">${c.real_humans} of ${c.target} (target). Wallets are checked best one-month ROI % first, with the same fixed tests as the funnel above; nothing is loosened to hit ${c.target}. ${c.updated_unix ? istStamp(c.updated_unix) : ""}. The check covers ${sp.toFixed(0)}% of the pool so far.</p>
     ${rows ? `<table class="rec"><thead><tr><th>#</th><th>Wallet</th><th class="num">Month ROI</th><th class="num">30d PnL</th><th class="num">Quality</th></tr></thead><tbody>${rows}</tbody></table><p class="cap">Ranked by ROI %, not by size. Shortened public addresses.</p>` : ""}</div>`;
 }
 async function renderLive(bt, edge, kit) {

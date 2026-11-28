@@ -46,6 +46,6 @@ s = put(s, "FUNNEL", fun)
 if (ROOT / "data/census.json").exists():
     C = J("data/census.json")
     cen = (f"> **Census of the whole pool: {C['real_humans']} real human traders found in {C['screened']:,} of {C['universe']:,} wallets checked so far{'' if C['complete'] else ' (still running)'}; target 100.** "
-           f"Same fixed tests, ranked by month ROI %, size gives no weight. Updated {C['updated_ist']}.")
+           f"Same fixed tests, ranked by month ROI %, size gives no weight. Updated {__import__('datetime').datetime.fromtimestamp(C['updated_unix'], __import__('datetime').timezone(__import__('datetime').timedelta(hours=5, minutes=30))).strftime('%d %b %Y, %H:%M')} IST.")
     s = put(s, "CENSUS", cen)
 (ROOT / "README.md").write_text(s); print("README updated")
