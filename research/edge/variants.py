@@ -20,7 +20,7 @@ E.VARIANT_SPECS["hold"] = {"label": "Long hold", "tps": [], "be": False, "trail"
 EXITS = {"full": dict(spec="full", sl_atr=E.SL_ATR, hold=E.MAX_HOLD_BARS),
          "hold": dict(spec="hold", sl_atr=2.0, hold=30)}
 GATES = ("none", "strong", "flip", "trend")
-COHORTS = ("raw", "clean")
+COHORTS = ("raw", "clean", "roi_raw", "roi_clean", "real")
 DIRS = ("follow", "fade")
 
 
@@ -84,7 +84,7 @@ def main():
     t0 = time.time()
     L = LB.Lab()
     d = pickle.load(open("/tmp/lab_cache.pkl", "rb"))
-    herds = {"raw": (d["hr"], 5), "clean": (d["hc"], 3)}
+    herds = {"raw": (d["hr"], 5), "clean": (d["hc"], 3), "roi_raw": (d["hrr"], 5), "roi_clean": (d["hrc"], 3), "real": (d["hl"], 3)}
     herds[None] = (d["hr"], 5)
     V = variants()
     t_lo, t_mid, t_hi = L.t_lo, L.t_mid, L.t_hi

@@ -109,13 +109,25 @@ class Lab:
                 sc.sort(key=lambda x: -x[0])
                 k = max(1, int(round(top_frac * len(sc))))
                 top = [(s, w) for s, w in sc[:k] if s > 0]
+            elif cohort == "roi_raw":
+                # ranked by 7-day realised return on account value (pool already needs equity >= $10k)
+                sc = [(100.0 * E.trailing_pnl(w, t) / max(1.0, w.equity), w) for w in cov]
+                sc.sort(key=lambda x: -x[0])
+                k = max(1, int(round(top_frac * len(sc))))
+                top = [(s, w) for s, w in sc[:k] if s > 0]
+            elif cohort == "roi_clean":
+                k2 = gi // STEP
+                sc = [(100.0 * E.trailing_pnl(w, t) / max(1.0, w.equity), w) for w in cov if screen[w.addr][0][k2]]
+                sc.sort(key=lambda x: -x[0])
+                top = [(s, w) for s, w in sc[:max(1, int(round(0.5 * len(sc))))] if s > 0]
             else:
                 top = []
                 k2 = gi // STEP
                 for w in cov:
                     ok, scs, rs = screen[w.addr]
                     if ok[k2]:
-                        top.append((E.trailing_pnl(w, t), w))
+                        # "real": same passers, but weighted by consistency score instead of trailing PnL
+                        top.append((100.0 * scs[k2] if cohort == "real" else E.trailing_pnl(w, t), w))
             px = {}
             for coin, m in self.mk.items():
                 ci = bisect_right(m.t, t - 1) - 1
@@ -129,7 +141,7 @@ class Lab:
                     pos = w.tapes[coin].at(t)
                     if not pos:
                         continue
-                    if cohort == "clean" and hedge_drop:
+                    if cohort in ("clean", "roi_clean", "real") and hedge_drop:
                         other = {c: (w.tapes[c].at(t) or 0.0) for c in self.mk}
                         if Q.hedged_now(other, px):
                             continue

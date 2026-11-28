@@ -48,6 +48,7 @@ def filter_leaderboard(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         equity = _f(row.get("accountValue"))
         month = dict(row.get("windowPerformances") or []).get("month") or {}
         pnl, vlm = _f(month.get("pnl")), _f(month.get("vlm"))
+        week = dict(row.get("windowPerformances") or []).get("week") or {}
         if equity < config.MIN_EQUITY:
             f["tiny"] += 1
             continue
@@ -59,10 +60,20 @@ def filter_leaderboard(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             f["turnover"] += 1
             continue
         kept.append({"address": str(row.get("ethAddress") or "").lower(), "display_name": row.get("displayName"),
-                     "equity": equity, "month_pnl_lb": pnl, "month_vlm": vlm, "turnover": turnover})
+                     "equity": equity, "month_pnl_lb": pnl, "month_vlm": vlm, "turnover": turnover,
+                     "roi": _f(month.get("roi")), "wroi": _f(week.get("roi")), "wpnl": _f(week.get("pnl")),
+                     "apnl": _f((dict(row.get("windowPerformances") or []).get("allTime") or {}).get("pnl"))})
     kept.sort(key=lambda r: r["month_pnl_lb"], reverse=True)
     FUNNEL.clear(); FUNNEL.update(f)
     return kept
+
+
+def roi_ranked(kept: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Same wallets that survive the size, profit and turnover filters, ranked by 1-month return on account value.
+    A week of positive PnL is required so a month of ROI that was all earned weeks ago does not qualify."""
+    pool = [r for r in kept if r["wpnl"] > 0 and r["wroi"] > 0 and r["roi"] > 0]
+    pool.sort(key=lambda r: r["roi"], reverse=True)
+    return pool
 
 
 def perp_month_pnl(portfolio: Any) -> Optional[float]:
@@ -105,28 +116,60 @@ async def _gather(label: str, items: list[Any], fn, every: int = 100) -> list[An
 
 
 async def build_cohort(client: HyperliquidClient) -> dict[str, Any]:
+    """Three wallet sets from the leaderboard windows alone (no per-wallet calls):
+    pnl   the 500 best by one-month PnL
+    roi   the 500 best by one-month return on account value, with a profitable week
+    real  every wallet that is profitable over the week, the month and all time (the wide search for real traders)"""
     rows = await client.fetch_leaderboard()
-    cands = filter_leaderboard(rows)[: config.CANDIDATE_POOL]
-    log.info("%d leaderboard rows, %d after filters, scoring %d", len(rows), len(cands), len(cands))
+    kept = filter_leaderboard(rows)
+    funnel = dict(FUNNEL)
+    pnl = kept[: config.TOP_N]
+    roi = roi_ranked(kept)[: config.TOP_N]
+    real = list(kept)                       # the whole leaderboard after the base filters; profit is judged by the screen itself
+    funnel["after_filters"] = len(kept)
+    funnel["week_and_alltime_profitable"] = len(real)
 
-    async def one(r: dict[str, Any]) -> dict[str, Any]:
-        try:
-            ps = portfolio_summary(await client.portfolio(r["address"]))
-            return {**r, "perp_month_pnl": ps["pnl"], "flow_ratio": ps["flow_ratio"]}
-        except Exception as exc:  # noqa: BLE001
-            log.warning("portfolio failed %s: %s", r["address"][:10], exc)
-            return {**r, "perp_month_pnl": None, "flow_ratio": None}
-
-    scored = await _gather("portfolio", cands, one)
-    ok = [r for r in scored if r["perp_month_pnl"] is not None and r["perp_month_pnl"] > config.MIN_MONTH_PNL]
-    ok.sort(key=lambda r: r["perp_month_pnl"], reverse=True)
+    def pc(xs):
+        return [float(np.percentile(xs, q)) for q in (10, 25, 50, 75, 90)] if xs else None
+    roi_stats = {"pnl_cohort": {"month_roi_pctl": pc([r["roi"] for r in pnl]), "week_roi_pctl": pc([r["wroi"] for r in pnl]),
+                                "n_month_roi_ge": {str(t): sum(1 for r in pnl if r["roi"] >= t) for t in (0.2, 0.3, 0.4)}},
+                 "roi_cohort": {"month_roi_pctl": pc([r["roi"] for r in roi]), "week_roi_pctl": pc([r["wroi"] for r in roi]),
+                                "equity_pctl": pc([r["equity"] for r in roi]),
+                                "n_month_roi_ge": {str(t): sum(1 for r in roi if r["roi"] >= t) for t in (0.2, 0.3, 0.4)},
+                                "overlap_with_pnl_cohort": len({r["address"] for r in roi} & {r["address"] for r in pnl})},
+                 "real_universe": {"month_roi_pctl": pc([r["roi"] for r in real]), "equity_pctl": pc([r["equity"] for r in real]),
+                                   "overlap_with_pnl_cohort": len({r["address"] for r in real} & {r["address"] for r in pnl})}}
     built = now_utc()
-    return {"built_at_unix": built.timestamp(), "built_at_utc": iso_utc(built), "candidates": len(cands),
-            "eligible": len(ok), "funnel": dict(FUNNEL), "traders": ok[: config.TOP_N]}
+    return {"built_at_unix": built.timestamp(), "built_at_utc": iso_utc(built), "funnel": funnel, "pnl": pnl, "roi": roi,
+            "real": real, "roi_stats": roi_stats}
+
+
+async def refresh_portfolios(client: HyperliquidClient, wallets: list[dict[str, Any]], now_ms: int) -> dict[str, Any]:
+    """Perp-month PnL and net cash flow per wallet, reused for 6 hours."""
+    path = config.DATA_DIR / "portfolio.json"
+    cache: dict[str, Any] = {}
+    if path.exists():
+        try:
+            cache = json.loads(path.read_text())
+        except json.JSONDecodeError:
+            cache = {}
+    todo = [w for w in wallets if w["address"] not in cache or now_ms - cache[w["address"]]["t"] > 6 * 3600_000]
+
+    async def one(w: dict[str, Any]) -> None:
+        try:
+            ps = portfolio_summary(await client.portfolio(w["address"]))
+            cache[w["address"]] = {"t": now_ms, "pnl": ps["pnl"], "flow": ps["flow_ratio"]}
+        except Exception as exc:  # noqa: BLE001
+            log.warning("portfolio failed %s: %s", w["address"][:10], exc)
+
+    await _gather("portfolio", todo, one)
+    config.DATA_DIR.mkdir(exist_ok=True)
+    path.write_text(json.dumps(cache, separators=(",", ":")))
+    return cache
 
 
 def cohort_fresh(c: Optional[dict[str, Any]]) -> bool:
-    return bool(c and c.get("traders") and time.time() - float(c.get("built_at_unix", 0)) < config.COHORT_TTL_SEC)
+    return bool(c and c.get("traders") and c.get("roi_traders") and time.time() - float(c.get("built_at_unix", 0)) < config.COHORT_TTL_SEC)
 
 
 def extract(state: dict[str, Any]) -> dict[str, Any]:
@@ -229,10 +272,11 @@ async def refresh_quality(client: HyperliquidClient, obs: list[dict[str, Any]], 
     """Cache of each wallet's trailing 7-day PnL statistics and maker share (reused for 12 hours)."""
     cache = _qpath_load()
     ttl = config.QUALITY_TTL_SEC * 1000
-    todo = [o for o in obs if o["address"] not in cache or now_ms - cache[o["address"]]["t"] > ttl]
+    todo = [o for o in obs if o["address"] not in cache or now_ms - cache[o["address"]]["t"] > ttl or cache[o["address"]].get("w") != config.QUALITY_WINDOW_DAYS or cache[o["address"]].get("h") != 1]
     todo.sort(key=lambda o: cache.get(o["address"], {}).get("t", 0))      # never-screened first, then oldest
     todo = todo[: config.QUALITY_MAX_REFRESH if cache else len(todo)]
-    start = now_ms - Q.WINDOW
+    span_full = config.QUALITY_WINDOW_DAYS * 86_400_000
+    start = now_ms - span_full
 
     async def one(o: dict[str, Any]) -> None:
         a = o["address"]
@@ -246,11 +290,13 @@ async def refresh_quality(client: HyperliquidClient, obs: list[dict[str, Any]], 
         if trunc and len(t):          # we only hold the oldest part: judge that stretch by itself
             now_eff, span = int(t[-1]), max(int(t[-1]) - start, 3600_000)
         else:
-            now_eff, span = now_ms, Q.WINDOW
+            now_eff, span = now_ms, span_full
         stats = Q.window_stats(t, v, now_eff, span)
         crossed = [f.get("crossed") for f in fills if f.get("crossed") is not None]
         maker = (1.0 - sum(1 for c in crossed if c) / len(crossed)) if crossed else None
-        cache[a] = {"t": now_ms, "stats": stats, "maker": maker, "truncated": bool(trunc), "n": len(fills)}
+        human = Q.human_stats(t, [str(f.get("sz")) for f in fills], [str(f.get("coin")) for f in fills])
+        cache[a] = {"t": now_ms, "stats": stats, "maker": maker, "truncated": bool(trunc), "n": len(fills), "w": config.QUALITY_WINDOW_DAYS,
+                    "human": human, "h": 1}
 
     await _gather("quality", todo, one)
     config.DATA_DIR.mkdir(exist_ok=True)
@@ -274,8 +320,13 @@ def judge_wallets(obs: list[dict[str, Any]], cache: dict[str, Any], marks: dict[
             "unrealised_share": (o.get("upnl_total", 0.0) / month) if month > 0 else None,
             "flow_ratio": o.get("flow_ratio"),
         }
-        vd = Q.judge(c["stats"], c.get("maker"), None, 0, ex)
-        out[a] = {"ok": vd.ok, "reason": vd.reason, "score": round(vd.score, 4)}
+        vd = Q.judge(c["stats"], c.get("maker"), None, 0, ex, min_trades=Q.LONG_MIN_TRADES, min_days=Q.LONG_MIN_ACTIVE_DAYS)
+        vb = Q.judge(c["stats"], c.get("maker"), None, 0, {**ex, "mtm": c["stats"]["total"] + (o.get("upnl_total") or 0.0)}, broad=True,
+                     min_trades=Q.LONG_MIN_TRADES, min_days=Q.LONG_MIN_ACTIVE_DAYS)
+        hr = Q.human_reason(c.get("human"), c.get("maker"), c["stats"]["fills_per_day"])
+        out[a] = {"hok": bool(vb.ok and hr is None), "hreason": vb.reason if not vb.ok else hr, "hscore": round(vb.score, 4),
+                  "ok": vd.ok, "reason": vd.reason, "score": round(vd.score, 4),
+                  "bok": vb.ok, "breason": vb.reason, "bscore": round(vb.score, 4)}
     return out
 
 
@@ -306,12 +357,6 @@ def herd_state(res_w: dict[str, Any], candle_rows: list[dict[str, Any]], funding
 
 async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
     t_wall = time.monotonic()
-    prev_cohort = None
-    if config.COHORT_JSON.exists():
-        try:
-            prev_cohort = json.loads(config.COHORT_JSON.read_text())
-        except json.JSONDecodeError:
-            prev_cohort = None
     state_path = config.DATA_DIR / "held.json"
     held_recent: dict[str, dict[str, float]] = {}
     if state_path.exists():
@@ -321,13 +366,17 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
             held_recent = {}
 
     async with HyperliquidClient() as client:
-        if force_cohort or not cohort_fresh(prev_cohort):
-            cohort = await build_cohort(client)
-            config.DATA_DIR.mkdir(exist_ok=True)
-            config.COHORT_JSON.write_text(json.dumps(cohort))
-        else:
-            cohort = prev_cohort  # type: ignore[assignment]
-        traders = cohort["traders"]
+        cohort = await build_cohort(client)
+        config.DATA_DIR.mkdir(exist_ok=True)
+        config.COHORT_JSON.write_text(json.dumps({k: v for k, v in cohort.items() if k != "real"} | {"real_n": len(cohort["real"])}))
+        pnl_traders, roi_traders, real_traders = cohort["pnl"], cohort["roi"], cohort["real"]
+        pnl_addrs = {r["address"] for r in pnl_traders}
+        roi_addrs = {r["address"] for r in roi_traders}
+        real_addrs = {r["address"] for r in real_traders}
+        merged: dict[str, dict[str, Any]] = {}
+        for r in list(pnl_traders) + list(roi_traders) + list(real_traders):
+            merged.setdefault(r["address"], r)
+        traders = list(merged.values())
         now_ms = int(time.time() * 1000)
 
         ctxs = await client.meta_and_asset_ctxs()
@@ -339,6 +388,21 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
             max_lev[coin] = float(ctxs[0]["universe"][uni.index(coin)]["maxLeverage"])
             market[coin] = {"mark": _f(ctx.get("markPx")), "funding_hourly": _f(ctx.get("funding")),
                             "open_interest": _f(ctx.get("openInterest")), "day_volume": _f(ctx.get("dayNtlVlm"))}
+        # funding extreme, same rule as the backtest: the current hourly rate against its own previous 168 hourly points
+        for coin in config.ASSETS:
+            try:
+                fh = await client.funding_history(coin, now_ms - 9 * 86_400_000, now_ms)
+                rates = [_f(x["fundingRate"]) for x in sorted(fh, key=lambda x: int(x["time"]))]
+                cur = market[coin]["funding_hourly"]
+                if len(rates) >= 169:
+                    hist = np.array(rates[-169:-1])
+                    lo10, hi90 = np.percentile(hist, 10), np.percentile(hist, 90)
+                    lo5, hi95 = np.percentile(hist, 5), np.percentile(hist, 95)
+                    market[coin]["fund_ext"] = 1 if (cur >= hi90 and cur > 0) else (-1 if (cur <= lo10 and cur < 0) else 0)
+                    market[coin]["fund_ext5"] = 1 if (cur >= hi95 and cur > 0) else (-1 if (cur <= lo5 and cur < 0) else 0)
+                    market[coin]["fund_pct"] = float((hist < cur).mean())
+            except Exception as exc:  # noqa: BLE001
+                log.warning("funding history failed %s: %s", coin, exc)
         candles = {c: sorted(await client.candles(c, "15m", now_ms - 200 * 3600_000, now_ms), key=lambda x: x["t"])
                    for c in config.ASSETS}
 
@@ -349,7 +413,18 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
                 log.warning("state failed %s: %s", r["address"][:10], exc)
                 return {**r, "equity": r["equity"], "pos": {}, "ok": False}
 
-        obs = await _gather("clearinghouseState", traders, st)
+        scanned = await _gather("clearinghouseState", traders, st, every=500)
+        # only wallets holding HYPE or SOL (now, or in the last few hours) can vote, so only they are screened
+        def holder(o):
+            seen = held_recent.get(o["address"], {})
+            return any(c in o["pos"] for c in config.ASSETS) or any(now_ms - ts < 4.6 * 3600_000 for ts in seen.values())
+        obs = [o for o in scanned if holder(o)]
+        log.info("%d wallets scanned, %d hold or recently held HYPE/SOL", len(scanned), len(obs))
+        pcache = await refresh_portfolios(client, obs, now_ms)
+        for o in obs:
+            pc_ = pcache.get(o["address"]) or {}
+            o["perp_month_pnl"] = pc_.get("pnl")
+            o["flow_ratio"] = pc_.get("flow")
         qcache = await refresh_quality(client, obs, now_ms)
         t0 = now_ms - max(config.WINDOWS_MIN) * 60_000 - 5 * 60_000
         need: list[dict[str, Any]] = []
@@ -385,11 +460,30 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
 
     marks = {c: market[c]["mark"] for c in config.ASSETS}
     verdicts = judge_wallets(obs, qcache, marks)
+    all_obs = obs
+    obs_roi = [o for o in all_obs if o["address"] in roi_addrs]
+    obs_real = [o for o in all_obs if o["address"] in real_addrs]
+    obs = [o for o in all_obs if o["address"] in pnl_addrs]          # holders among the PnL-ranked top 500 (the original cohort)
     clean_obs = [o for o in obs if verdicts[o["address"]]["ok"]]
+    clean_roi = [o for o in obs_roi if verdicts[o["address"]]["ok"]]
+    clean_real = sorted([o for o in obs_real if verdicts[o["address"]]["ok"]], key=lambda o: -verdicts[o["address"]]["score"])
+    clean_human = sorted([o for o in obs_real if verdicts[o["address"]]["hok"]], key=lambda o: -verdicts[o["address"]]["hscore"])
+    for o in all_obs:
+        o["hscore"] = verdicts[o["address"]]["hscore"]
+    clean_broad = sorted([o for o in obs_real if verdicts[o["address"]]["bok"]], key=lambda o: -verdicts[o["address"]]["bscore"])
+    for o in all_obs:
+        o["score"] = verdicts[o["address"]]["score"]
+        o["bscore"] = verdicts[o["address"]]["bscore"]
     reasons = {r: 0 for r in (*Q.REASONS, "unscreened")}
-    for v in verdicts.values():
+    for o in obs:
+        v = verdicts[o["address"]]
         if not v["ok"]:
             reasons[v["reason"]] = reasons.get(v["reason"], 0) + 1
+    reasons_roi = {r: 0 for r in (*Q.REASONS, "unscreened")}
+    for o in obs_roi:
+        v = verdicts[o["address"]]
+        if not v["ok"]:
+            reasons_roi[v["reason"]] = reasons_roi.get(v["reason"], 0) + 1
     quality = {"screened": len(obs), "passed": len(clean_obs), "reasons": {k: v for k, v in reasons.items() if v},
                "funnel": cohort.get("funnel"), "thresholds": {
                    "mm_fills_per_day": Q.MM_FILLS_PER_DAY, "mm_maker_share": Q.MM_MAKER_SHARE, "one_hit_share": Q.ONE_HIT_SHARE,
@@ -405,9 +499,57 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
         return [float(np.percentile(xs, q)) for q in qs] if xs else None
     quality["profile"] = {"eff_leverage_pctl": pct(levs, (10, 25, 50, 75, 90)), "fills_per_day_pctl": pct(fpd, (10, 25, 50, 75, 90)),
                           "maker_share_pctl": pct(mk_, (10, 25, 50, 75, 90)), "n_effective_lev": len(levs)}
-    quality["by_set"] = {"clean": len(clean_obs), "raw": len(obs)}
+    reasons_real = {r: 0 for r in (*Q.REASONS, "unscreened")}
+    for o in obs_real:
+        v = verdicts[o["address"]]
+        if not v["ok"]:
+            reasons_real[v["reason"]] = reasons_real.get(v["reason"], 0) + 1
+    quality["by_set"] = {"clean": len(clean_obs), "raw": len(obs), "roi_clean": len(clean_roi), "roi_raw": len(obs_roi), "real": len(clean_real), "broad": len(clean_broad), "human": len(clean_human)}
+    reasons_broad = {}
+    for o in obs_real:
+        v = verdicts[o["address"]]
+        if not v["bok"]:
+            reasons_broad[v["breason"]] = reasons_broad.get(v["breason"], 0) + 1
+    quality["broad"] = {"passed": len(clean_broad), "scanned_holders": len(obs_real), "reasons": reasons_broad,
+                        "top": [{"a": o["address"][:6] + "…" + o["address"][-4:], "score": round(o["bscore"], 3), "eq": round(o["equity"]),
+                                 "pnl7d": round(qcache[o["address"]]["stats"]["total"], 1),
+                                 "pos_days": qcache[o["address"]]["stats"].get("pos_day_share"), "coins": sorted(o["pos"])} for o in clean_broad[:15]]}
+    reasons_h = {}
+    for o in obs_real:
+        v = verdicts[o["address"]]
+        if not v["hok"]:
+            reasons_h[v["hreason"]] = reasons_h.get(v["hreason"], 0) + 1
+    quality["human"] = {"universe": len(real_traders), "scanned": len(scanned), "holders": len(obs_real), "passed": len(clean_human),
+                        "reasons": reasons_h, "thresholds": {"min_fills": Q.HUMAN_MIN_FILLS, "max_fills_per_day": Q.HUMAN_MAX_FPD, "max_maker": Q.HUMAN_MAX_MAKER,
+                                                            "min_sleep_h": Q.HUMAN_MIN_SLEEP_H, "quiet_share": Q.HUMAN_QUIET_SHARE, "min_gap_cv": Q.HUMAN_MIN_GAP_CV,
+                                                            "max_size_repeat": Q.HUMAN_MAX_SIZE_REPEAT},
+                        "top": [{"a": o["address"][:6] + "…" + o["address"][-4:], "score": round(o["hscore"], 3), "eq": round(o["equity"]),
+                                 "pnl30d": round(qcache[o["address"]]["stats"]["total"], 1), "coins": sorted(o["pos"]),
+                                 "sleep_h": (qcache[o["address"]].get("human") or {}).get("sleep_run_h"),
+                                 "gap_cv": (qcache[o["address"]].get("human") or {}).get("gap_cv")} for o in clean_human[:15]]}
+    quality["real"] = {"universe": len(real_traders), "scanned_holders": len(obs_real), "passed": len(clean_real),
+                       "reasons": {k: v for k, v in reasons_real.items() if v},
+                       "score_pctl": [float(np.percentile([o["score"] for o in clean_real], q)) for q in (10, 50, 90)] if clean_real else None,
+                       "top": [{"a": o["address"][:6] + "…" + o["address"][-4:], "score": round(o["score"], 3), "eq": round(o["equity"]),
+                                "pnl7d": round(qcache[o["address"]]["stats"]["total"], 1),
+                                "pos_days": qcache[o["address"]]["stats"].get("pos_day_share"),
+                                "coins": sorted(o["pos"])} for o in clean_real[:15]]}
+    quality["funnel_live"] = {"leaderboard_rows": cohort["funnel"].get("rows"), "after_filters": cohort["funnel"].get("after_filters"),
+                              "week_and_alltime_profitable": cohort["funnel"].get("week_and_alltime_profitable"),
+                              "scanned": len(scanned), "holding": len(all_obs), "real_holding": len(obs_real), "real_passed": len(clean_real)}
+    quality["roi"] = {"screened": len(obs_roi), "passed": len(clean_roi), "reasons": {k: v for k, v in reasons_roi.items() if v}}
 
-    def windows_for(subset, positions_at, coin):
+    def skill_of(o, skill):
+        # PnL cohorts weigh by log(1 + month PnL in dollars); the ROI cohorts by log(1 + month ROI in percent, capped at 500)
+        if skill == "human":
+            return 100.0 * (o.get("hscore") or 0.0)
+        if skill == "broad":
+            return 100.0 * (o.get("bscore") or 0.0)
+        if skill == "real":
+            return 100.0 * (o.get("score") or 0.0)     # consistency score from the wallet check (0 to about 1)
+        return min(100.0 * (o.get("roi") or 0.0), 500.0) if skill == "roi" else (o["perp_month_pnl"] or 0.0)
+
+    def windows_for(subset, positions_at, coin, skill="pnl"):
         res_w = {}
         mark = market[coin]["mark"]
         windows = [("now", 0)] + [(f"{m}m", m) for m in config.WINDOWS_MIN]
@@ -426,7 +568,7 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
                     unknown += 1
                     continue
                 eq = o["equity"]
-                w = voter_weight(o["perp_month_pnl"] or 0.0, eq, pos_t * px)
+                w = voter_weight(skill_of(o, skill), eq, pos_t * px)
                 if pos_t != 0:
                     votes.append((pos_t * px, w))
                 if m:
@@ -452,7 +594,7 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
         mark = market[coin]["mark"]
         windows = [("now", 0)] + [(f"{m}m", m) for m in config.WINDOWS_MIN]
         positions_at = {}
-        for o in obs:
+        for o in all_obs:
             a = o["address"]
             now_pos = o["pos"].get(coin, {}).get("szi", 0.0)
             rows = fills.get(a)
@@ -467,6 +609,11 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
             positions_at[a] = at
         res_w = windows_for(clean_obs, positions_at, coin)
         res_raw = windows_for(obs, positions_at, coin)
+        res_roi = windows_for(clean_roi, positions_at, coin, "roi")
+        res_roi_raw = windows_for(obs_roi, positions_at, coin, "roi")
+        res_real = windows_for(clean_real, positions_at, coin, "real")
+        res_broad = windows_for(clean_broad, positions_at, coin, "broad")
+        res_human = windows_for(clean_human, positions_at, coin, "human")
         comb = []
         for o in clean_obs:
             p = o["pos"].get(coin)
@@ -479,17 +626,22 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
                          "w": round(voter_weight(o["perp_month_pnl"] or 0.0, eq, ntl), 4),
                          "lev": p["lev"], "entry": p["entry"], "upnl": round(p["upnl"]), "liq": p["liq"]})
         comb.sort(key=lambda r: -r["w"])
-        out_assets[coin] = {"market": market[coin], "windows": res_w, "windows_raw": res_raw, "positions": comb,
-                            "state": herd_state(res_w, candles[coin], market[coin]["funding_hourly"])}
+        out_assets[coin] = {"market": market[coin], "windows": res_w, "windows_raw": res_raw, "windows_roi": res_roi, "windows_roi_raw": res_roi_raw, "windows_real": res_real, "windows_broad": res_broad, "windows_human": res_human,
+                            "positions": comb, "state": herd_state(res_w, candles[coin], market[coin]["funding_hourly"]),
+                            "state_roi": herd_state(res_roi, candles[coin], market[coin]["funding_hourly"]),
+                            "state_human": herd_state(res_human, candles[coin], market[coin]["funding_hourly"]),
+                            "state_broad": herd_state(res_broad, candles[coin], market[coin]["funding_hourly"]),
+                            "state_real": herd_state(res_real, candles[coin], market[coin]["funding_hourly"]),
+                            "state_raw": herd_state(res_raw, candles[coin], market[coin]["funding_hourly"]),
+                            "state_roi_raw": herd_state(res_roi_raw, candles[coin], market[coin]["funding_hourly"])}
 
     plan = build_plan(out_assets, candles, max_lev)
     built = now_utc()
     payload = {
         "built_at_utc": iso_utc(built), "built_at_ist": format_ist(built), "built_at_unix": built.timestamp(),
-        "cohort": {"built_at_utc": cohort["built_at_utc"], "size": len(traders), "eligible": cohort.get("eligible"),
-                   "candidates": cohort.get("candidates"),
+        "cohort": {"built_at_utc": cohort["built_at_utc"], "size": len(pnl_traders), "roi_size": len(roi_traders), "real_universe": len(real_traders), "roi_stats": cohort.get("roi_stats"), "eligible": None, "candidates": None,
                    "state_ok": sum(1 for o in obs if o["ok"]), "fills_wallets": len(need),
-                   "ranking": "perpMonth PnL from public portfolio endpoint", "quality": quality},
+                   "ranking": "perpMonth PnL from public portfolio endpoint", "roi_ranking": "1-month ROI on account value from the leaderboard, with a profitable week", "quality": quality},
         "assets": out_assets, "plan": plan, "sweep_seconds": round(time.monotonic() - t_wall, 1),
     }
     return payload

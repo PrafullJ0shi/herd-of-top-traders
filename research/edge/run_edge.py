@@ -50,7 +50,7 @@ def main():
     else:
         sc = L.screen_table(); hc = L.herd("clean", sc); hr = L.herd("raw")
         pickle.dump({"sc": sc, "hc": hc, "hr": hr}, open(cache, "wb"))
-    cohorts = {"raw": (hr, 5), "clean": (hc, 3)}
+    cohorts = {"raw": (hr, 5), "clean": (hc, 3), "roi_raw": (d["hrr"], 5), "roi_clean": (d["hrc"], 3), "real": (d["hl"], 3)}
     out = {"window": {"from_ms": L.t_lo, "to_ms": L.t_hi, "split_ms": L.t_mid, "days": L.days},
            "params": {"p_hi": PN.P_HI, "p_lo": PN.P_LO, "dp_thr": PN.DP_THR, "flip_prev": PN.FLIP_PREV, "er_n": PN.ER_N,
                       "er_trend": PN.ER_TREND, "taker_fee": FEE, "slip": SLIP, "maker_fee": MAKER, "leverage": LEV,

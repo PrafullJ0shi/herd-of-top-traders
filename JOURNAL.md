@@ -1,0 +1,300 @@
+# Journal: Herd of Top Traders
+
+From the first ask to now, in order, with the real numbers. Every chapter says what we asked, what we did, what the data said and what it taught us, including the dead ends. Times are IST on 28 Nov 2026. New batches get appended as the work continues.
+
+**Variants tried so far: 1,167.** Best reality-check p so far: 0.24 (needs 0.05). No proven edge.
+
+*Not financial advice.*
+
+## Chapter 1: The idea: ask the best traders which way they lean
+*28 Nov 2026, 19:39 IST*
+
+**The question.** Prafull's ask: take the top 500 traders on Hyperliquid, see if they are long or short HYPE and SOL on 30 minutes, 1 hour and 4 hours, turn that into a probability, and backtest a strategy called Herd of Top Traders with 10x leverage, take-profit and stop-loss, on 30m, 1h, 4h and 1 day. Is it profitable? Scalp only. Do not connect to anything.
+
+**What we did**
+
+- Pulled the public leaderboard, then each wallet's open positions (clearinghouseState) and fills. Every fill carries startPosition, so a wallet's position at any past moment can be rebuilt exactly.
+- Defined the herd's lean as P(long): wallets weighted by log(1 + month PnL), shrunk by account size, scaled by conviction.
+- Built a backtest engine with taker fees of 4.5 bps, slippage of 3 bps (HYPE) and 2 bps (SOL), real hourly funding, isolated 10x liquidation and 15-minute intrabar fills. Everything reported on a $100 account.
+- Hyperliquid keeps no archive of what the top 500 held, so the backtest rebuilds history for a seeded random pool of 450 active wallets: 37.5 days of fills.
+
+**The real numbers**
+
+- 46,950 leaderboard rows read
+- 450 wallets in the backtest pool, 37.5 days, $100 account
+- fees 0.045%, slippage 0.03% HYPE / 0.02% SOL, funding paid hourly, 10x isolated liquidation
+
+**What it taught us.** History for the top 500 does not exist as a download. Any backtest of this idea is a sample, and a sample of random active wallets flatters the herd if anything. We said that up front and kept going.
+
+![The pipeline: leaderboard to herd lean to rule to a backtest with real costs.](research/journal/img/01-idea.svg)
+*The pipeline: leaderboard to herd lean to rule to a backtest with real costs.*
+
+## Chapter 2: v1: $100 into every cell, and every cell lost
+*28 Nov 2026, 20:13 IST*
+
+**The question.** Does following the herd with 10x, TP and SL make money on HYPE and SOL at 30m, 1h, 4h and 1d?
+
+**What we did**
+
+- Ran the herd-following rule through all 8 cells (2 coins x 4 timeframes) on the 450-wallet pool.
+- HYPE 30m took 365 trades, won 44% of them with a profit factor of 0.61, and turned $100 into $0.01.
+- Compounding all-in at 10x on a near coin-flip direction, after fees and slippage, is a machine for going to zero.
+
+**The real numbers**
+
+- HYPE 30m: 365 trades, $0.01
+- HYPE 1h: 185 trades, $0.05
+- HYPE 4h: 49 trades, $0.70
+- HYPE 1d: 22 trades, $3.15
+- SOL 30m: 398 trades, $0.05
+- SOL 1h: 195 trades, $0.59
+- SOL 4h: 51 trades, $1.99
+- SOL 1d: 14 trades, $0.00
+
+**What it taught us.** All 8 cells lose. The best result kept $3.15 of the $100 (HYPE, 1 day, 22 trades). At 10x with costs, a herd lean that is no better than 50/50 cannot survive. No amount of exit tuning rescues a signal that has no direction in it.
+
+**Dead end.** Tuning the exit ladder (full TP ladder, break-even stop, trail). It changed how fast we died, not whether.
+
+![Eight $100 equity curves on a log scale. Dashed line is the $100 start.](research/journal/img/02-v1-equity.svg)
+*Eight $100 equity curves on a log scale. Dashed line is the $100 start.*
+
+## Chapter 3: Why the winners win, and why copying late does nothing
+*28 Nov 2026, 20:42 IST*
+
+**The question.** Top wallets are profitable and copying them lost. What do the winners do differently, and does copying them with a delay keep any of it?
+
+**What we did**
+
+- Split the 450-wallet pool into 201 winners and 235 losers on realised PnL and measured their round trips from fills.
+- Measured what happens if you copy a top wallet's new position after 0, 5, 15, 30 and 60 minutes.
+- Only 10.9% of the winners look like market makers, so the winners are mostly real directional traders.
+
+**The real numbers**
+
+- payoff (average win / average loss): winners 5.57, losers 0.24
+- win rate per round trip: winners 67%, losers 57%
+- median hold: winners 237 min, losers 197 min
+- copying 536 new-position events: hit rate 49.3% with no delay (1h horizon), 49.4% after 15 minutes, every 95% range straddles 50%
+
+**What it taught us.** The winners do not win more often. They win BIG and lose small (payoff 5.6 against 0.24), they scale into positions and give trades room. That is trade management, not direction. A late copy of their direction is a coin flip, so the thing to copy is how they size and exit, not what they buy.
+
+**Dead end.** Copy-trading with a lag: about 50% hit rate at every delay and horizon.
+
+![Payoff ratio of winning and losing wallets.](research/journal/img/03a-payoff.svg)
+*Payoff ratio of winning and losing wallets.*
+
+![Hit rate of copying with a delay, 95% ranges.](research/journal/img/03b-lag.svg)
+*Hit rate of copying with a delay, 95% ranges.*
+
+## Chapter 4: The quality screen: about half the top 500 are market makers, 3 are clean
+*28 Nov 2026, 20:52 IST*
+
+**The question.** Are the top 500 wallets by PnL even real directional traders? Prafull wanted hedgers, market makers, wash traders, lucky one-hit wonders, tiny accounts and deposit games out, and the rest scored on consistency.
+
+**What we did**
+
+- Wrote a screen with pre-registered thresholds: fill rate and maker share (market maker), offsetting HYPE/SOL or delta-neutral books (hedger), volume with no profit per dollar (wash), no gain in the window, too few trades, best single hour over half of gross profit, mostly red days, open-profit-only gains, big deposits or withdrawals.
+- Applied it with no lookahead in the backtest and live, and counted each dropped wallet once, under the first check it failed.
+- In the backtest pool, 29 of 444 wallets passed at the end of the window (7% on average).
+
+**The real numbers**
+
+- live sweep 1: 500 screened, 3 passed
+- market-maker pace: 241 of 500 (48%)
+- no gain in 7 days: 170; too few trades: 35; one lucky hour: 19; deposit games: 12
+- backtest pool end of window: not profitable 246, one-hit 72, too few trades 37, market maker 28, passed 29
+
+**What it taught us.** The PnL leaderboard is mostly market makers, lucky single hours and unprofitable-this-week names. Only 3 of the top 500 are clean directional traders, which is far too few to be a herd. A herd needs voters; this screen starves it.
+
+**Dead end.** Using the raw top 500 by PnL as 'the herd'. About half of it is market makers quoting both sides.
+
+![From 46,931 leaderboard rows to 3 clean wallets in the top 500.](research/journal/img/04-funnel.svg)
+*From 46,931 leaderboard rows to 3 clean wallets in the top 500.*
+
+## Chapter 5: Prafull's ROI pushback: 386 of the top 500 made 40%+ in a month
+*28 Nov 2026, 21:03 IST*
+
+**The question.** 'None of those top traders made 20 to 40% from their trades.' Is that true? Build a herd from traders with high percentage returns instead.
+
+**What we did**
+
+- Read the leaderboard's own month and week return on account value for every wallet with at least $10k.
+- Built an ROI-ranked top 500 (best month ROI, positive week) and measured realised return per closed trade from fills.
+- Re-ran the state table, the edge tests and the backtest for five herds: PnL top 500 and ROI top 500, each raw and after the wallet screen, plus the later wide-search herd.
+
+**The real numbers**
+
+- PnL top 500: 451 made 20%+ in the month, 386 made 40%+ (median month ROI 89%)
+- all 3,973 eligible wallets: 1,517 (38%) made 40%+
+- ROI top 500: median month ROI 197%, but the middle wallet's median TRADE returned 0.01% on notional
+- raw: second-half log growth -0.225
+- clean: second-half log growth -0.293
+- roi_raw: second-half log growth -0.229
+- roi_clean: second-half log growth -0.158
+- real: second-half log growth -0.287
+
+**What it taught us.** The pushback was fair: month ROI on the leaderboard really is huge for most of the top 500. But ROI-ranking the herd did not make its calls any better. All five herds lose on the second half, the least bad (ROI top 500 after the screen) lost 0.16 log growth. Big account returns come from sizing and a few big winners, not from a lean we can read off positions.
+
+**Dead end.** ROI-ranked herd: a thin set of voters, and no better than the PnL herd.
+
+![Share of wallets by month ROI, PnL top 500 against everyone eligible.](research/journal/img/05-roi.svg)
+*Share of wallets by month ROI, PnL top 500 against everyone eligible.*
+
+![Second-half result of the five herds.](research/journal/img/05b-cohorts.svg)
+*Second-half result of the five herds.*
+
+## Chapter 6: v2: 220 variants and a reality check of 0.90
+*28 Nov 2026, 21:25 IST*
+
+**The question.** Can copying how the winners trade (scale in, wide stops, trailing exits, small fixed risk, maker entries, only A+ setups) turn the herd into a profitable strategy? And what about non-herd signals?
+
+**What we did**
+
+- Pre-declared 82 herd-rule variants (cohort x direction x gate x exit) and 138 signal x management variants (herd, EMA trend, Donchian, funding extreme, liquidation-cascade proxy x six management styles).
+- Judged only on the second half; the winner was picked on the first half. Added a 3-fold walk-forward, White's reality check and a deflated Sharpe because trying many things and keeping the best one inflates the result.
+
+**The real numbers**
+
+- first pass, 82 herd-rule variants: reality check p = 0.95, deflated Sharpe of the best 0.004
+- extended to 220 variants with the signal and management families (as logged at the time): reality check p = 0.90 (a real edge needs 0.05 or less), deflated Sharpe of the best 0.013
+- the rule picked on the first half traded 208 times out of sample over 39 days of data
+- closest miss, the funding fade with scale-in (fund:|scale3_2): +5.7% log growth on the second half, bootstrap p = 0.078 before counting the other variants
+
+**What it taught us.** No variant cleared the bar: positive out-of-sample growth, a significant p-value, a deflated Sharpe above 0.95 and beating random direction and the market's drift. Managing trades like the winners helped at the margin and did not create direction that was not there. One idea kept showing up near the top: fading extreme funding.
+
+**Dead end.** Herd-follow with winner-style management; the first liquidation-cascade proxy (rarely fired).
+
+![First-half against second-half growth of the first 220 variants.](research/journal/img/06-variants.svg)
+*First-half against second-half growth of the first 220 variants.*
+
+## Chapter 7: Teaching a machine: AUC up to 0.61, and the engine cross-check
+*28 Nov 2026, 21:08 IST*
+
+**The question.** Can machine learning find patterns the rules missed? Features: herd lean and its change, size-weighted lean, funding, volatility, momentum at several lags, time of day, BTC lead. Labels: triple-barrier win. Models: ridge logistic and gradient boosting, purged walk-forward, trade only when P(win) beats break-even, size with fractional Kelly.
+
+**What we did**
+
+- Borrowed methods from open source and credited them: Alpha158-style features (Qlib), triple-barrier labelling, meta-labelling and purged walk-forward with an embargo (Lopez de Prado), backtesting.py for a cross-check.
+- Trained on 5,848 rows with 30 ML variants in the count.
+- Cross-checked my backtest engine against backtesting.py on a simple EMA cross: the engine agrees.
+
+**The real numbers**
+
+- out-of-sample AUC: logistic 0.52 to 0.61, gradient boosting 0.41 to 0.58 (0.50 is a coin flip)
+- top features: size_lean_pc, cnt_lean_pc, p_pc (clean-herd lean), roc24 (one-day momentum)
+- reality check over 216 variants at that point: p = 0.23
+- always-short at the same entries beat the model on HYPE 30m ($127 against $99) and was close at 1h ($121 against $124)
+- engine cross-check: HYPE 0.634x against 0.652x, SOL 1.006x against 1.023x
+
+**What it taught us.** The models ranked trades a little better than chance, mostly because the market was falling and shorts won: the features that mattered were the herd's size lean and momentum, i.e. drift. Always-shorting beat the model on the fastest cell. And the backtest engine itself is sound (within 3%), so the losses are real, not a bug.
+
+**Dead end.** Meta-labelling the herd's direction with a second model: AUC about 0.5.
+
+![Out-of-sample AUC and top features of the first ML pass.](research/journal/img/07-ml.svg)
+*Out-of-sample AUC and top features of the first ML pass.*
+
+![My engine against backtesting.py.](research/journal/img/07b-crosscheck.svg)
+*My engine against backtesting.py.*
+
+## Chapter 8: One or two shots a day, hard max 4
+*28 Nov 2026, 22:31 IST*
+
+**The question.** '365 trades on HYPE 30m is far too many.' Trade very selectively: at most one open trade, a cooldown, normally 1 to 2 trades a day, a hard maximum of 4, nothing on days without a strong setup, and a higher conviction bar for trades 3 and 4.
+
+**What we did**
+
+- Added the cap to the simulator: first signals of the UTC day that actually get taken, no lookahead; one position at a time; a 30-minute cooldown after every exit.
+- Tiered rule: trades 1 and 2 need one confirmation (EMA trend, trending market, clean herd strongly on our side, funding at an extreme); trades 3 and 4 need three; never more than 4.
+- Re-ran all 40 signals x 6 management styles x 4 cap modes (960 variants) out of sample on $100, every timeframe, with trades per day shown.
+
+**The real numbers**
+
+- follow:pc with scale-in exits: no cap 0.61/day -4.7%, cap 1 0.52/day -4.8%, cap 2 0.61/day -4.7%, tiered 0.55/day -3.9%
+- aplus:pc with scale-in exits: no cap 0.25/day -1.3%, cap 1 0.25/day -1.3%, cap 2 0.25/day -1.3%, tiered 0.25/day -1.3%
+- fundH:rl with scale-in exits: no cap 0.69/day +11.7%, cap 1 0.58/day +11.5%, cap 2 0.69/day +11.8%, tiered 0.64/day +12.1%
+- funding + herd fade, tiered cap, second half on $100: HYPE 30m $122, HYPE 1h $119, HYPE 4h $103, SOL 30m $119, SOL 1h $110, SOL 4h $105
+- reality check over the 1042 Edge-tab variants: p = 0.24
+
+**What it taught us.** The edge-triggered signals were already selective (well under one trade per day per cell), so capping changes little: herd-following still loses, with or without the cap. The only family that stays positive in all six cells is the funding-plus-herd fade, at 0.3 to 1.0 trades a day. Selective mode is the default plan on the Live tab, labelled promising, not proven.
+
+**Dead end.** Capping a losing rule. Fewer trades of a bad bet is a smaller loss, not a profit.
+
+![Trades per day and second-half result for each cap mode.](research/journal/img/08-cap.svg)
+*Trades per day and second-half result for each cap mode.*
+
+## Batch A: Funding fade, refined: positive in both halves, still unproven
+*28 Nov 2026, 22:04 IST*
+
+**The question.** Follow the near miss. Does fading extreme funding work, and does the herd add to it? Also trend-short, session effects, BTC lead-lag, size-weighted lean and a stricter liquidation proxy.
+
+**What we did**
+
+- Added new signals: funding at the 5th/95th percentile, funding plus a clean herd stacked on the paying side, size-weighted lean, short in a downtrend, 2.5 ATR cascades, BTC lag and lead, first-half-picked sessions, then refinements of the funding-plus-herd rule after seeing the first results.
+- Counted all of them, including the refinements written after looking.
+
+**The real numbers**
+
+- fund:: first half +2.0%, second half +5.7%
+- fund5:: first half +0.8%, second half +10.2%
+- fundH:pc: first half +3.8%, second half +10.5%
+- fundH:rl: first half +4.3%, second half +11.7%
+- fundH:rc: first half +2.1%, second half +7.0%
+- fundHtrend:pc: first half +1.2%, second half +10.1%
+- size-weighted lean, BTC follow and BTC fade: negative or flat; 2.5 ATR cascades fired once
+
+**What it taught us.** Funding extremes with the herd stacked on the paying side were positive in both halves for every herd definition we tried, and the tiered version finishes above $100 in 6 of 6 cells. That is the most consistent thing we found. It is also a small sample (75 pooled trades), picked after looking, so after counting every variant tried the reality check is p 0.24, nowhere near 0.05.
+
+**Dead end.** Size-weighted lean as a filter, BTC lead-lag (follow loses, fade is flat), 2.5 ATR cascade reversals (1 trade), session effects (small and picked on the first half).
+
+![Funding-fade family, first half against second half.](research/journal/img/09-funding.svg)
+*Funding-fade family, first half against second half.*
+
+## Batch B: Two years of candles: the walk-forward pick lost 81%
+*28 Nov 2026, 22:14 IST*
+
+**The question.** Is there anything durable that does not need the herd? Candles and funding go back about 2.3 years, so test trend, momentum, mean reversion, funding fade, BTC lead and time-of-week on 4-hour bars with real funding, at 2x leverage, in 60-day walk-forward blocks.
+
+**What we did**
+
+- Pulled 5,001 four-hour bars of SOL, BTC, ETH and 4,341 of HYPE plus full funding history.
+- 33 rules, pre-declared. Training before 1 Jun 2025, exam after. At every 60-day block, pick the rule with the best training Sharpe and trade it.
+- Added 8 HYPE-against-SOL spread variants.
+
+**The real numbers**
+
+- walk-forward pick: $100 became $19; random picks: median $43 (5th to 95th: $10 to $150)
+- reality check p = 0.92 over 33 rules; spread trade p = 0.82
+- buy and hold at 2x: HYPE $67, SOL $10; short and hold: HYPE $1, SOL $75
+- funding fade on the long history had a NEGATIVE training Sharpe (-1.8) and a positive exam: a regime flip, not stability
+- HYPE-against-SOL spread: the fade variant had a training Sharpe of -1.97 and a test Sharpe of +0.65; the follow variants flipped the other way
+
+**What it taught us.** Nothing generic persists across 17 months of exam. Rules that looked good were bad in training and good on the exam, which is a regime accident. The 5-week funding-plus-herd result needs to be read next to this: the plain funding fade did not hold on the longer history, so treat it as a regime bet.
+
+**Dead end.** All 33 long-history rules and all 8 spread variants.
+
+![Training against exam Sharpe of the eight best rules.](research/journal/img/10-long.svg)
+*Training against exam Sharpe of the eight best rules.*
+
+## Batch C: Better machine learning on a bigger sample: AUC 0.48 to 0.51
+*28 Nov 2026, 22:16 IST*
+
+**The question.** Was the first ML pass limited by 5,848 rows? Give it 18,988 rows from four coins, 44 features and meta-labelling on funding fade and momentum, with ensembles.
+
+**What we did**
+
+- Features: momentum at seven horizons, moving-average ratios, volatility, candle shape, RSI, Bollinger and Donchian position, volume ratio, funding level and its change, BTC, ETH and HYPE moves, time of week.
+- Triple-barrier labels (2 ATR target, 1.5 ATR stop, 18 bars), purged expanding walk-forward in 60-day blocks, logistic, gradient boosting and their average, direct and meta-labelled, with and without a one-per-day cap.
+- 54 variants in total.
+
+**The real numbers**
+
+- out-of-sample AUC range 0.480 to 0.508
+- best variant meta_fund|ens|m0.03: $106 from $100 in 543 days, reality check p = 0.98, deflated Sharpe 0.08
+- top gradient-boosting features: fz, std60, btc_r6, f24, hype_r1
+
+**What it taught us.** With four times the data the AUC falls to a coin flip. The 0.55 to 0.61 from the small herd dataset was drift and a short bias in a falling market. More features, ensembles and meta-labelling did not change that. If there is an edge it is not in price, momentum, volatility or funding level alone.
+
+**Dead end.** Ensembles and meta-labelling on funding fade and momentum.
+
+![AUC of every long-history ML variant and the spread trade's sign flip.](research/journal/img/11-ml-long.svg)
+*AUC of every long-history ML variant and the spread trade's sign flip.*

@@ -79,7 +79,7 @@ def main():
     # ---- random-direction benchmark for the IS-picked variant, out of sample
     L = LB.Lab()
     pk = pickle.load(open("/tmp/lab_cache.pkl", "rb"))
-    herds = {"raw": (pk["hr"], 5), "clean": (pk["hc"], 3), None: (pk["hr"], 5)}
+    herds = {"raw": (pk["hr"], 5), "clean": (pk["hc"], 3), "roi_raw": (pk["hrr"], 5), "roi_clean": (pk["hrc"], 3), "real": (pk["hl"], 3), None: (pk["hr"], 5)}
     var = best; herd, minv = herds[var["cohort"]]
     rng = random.Random(5)
     a, b = segs["S3"][0], segs["S4"][1]

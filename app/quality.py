@@ -50,7 +50,60 @@ REASONS = (
     "inconsistent",    # most active days lost money, or drawdown above the profit
     "inflated",        # gain is mostly open (unrealised) profit
     "cash_flow",       # deposits or withdrawals distort the PnL
+    "bot",             # fails the human test: no sleep gap, metronome timing, API-like sizes, high fill rate or maker share
 )
+
+# ---- human test (live only, pre-registered). Looks at the wallet's own fills over the screen window. ------------------
+HUMAN_MIN_FILLS = 40           # the timing tests need this many fills to mean anything; fewer fills cannot be a bot loop
+HUMAN_MAX_FPD = 100.0          # more fills per day than this is not a person clicking
+HUMAN_MAX_MAKER = 0.50         # mostly resting orders
+HUMAN_MIN_SLEEP_H = 4          # a person has a stretch of at least 4 hours of the day with almost no fills
+HUMAN_QUIET_SHARE = 0.02       # an hour of the day is "quiet" when it holds under 2% of the fills
+HUMAN_MIN_GAP_CV = 0.9         # coefficient of variation of the gaps between trading moments; a metronome is well below 1
+HUMAN_MAX_SIZE_REPEAT = 0.35   # share of fills with the identical (coin, size): API-like order sizes
+
+
+def human_stats(t: np.ndarray, sz: Sequence[str], coins: Sequence[str]) -> dict:
+    n = int(len(t))
+    out: dict = {"n": n}
+    if n < HUMAN_MIN_FILLS:
+        out["enough"] = False
+        return out
+    out["enough"] = True
+    hist = np.bincount(((t // HOUR) % 24).astype(int), minlength=24).astype(float)
+    p = hist / hist.sum()
+    nz = p[p > 0]
+    out["hour_entropy"] = float(-(nz * np.log(nz)).sum() / np.log(24))
+    quiet = (p < HUMAN_QUIET_SHARE).astype(int)
+    best = run = 0
+    for k in range(48):                       # circular scan for the longest run of quiet hours
+        run = run + 1 if quiet[k % 24] else 0
+        best = max(best, min(run, 24))
+    out["sleep_run_h"] = int(best)
+    ut = np.unique(t // 1000)
+    gaps = np.diff(ut).astype(float)
+    out["gap_cv"] = float(gaps.std() / gaps.mean()) if len(gaps) >= 30 and gaps.mean() > 0 else None
+    keys = [f"{c}|{s}" for c, s in zip(coins, sz)]
+    _, cnt = np.unique(keys, return_counts=True)
+    out["size_repeat"] = float(cnt.max() / n)
+    return out
+
+
+def human_reason(h: Optional[dict], maker: Optional[float], fills_per_day: float) -> Optional[str]:
+    """None when the wallet looks like a person; otherwise the first bot-like trait found."""
+    if fills_per_day > HUMAN_MAX_FPD:
+        return "fill rate"
+    if maker is not None and maker > HUMAN_MAX_MAKER:
+        return "maker share"
+    if not h or not h.get("enough"):
+        return None
+    if h["sleep_run_h"] < HUMAN_MIN_SLEEP_H:
+        return "no sleep gap"
+    if h.get("gap_cv") is not None and h["gap_cv"] < HUMAN_MIN_GAP_CV:
+        return "regular timing"
+    if h["size_repeat"] > HUMAN_MAX_SIZE_REPEAT:
+        return "API-like sizes"
+    return None
 
 
 @dataclass
@@ -114,8 +167,13 @@ def screen(t: np.ndarray, v: np.ndarray, now: int, *, maker_share: Optional[floa
     return judge(window_stats(t, v, now, span_ms), maker_share, median_hold_min, n_trips, extra)
 
 
+LONG_MIN_TRADES = 12           # live screen over 30 days: hourly buckets with a result
+LONG_MIN_ACTIVE_DAYS = 7
+
+
 def judge(s: dict, maker_share: Optional[float] = None, median_hold_min: Optional[float] = None,
-          n_trips: int = 0, extra: Optional[dict] = None) -> Verdict:
+          n_trips: int = 0, extra: Optional[dict] = None, broad: bool = False,
+          min_trades: int = MIN_TRADES, min_days: int = MIN_ACTIVE_DAYS) -> Verdict:
     """Verdict from precomputed window statistics (so the live sweep can cache them).
 
     extra (live only, all optional): hedged (bool), linked (bool), unrealised_share, flow_ratio, wash (bool)
@@ -129,14 +187,23 @@ def judge(s: dict, maker_share: Optional[float] = None, median_hold_min: Optiona
         return Verdict(False, "market_maker", 0.0, s["total"], s)
     if ex.get("hedged") or ex.get("linked"):
         return Verdict(False, "hedger", 0.0, s["total"], s)
-    if s["total"] <= 0:
+    if broad:
+        # broad tier (live only): open profit counts, so the test is mark-to-market gain over the window
+        # (realised + open) instead of realised only; green-day share, drawdown and the inflated check are dropped
+        if ex.get("mtm") is None or ex["mtm"] <= 0:
+            return Verdict(False, "not_profitable", 0.0, s["total"], s)
+    elif s["total"] <= 0:
         return Verdict(False, "not_profitable", 0.0, s["total"], s)
-    if s["buckets"] < MIN_TRADES:
+    if s["buckets"] < min_trades:
         return Verdict(False, "too_few_trades", 0.0, s["total"], s)
-    if s["active_days"] < MIN_ACTIVE_DAYS:
+    if s["active_days"] < min_days:
         return Verdict(False, "short_record", 0.0, s["total"], s)
     if s["top_share"] is not None and s["top_share"] > ONE_HIT_SHARE:
         return Verdict(False, "one_hit", 0.0, s["total"], s)
+    if broad:
+        if ex.get("flow_ratio") is not None and abs(ex["flow_ratio"]) > FLOW_RATIO:
+            return Verdict(False, "cash_flow", 0.0, s["total"], s)
+        return Verdict(True, None, composite(s), s["total"], s)
     if (s["pos_day_share"] or 0.0) < MIN_POSITIVE_DAY_SHARE or s["dd"] > MAX_DD_OF_PROFIT * s["total"]:
         return Verdict(False, "inconsistent", 0.0, s["total"], s)
     if ex.get("unrealised_share") is not None and ex["unrealised_share"] > UNREALISED_SHARE:

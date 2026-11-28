@@ -9,6 +9,7 @@ import lab as LB
 import variants as VR
 from run_edge import clean
 E, Q = LB.E, LB.Q
+COHS = ("raw", "clean", "roi_raw", "roi_clean", "real")
 
 
 def main():
@@ -64,7 +65,7 @@ def main():
                       "win": float((r > 0).mean()) if len(r) else None}
         return out
     cmp = {c: {"x10": whole(f"{c}/follow/none/full", "x10"), "r1": whole(f"{c}/follow/none/full", "r1"),
-               "fade_r1": whole(f"{c}/fade/none/full", "r1")} for c in ("raw", "clean")}
+               "fade_r1": whole(f"{c}/fade/none/full", "r1")} for c in COHS}
     # slim variants table (drop nothing important: per-cell OOS $100 for every variant)
     slim = []
     for r in ev["table"]:
@@ -74,11 +75,12 @@ def main():
     out = {"states": {c: {"min_voters": es["cohorts"][c]["min_voters"], "tfs": es["cohorts"][c]["tfs"],
                           "breakeven": es["cohorts"][c]["breakeven"], "features": es["cohorts"][c]["features"],
                           "logit": es["cohorts"][c]["logit"], "regime": es["cohorts"][c]["regime"],
-                          "multiple_testing": es["cohorts"][c]["multiple_testing"]} for c in ("raw", "clean")},
+                          "multiple_testing": es["cohorts"][c]["multiple_testing"]} for c in COHS},
            "window": es["window"], "params": es["params"], "variants": ev2, "why": why, "quality_backtest": qb, "raw_vs_clean": cmp}
-    for tf, v in out["states"]["raw"]["tfs"].items():
-        v["states"] = {"base": v["states"]["base"]}
-    for c in ("raw", "clean"):
+    for c_ in ("raw", "roi_raw", "roi_clean", "real"):
+        for tf, v in out["states"][c_]["tfs"].items():
+            v["states"] = {"base": v["states"]["base"]}
+    for c in COHS:
         for tf, v in out["states"][c]["tfs"].items():
             for kind in list(v["states"]):
                 for coin, tab in v["states"][kind].items():
@@ -86,11 +88,32 @@ def main():
                         for kk in ("follow_is", "fade_is"):
                             if kk in cell and cell[kk]:
                                 cell[kk] = {a: cell[kk][a] for a in ("n", "net", "hit")}
+    out["roi"] = json.loads((HERE.parent / "roi" / "roi.json").read_text())
+    v2 = json.loads((HERE.parent / "v2" / "v2.json").read_text())
+    out["v2"] = v2
+    ml = json.loads((HERE.parent / "ml" / "ml.json").read_text())
+    for r in ml["table"]: r.pop("trades", None)
+    ml["shap"] = json.loads((HERE.parent / "ml" / "shap.json").read_text())
+    ml["crosscheck"] = json.loads((HERE.parent / "crosscheck" / "crosscheck.json").read_text())
+    out["ml"] = ml
+    LD = HERE.parent / "long"
+    if (LD / "long.json").exists():
+        lj = json.loads((LD / "long.json").read_text()); mj = json.loads((LD / "ml_long.json").read_text()); pj = json.loads((LD / "pairs.json").read_text())
+        out["long"] = {"long": lj, "ml": mj, "pairs": pj}
+    # cohort comparison: the same pre-declared v1 rule (follow, no gate, single exit) at 1% risk, second half only
+    cc = {}
+    for c in COHS:
+        cells = cmp[c]["r1"]
+        lg = float(np.mean([math.log(max(1e-6, v["oos_usd"] / 100)) for v in cells.values()]))
+        cc[c] = {"min_voters": es["cohorts"][c]["min_voters"], "n_bars": {tf: v["n"] for tf, v in es["cohorts"][c]["tfs"].items()}, "oos_usd": {k: v["oos_usd"] for k, v in cells.items()},
+                 "n_oos": {k: v["n_oos"] for k, v in cells.items()}, "oos_log_growth": lg,
+                 "fade_oos_usd": {k: v["oos_usd"] for k, v in cmp[c]["fade_r1"].items()}, "multiple_testing": es["cohorts"][c]["multiple_testing"]}
+    out["cohort_compare"] = {"cohorts": cc, "default": "real", "best_oos": max(cc, key=lambda c: cc[c]["oos_log_growth"])}
     # tradable check of every feature that survived the rank-correlation test: trade the sign the IC points to, cost included
     import panel as PN, analyze as AN, stats as S
     leads = []
     FE = {"lean": lambda r: r["p"] - 0.5, "count_lean": lambda r: r["pc"] - 0.5, "size_lean": lambda r: r["size"] - 0.5, "lean_change": lambda r: r["dp"], "trend_ema": lambda r: r["trend"]}
-    for cn, hrd, mv in (("clean", d["hc"], 3), ("raw", d["hr"], 5)):
+    for cn, hrd, mv in (("clean", d["hc"], 3), ("raw", d["hr"], 5), ("roi_raw", d["hrr"], 5), ("roi_clean", d["hrc"], 3), ("real", d["hl"], 3)):
         for tf in ("30m", "1h", "4h"):
             for e in es["cohorts"][cn]["features"][tf]:
                 if not e.get("bh_sig") or e["feature"] not in FE: continue
