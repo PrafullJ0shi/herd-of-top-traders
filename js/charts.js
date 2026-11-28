@@ -65,7 +65,12 @@ export function lineChart({ series, w = 520, h = 220, title, desc, logy = false,
   const X = (t) => m.l + ((t - xa) / (xb - xa || 1)) * (w - m.l - m.r);
   const Y = (v) => h - m.b - ((T(Math.min(Math.max(v, ya), yb)) - T(ya)) / (T(yb) - T(ya) || 1)) * (h - m.t - m.b);
   let s = svgOpen(w, h, title, desc, id) + `<defs>${crayonFilter(id, w, h, { seed: 21 })}</defs>`;
-  const ticks = logy ? [ya, 1, yb].filter((v, i, a) => a.indexOf(v) === i) : [ya, (ya + yb) / 2, yb];
+  let ticks;
+  if (logy) {
+    ticks = [];
+    for (let k = Math.ceil(Math.log10(ya)); k <= Math.floor(Math.log10(yb)); k++) ticks.push(10 ** k);
+    if (ticks.length < 2) ticks = [ya, yb];
+  } else ticks = [ya, (ya + yb) / 2, yb];
   for (const v of ticks) {
     s += `<line x1="${m.l}" x2="${w - m.r}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" stroke="${C.hair}" stroke-width="1"/>`;
     s += `<text x="${m.l - 6}" y="${f1(Y(v)) + 4}" text-anchor="end" font-size="12" fill="${C.muted}" ${FONT}>${yfmt(v)}</text>`;

@@ -228,7 +228,7 @@ function mainTable(bt, coin) {
     const k = classOf(bt, coin, tf), wd = WORD[k];
     rows += `<tr><td>${tf}</td><td>${s.n}</td><td>${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</td><td>${s.profit_factor == null ? "–" : s.profit_factor.toFixed(2)}</td><td class="${cls(s.total_return)}">${pct(s.total_return, 1)}</td><td class="${cls(s.total_return)}"><b>${d100(s.total_return)}</b></td><td class="num-r">${pct(s.max_dd, 1)}</td><td>${s.sharpe == null ? "n/a" : s.sharpe.toFixed(2)}</td><td class="${cls(o.total_return)}">${o.n ? `${pct(o.total_return, 1)} · ${d100(o.total_return)}` : "–"} <span class="cap">(${o.n})</span></td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 1)} · ${d100(c.buy_hold_unlevered)}</td><td>${d100(r.median)} <span class="cap">[${d100(r.p05)}, ${d100(r.p95)}]</span></td><td>${pct0(r.share_ge_herd, 0)}</td><td>${s.liquidations}</td><td>${H(...wd, "")}</td></tr>`;
   }
-  return `<div class="t-wrap"><table><caption class="sr">Backtest, ${coin}</caption><thead><tr><th>Timeframe</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Total return</th><th>$100 becomes</th><th>Max drawdown</th><th>Sharpe</th><th>Out of sample (trades)</th><th>Holding the coin, 1×</th><th>Coin flips, $100 becomes: median [5th, 95th]</th><th>Flips that beat it</th><th>Liquidations</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="t-wrap"><table><caption class="sr">Backtest, ${coin}</caption><thead><tr><th>Timeframe</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Total return</th><th>$100 becomes</th><th>Max drawdown</th><th>Sharpe</th><th>Second half (trades)</th><th>Just holding, 1×</th><th>Coin-flip median ($100 becomes)</th><th>Flips beating it</th><th>Liqs</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function curves(bt, coin) {
@@ -239,8 +239,8 @@ function curves(bt, coin) {
     const herd = c.map(([t, v]) => [t, v]);
     const bh = bt.bh_curve[coin];
     const all = herd.map((p) => p[1]).concat(bh.map((p) => p[1]));
-    const lo = Math.min(20, ...all) * 0.9, hi = Math.max(200, ...all) * 1.1;
-    html += `<div class="mini"><h4>${coin} ${tf}</h4>${lineChart({ series: [{ pts: bh, color: C.ink, label: "hold", dash: "6 5", w: 2 }, { pts: herd, color: C.blue, label: "herd", w: 3 }], w: 280, h: 190, title: `${coin} ${tf} equity`, desc: `Equity of the Herd of Top Traders strategy at ten times leverage on ${tf} bars against holding the coin, starting at 100 dollars.`, logy: true, ymin: lo, ymax: hi, yfmt: (v) => `$${v >= 100 ? Math.round(v) : v.toFixed(0)}`, xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }), xticks: 3, hlines: [{ v: 100, label: "", color: C.hair }], shade: undefined })}</div>`;
+    const lo = Math.max(0.01, Math.min(20, ...all) * 0.8), hi = Math.max(200, ...all) * 1.1;
+    html += `<div class="mini"><h4>${coin} ${tf}</h4>${lineChart({ series: [{ pts: bh, color: C.ink, label: "hold", dash: "6 5", w: 2 }, { pts: herd, color: C.blue, label: "herd", w: 3 }], w: 280, h: 190, title: `${coin} ${tf} equity`, desc: `Equity of the Herd of Top Traders strategy at ten times leverage on ${tf} bars against holding the coin, starting at 100 dollars.`, logy: true, ymin: lo, ymax: hi, yfmt: (v) => `$${v >= 1 ? Math.round(v) : v.toFixed(2)}`, xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }), xticks: 3, hlines: [{ v: 100, label: "", color: C.hair }], shade: undefined })}</div>`;
   }
   return html + "</div>";
 }
@@ -256,8 +256,11 @@ function variantTable(bt) {
     const i = agg(v, "is"), o = agg(v, "oos"), win = v === bt.winner;
     rows += `<tr><td>${win ? '<span class="mark-y">' : ""}${bt.variants[v].label}${win ? "</span>" : ""}</td><td>${i.n}</td><td class="${cls(i.lg)}">${i.lg.toFixed(2)}</td><td>${o.n}</td><td class="${cls(o.lg)}">${o.lg.toFixed(2)}</td><td>${win ? "picked on the first half" : ""}</td></tr>`;
   }
+  const oosBest = Object.keys(bt.variants).map((v) => ({ v, o: agg(v, "oos") })).sort((a, b) => b.o.lg - a.o.lg)[0];
+  const grow = oosBest.o.lg > 0;
+  const verdictLine = `On the second half, the best exit model was ${bt.variants[oosBest.v].label}${oosBest.v === bt.winner ? ", the same one picked on the first half" : `, not the first-half pick (${bt.variants[bt.winner].label})`}. ${grow ? "It grew the account." : "None of the four grew the account, so the profit-booking model is rearranging losses, not fixing the entry."}`;
   return `<div class="t-wrap"><table><caption class="sr">Profit-booking variants</caption><thead><tr><th>Exit model</th><th>First half trades</th><th>First half log growth</th><th>Second half trades</th><th>Second half log growth</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="cap">Table V. Pooled over HYPE and SOL on the 30m, 1h and 4h timeframes (1d is too thin to select on). Log growth is the sum of ln(1 + trade return); above zero grows the account. The winner is the best first-half number. Its second-half number is the honest one.</p>`;
+  <p class="cap">Table V. Pooled over HYPE and SOL on the 30m, 1h and 4h timeframes (1d is too thin to select on). Log growth is the sum of ln(1 + trade return); above zero grows the account. The winner is the best first-half number. Its second-half number is the honest one. ${verdictLine}</p>`;
 }
 
 function baselineTable(bt) {
@@ -321,10 +324,10 @@ function renderBacktest(bt, err) {
       <p class="lede">${v.printed} of ${v.cells} asset and timeframe cells came out profitable and held up: positive over the whole window, positive on the second half, at least 30 trades, and better than 90% of coin-flip runs using the same exits. ${v.positive} cells made money on 10 or more trades and ${v.bad} lost money. Exit model used: <b>${winLab}</b>, picked on the first half of the data. ${W.days.toFixed(1)} days of data is a short window, and it is one market regime.</p>
       <p class="cap">Window: ${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC (${W.days.toFixed(1)} days). Pool: ${pl.wallets} wallets, of which about ${pl.avg_top_size.toFixed(0)} are in the herd at any time. Reading rule for the verdict is on the Method tab.</p></div>
     <div class="block rule-top">${heading(2, "h-results", "Does it print or get rekt?", "ink", 32)}
-      ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "")}${mainTable(bt, c)}</div>`).join("")}
-      <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, otherwise n/a. "Out of sample" is the second half only. "Flips that beat it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
+      ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}${mainTable(bt, c)}</div>`).join("")}
+      <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, otherwise n/a. "Second half" is the out-of-sample half. "Flips beating it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
     <div class="block rule-top">${heading(2, "h-curves", "Equity curves", "ink", 33)}
-      ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: a $100 account following the strategy at 10× (blue) against $100 just holding the coin at 1× (dashed), on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
+      ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: a $100 account following the strategy at 10× (blue) against $100 just holding the coin at 1× (dashed), on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
     <div class="block rule-top">${heading(2, "h-examples", "Three real trades, 100 bucks each", "ink", 38)}${examplesBlock(bt)}</div>
     <div class="block rule-top">${heading(2, "h-variants", "Which exit won", "ink", 34)}${variantTable(bt)}</div>
     <div class="block rule-top">${heading(2, "h-baselines", "Versus coin flips", "ink", 35)}${baselineTable(bt)}</div>

@@ -58,6 +58,7 @@ h2.hh .ul, h3.hh .ul { position: absolute; left: 0; right: 0; bottom: -6px; heig
 .col + .col { padding: 0 0 0 40px; border-left: 1px solid var(--hair); }
 .coinhead { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 .coinhead img { height: 56px; }
+img.coinbt { height: 48px; width: auto; }
 .coinhead .px { font-size: 20px; font-weight: 500; }
 .coinhead .sub { font-size: 12px; color: var(--muted); }
 .verdict img { height: 88px; margin-top: 16px; }
@@ -72,9 +73,9 @@ figure { margin: 16px 0; }
 figure svg { display: block; width: 100%; height: auto; overflow: visible; }
 figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.45; }
-th, td { padding: 8px 8px; text-align: right; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--hair); white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
-thead th { background: var(--paper-2); font-weight: 600; font-size: 12px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+thead th { white-space: normal; vertical-align: bottom; max-width: 120px; background: var(--paper-2); font-weight: 600; font-size: 12px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 tbody tr.sep td { border-top: 1px solid var(--ink); }
 .t-wrap { overflow-x: auto; }
 .num-g { color: var(--green); } .num-r { color: var(--red); }
