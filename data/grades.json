@@ -31,7 +31,7 @@
   "max_drawdown_pct": 0.0,
   "curve": []
  },
- "updated_ms": 1795894855974,
+ "updated_ms": 1795901115701,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
@@ -68,6 +68,24 @@
    "curve": [],
    "name": "Big-bar continuation",
    "frozen": "a closed 4h bar whose body is at least 1.5 ATR(14, 4h): trade the same way. Stop 2.5 ATR, single target 3R, 48h time limit, 2% risk, notional capped at 3x the account. Entry is a post-only limit at the last close, valid 8 hours, then cancelled (unfilled = no trade)."
+  },
+  "FZE": {
+   "rule": "FZE",
+   "calls": 0,
+   "graded": 0,
+   "traded": 0,
+   "no_fill": 0,
+   "open": 0,
+   "wins": 0,
+   "losses": 0,
+   "win_rate": null,
+   "roi_total_pct": 0.0,
+   "final_balance": 100.0,
+   "avg_roi_usd": null,
+   "max_drawdown_pct": 0.0,
+   "curve": [],
+   "name": "Funding-extreme fade with the 4h EMA 200",
+   "frozen": "funding z-score of at least 1.5 (24h mean funding against the prior 30 days of the same series) on a just-closed 4h bar: fade it, only WITH the 4h EMA 200 trend (short below it, long above it). Post-only limit at the last close, valid 24h, unfilled = no trade. Stop 2.5 ATR(14, 4h), single target 3R, 48h time limit, 2% risk, notional capped at 3x. Frozen 29 Nov 2026 after a 2-year backtest on 20 coins that did NOT pass the reality check; this is its forward test, starting from zero."
   }
  }
 }

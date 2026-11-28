@@ -1,6 +1,6 @@
 {
- "updated_ms": 1795894855974,
- "updated_ist": "29 Nov 2026, 01:10 IST",
+ "updated_ms": 1795901115701,
+ "updated_ist": "29 Nov 2026, 02:55 IST",
  "coins": {
   "HYPE": {
    "call": "HYPE-20261128-1816",
@@ -16,11 +16,21 @@
      "call": null,
      "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
     }
+   },
+   "FZE": {
+    "HYPE": {
+     "call": null,
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+    },
+    "SOL": {
+     "call": null,
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+    }
    }
   },
   "SOL": {
    "call": null,
-   "reason": "funding is not at an extreme (it sits at the 65th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
+   "reason": "funding is extreme (longs pay) but the herd is on the other side (20% long), so the crowd is not stacked"
   }
  },
  "spec": {
@@ -41,13 +51,13 @@
  },
  "evidence": {
   "source": "backtest of this call format, second half of 39 days, 6 cells, after fees and slippage",
-  "n": 61,
-  "win_rate": 0.5901639344262295,
-  "avg_trade_pct_of_account": 0.011260007437030855,
-  "payoff": 1.7286944326970075,
-  "p_tp1": 0.3770491803278688,
-  "p_stop": 0.36065573770491804,
-  "p_expired": 0.6065573770491803,
+  "n": 75,
+  "win_rate": 0.3333333333333333,
+  "avg_trade_pct_of_account": -0.0029857840006557584,
+  "payoff": 1.5382006891276852,
+  "p_tp1": 0.2,
+  "p_stop": 0.6266666666666667,
+  "p_expired": 0.30666666666666664,
   "caveat": "20 days, one market regime, picked after looking. A prior, not a forecast."
  }
 }
