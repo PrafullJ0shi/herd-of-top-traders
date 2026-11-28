@@ -238,3 +238,5 @@ table.rec { font-family: "IBM Plex Sans", sans-serif; font-variant-numeric: tabu
 .jlock { font: inherit; display: inline-flex; align-items: center; gap: 6px; background: var(--paper-2); border: 2px dashed var(--ink); border-radius: 6px; padding: 2px 10px; cursor: pointer; color: var(--ink); }
 .jlock img.hand { height: 24px; width: auto; } .jlock .lockic { font-size: 16px; } .jlock:hover { border-style: solid; }
 .jlocknote { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; padding: 6px 10px; font: 600 13px "IBM Plex Sans", sans-serif; white-space: nowrap; box-shadow: 3px 3px 0 var(--ink); }
+
+table.rec.fin th, table.rec.fin td { padding: 6px 5px; font-size: 12px; } table.rec.fin td:first-child { min-width: 150px; max-width: 190px; }
