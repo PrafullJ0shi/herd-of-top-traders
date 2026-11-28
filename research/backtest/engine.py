@@ -1,0 +1,433 @@
+"""Herd-of-Top-Traders backtest engine.
+
+Reads research/backtest/raw/ (written by fetch.py) and produces
+research/backtest/results.json plus compact series for the site.
+
+Everything here is reconstruction from public data:
+  * wallet positions come from public fills (exact, via startPosition)
+  * the herd at time t ranks wallets by realised PnL over the PRIOR 7 days only
+  * candles are Hyperliquid's own 15m candles; coarser timeframes are built from them
+  * fees, slippage, funding and 10x liquidation are all charged
+No number in the output is typed in by hand.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import random
+import sys
+from bisect import bisect_left, bisect_right
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from app.fills import PositionTape  # noqa: E402
+from app.lean import equity_shrink, skill_weight, conviction  # noqa: E402
+
+RAW = Path(__file__).resolve().parent / "raw"
+MIN = 60_000
+M15 = 15 * MIN
+H1 = 60 * MIN
+DAY = 24 * H1
+TF_MS = {"30m": 30 * MIN, "1h": H1, "4h": 4 * H1, "1d": DAY}
+
+# ---- pre-registered parameters (set before looking at any result) ---------
+LOOKBACK_MS = 7 * DAY          # rank wallets on realised PnL over the prior 7 days
+TOP_FRAC = 0.25                # top quarter of the covered pool, PnL > 0
+MIN_VOTERS = 5                 # pool is a ~16% random sample of active wallets, so the live floor of 8 scales to about 5
+P_LONG, P_SHORT = 0.60, 0.40   # same thresholds as the BTC plate
+LEVERAGE = 10.0
+TAKER_FEE = 0.00045            # Hyperliquid base-tier perp taker, per side
+SLIP = {"HYPE": 0.0003, "SOL": 0.0002}   # assumed adverse slippage per fill
+SL_ATR = 1.0                   # stop distance = 1.0 x ATR(14) of the timeframe ...
+SL_MIN, SL_CAP_OF_LIQ = 0.004, 0.60  # ... floored at 0.4%, capped at 60% of the liquidation distance
+MAX_HOLD_BARS = 12             # time stop, in bars of the decision timeframe
+import os
+N_RANDOM = int(os.environ.get("HERD_RANDOM", "200"))  # random-direction runs per cell
+VARIANTS = ("single", "ladder", "trail", "full")
+VARIANT_LABEL = {
+    "single": "Single TP",
+    "ladder": "Ladder + breakeven",
+    "trail": "Trailing stop",
+    "full": "Ladder + breakeven + trail",
+}
+
+
+@dataclass
+class Market:
+    coin: str
+    t: np.ndarray          # 15m open times, ms
+    o: np.ndarray
+    h: np.ndarray
+    l: np.ndarray
+    c: np.ndarray
+    max_lev: float
+    f_t: np.ndarray        # funding timestamps
+    f_r: np.ndarray        # hourly funding rate (fraction)
+
+    @property
+    def liq_dist(self) -> float:
+        mmr = 1.0 / (2.0 * self.max_lev)
+        return 1.0 / LEVERAGE - mmr
+
+
+def load_market() -> tuple[dict[str, Market], dict[str, Any]]:
+    raw = json.loads((RAW / "market.json").read_text())
+    out = {}
+    for coin, d in raw["assets"].items():
+        cs = sorted(d["candles_15m"], key=lambda x: x["t"])
+        # drop the still-forming last candle
+        cs = [c for c in cs if c["T"] <= raw["fetched_ms"] + 1000]
+        fr = sorted(d["funding"], key=lambda x: x["time"])
+        out[coin] = Market(
+            coin=coin,
+            t=np.array([c["t"] for c in cs], dtype=np.int64),
+            o=np.array([float(c["o"]) for c in cs]), h=np.array([float(c["h"]) for c in cs]),
+            l=np.array([float(c["l"]) for c in cs]), c=np.array([float(c["c"]) for c in cs]),
+            max_lev=float(d["max_leverage"]),
+            f_t=np.array([int(x["time"]) for x in fr], dtype=np.int64),
+            f_r=np.array([float(x["fundingRate"]) for x in fr]),
+        )
+    return out, raw
+
+
+# ---------------------------------------------------------------- herd state
+@dataclass
+class Wallet:
+    addr: str
+    equity: float
+    cover_start: int
+    cover_end: int
+    pnl_t: np.ndarray
+    pnl_cum: np.ndarray
+    tapes: dict[str, PositionTape]
+
+
+def load_wallets(start_ms: int, now_ms: int) -> tuple[list[Wallet], dict[str, Any]]:
+    wallets: list[Wallet] = []
+    q = {"n_files": 0, "truncated": 0, "no_fills": 0, "asset_fills": 0,
+         "chain_checked": 0, "chain_mismatch": 0}
+    for p in sorted((RAW / "wallets").glob("*.json")):
+        r = json.loads(p.read_text())
+        q["n_files"] += 1
+        if not r["n_fills"]:
+            q["no_fills"] += 1
+        cover_start = start_ms if not r["truncated"] else int(r["first_ms"])
+        cover_end = now_ms if not r["truncated"] else int(r["last_ms"])
+        if r["truncated"]:
+            q["truncated"] += 1
+        pnl = r["pnl"]
+        pt = np.array([x[0] for x in pnl], dtype=np.int64)
+        pc = np.cumsum([x[1] for x in pnl]) if pnl else np.zeros(0)
+        tapes = {}
+        for coin in ("HYPE", "SOL"):
+            rows = [x for x in r["asset"] if x[1] == coin]
+            q["asset_fills"] += len(rows)
+            for a, b in zip(rows, rows[1:]):   # does the fill chain add up?
+                q["chain_checked"] += 1
+                if abs((a[4] + a[2]) - b[4]) > max(1e-6, 1e-4 * abs(a[2])):
+                    q["chain_mismatch"] += 1
+            tapes[coin] = PositionTape(r["asset"], coin, end_position=r["end_position"].get(coin, 0.0))
+        wallets.append(Wallet(r["address"], float(r["equity"]), cover_start, cover_end, pt, pc, tapes))
+    return wallets, q
+
+
+def trailing_pnl(w: Wallet, t: int) -> float:
+    i1 = bisect_right(w.pnl_t, t)
+    i0 = bisect_right(w.pnl_t, t - LOOKBACK_MS)
+    if i1 == 0:
+        return 0.0
+    hi = w.pnl_cum[i1 - 1]
+    lo = w.pnl_cum[i0 - 1] if i0 > 0 else 0.0
+    return float(hi - lo)
+
+
+def herd_series(wallets: list[Wallet], mk: dict[str, Market], grid: np.ndarray,
+                top_frac: float = TOP_FRAC, rank_mode: str = "rolling") -> dict[str, dict[str, np.ndarray]]:
+    """P(long), voter count and net notional at every grid time, per coin.
+
+    rank_mode "rolling": rank on the prior 7 days (the honest one).
+    rank_mode "lookahead": rank on PnL over the WHOLE test window (the bias, for contrast).
+    """
+    n = len(grid)
+    out = {c: {"p": np.full(n, np.nan), "nv": np.zeros(n, dtype=int), "net": np.zeros(n),
+               "nl": np.zeros(n, dtype=int), "ns": np.zeros(n, dtype=int)} for c in mk}
+    full_pnl = None
+    if rank_mode == "lookahead":
+        t_lo, t_hi = int(grid[0]), int(grid[-1])
+        full_pnl = {w.addr: trailing_pnl_range(w, t_lo, t_hi) for w in wallets}
+    for gi, t in enumerate(grid):
+        t = int(t)
+        cov = [w for w in wallets if w.cover_start <= t - LOOKBACK_MS and w.cover_end >= t]
+        if not cov:
+            continue
+        if rank_mode == "rolling":
+            sc = [(trailing_pnl(w, t), w) for w in cov]
+        else:
+            sc = [(full_pnl[w.addr], w) for w in cov]
+        sc.sort(key=lambda x: -x[0])
+        k = max(1, int(round(top_frac * len(sc))))
+        top = [(s, w) for s, w in sc[:k] if s > 0]
+        for coin, m in mk.items():
+            ci = bisect_right(m.t, t - 1) - 1   # last 15m candle opening before t
+            if ci < 0:
+                continue
+            px = float(m.c[ci]) if m.t[ci] + M15 <= t else float(m.o[ci])
+            wl = ws = 0.0
+            nl = ns = 0
+            net = 0.0
+            for s, w in top:
+                pos = w.tapes[coin].at(t)
+                if not pos:
+                    continue
+                ntl = pos * px
+                wt = skill_weight(s) * equity_shrink(w.equity) * conviction(ntl, w.equity)
+                net += ntl
+                if pos > 0:
+                    nl += 1
+                    wl += wt
+                else:
+                    ns += 1
+                    ws += wt
+            o = out[coin]
+            o["nv"][gi], o["nl"][gi], o["ns"][gi], o["net"][gi] = nl + ns, nl, ns, net
+            if wl + ws > 0:
+                o["p"][gi] = wl / (wl + ws)
+    return out
+
+
+def trailing_pnl_range(w: Wallet, t0: int, t1: int) -> float:
+    i1 = bisect_right(w.pnl_t, t1)
+    i0 = bisect_right(w.pnl_t, t0)
+    if i1 == 0:
+        return 0.0
+    return float(w.pnl_cum[i1 - 1] - (w.pnl_cum[i0 - 1] if i0 > 0 else 0.0))
+
+
+# ---------------------------------------------------------------- bars
+def tf_bars(m: Market, tf: str) -> dict[str, np.ndarray]:
+    ms = TF_MS[tf]
+    bucket = m.t // ms
+    uniq, idx = np.unique(bucket, return_index=True)
+    ends = list(idx[1:]) + [len(m.t)]
+    t0, o, h, l, c, n15 = [], [], [], [], [], []
+    per = ms // M15
+    for u, a, b in zip(uniq, idx, ends):
+        if b - a != per:      # incomplete bar (edges): skip
+            continue
+        t0.append(int(u * ms)); o.append(m.o[a]); h.append(m.h[a:b].max()); l.append(m.l[a:b].min()); c.append(m.c[b - 1]); n15.append(a)
+    return {"t": np.array(t0, dtype=np.int64), "o": np.array(o), "h": np.array(h), "l": np.array(l),
+            "c": np.array(c), "i15": np.array(n15, dtype=int)}
+
+
+def atr(bars: dict[str, np.ndarray], n: int = 14) -> np.ndarray:
+    h, l, c = bars["h"], bars["l"], bars["c"]
+    pc = np.concatenate([[c[0]], c[:-1]])
+    tr = np.maximum(h - l, np.maximum(abs(h - pc), abs(l - pc)))
+    out = np.full(len(tr), np.nan)
+    for i in range(n, len(tr)):
+        out[i] = tr[i - n + 1:i + 1].mean()   # uses bars up to and including bar i (closed)
+    return out
+
+
+# ---------------------------------------------------------------- simulation
+@dataclass
+class Trade:
+    t_in: int
+    t_out: int
+    dir: int
+    ret: float            # fraction of equity at entry
+    bars_held: float
+    reason: str
+    liquidated: bool = False
+
+
+def funding_between(m: Market, t0: int, t1: int) -> float:
+    """Sum of hourly funding rates stamped in (t0, t1]. Longs pay positive funding."""
+    i0 = bisect_right(m.f_t, t0)
+    i1 = bisect_right(m.f_t, t1)
+    return float(m.f_r[i0:i1].sum())
+
+
+def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_i15: int, tf_ms: int,
+                   flip_i15: Optional[int]) -> tuple[Trade, int]:
+    """Run one position. Entry at the open of 15m candle `i_start`.
+
+    Exits, in the order they are checked inside each candle (worst case first):
+      1. liquidation price touched  -> lose the whole margin
+      2. stop touched               -> exit at the stop (stop wins a same-candle tie with a target)
+      3. targets touched            -> partial or full exit at the target price
+    Between candles: trailing stop moves (from the PRIOR candle's extreme), then the time stop
+    (`max_i15`) and the herd-flip exit (`flip_i15`) fire at the next candle's open.
+    Returns (trade, index of the first 15m candle on which a new position may be opened).
+    """
+    slip = SLIP[m.coin]
+    entry_raw = float(m.o[i_start])
+    entry = entry_raw * (1 + d * slip)
+    liq_px = entry_raw * (1 - d * m.liq_dist)
+    sl = entry * (1 - d * R)
+    tps: list[tuple[float, float]] = []
+    if variant == "single":
+        tps = [(entry * (1 + d * 1.5 * R), 1.0)]
+    elif variant == "ladder":
+        tps = [(entry * (1 + d * 1.0 * R), 0.5), (entry * (1 + d * 2.0 * R), 0.5)]
+    elif variant == "full":
+        tps = [(entry * (1 + d * 1.0 * R), 0.4), (entry * (1 + d * 2.0 * R), 0.3)]
+    trail = variant in ("trail", "full")
+    be_after_first = variant in ("ladder", "full")
+    remaining, pnl, fees = 1.0, 0.0, TAKER_FEE        # pnl as fraction of position notional
+    hwm, trail_on, n_done = entry, False, 0
+    reason, liquidated = "", False
+    ex_i, t_exit, flat_from = len(m.t) - 1, int(m.t[-1]) + M15, len(m.t)
+
+    def leg(frac: float, px: float) -> float:
+        nonlocal fees
+        fees += TAKER_FEE * frac
+        return frac * d * (px * (1 - d * slip) - entry) / entry
+
+    i = i_start
+    while True:
+        if i >= len(m.t):                       # ran out of data: mark out at the last close
+            pnl += leg(remaining, float(m.c[-1])); remaining = 0.0; reason = "end of data"
+            ex_i, t_exit, flat_from = len(m.t) - 1, int(m.t[-1]) + M15, len(m.t)
+            break
+        if i > i_start and ((flip_i15 is not None and i >= flip_i15) or i >= max_i15):
+            pnl += leg(remaining, float(m.o[i])); remaining = 0.0
+            reason = "herd flipped" if (flip_i15 is not None and i >= flip_i15) else "time stop"
+            ex_i, t_exit, flat_from = i, int(m.t[i]), i
+            break
+        hi, lo = float(m.h[i]), float(m.l[i])
+        adverse = lo if d > 0 else hi
+        favour = hi if d > 0 else lo
+        if (d > 0 and adverse <= liq_px) or (d < 0 and adverse >= liq_px):
+            pnl, remaining, liquidated, reason = -(1.0 / LEVERAGE) / 1.0, 0.0, True, "liquidated"
+            ex_i, t_exit, flat_from = i, int(m.t[i]) + M15, i + 1
+            break
+        if (d > 0 and lo <= sl) or (d < 0 and hi >= sl):
+            pnl += leg(remaining, sl); remaining = 0.0
+            reason = "stop" if n_done == 0 and not trail_on else "stop after profit booked"
+            ex_i, t_exit, flat_from = i, int(m.t[i]) + M15, i + 1
+            break
+        while tps and remaining > 1e-9 and ((d > 0 and hi >= tps[0][0]) or (d < 0 and lo <= tps[0][0])):
+            px, frac = tps.pop(0)
+            frac = min(frac, remaining)
+            pnl += leg(frac, px)
+            remaining -= frac
+            n_done += 1
+            if be_after_first and n_done == 1:
+                sl = entry * (1 + d * 2 * (TAKER_FEE + slip))
+        if remaining < 1e-9:
+            reason = "target"
+            ex_i, t_exit, flat_from = i, int(m.t[i]) + M15, i + 1
+            break
+        if trail:
+            hwm = max(hwm, favour) if d > 0 else min(hwm, favour)
+            if d * (hwm - entry) / entry >= R:
+                trail_on = True
+            if trail_on:
+                new_sl = hwm * (1 - d * R)
+                sl = max(sl, new_sl) if d > 0 else min(sl, new_sl)
+        i += 1
+    fund = funding_between(m, int(m.t[i_start]), t_exit)   # on full notional: small overstatement after partial exits
+    if liquidated:
+        ret = -1.0
+    else:
+        pnl = pnl - d * fund - fees
+        ret = max(pnl * LEVERAGE, -1.0)
+    held = (t_exit - int(m.t[i_start])) / tf_ms
+    return Trade(int(m.t[i_start]), t_exit, d, ret, held, reason, liquidated), flat_from
+
+
+def decision_list(m: Market, tf: str, p_series: np.ndarray, nv_series: np.ndarray, grid: np.ndarray,
+                  t_from: int, t_to: int) -> tuple[dict[str, np.ndarray], np.ndarray, list[tuple[int, int, int]]]:
+    """(bi, i_entry, herd_signal) for every decision bar inside [t_from, t_to]."""
+    bars = tf_bars(m, tf)
+    A = atr(bars)
+    tfms = TF_MS[tf]
+    per = tfms // M15
+    gidx = {int(t): i for i, t in enumerate(grid)}
+    out = []
+    for bi in range(len(bars["t"]) - 1):
+        t_close = int(bars["t"][bi] + tfms)
+        if t_close < t_from or t_close + tfms > t_to:
+            continue
+        gi = gidx.get(t_close)
+        if gi is None:
+            continue
+        p, nv = p_series[gi], nv_series[gi]
+        sig = 0
+        if not np.isnan(p) and nv >= MIN_VOTERS:
+            sig = 1 if p >= P_LONG else (-1 if p <= P_SHORT else 0)
+        out.append((bi, int(bars["i15"][bi] + per), sig))
+    return bars, A, out
+
+
+def run_strategy(m: Market, tf: str, bars, A, decisions: list[tuple[int, int, int]], variant: str,
+                 mode: str = "follow", rng: Optional[random.Random] = None) -> list[Trade]:
+    """mode: follow | fade | random (coin-flip direction wherever the herd had a signal) |
+    always_long | always_short (every bar, herd ignored)."""
+    tfms = TF_MS[tf]
+    per = tfms // M15
+    sigs = []
+    for bi, ie, s in decisions:
+        if mode == "fade":
+            s = -s
+        elif mode == "random" and s != 0:
+            s = 1 if rng.random() < 0.5 else -1
+        elif mode == "always_long":
+            s = 1
+        elif mode == "always_short":
+            s = -1
+        sigs.append((bi, ie, s))
+    trades: list[Trade] = []
+    flat_from = 0
+    k = 0
+    while k < len(sigs):
+        bi, ie, s = sigs[k]
+        if s == 0 or ie < flat_from or np.isnan(A[bi]) or ie >= len(m.t):
+            k += 1
+            continue
+        R = A[bi] / bars["c"][bi] * SL_ATR
+        R = max(SL_MIN, min(R, SL_CAP_OF_LIQ * m.liq_dist))
+        max_i = ie + MAX_HOLD_BARS * per
+        flip_i = None
+        for bj, ij, sj in sigs[k + 1:]:
+            if ij >= max_i:
+                break
+            if sj == -s and mode not in ("always_long", "always_short"):
+                flip_i = ij
+                break
+        tr, flat_from = simulate_trade(m, ie, s, R, variant, max_i, tfms, flip_i)
+        trades.append(tr)
+        k += 1
+    return trades
+
+
+def stats_from_trades(trades: list[Trade], span_days: float) -> dict[str, Any]:
+    n = len(trades)
+    if n == 0:
+        return {"n": 0, "win_rate": None, "profit_factor": None, "total_return": 0.0, "max_dd": 0.0,
+                "avg_trade": None, "liquidations": 0, "sharpe": None, "avg_hold_bars": None}
+    rets = np.array([t.ret for t in trades])
+    wins = rets[rets > 0]
+    losses = rets[rets <= 0]
+    eq = np.cumprod(1 + rets)
+    peak = np.maximum.accumulate(np.concatenate([[1.0], eq]))[1:]
+    dd = float(((eq - peak) / peak).min())
+    gl = -losses.sum()
+    pf = float(wins.sum() / gl) if gl > 0 else None
+    # per-trade Sharpe scaled to trades per year; only reported with enough trades
+    sharpe = None
+    if n >= 30 and rets.std() > 0:
+        per_year = n / span_days * 365.0
+        sharpe = float(rets.mean() / rets.std() * math.sqrt(per_year))
+    return {"n": n, "win_rate": float((rets > 0).mean()), "profit_factor": pf,
+            "total_return": float(eq[-1] - 1), "max_dd": dd, "avg_trade": float(rets.mean()),
+            "liquidations": int(sum(t.liquidated for t in trades)), "sharpe": sharpe,
+            "avg_hold_bars": float(np.mean([t.bars_held for t in trades]))}

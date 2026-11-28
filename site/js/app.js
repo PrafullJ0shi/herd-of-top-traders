@@ -1,0 +1,344 @@
+import { C, underline, circle, highlighter, hand } from "./scribble.js";
+import { pointer, comb, lineChart, ladder, flow } from "./charts.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const COINS = ["HYPE", "SOL"];
+const TFS = ["30m", "1h", "4h", "1d"];
+const WIN = [["now", "now"], ["30m", "30m ago"], ["60m", "1h ago"], ["240m", "4h ago"]];
+
+/* ---------- formatting ---------- */
+const nf = (n, d = 2) => (n == null || Number.isNaN(n) ? "–" : Number(n).toFixed(d));
+const pct = (n, d = 1) => (n == null ? "–" : `${n < 0 ? "−" : n > 0 ? "+" : ""}${Math.abs(n * 100).toFixed(d)}%`);
+const pct0 = (n, d = 1) => (n == null ? "–" : `${(n * 100).toFixed(d)}%`);
+function usd(n) {
+  if (n == null) return "–";
+  const a = Math.abs(n), s = n < 0 ? "−" : "";
+  if (a >= 1e9) return `${s}$${(a / 1e9).toFixed(2)}B`;
+  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(2)}M`;
+  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}k`;
+  return `${s}$${a.toFixed(0)}`;
+}
+const sgnUsd = (n) => (n == null ? "–" : (n > 0 ? "+" : "") + usd(n));
+const cls = (n) => (n > 0 ? "num-g" : n < 0 ? "num-r" : "");
+const fmtPx = (p) => (p == null ? "–" : p >= 100 ? p.toFixed(2) : p.toFixed(3));
+function istStamp(unix) {
+  const d = new Date(unix * 1000);
+  return d.toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) + " IST (UTC+5:30)";
+}
+const dayStamp = (ms) => new Date(ms).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+
+/* ---------- state labels ---------- */
+const VERDICT = {
+  LONG: { big: ["v-long", "green", "APE LONG"], sub: ["s-long", "green", "the whales are fucking bidding"], word: "LONG" },
+  SHORT: { big: ["v-short", "red", "SHORT IT"], sub: ["s-short", "red", "the top wallets are dumping"], word: "SHORT" },
+  NEUTRAL: { big: ["v-neutral", "blue", "SIT ON YOUR HANDS"], sub: ["s-neutral", "blue", "the herd can't make up its shit"], word: "NO TRADE" },
+  THIN: { big: ["v-thin", "ink", "NOBODY'S HOME"], sub: ["s-thin", "ink", "too few top wallets to call it"], word: "NO TRADE" },
+};
+const BT_VERDICT = {
+  notprof: ["bt-notprof", "red", "NOT PROFITABLE", "bt-notprof-s", "red", "this herd is cooked"],
+  thin: ["bt-thin", "green", "PROFITABLE ON PAPER", "bt-thin-s", "ink", "tiny sample, don't go ape on it"],
+  mixed: ["bt-mixed", "blue", "MIXED BAG", "bt-mixed-s", "blue", "some timeframes print, some get rekt"],
+  prof: ["bt-prof", "green", "PROFITABLE", "bt-prof-s", "green", "held up out of sample, still no promises"],
+};
+const WORD = { cooked: ["w-cooked", "red", "cooked"], rekt: ["w-rekt", "red", "rekt"], alive: ["w-alive", "green", "alive"], printed: ["w-printed", "green", "printed"], thin: ["w-thin", "blue", "too thin to say"], none: ["w-none", "ink", "no trades"] };
+const H = (id, col, alt, c = "") => hand(id, col, alt, c);
+const heading = (lvl, id, alt, col = "ink", seed = 1) => `<h${lvl} class="hh">${H(id, col, alt)}${underline(300, 12, C.blue, seed)}</h${lvl}>`;
+
+async function getJSON(path) {
+  const r = await fetch(path, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`${path} ${r.status}`);
+  return r.json();
+}
+
+/* ---------- tabs ---------- */
+function initTabs() {
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const show = (name, push = true) => {
+    for (const t of tabs) {
+      const on = t.dataset.tab === name;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      $(`#${t.dataset.tab}`).hidden = !on;
+    }
+    if (push) history.replaceState(null, "", `#${name}`);
+  };
+  for (const t of tabs) {
+    t.addEventListener("click", () => show(t.dataset.tab));
+    t.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(t);
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); show(n.dataset.tab); }
+    });
+  }
+  show(tabs.some((t) => t.dataset.tab === location.hash.slice(1)) ? location.hash.slice(1) : "live", false);
+}
+
+/* ---------- LIVE ---------- */
+function errorBlock(msg) {
+  return `<div class="err">${H("err", "red", "The data fetch got rekt")}<p>${msg}</p>${H("err-s", "ink", "Reload, or open an issue", "")}</div>`;
+}
+
+function liveColumn(coin, a, hist) {
+  const w = a.windows.now, v = VERDICT[w.verdict] || VERDICT.THIN;
+  const mk = a.market;
+  const p = w.p_long;
+  const pnum = p == null ? "–" : p.toFixed(2);
+  let html = `<div class="col" data-coin="${coin}">`;
+  html += `<div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}<span class="px">${fmtPx(mk.mark)}</span><span class="sub">hourly funding ${pct(mk.funding_hourly, 4)} · open interest ${usd(mk.open_interest * mk.mark)}</span></div>`;
+  html += `<div class="verdict">${H(...v.big)}<div class="line">${H(...v.sub)}</div></div>`;
+  html += `<div class="pfig"><div class="pnum">${highlighter(180, 72, coin === "HYPE" ? 5 : 9)}<span>${pnum}</span></div>
+    <div class="pint"><b>weighted P(long)</b><br>${p == null ? "no voters" : `95% interval ${nf(w.ci_low)} – ${nf(w.ci_high)}`}<br>${w.n_voters} voters: ${w.n_long} long, ${w.n_short} short</div></div>`;
+  html += `<figure>${pointer({ p, lo: w.ci_low, hi: w.ci_high, title: `${coin} herd P(long) scale` })}<figcaption>Fig. ${coin === "HYPE" ? 1 : 3}. Where the weighted P(long) sits against the 0.40 and 0.60 thresholds. Blue bar is the 95% bootstrap interval.</figcaption></figure>`;
+  html += `<figure>${comb({ positions: a.positions, title: `${coin} herd comb` })}<figcaption>Fig. ${coin === "HYPE" ? 2 : 4}. The herd comb. One crayon tick per top-500 wallet holding ${coin} right now; up is long, down is short, length is the wallet's weight.</figcaption></figure>`;
+  /* Table L */
+  let rows = "";
+  for (const [k, lab] of WIN) {
+    const x = a.windows[k];
+    rows += `<tr${k === "now" ? "" : ""}><td>${lab}</td><td>${nf(x.p_long)}</td><td>${x.n_long} / ${x.n_short}</td><td class="${cls(x.net_ntl)}">${sgnUsd(x.net_ntl)}</td><td>${fmtPx(x.price)}</td><td class="${cls(x.net_bought)}">${x.net_bought == null ? "–" : sgnUsd(x.net_bought)}</td></tr>`;
+  }
+  html += `<div class="t-wrap"><table><caption class="sr">Table L, ${coin}</caption><thead><tr><th>When</th><th>P(long)</th><th>Long / short</th><th>Net position</th><th>Price</th><th>Herd traded since</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Table L${coin === "HYPE" ? "1" : "2"}. Same weights each row, so the rows differ only by who held what then. "Herd traded since" is the net position change since that time, valued at the current mark; positive means net buying.</p>`;
+  /* Table F */
+  let frows = "";
+  for (const [k, lab] of WIN.slice(1)) {
+    const x = a.windows[k], f = x.flows || {}, fn = x.flow_notional || {};
+    frows += `<tr><td>last ${lab.replace(" ago", "")}</td>` + ["opened", "added", "trimmed", "closed", "flipped"].map((q) => `<td>${f[q] ?? 0}<span class="cap"> ${f[q] ? usd(fn[q]) : ""}</span></td>`).join("") + "</tr>";
+  }
+  html += `<div class="t-wrap"><table><caption class="sr">Table F, ${coin}</caption><thead><tr><th>Window</th><th>Opened</th><th>Added</th><th>Trimmed</th><th>Closed</th><th>Flipped</th></tr></thead><tbody>${frows}</tbody></table></div>
+    <p class="cap">Table F${coin === "HYPE" ? "1" : "2"}. What the wallets did: counts, with the notional that moved. Rebuilt from public fills.${a.windows["240m"].unknown_wallets ? ` ${a.windows["240m"].unknown_wallets} wallets had unreadable fills and are left out of the older rows.` : ""}</p>`;
+  /* history */
+  const pts = hist.map((r) => [r.t, r[coin] && r[coin].p]).filter((q) => q[1] != null);
+  html += `<div class="block rule-top" style="margin-bottom:0">${heading(3, "h-moved", "How the herd moved", "ink", coin === "HYPE" ? 3 : 4)}`;
+  if (pts.length >= 3) {
+    html += `<figure>${lineChart({ series: [{ pts, color: C.blue, label: "P(long)", w: 3 }], title: `${coin} P(long) history`, desc: `Weighted P(long) for ${coin} at each half-hourly refresh.`, ymin: 0, ymax: 1, yfmt: (v) => v.toFixed(1), xfmt: (t) => new Date(t * 1000).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }), hlines: [{ v: 0.6, label: "0.60 long", color: C.green }, { v: 0.4, label: "0.40 short", color: C.red }], h: 200 })}<figcaption>Fig. ${coin === "HYPE" ? 5 : 6}. P(long) at each refresh since this repo started recording (IST labels).</figcaption></figure>`;
+  } else html += `<p class="cap">Nothing to plot yet. A point is added every 30 minutes, and the chart appears after three.</p>`;
+  html += "</div></div>";
+  return html;
+}
+
+function callLedger(d, bt) {
+  let rows = "";
+  for (const coin of COINS) {
+    const a = d.assets[coin], w = a.windows.now, v = VERDICT[w.verdict] || VERDICT.THIN;
+    const shift = w.p_long != null && a.windows["60m"].p_long != null ? w.p_long - a.windows["60m"].p_long : null;
+    const mom = shift == null ? "no 1h comparison" : `${shift >= 0 ? "+" : "−"}${Math.abs(shift).toFixed(2)} vs 1h ago, ${Math.abs(shift) < 0.02 ? "flat" : shift > 0 ? "leaning more long" : "leaning more short"}`;
+    rows += `<tr><td>${coin}</td><td>${H(...v.big, "")}</td><td>${nf(w.p_long)} (${nf(w.ci_low)} – ${nf(w.ci_high)})</td><td>${w.n_voters}</td><td>${mom}</td></tr>`;
+  }
+  return rows;
+}
+
+function planBlock(d) {
+  if (!d.plan) return "";
+  let html = `<table><caption class="sr">Table C2, trade plan</caption><thead><tr><th>Coin</th><th>Call</th><th>Timeframe</th><th>Entry (mark)</th><th>Stop</th><th>TP1 (40%)</th><th>TP2 (30%)</th><th>Liquidation</th></tr></thead><tbody>`;
+  for (const coin of COINS) {
+    const p = d.plan[coin];
+    if (!p) continue;
+    for (const tf of ["30m", "1h", "4h"]) {
+      const r = p[tf];
+      if (!r) continue;
+      html += `<tr><td>${coin}</td><td>${p.call}</td><td>${tf}</td><td>${fmtPx(p.entry)}</td><td class="num-r">${p.call === "NO TRADE" ? "–" : fmtPx(r.sl)}</td><td class="num-g">${p.call === "NO TRADE" ? "–" : fmtPx(r.tp1)}</td><td class="num-g">${p.call === "NO TRADE" ? "–" : fmtPx(r.tp2)}</td><td>${p.call === "NO TRADE" ? "–" : fmtPx(r.liq)}</td></tr>`;
+    }
+  }
+  return html + `</tbody></table><p class="cap">Table C2. What the backtested rules would set right now if the herd call were taken at the mark. R is 1.0 × ATR(14) of the timeframe, floored at 0.4% and capped at 60% of the liquidation distance.</p>`;
+}
+
+function calibTable(bt) {
+  if (!bt || !bt.calibration) return "";
+  let rows = "";
+  for (const coin of COINS) {
+    for (const hz of ["30m", "60m", "240m"]) {
+      const c = bt.calibration[coin][hz];
+      for (const k of ["LONG", "SHORT", "NEUTRAL", "ALL"]) {
+        const x = c[k];
+        rows += `<tr${k === "LONG" && hz === "30m" ? ' class="sep"' : ""}><td>${coin}</td><td>${hz === "60m" ? "1h" : hz === "240m" ? "4h" : hz}</td><td>${k === "ALL" ? "any reading" : k.toLowerCase()}</td><td>${x.n}</td><td>${x.n_indep}</td><td>${x.up_rate == null ? "–" : pct0(x.up_rate, 0)}</td><td class="${cls(x.mean_ret)}">${x.mean_ret == null ? "–" : pct(x.mean_ret, 2)}</td></tr>`;
+      }
+    }
+  }
+  return `<div class="t-wrap"><table><caption class="sr">Table C1, calibration</caption><thead><tr><th>Coin</th><th>Horizon</th><th>Herd reading</th><th>Samples</th><th>Independent</th><th>Price up after</th><th>Mean move</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="cap">Table C1. From the reconstructed history (${dayStamp(bt.window.from_ms)} to ${dayStamp(bt.window.to_ms)}): how often price was higher a horizon later, given the herd reading at that moment. Samples are every 15 minutes and overlap, so "independent" divides by the horizon. This is a measurement, not a promise.</p>`;
+}
+
+async function renderLive(bt) {
+  const root = $("#live");
+  let d, hist = [];
+  try { d = await getJSON("data/herd.json"); } catch (e) { root.innerHTML = errorBlock(`Could not load <code>data/herd.json</code>: ${e.message}`); return; }
+  try { hist = await getJSON("data/history.json"); } catch (e) { hist = []; }
+  const age = (Date.now() / 1000 - d.built_at_unix) / 3600;
+  $("#built").textContent = istStamp(d.built_at_unix);
+  let html = "";
+  if (age > 3) html += `<div class="err">${H("stale", "red", "This reading is old as hell")}<p class="cap">Built ${istStamp(d.built_at_unix)}. The refresh job runs every 30 minutes; if it keeps missing, check the Actions tab of the repo.</p></div>`;
+  html += `<div class="block"><p class="lede">${d.cohort.size} top wallets by one-month perp PnL, ranked from public Hyperliquid data. For each coin: who is long, who is short, and what they did in the last 30 minutes, 1 hour and 4 hours. Refreshed ${istStamp(d.built_at_unix)}.</p>
+    <div class="cols">${COINS.map((c) => liveColumn(c, d.assets[c], hist)).join("")}</div></div>`;
+  html += `<div class="block rule-top">${heading(2, "h-call", "The call", "ink", 8)}
+    <div class="call-grid"><div><div class="t-wrap"><table><caption class="sr">Table C, the call</caption><thead><tr><th>Coin</th><th>Call</th><th>P(long) (95% interval)</th><th>Voters</th><th>Shift</th></tr></thead><tbody>${callLedger(d, bt)}</tbody></table></div>
+    <p class="cap">Table C. The call is the backtested rule: LONG at P(long) of 0.60 or more, SHORT at 0.40 or less, otherwise no trade, and no trade at all with fewer than 8 voters. "Shift" is context only; it is not part of the rule.</p></div>
+    <div>${planBlock(d)}</div></div></div>`;
+  html += `<div class="block rule-top">${heading(2, "h-calib", "Does the lean mean shit?", "ink", 12)}${calibTable(bt)}</div>`;
+  html += nfaBlock();
+  root.innerHTML = html;
+}
+
+const nfaBlock = () => `<div class="nfa">${H("nfa-foot", "red", "Not financial advice, you absolute degen")}<p><b>Not financial advice.</b> This is a research project that reads public data. It is not a recommendation to buy or sell anything. Perpetual futures at 10x can wipe out your whole margin in minutes. The author may be wrong, and the backtest says how often.</p></div>`;
+
+/* ---------- STRATEGY ---------- */
+function renderStrategy(bt) {
+  const P = bt ? bt.params : { leverage: 10, taker_fee: 0.00045, slippage: { HYPE: 0.0003, SOL: 0.0002 }, sl_atr: 1, sl_min: 0.004, sl_cap_of_liq: 0.6, max_hold_bars: 12, min_voters: 5, lookback_days: 7, top_frac: 0.25, p_long: 0.6, p_short: 0.4, liq_distance: {} };
+  const LD = P.liq_distance || {};
+  const rule = (n, k, v) => `<div class="n">${n}</div><div class="k">${k}</div><div>${v}</div>`;
+  const rows = [
+    rule("1", "Who is the herd", `The top ${bt ? bt.pool.avg_top_size.toFixed(0) : "…"} wallets of the tested pool (top ${P.top_frac * 100}% by realised PnL over the prior ${P.lookback_days} days) in the backtest. Live: the top 500 wallets by one-month perp PnL, equity of at least $10,000, turnover of at most 100×.`),
+    rule("2", "Weights", `skill × equity × conviction. Skill is log(1 + PnL), equity shrinks linearly below $100k, conviction is position notional over equity capped at 3. Same as the BTC plate.`),
+    rule("3", "Lean", `P(long) is the long weight divided by long plus short weight. Wallets that are flat in the coin do not vote. A 95% bootstrap interval resamples wallets.`),
+    rule("4", "Signal", `LONG when P(long) is at least ${P.p_long}, SHORT at ${P.p_short} or less, otherwise nothing. Fewer than ${P.min_voters} voters in the backtest (8 live): nothing.`),
+    rule("5", "Timeframes", `Decide on the close of a 30m, 1h, 4h or 1d bar. Enter at the next bar's open. One position per coin at a time.`),
+    rule("6", "Leverage", `${P.leverage}× isolated. Liquidation distance is 1/${P.leverage} minus the maintenance margin${LD.HYPE ? ` (about ${pct0(LD.HYPE, 1)} for HYPE, ${pct0(LD.SOL, 1)} for SOL)` : ""}. A candle that touches it loses the whole margin.`),
+    rule("7", "Stop", `${P.sl_atr} × ATR(14) of the timeframe (R), floored at ${pct0(P.sl_min, 1)} and capped at ${pct0(P.sl_cap_of_liq, 0)} of the liquidation distance. If a stop and a target are in the same candle, the stop wins.`),
+    rule("8", "Time stop", `Close at the open after ${P.max_hold_bars} bars of the chosen timeframe.`),
+    rule("9", "Herd flips", `If the herd signal turns to the opposite side while we hold, close at the next bar's open and take the new side.`),
+    rule("10", "Costs", `Taker fee ${pct0(P.taker_fee, 3)} per fill, slippage ${pct0(P.slippage.HYPE, 2)} (HYPE) and ${pct0(P.slippage.SOL, 2)} (SOL) per fill against us, and the real hourly funding rate for every hour held.`),
+  ].join("");
+  $("#strategy").innerHTML = `
+    <div class="block">${heading(2, "h-rules", "The rules", "ink", 21)}<p class="lede">Follow the herd. When the top wallets lean hard one way in HYPE or SOL, copy them at 10x, set a stop, book profit in steps, and get out when the herd changes its mind. That is the entire idea. It is tested, not trusted.</p>
+      <div class="ledger">${rows}</div></div>
+    <div class="block rule-top">${heading(2, "h-flow", "The whole flow", "ink", 22)}<figure>${flow({ thresholds: [P.p_long.toFixed(2), P.p_short.toFixed(2)] })}<figcaption>Fig. S1. The strategy as seven steps. Nothing connects to an exchange.</figcaption></figure></div>
+    <div class="block rule-top">${heading(2, "h-booking", "Profit booking", "ink", 23)}
+      <div class="call-grid"><div><figure>${ladder({})}<figcaption>Fig. S2. Exit ladder drawn to scale for a long, in units of R. A short is the mirror image.</figcaption></figure></div>
+      <div><p>Four exit models were tested against the same entries. Each changes only how the position is closed.</p>
+      <div class="ledger two"><div class="k">Single TP</div><div>Stop at 1R. One target at 1.5R for the whole position.</div>
+      <div class="k">Ladder + breakeven</div><div>Stop at 1R. Close 50% at 1R and move the stop to breakeven plus costs, close the rest at 2R.</div>
+      <div class="k">Trailing stop</div><div>Stop at 1R. Once price is 1R in profit, trail the stop 1R behind the best price. No target.</div>
+      <div class="k">Ladder + breakeven + trail</div><div>Close 40% at 1R and 30% at 2R, stop to breakeven after the first, and trail the last 30% 1R behind the best price.</div></div>
+      <p class="cap">All four also use the time stop and the herd-flip exit. The winner is chosen on the first half of the data and then judged on the second half. See the Backtest tab.</p></div></div></div>
+    <div class="block rule-top">${heading(2, "h-risk", "10x means you can get liquidated", "red", 24)}<p class="lede">At 10x, a 1% move against you is a 10% loss of margin. HYPE is a 10x-max coin, so 10x leaves only a few percent of room before liquidation. The stop is capped inside that room, but a gap or a fast wick can skip a stop. The backtest charges for that.</p></div>
+    ${nfaBlock()}`;
+}
+
+/* ---------- BACKTEST ---------- */
+const classOf = (bt, coin, tf) => bt.classes[coin][tf];
+function mainTable(bt, coin) {
+  let rows = "";
+  for (const tf of TFS) {
+    const c = bt.main[coin][tf], s = c.stats, o = c.out_of_sample, r = c.random;
+    const k = classOf(bt, coin, tf), wd = WORD[k];
+    rows += `<tr><td>${tf}</td><td>${s.n}</td><td>${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</td><td>${s.profit_factor == null ? "–" : s.profit_factor.toFixed(2)}</td><td class="${cls(s.total_return)}">${pct(s.total_return, 1)}</td><td class="num-r">${pct(s.max_dd, 1)}</td><td>${s.sharpe == null ? "n/a" : s.sharpe.toFixed(2)}</td><td class="${cls(o.total_return)}">${o.n ? pct(o.total_return, 1) : "–"} <span class="cap">(${o.n})</span></td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 1)}</td><td>${pct(r.median, 0)} <span class="cap">[${pct(r.p05, 0)}, ${pct(r.p95, 0)}]</span></td><td>${pct0(r.share_ge_herd, 0)}</td><td>${s.liquidations}</td><td>${H(...wd, "")}</td></tr>`;
+  }
+  return `<div class="t-wrap"><table><caption class="sr">Backtest, ${coin}</caption><thead><tr><th>Timeframe</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Total return</th><th>Max drawdown</th><th>Sharpe</th><th>Out of sample (trades)</th><th>Buy and hold, 1×</th><th>Coin flips: median [5th, 95th]</th><th>Flips that beat it</th><th>Liquidations</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function curves(bt, coin) {
+  const t0 = bt.window.from_ms, tm = bt.window.split_ms;
+  let html = `<div class="minis">`;
+  for (const tf of TFS) {
+    const c = bt.curves[coin][tf];
+    const herd = c.map(([t, v]) => [t, v]);
+    const bh = bt.bh_curve[coin];
+    const all = herd.map((p) => p[1]).concat(bh.map((p) => p[1]));
+    const lo = Math.min(0.2, ...all) * 0.9, hi = Math.max(2, ...all) * 1.1;
+    html += `<div class="mini"><h4>${coin} ${tf}</h4>${lineChart({ series: [{ pts: bh, color: C.ink, label: "hold 1×", dash: "6 5", w: 2 }, { pts: herd, color: C.blue, label: "herd 10×", w: 3 }], w: 280, h: 190, title: `${coin} ${tf} equity`, desc: `Equity of the Herd of Top Traders strategy at ten times leverage on ${tf} bars against holding the coin, starting at one.`, logy: true, ymin: lo, ymax: hi, yfmt: (v) => v.toFixed(v < 1 ? 2 : 1), xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }), xticks: 3, hlines: [{ v: 1, label: "", color: C.hair }], shade: undefined })}</div>`;
+  }
+  return html + "</div>";
+}
+
+function variantTable(bt) {
+  let rows = "";
+  const agg = (v, part) => {
+    let n = 0, lg = 0, rets = [];
+    for (const tf of TFS.slice(0, 3)) for (const c of COINS) { const x = bt.variants[v].cells[tf][`${c}:${part}`]; n += x.n; lg += x.logg; }
+    return { n, lg };
+  };
+  for (const v of Object.keys(bt.variants)) {
+    const i = agg(v, "is"), o = agg(v, "oos"), win = v === bt.winner;
+    rows += `<tr><td>${win ? '<span class="mark-y">' : ""}${bt.variants[v].label}${win ? "</span>" : ""}</td><td>${i.n}</td><td class="${cls(i.lg)}">${i.lg.toFixed(2)}</td><td>${o.n}</td><td class="${cls(o.lg)}">${o.lg.toFixed(2)}</td><td>${win ? "picked on the first half" : ""}</td></tr>`;
+  }
+  return `<div class="t-wrap"><table><caption class="sr">Profit-booking variants</caption><thead><tr><th>Exit model</th><th>First half trades</th><th>First half log growth</th><th>Second half trades</th><th>Second half log growth</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="cap">Table V. Pooled over HYPE and SOL on the 30m, 1h and 4h timeframes (1d is too thin to select on). Log growth is the sum of ln(1 + trade return); above zero grows the account. The winner is the best first-half number. Its second-half number is the honest one.</p>`;
+}
+
+function baselineTable(bt) {
+  let rows = "";
+  for (const coin of COINS) for (const tf of TFS) {
+    const c = bt.main[coin][tf], b = c.baselines;
+    const f = (x) => `<td class="${cls(x.total_return)}">${x.n ? pct(x.total_return, 0) : "–"}</td>`;
+    rows += `<tr><td>${coin} ${tf}</td>${f(c.stats)}${f(b.fade)}${f(b.always_long)}${f(b.always_short)}<td class="${cls(c.random.median)}">${pct(c.random.median, 0)}</td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 0)}</td></tr>`;
+  }
+  return `<div class="t-wrap"><table><caption class="sr">Baselines</caption><thead><tr><th>Cell</th><th>${H("c-follow", "green", "Follow the herd")}</th><th>${H("c-fade", "red", "Fade the herd")}</th><th>Always long</th><th>Always short</th><th>${H("c-coin", "ink", "Coin flip")} median</th><th>${H("c-hodl", "ink", "Just holding")} 1×</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="cap">Table B. Total return over the test window with the same exits, fees, funding and 10× leverage. "Fade" is a diagnostic only: picking it now would be choosing after seeing the result.</p>`;
+}
+
+function biasTable(bt) {
+  let rows = "";
+  for (const coin of COINS) for (const tf of TFS) {
+    const g = (lab) => bt.extra[lab][coin][tf];
+    const f = (x) => `<td class="${cls(x.total_return)}">${x.n ? pct(x.total_return, 0) : "–"} <span class="cap">(${x.n})</span></td>`;
+    rows += `<tr><td>${coin} ${tf}</td>${f(bt.main[coin][tf].stats)}${f(g("lookahead_rank"))}${f(g("top_10pct"))}${f(g("top_50pct"))}</tr>`;
+  }
+  return `<div class="t-wrap"><table><caption class="sr">Bias and sensitivity</caption><thead><tr><th>Cell</th><th>${H("c-honest", "green", "Honest version")}</th><th>${H("c-lookahead", "red", "Cheating version")}</th><th>Top 10%</th><th>Top 50%</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="cap">Table X. Total return (trades). The honest version ranks wallets on the prior 7 days only. The cheating version ranks them on the PnL of the whole test window, which uses the future, and shows how much that flatters any copy-the-winners idea. Top 10% and Top 50% change how much of the pool counts as the herd.</p>`;
+}
+
+function renderBacktest(bt, err) {
+  const root = $("#backtest");
+  if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
+  const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
+  const winLab = bt.variants[bt.winner].label;
+  root.innerHTML = `
+    <div class="block">${heading(2, "h-verdict", "The verdict", "ink", 31)}
+      <div class="verdict-big">${H(bv[0], bv[1], bv[2])}${H(bv[3], bv[4], bv[5], "sub")}</div>
+      <p class="lede">${v.printed} of ${v.cells} asset and timeframe cells came out profitable and held up: positive over the whole window, positive on the second half, at least 30 trades, and better than 90% of coin-flip runs using the same exits. ${v.positive} cells made money on 10 or more trades and ${v.bad} lost money. Exit model used: <b>${winLab}</b>, picked on the first half of the data. ${W.days.toFixed(1)} days of data is a short window, and it is one market regime.</p>
+      <p class="cap">Window: ${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC (${W.days.toFixed(1)} days). Pool: ${pl.wallets} wallets, of which about ${pl.avg_top_size.toFixed(0)} are in the herd at any time. Reading rule for the verdict is on the Method tab.</p></div>
+    <div class="block rule-top">${heading(2, "h-results", "Does it print or get rekt?", "ink", 32)}
+      ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "")}${mainTable(bt, c)}</div>`).join("")}
+      <p class="cap">Table R. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, otherwise n/a. "Out of sample" is the second half only. "Flips that beat it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
+    <div class="block rule-top">${heading(2, "h-curves", "Equity curves", "ink", 33)}
+      ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: equity of the strategy at 10× (blue) against just holding the coin 1× (dashed), both starting at 1, on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
+    <div class="block rule-top">${heading(2, "h-variants", "Which exit won", "ink", 34)}${variantTable(bt)}</div>
+    <div class="block rule-top">${heading(2, "h-baselines", "Versus coin flips", "ink", 35)}${baselineTable(bt)}</div>
+    <div class="block rule-top">${heading(2, "h-bias", "The bias we know about", "ink", 36)}${biasTable(bt)}</div>
+    ${nfaBlock()}`;
+}
+
+/* ---------- METHOD ---------- */
+function renderMethod(bt) {
+  const W = bt && bt.window, pl = bt && bt.pool;
+  const list = (items) => `<ol class="notes">${items.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+  $("#method").innerHTML = `
+    <div class="block">${heading(2, "h-window", "The data window", "ink", 41)}
+      <p class="lede">${bt ? `Backtest window: <b>${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC, ${W.days.toFixed(1)} days</b> (the first 7 days of fetched data are the ranking look-back and are not traded). First half for choosing the exit model, second half for judging it, split on ${dayStamp(W.split_ms)}. The 1d timeframe has about ${Math.round(W.days)} bars and cannot say much.` : "Backtest data not loaded."}</p>
+      ${bt ? `<div class="ledger two"><div class="k">Wallet pool</div><div>${pl.wallets} wallets drawn at random, with a fixed seed, from active Hyperliquid accounts (equity of at least $10k, monthly volume of at least $2M, turnover of at most 100×). PnL sign is ignored, so losing wallets are in the pool.</div>
+        <div class="k">Wallets with gaps</div><div>${pl.truncated} wallets hit the API's 10,000-fill ceiling and are used only for the part of the window their data covers.</div>
+        <div class="k">Fill-chain check</div><div>${pl.chain_checked.toLocaleString()} consecutive HYPE/SOL fills were checked: the end position of one fill equals the start position of the next in all but ${pl.chain_mismatch} (${pct0(pl.chain_mismatch / Math.max(1, pl.chain_checked), 2)}).</div>
+        <div class="k">Candles</div><div>Hyperliquid 15-minute candles for HYPE and SOL. 30m, 1h, 4h and 1d bars are built from them, so stops and targets resolve at 15-minute detail.</div></div>` : ""}</div>
+    <div class="block rule-top">${heading(2, "h-source", "Where the data comes from", "ink", 42)}
+      ${list([
+        "<b>Leaderboard</b> (stats-data.hyperliquid.xyz) for candidate wallets, then the public <code>portfolio</code> endpoint for each wallet's perp-only month PnL. Live ranking uses that.",
+        "<b>Positions now</b> from <code>clearinghouseState</code>. <b>Positions then</b> from <code>userFillsByTime</code>: every fill carries <code>startPosition</code>, so the position at any past time is read, not estimated.",
+        "<b>Prices and funding</b> from <code>candleSnapshot</code>, <code>metaAndAssetCtxs</code> and <code>fundingHistory</code>.",
+        "Hyperliquid publishes no archive of what the top 500 held, so the history is rebuilt from fills. That is why the backtest pool is a sample.",
+        "Everything is read-only and public. There are no keys, no signing, no orders and no wallet connect anywhere in this repo.",
+      ])}</div>
+    <div class="block rule-top">${heading(2, "h-wrong", "What can go wrong", "red", 43)}
+      ${list([
+        `<b>Short window.</b> ${bt ? W.days.toFixed(0) : "A few"} days is one regime. A result here can flip in the next month.`,
+        "<b>Survivorship.</b> The pool is drawn from wallets that are active and funded today. Wallets that blew up and stopped trading are mostly missing, which flatters following the herd. Direction of the bias: toward looking better than it is.",
+        "<b>Equity scale.</b> Historic account equity is not public. Conviction weights use the equity at fetch time. Direction and rank never use the future; only the size scale does.",
+        "<b>Rolling rank, not the live rank.</b> The backtest ranks wallets by realised PnL over the prior 7 days (closed PnL minus fees, no funding, no open PnL). Live uses one-month perp PnL from the portfolio endpoint. They are close cousins, not the same list.",
+        "<b>Smaller herd than live.</b> The pool is a roughly 16% random sample, so the backtest herd is smaller. The live floor of 8 voters becomes 5 in the backtest. The ranking selectivity (top 25% of a 16% sample) is about the same as the live top 500.",
+        "<b>Execution.</b> Fills are assumed at the next 15-minute open, stops at the stop price with slippage, targets at the target price. Real books gap. A stop and a target in the same candle resolves to the stop. Funding on partially closed positions is charged on the full size, a small overstatement.",
+        "<b>Drawdown is closed-trade.</b> Intra-trade swings are not in max drawdown. Liquidations are counted separately.",
+        "<b>Selection.</b> The exit model was picked on the first half and judged on the second half; nothing else was tuned on this data. Fade-the-herd and the lookahead rank are shown as diagnostics, not as strategies.",
+        "<b>Not financial advice.</b> The backtest shows what would have happened, not what will.",
+      ])}</div>
+    ${nfaBlock()}`;
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  initTabs();
+  for (const t of document.querySelectorAll("nav.tabs .ul")) t.innerHTML = underline(90, 14, C.blue, 7 + t.parentElement.dataset.tab.length);
+  let bt = null, btErr = null;
+  try { bt = await getJSON("data/backtest.json"); } catch (e) { btErr = e; }
+  renderStrategy(bt);
+  renderMethod(bt);
+  renderBacktest(bt, btErr);
+  await renderLive(bt);
+}
+boot();

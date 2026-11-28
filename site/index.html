@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herd of Top Traders: HYPE and SOL scalps, copying the whales</title>
+<meta name="description" content="What the top 500 Hyperliquid wallets are doing in HYPE and SOL over the last 30 minutes, 1 hour and 4 hours, a probability call, and an honest backtest of copying them at 10x. Not financial advice.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div>
+      <h1 class="title" style="margin:0;font-weight:400"><img class="hand" src="hand/masthead-ink.svg" alt="Herd of Top Traders"></h1>
+      <div class="tag"><img class="hand" src="hand/tag-ink.svg" alt="HYPE and SOL scalps, copying the whales' homework"></div>
+    </div>
+    <div class="meta">
+      <div>Reading built <strong id="built">loading</strong></div>
+      <div>Hyperliquid public data only. No keys, no orders.</div>
+      <div><strong>Not financial advice.</strong></div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" id="t-live" aria-controls="live" data-tab="live" aria-selected="true"><img class="hand off" src="hand/tab-live-ink.svg" alt="Live"><img class="hand on" src="hand/tab-live-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-strategy" aria-controls="strategy" data-tab="strategy" aria-selected="false"><img class="hand off" src="hand/tab-strategy-ink.svg" alt="Strategy"><img class="hand on" src="hand/tab-strategy-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-backtest" aria-controls="backtest" data-tab="backtest" aria-selected="false"><img class="hand off" src="hand/tab-backtest-ink.svg" alt="Backtest"><img class="hand on" src="hand/tab-backtest-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-method" aria-controls="method" data-tab="method" aria-selected="false"><img class="hand off" src="hand/tab-method-ink.svg" alt="Method and limits"><img class="hand on" src="hand/tab-method-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+  </div>
+</nav>
+<main class="wrap">
+  <section class="panel" id="live" role="tabpanel" aria-labelledby="t-live"><p class="cap">Loading the herd…</p></section>
+  <section class="panel" id="strategy" role="tabpanel" aria-labelledby="t-strategy" hidden></section>
+  <section class="panel" id="backtest" role="tabpanel" aria-labelledby="t-backtest" hidden></section>
+  <section class="panel" id="method" role="tabpanel" aria-labelledby="t-method" hidden></section>
+</main>
+<footer>
+  <div class="wrap">Herd of Top Traders reads public Hyperliquid data and trades nothing. <strong>Not financial advice.</strong> Handwriting is rendered with <a href="https://github.com/PrafullJ0shi/ductus">ductus</a>. Source and method: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders">github.com/PrafullJ0shi/herd-of-top-traders</a>.</div>
+</footer>
+<noscript><div class="wrap"><p>This page draws its charts with JavaScript. The raw numbers are in <a href="data/herd.json">data/herd.json</a> and <a href="data/backtest.json">data/backtest.json</a>.</p></div></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
