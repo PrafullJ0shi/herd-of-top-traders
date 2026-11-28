@@ -182,3 +182,59 @@ table.vt td { text-align: right; } table.vt td .cap { text-align: right; }
 .callkv { margin: 8px 0 0; padding: 0; }
 .callkv dt { font-weight: 600; font-size: 13px; margin: 12px 0 2px; border-top: 1px solid var(--rule, #c9c2ad); padding-top: 8px; }
 .callkv dd { margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* meme pop-up: small, fixed in a corner, never covers the page (no backdrop, no scroll lock) */
+.meme { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: min(400px, calc(100vw - 32px)); background: #0A0A0A; border: 2px solid #0A0A0A; border-radius: 6px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28); opacity: 0; transform: translateY(14px); transition: opacity .2s ease, transform .2s ease; }
+.meme.on { opacity: 1; transform: none; }
+.meme img { display: block; width: 100%; height: auto; border-radius: 4px 4px 0 0; }
+.meme-x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(10, 10, 10, 0.72); color: #F2F2F2; font-size: 22px; line-height: 1; cursor: pointer; }
+.meme-x:hover, .meme-x:focus-visible { background: #C8321E; }
+.meme-off { display: flex; align-items: center; gap: 8px; padding: 8px 10px; color: #CFCFCF; font-size: 13px; background: #0A0A0A; cursor: pointer; border-radius: 0 0 4px 4px; }
+.meme-off input { width: 18px; height: 18px; accent-color: #C8321E; }
+.meme-toggle { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; cursor: pointer; }
+@media (max-width: 560px) { .meme { right: 8px; bottom: 8px; width: min(340px, calc(100vw - 16px)); } }
+@media (prefers-reduced-motion: reduce) { .meme { transition: none; transform: none; } }
+
+.rulecard { border-top: 1px solid var(--hair); margin-top: 18px; padding-top: 6px; }
+
+/* the call card: one simple decision per coin, numbers in the clean font */
+.callcard { font-family: "IBM Plex Sans", system-ui, sans-serif; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper-2); padding: 14px 16px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.callcard .action { font-size: 18px; font-weight: 600; line-height: 1.3; padding: 10px 12px; margin: -14px -16px 10px; border-radius: 4px 4px 0 0; color: #fff; }
+.callcard.long .action { background: var(--green); } .callcard.short .action { background: var(--red); } .callcard.flat .action.none { background: var(--ink); }
+.callcard .chips { margin: 0 0 10px; } .callcard .chip { margin: 0 6px 4px 0; font-size: 12px; padding: 2px 8px; }
+.chip.c-wait { border-color: #8a6d00; color: #8a6d00; } .chip.c-open { border-color: var(--blue); color: var(--blue); } .chip.c-closed { border-color: var(--ink); color: var(--ink); }
+.chip.c-strong { border-color: var(--green); color: var(--green); } .chip.c-weak { border-color: #8a6d00; color: #8a6d00; } .chip.c-trap { border-color: var(--red); color: var(--red); }
+.lvls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lv { border: 1.5px solid var(--hair); border-radius: 4px; padding: 8px 10px; background: var(--paper); display: flex; flex-direction: column; }
+.lv .k { font-size: 12px; font-weight: 600; color: var(--muted); } .lv .n { font-size: 22px; font-weight: 600; margin: 2px 0; } .lv .s { font-size: 12px; color: var(--muted); }
+.lv.sl .n { color: var(--red); } .lv.tp .n { color: var(--green); }
+.callcard .rr, .callcard .livep, .callcard .why-d p, .callcard .todo { font-size: 14px; line-height: 1.5; }
+.callcard .livep { background: var(--paper); border-left: 4px solid var(--blue); padding: 6px 10px; margin: 8px 0; min-height: 1em; }
+.callcard .todo { padding-left: 20px; margin: 8px 0; } .callcard .todo li { margin: 5px 0; }
+.callcard .how { margin: 4px 0 8px; }
+.why-d { border-top: 1px solid var(--hair); margin-top: 8px; padding-top: 6px; } .why-d summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.why-d ul.why { list-style: none; padding: 0; margin: 4px 0; font-size: 14px; } .why-d li.ok { color: var(--green); } .why-d li.no { color: var(--red); }
+.callcard .trap { background: #f6e3df; border-left: 4px solid var(--red); padding: 6px 10px; }
+.liqmap { margin: 10px 0; } .liqmap svg { max-width: 560px; }
+@media (max-width: 560px) { .lvls { grid-template-columns: 1fr 1fr; } .lv .n { font-size: 19px; } }
+
+.filters { margin: 14px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: "IBM Plex Sans", sans-serif; }
+.filters .k { font-size: 12px; font-weight: 600; color: var(--muted); } .filters .sp { margin-left: 14px; }
+button.tf { font: 600 13px "IBM Plex Sans", sans-serif; padding: 4px 10px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; }
+button.tf.on { background: var(--ink); color: var(--paper); }
+.strip { display: grid; grid-template-columns: repeat(5, 1fr); border: 2px solid var(--ink); border-radius: 6px; margin: 10px 0; font-family: "IBM Plex Sans", sans-serif; background: var(--paper-2); }
+.strip > div { padding: 10px 12px; border-right: 1px solid var(--hair); display: flex; flex-direction: column; } .strip > div:last-child { border-right: 0; }
+.strip .k { font-size: 12px; font-weight: 600; color: var(--muted); } .strip b { font-size: 24px; font-variant-numeric: tabular-nums; } .strip i { font-size: 11px; color: var(--muted); font-style: normal; }
+table.rec { font-family: "IBM Plex Sans", sans-serif; font-variant-numeric: tabular-nums; font-size: 13px; } table.rec td .chip { white-space: nowrap; margin: 0; }
+@media (max-width: 700px) { .strip { grid-template-columns: 1fr 1fr; } .strip > div { border-bottom: 1px solid var(--hair); } }
+
+.funnel .kicker { font: 600 12px "IBM Plex Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.funnel .fh { font: 700 clamp(24px, 4.2vw, 38px)/1.15 "IBM Plex Sans", sans-serif; margin: 4px 0 8px; color: var(--ink); } .funnel .fh .acc { color: var(--blue); } .funnel .arr { color: var(--muted); }
+.funnel .degen { font-size: 16px; max-width: 640px; margin: 0 0 12px; }
+.funnel figure svg { max-width: 660px; }
+
+.jlockwrap { position: relative; margin-top: 6px; }
+.jlock { font: inherit; display: inline-flex; align-items: center; gap: 6px; background: var(--paper-2); border: 2px dashed var(--ink); border-radius: 6px; padding: 2px 10px; cursor: pointer; color: var(--ink); }
+.jlock img.hand { height: 24px; width: auto; } .jlock .lockic { font-size: 16px; } .jlock:hover { border-style: solid; }
+.jlocknote { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; padding: 6px 10px; font: 600 13px "IBM Plex Sans", sans-serif; white-space: nowrap; box-shadow: 3px 3px 0 var(--ink); }

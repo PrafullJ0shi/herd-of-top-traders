@@ -6,13 +6,17 @@
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1795889780119,
-   "graded_ms": 1795889780119,
+   "graded_ms": 1795893535892,
    "status": "open",
    "final": false,
-   "note": "waiting for the first candle after the call"
+   "phase": "waiting",
+   "roi_usd": null,
+   "ret": null,
+   "note": "limit order still live"
   }
  },
  "stats": {
+  "rule": null,
   "calls": 1,
   "graded": 0,
   "traded": 0,
@@ -27,5 +31,43 @@
   "max_drawdown_pct": 0.0,
   "curve": []
  },
- "updated_ms": 1795889780119
+ "updated_ms": 1795893535892,
+ "by_rule": {
+  "FHF": {
+   "rule": "FHF",
+   "calls": 1,
+   "graded": 0,
+   "traded": 0,
+   "no_fill": 0,
+   "open": 1,
+   "wins": 0,
+   "losses": 0,
+   "win_rate": null,
+   "roi_total_pct": 0.0,
+   "final_balance": 100.0,
+   "avg_roi_usd": null,
+   "max_drawdown_pct": 0.0,
+   "curve": [],
+   "name": "Funding + herd fade",
+   "frozen": "funding at the 10th/90th percentile of its last 7 days AND the real-trader herd on the paying side: fade both. 1h ATR stop 3, TP1 2R / TP2 4R, 50/50, breakeven after TP1, 24h expiry, 2% risk, 10x, limit at the last close for 1 hour."
+  },
+  "BBC": {
+   "rule": "BBC",
+   "calls": 0,
+   "graded": 0,
+   "traded": 0,
+   "no_fill": 0,
+   "open": 0,
+   "wins": 0,
+   "losses": 0,
+   "win_rate": null,
+   "roi_total_pct": 0.0,
+   "final_balance": 100.0,
+   "avg_roi_usd": null,
+   "max_drawdown_pct": 0.0,
+   "curve": [],
+   "name": "Big-bar continuation",
+   "frozen": "a closed 4h bar whose body is at least 1.5 ATR(14, 4h): trade the same way. Stop 2.5 ATR, single target 3R, 48h time limit, 2% risk, notional capped at 3x the account. Entry is a post-only limit at the last close, valid 8 hours, then cancelled (unfilled = no trade)."
+  }
+ }
 }

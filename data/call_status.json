@@ -1,14 +1,26 @@
 {
- "updated_ms": 1795889780119,
- "updated_ist": "28 Nov 2026, 23:46 IST",
+ "updated_ms": 1795893535892,
+ "updated_ist": "29 Nov 2026, 00:48 IST",
  "coins": {
   "HYPE": {
    "call": "HYPE-20261128-1816",
-   "reason": "call made"
+   "reason": "already called today: one call a day per coin per rule"
+  },
+  "rules": {
+   "BBC": {
+    "HYPE": {
+     "call": null,
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
+    },
+    "SOL": {
+     "call": null,
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
+    }
+   }
   },
   "SOL": {
    "call": null,
-   "reason": "funding is not at an extreme (it sits at the 70th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
+   "reason": "funding is not at an extreme (it sits at the 65th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
   }
  },
  "spec": {
