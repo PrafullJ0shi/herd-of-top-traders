@@ -20,7 +20,7 @@ _BTC = None
 def btc15():
     global _BTC
     if _BTC is None:
-        raw = json.load(open(Path(__file__).resolve().parents[1] / "backtest" / "raw" / "btc15m.json"))
+        raw = json.load(open((Path(__import__("os").environ["HERD_RAW"]) if __import__("os").environ.get("HERD_RAW") else Path(__file__).resolve().parents[1] / "backtest" / "raw") / "btc15m.json"))
         _BTC = {int(c["t"]): (float(c["o"]), float(c["c"])) for c in raw}
     return _BTC
 

@@ -19,7 +19,7 @@ for coin in ("HYPE", "SOL"):
 v = b["verdict"]
 bt = (f"On {pl['wallets']} randomly drawn active wallets, {W['days']:.1f} days of public fills (latest data), following the quality-weighted herd with the final rules (one trade a day, post-only limit entry with maker fees, exit model **{b['winner']}**, 10x, funding charged) gave {v['printed']} profitable cells out of {v['cells']} that held up. "
       "The first decision bar of the UTC day on which the herd leans at least 75% one way is the day's only trade, and only if its limit fills.\n\n" + "\n".join(rows) +
-      "\n\nExit model picked on the first half only. Full tables, equity curves, baselines, worked trades and bias tests are on the Backtest tab. With quality-only votes the 75% lean on HYPE is rarely reached, so HYPE has almost no trades: that is the honest count.")
+      "\n\nExit model picked on the first half only. Full tables, equity curves, baselines, worked trades and bias tests are on the Backtest tab.")
 s = (ROOT / "README.md").read_text(); s = put(s, "BT", bt)
 F = J("site/data/final_backtest.json"); names = {"legacy_market": "Old rule (taker entry, size-weighted votes)", "quality_market": "Quality-only votes, taker entry", "limit": "**Final: quality votes + post-only limit**", "limit_ema": "Final + 4h EMA 200 gate", "limit_pool": "Final + limit beyond the stop pool", "limit_pool_ema": "Final + pool limit + EMA 200 gate"}
 cells = list(F["cells"]["limit"]); hdr = "| Variant | " + " | ".join(c.replace("|", " ") for c in cells) + " | Fill rate |"
@@ -29,12 +29,12 @@ for k, nm in names.items():
     tab.append(f"| {nm} | " + " | ".join(f"${cs[c]['full']['usd']:.0f} ({cs[c]['full']['n']})" for c in cells) + f" | {f'{100*f/o:.0f}% ({f} of {o})' if o else 'n/a'} |")
 wf, rc = F["walk_forward"], F["reality"]; co = F["costs"]
 import math
-geo = lambda xs: 100 * math.exp(sum(math.log(max(x, 0.01) / 100) for x in xs) / len(xs))
+geo = lambda xs: sum(xs) / len(xs)
 g = lambda k: geo([co[k][c]["usd"] for c in cells])
 fin = ("**Final-rules re-run** (`research/backtest/final_rerun.py`, $100 at 10x, one trade a day, trades in brackets): \n\n" + "\n".join(tab) +
-       f"\n\nWalk-forward: picked on the first half, **{names[wf['selected_on_first_half']].replace('**','')}**; second-half geometric mean per cell: " + "; ".join(f"{names[k].replace('**','').split(' (')[0]} ${v:.0f}" for k, v in wf["second_half_usd_per_cell_geo"].items()) +
+       f"\n\nWalk-forward: picked on the first half, **{names[wf['selected_on_first_half']].replace('**','')}**; second half, mean $100 outcome per cell: " + "; ".join(f"{names[k].replace('**','').split(' (')[0]} ${v:.0f} (median ${wf['second_half_usd_median_per_cell'][k]:.0f})" for k, v in wf["second_half_usd_mean_per_cell"].items()) +
        f". Reality check over {rc['series']} variant-by-cell series ({rc['T_days']} days): studentised p = {rc['p_studentised']:.2f}, raw p = {rc['p_raw']:.2f}. "
-       f"Costs on the final rule (geometric mean per cell): base ${g('base'):.0f}, fees doubled ${g('fees_x2'):.0f}, fees doubled and slippage tripled ${g('fees_x2_slip_x3'):.0f}. No edge is proven.")
+       f"Costs on the final rule (mean outcome per cell): base ${g('base'):.0f}, fees doubled ${g('fees_x2'):.0f}, fees doubled and slippage tripled ${g('fees_x2_slip_x3'):.0f}. No edge is proven.")
 s = put(s, "FINAL", fin)
 H = J("data/herd.json")["cohort"]["quality"]["funnel_live"]; hr = H["human_reasons"]
 grp = {"market-making bots": ["market_maker", "maker share", "fill rate"], "other bots": ["API-like sizes", "no sleep gap", "bot"], "hedgers": ["hedger"], "wash": ["wash"], "one-hit wonders": ["one_hit"], "not profitable": ["not_profitable", "inconsistent", "inflated"], "too few trades": ["too_few_trades", "short_record"], "deposit games": ["cash_flow"]}

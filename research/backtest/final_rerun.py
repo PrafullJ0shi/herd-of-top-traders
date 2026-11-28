@@ -76,8 +76,8 @@ def main():
                     tr, cnt, sig = run(v, coin, tf, part)
                     st = E.stats_from_trades(tr, (hi - lo) / E.DAY)
                     cell[part] = {"n": st["n"], "win": st["win_rate"], "ret": st["total_return"], "usd": 100 * (1 + st["total_return"]), "dd": st["max_dd"], "avg": st["avg_trade"],
-                                  "orders": cnt.get("orders"), "fills": cnt.get("fills"), "fill_rate": (cnt["fills"] / cnt["orders"]) if cnt.get("orders") else None,
-                                  "unfilled": (cnt["orders"] - cnt["fills"]) if cnt.get("orders") else 0, "liq": st["liquidations"],
+                                  "orders": cnt.get("orders"), "fills": cnt.get("fills", 0) if cnt.get("orders") else None, "fill_rate": (cnt.get("fills", 0) / cnt["orders"]) if cnt.get("orders") else None,
+                                  "unfilled": (cnt["orders"] - cnt.get("fills", 0)) if cnt.get("orders") else 0, "liq": st["liquidations"],
                                   "log": sum(math.log(max(1e-6, 1 + t.ret)) for t in tr)}
                     if part == "full":
                         ser = np.zeros(days_n)
@@ -88,7 +88,8 @@ def main():
     # ---- walk-forward: pick the variant with best first-half pooled log growth, report its second half
     sel = {v: sum(res[v][k]["is"]["log"] for k in res[v]) for v in VAR}
     pick = max(sel, key=sel.get)
-    oos = {v: 100 * math.exp(sum(res[v][k]["oos"]["log"] for k in res[v]) / len(res[v])) for v in VAR}
+    oos = {v: float(np.mean([res[v][k]["oos"]["usd"] for k in res[v]])) for v in VAR}          # mean $ per cell (a wiped-out cell counts as $0, not as minus infinity)
+    oos_med = {v: float(np.median([res[v][k]["oos"]["usd"] for k in res[v]])) for v in VAR}
     # ---- reality check: every variant x cell daily series (excess over holding cash = 0), studentised and raw
     keys = list(daily); D = np.column_stack([daily[k] for k in keys])
     D = D[: int((t_hi - t_lo) // E.DAY) + 1]
@@ -111,7 +112,7 @@ def main():
             for c in sl0: E.SLIP[c] = sl0[c]
     out = {"built_ms": int(time.time() * 1000), "window_days": span, "t_lo": t_lo, "t_mid": t_mid, "t_hi": t_hi, "data_fetched_ms": now_ms, "wallets": len(wallets), "exit_variant": winner,
            "variants": {v: {"herd_weights": VAR[v][0], "entry": VAR[v][1], "ema200_gate": VAR[v][2], "pool_level": VAR[v][3]} for v in VAR}, "cells": res,
-           "walk_forward": {"selected_on_first_half": pick, "first_half_log": sel, "second_half_usd_per_cell_geo": oos},
+           "walk_forward": {"selected_on_first_half": pick, "first_half_log": sel, "second_half_usd_mean_per_cell": oos, "second_half_usd_median_per_cell": oos_med},
            "reality": {"series": len(keys), "p_studentised": rc_s, "p_raw": rc_r, "best_series": "|".join(best), "T_days": int(D.shape[0])},
            "costs": stress}
     (Path(__file__).resolve().parent / "final_rerun.json").write_text(json.dumps(out, separators=(",", ":")))

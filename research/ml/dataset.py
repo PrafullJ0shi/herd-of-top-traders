@@ -63,7 +63,7 @@ def build():
     L = LB.Lab()
     d = pickle.load(open("/tmp/lab_cache.pkl", "rb"))
     herds = {"pc": d["hc"], "rc": d["hrc"], "pr": d["hr"], "rr": d["hrr"]}
-    btc = json.load(open(HERE.parents[1] / "research" / "backtest" / "raw" / "btc15m.json"))
+    btc = json.load(open((Path(__import__("os").environ["HERD_RAW"]) if __import__("os").environ.get("HERD_RAW") else HERE.parents[1] / "research" / "backtest" / "raw") / "btc15m.json"))
     bt = np.array([c["t"] for c in btc], dtype=np.int64)
     bo, bh, bl, bc = (np.array([float(c[k]) for c in btc]) for k in ("o", "h", "l", "c"))
     rows = []

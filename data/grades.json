@@ -1,27 +1,27 @@
 {
- "final": {},
- "open": {
+ "final": {
   "HYPE-20261128-1816": {
    "id": "HYPE-20261128-1816",
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1795889780119,
-   "graded_ms": 1795893535892,
-   "status": "open",
-   "final": false,
-   "phase": "waiting",
-   "roi_usd": null,
-   "ret": null,
-   "note": "limit order still live"
+   "graded_ms": 1795894855974,
+   "status": "no_fill",
+   "final": true,
+   "phase": "closed",
+   "roi_usd": 0.0,
+   "ret": 0.0,
+   "note": "entry never filled inside the hour, call void"
   }
  },
+ "open": {},
  "stats": {
   "rule": null,
   "calls": 1,
-  "graded": 0,
+  "graded": 1,
   "traded": 0,
-  "no_fill": 0,
-  "open": 1,
+  "no_fill": 1,
+  "open": 0,
   "wins": 0,
   "losses": 0,
   "win_rate": null,
@@ -31,15 +31,15 @@
   "max_drawdown_pct": 0.0,
   "curve": []
  },
- "updated_ms": 1795893535892,
+ "updated_ms": 1795894855974,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
    "calls": 1,
-   "graded": 0,
+   "graded": 1,
    "traded": 0,
-   "no_fill": 0,
-   "open": 1,
+   "no_fill": 1,
+   "open": 0,
    "wins": 0,
    "losses": 0,
    "win_rate": null,

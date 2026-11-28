@@ -42,18 +42,18 @@
    "question": "Does following the herd with 10x, TP and SL make money on HYPE and SOL at 30m, 1h, 4h and 1d?",
    "did": [
     "Ran the herd-following rule through all 8 cells (2 coins x 4 timeframes) on the 450-wallet pool.",
-    "HYPE 30m took 18 trades, won 33% of them with a profit factor of 0.64, and turned $100 into $63.73.",
+    "HYPE 30m took 7 trades, won 29% of them with a profit factor of 0.35, and turned $100 into $74.35.",
     "Compounding all-in at 10x on a near coin-flip direction, after fees and slippage, is a machine for going to zero."
    ],
    "numbers": [
-    "HYPE 30m: 18 trades, $63.73",
-    "HYPE 1h: 18 trades, $46.19",
-    "HYPE 4h: 13 trades, $23.48",
-    "HYPE 1d: 8 trades, $21.19",
-    "SOL 30m: 20 trades, $56.01",
-    "SOL 1h: 20 trades, $53.37",
-    "SOL 4h: 16 trades, $0.00",
-    "SOL 1d: 7 trades, $13.02"
+    "HYPE 30m: 7 trades, $74.35",
+    "HYPE 1h: 7 trades, $56.03",
+    "HYPE 4h: 7 trades, $57.44",
+    "HYPE 1d: 1 trades, $123.06",
+    "SOL 30m: 22 trades, $111.58",
+    "SOL 1h: 22 trades, $155.72",
+    "SOL 4h: 17 trades, $117.57",
+    "SOL 1d: 7 trades, $0.00"
    ],
    "taught": "All 8 cells lose. The best result kept $3.15 of the $100 (HYPE, 1 day, 22 trades). At 10x with costs, a herd lean that is no better than 50/50 cannot survive. No amount of exit tuning rescues a signal that has no direction in it.",
    "dead": "Tuning the exit ladder (full TP ladder, break-even stop, trail). It changed how fast we died, not whether.",
@@ -142,11 +142,11 @@
     "PnL top 500: 451 made 20%+ in the month, 386 made 40%+ (median month ROI 89%)",
     "all 3,973 eligible wallets: 1,517 (38%) made 40%+",
     "ROI top 500: median month ROI 197%, but the middle wallet's median TRADE returned 0.01% on notional",
-    "raw: second-half log growth -0.225",
-    "clean: second-half log growth -0.293",
-    "roi_raw: second-half log growth -0.229",
-    "roi_clean: second-half log growth -0.158",
-    "real: second-half log growth -0.287"
+    "raw: second-half log growth -0.082",
+    "clean: second-half log growth -0.142",
+    "roi_raw: second-half log growth -0.097",
+    "roi_clean: second-half log growth -0.148",
+    "real: second-half log growth -0.170"
    ],
    "taught": "The pushback was fair: month ROI on the leaderboard really is huge for most of the top 500. But ROI-ranking the herd did not make its calls any better. All five herds lose on the second half, the least bad (ROI top 500 after the screen) lost 0.16 log growth. Big account returns come from sizing and a few big winners, not from a lean we can read off positions.",
    "dead": "ROI-ranked herd: a thin set of voters, and no better than the PnL herd.",
@@ -175,9 +175,9 @@
     "Judged only on the second half; the winner was picked on the first half. Added a 3-fold walk-forward, White's reality check and a deflated Sharpe because trying many things and keeping the best one inflates the result."
    ],
    "numbers": [
-    "first pass, 82 herd-rule variants: reality check p = 0.95, deflated Sharpe of the best 0.004",
+    "first pass, 82 herd-rule variants: reality check p = 0.81, deflated Sharpe of the best 0.053",
     "extended to 220 variants with the signal and management families (as logged at the time): reality check p = 0.90 (a real edge needs 0.05 or less), deflated Sharpe of the best 0.013",
-    "the rule picked on the first half traded 208 times out of sample over 39 days of data",
+    "the rule picked on the first half traded 66 times out of sample over 39 days of data",
     "closest miss, the funding fade with scale-in (fund:|scale3_2): +5.7% log growth on the second half, bootstrap p = 0.078 before counting the other variants"
    ],
    "taught": "No variant cleared the bar: positive out-of-sample growth, a significant p-value, a deflated Sharpe above 0.95 and beating random direction and the market's drift. Managing trades like the winners helped at the margin and did not create direction that was not there. One idea kept showing up near the top: fading extreme funding.",
@@ -470,8 +470,8 @@
     "Calls are appended to a file that is never edited. Each call is graded by replaying the public 15 minute candles with the same simulator as the backtest, and its final grade is written once. The Track Record tab shows live calls and, separately, the backtest of the same format labelled as a backtest."
    ],
    "numbers": [
-    "backtest of the format (not live), 39 days, both coins, 1 per day cap: 37 filled trades, 59% winners, payoff 2.19, $100 became $159, max drawdown 6.4%",
-    "second half, the only part that did not choose the format: 20 trades, 65% winners, +35.1%",
+    "backtest of the format (not live), 39 days, both coins, 1 per day cap: 43 filled trades, 49% winners, payoff 2.07, $100 became $136, max drawdown 7.1%",
+    "second half, the only part that did not choose the format: 23 trades, 52% winners, +24.4%",
     "live record at launch: 0 calls. Both coins read NO CALL at the first check, so the live win rate and ROI are empty until real calls close"
    ],
    "taught": "A call is only worth something with a record that cannot be improved afterwards. The backtest number is a prior, not a forecast: 20 days, one regime, chosen after looking. The first real evidence is whatever the live Track Record shows after enough closed calls.",
@@ -524,7 +524,7 @@
   {
    "id": "smart",
    "hand": "h-ch17",
-   "ts": "29 Nov 2026, 00:49 IST",
+   "ts": "29 Nov 2026, 01:13 IST",
    "batch": "Chapter 12",
    "title": "Be the smart money: limit entries, liquidity pools, EMAs and trap risk",
    "question": "Does entering with a post-only limit at a smart level (just beyond a stop pool, after a sweep and reclaim) beat a market entry for the same signals? Do EMAs 20, 50 and 200 help as a trend filter? Can we flag trap risk? Limit orders only, with maker fees, and unfilled orders count as no trade.",
@@ -539,6 +539,7 @@
     "the trades the pool limit missed were the good ones: a market entry on them would have averaged +0.38 R (big bar) and +0.35 R (funding fade)",
     "EMA 200 alignment (long above, short below the 4h EMA 200), plain limit: funding fade -0.022 R to +0.124 R on 493 trades (win 49%), big bar +0.045 R to +0.065 R; $100 pooled 106 and 114",
     "the reality check over all 168 variants: raw p = 0.23, studentised p = 0.19, so EMA 200 is not a proven filter",
+    "strongest candidate so far, funding fade only with the 4h EMA 200 trend (plain limit): 493 trades, 49% winners, +0.124 R, mean +0.25% of the account (95% interval +0.06 to +0.42); first half +0.204 R, second half +0.045 R (interval -0.17 to +0.34, includes zero); 13 of 20 coins positive; costs doubled and slippage tripled +0.104 R",
     "trap risk (price sitting right before a big pool in the trade's direction) lowered the average R of the flagged big-bar trades (0.023 against 0.074), so it is shown as a caution on the card"
    ],
    "taught": "A plain post-only limit at the last close gives the same R as a market entry, fills 98% of the time and pays maker fees, so every live call now uses it. Waiting for a sweep sounds smart but the best trades often never sweep: the missed ones were the winners. EMA 200 alignment raises R per signal in both signals, which is why it feeds the Strong or Weak tag on the card, but it does not pass the reality check, so it is not a gate. Nothing here is a proven edge.",
@@ -564,7 +565,7 @@
   {
    "id": "oos16",
    "hand": "h-ch18",
-   "ts": "29 Nov 2026, 00:49 IST",
+   "ts": "29 Nov 2026, 01:13 IST",
    "batch": "Chapter 13",
    "title": "Sixteen fresh coins: the frozen big-bar rule, opening-range breakout and relative strength",
    "question": "With the big-bar rule frozen, does it still work on coins that were never used to choose anything? Do two new families, an opening-range breakout and relative strength between coins, have an edge under the one-a-day cap?",
@@ -592,7 +593,7 @@
   {
    "id": "humans",
    "hand": "h-ch19",
-   "ts": "29 Nov 2026, 00:49 IST",
+   "ts": "29 Nov 2026, 01:13 IST",
    "batch": "Chapter 14",
    "title": "Counting real traders: 46,949 wallets in, 12 out, weighted by quality",
    "question": "Grow the cohort of real, human, good traders (the target was 100) without loosening the bot, hedger and wash filters, rank them by ROI % rather than dollars, and weight their votes by trader quality, never by account or position size.",
@@ -620,7 +621,7 @@
   {
    "id": "memes",
    "hand": "h-ch20",
-   "ts": "29 Nov 2026, 00:49 IST",
+   "ts": "29 Nov 2026, 01:13 IST",
    "batch": "Chapter 15",
    "title": "Memes, the one-card call and the Track Record table",
    "question": "Make the site easier to read and a bit more fun, and make what-to-do crystal clear on every call.",

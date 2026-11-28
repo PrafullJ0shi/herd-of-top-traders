@@ -146,7 +146,7 @@ class Lab:
                         if Q.hedged_now(other, px):
                             continue
                     ntl = pos * px[coin]
-                    wt = skill_weight(s) * equity_shrink(w.equity) * conviction(ntl, w.equity)
+                    wt = skill_weight(s)   # quality only: never account or position size
                     net += ntl; gross += abs(ntl)
                     if pos > 0: nl += 1; wl += wt
                     else: ns += 1; ws += wt

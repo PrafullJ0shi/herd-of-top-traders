@@ -167,7 +167,10 @@ def herd_series(wallets: list[Wallet], mk: dict[str, Market], grid: np.ndarray,
         cov = [w for w in wallets if w.cover_start <= t - LOOKBACK_MS and w.cover_end >= t]
         if not cov:
             continue
-        if rank_mode == "rolling":
+        if rank_mode == "rolling" and weighting == "quality":
+            # quality mode ranks and weights on ROI % of the prior 7 days (return on account value), never on dollars; accounts under $2,000 are dust and excluded
+            sc = [(100.0 * trailing_pnl(w, t) / w.equity, w) for w in cov if w.equity >= 2_000.0]
+        elif rank_mode == "rolling":
             sc = [(trailing_pnl(w, t), w) for w in cov]
         else:
             sc = [(full_pnl[w.addr], w) for w in cov]

@@ -143,7 +143,7 @@ def chapters():
         taught="The edge-triggered signals were already selective (well under one trade per day per cell), so capping changes little: herd-following still loses, with or without the cap. The only family that stays positive in all six cells is the funding-plus-herd fade, at 0.3 to 1.0 trades a day. Selective mode is the default plan on the Live tab, labelled promising, not proven.",
         dead="Capping a losing rule. Fewer trades of a bad bet is a smaller loss, not a profit.",
         images=[("08-cap.svg", "Trades per day and second-half result for each cap mode.")]))
-    bt1 = J("site/data/backtest.json"); bt0 = J("site/data/backtest_uncapped.json")
+    bt1 = J("research/backtest/archive/backtest_capped_market_v1.json"); bt0 = J("site/data/backtest_uncapped.json")
     cb = bt1["extra"]["conviction_bar"]; B = bt1["main"]; B0 = bt0["main"]; dd = bt1["window"]["days"]
     cell_ = lambda c, t: B[c][t]["stats"]
     CH.append(dict(id="oneaday", hand="h-ch14", ts="28 Nov 2026, 23:35 IST", batch="Chapter 8b",
@@ -283,6 +283,7 @@ def chapters():
         g = lambda k: V[k]
         fb, fl, fp = g("fundfade|MKT|emanone|W0"), g("fundfade|LIM_CLOSE|emanone|W6"), g("fundfade|LIM_POOL|emanone|W6")
         bb, bl, bp = g("bigbar|MKT|emanone|W0"), g("bigbar|LIM_CLOSE|emanone|W6"), g("bigbar|LIM_POOL|emanone|W6")
+        ef = J("research/stress/ema_fade_check.json") if (ROOT / "research/stress/ema_fade_check.json").exists() else None
         e200 = g("fundfade|LIM_CLOSE|ema200|W6"); b200 = g("bigbar|LIM_CLOSE|ema200|W6")
         CH.append(dict(id="smart", hand="h-ch17", ts=ist_now(), batch="Chapter 12",
             title="Be the smart money: limit entries, liquidity pools, EMAs and trap risk",
@@ -295,6 +296,7 @@ def chapters():
                      f"the trades the pool limit missed were the good ones: a market entry on them would have averaged {bp['missed_trades_market_avg_R']:+.2f} R (big bar) and {fp['missed_trades_market_avg_R']:+.2f} R (funding fade)",
                      f"EMA 200 alignment (long above, short below the 4h EMA 200), plain limit: funding fade {fl['avg_R']:+.3f} R to {e200['avg_R']:+.3f} R on {e200['trades']} trades (win {e200['win']*100:.0f}%), big bar {bl['avg_R']:+.3f} R to {b200['avg_R']:+.3f} R; $100 pooled {e200['pooled_growth_100']:.0f} and {b200['pooled_growth_100']:.0f}",
                      f"the reality check over all {sm['n_variants_cumulative_with_earlier_128']} variants: raw p = {sm['reality']['p_raw']:.2f}, studentised p = {sm['reality']['p_studentised']:.2f}, so EMA 200 is not a proven filter",
+                     *([f"strongest candidate so far, funding fade only with the 4h EMA 200 trend (plain limit): {ef['all']['n']} trades, {ef['all']['win']*100:.0f}% winners, {ef['all']['avg_R']:+.3f} R, mean {ef['all']['mean_pnl_pct']:+.2f}% of the account (95% interval {ef['all']['ci95'][0]:+.2f} to {ef['all']['ci95'][1]:+.2f}); first half {ef['first_half']['avg_R']:+.3f} R, second half {ef['second_half']['avg_R']:+.3f} R (interval {ef['second_half']['ci95'][0]:+.2f} to {ef['second_half']['ci95'][1]:+.2f}, includes zero); {ef['coins_positive']} of {ef['coins_with_trades']} coins positive; costs doubled and slippage tripled {ef['costs_x2_slip_x3']['avg_R']:+.3f} R"] if ef else []),
                      "trap risk (price sitting right before a big pool in the trade's direction) lowered the average R of the flagged big-bar trades (0.023 against 0.074), so it is shown as a caution on the card"],
             taught="A plain post-only limit at the last close gives the same R as a market entry, fills 98% of the time and pays maker fees, so every live call now uses it. Waiting for a sweep sounds smart but the best trades often never sweep: the missed ones were the winners. EMA 200 alignment raises R per signal in both signals, which is why it feeds the Strong or Weak tag on the card, but it does not pass the reality check, so it is not a gate. Nothing here is a proven edge.",
             dead="Sweep-and-reclaim limit entries beyond a pool: lower fill rate, no better R per signal. Not promoted.",

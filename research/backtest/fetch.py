@@ -75,6 +75,9 @@ async def main() -> None:
                 market["assets"][coin] = {"max_leverage": uni[coin]["maxLeverage"], "candles_15m": candles, "funding": funding}
                 print(coin, "candles", len(candles), "funding", len(funding), flush=True)
             meta_p.write_text(json.dumps(market))
+        btc_p = RAW / "btc15m.json"          # BTC 15m candles, a market-regime feature for the research scripts
+        if not btc_p.exists():
+            btc_p.write_text(json.dumps(await c.candles("BTC", "15m", now - 52 * DAY, now)))
         pool_p = RAW / "pool.json"
         if pool_p.exists():
             pool = json.loads(pool_p.read_text())
