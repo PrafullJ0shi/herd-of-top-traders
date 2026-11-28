@@ -28,18 +28,18 @@ It reads public data only. No keys, no orders, no wallet connect. It trades noth
 **Not profitable.** Hard rules everywhere: at most ONE trade per day per asset, or none; entries are post-only limit orders (an unfilled order is no trade); votes are weighted by trader quality, never by account or position size. The numbers below are regenerated from the latest data by `research/backtest/run.py` and `final_rerun.py`; nothing here is typed by hand.
 
 <!--BT-->
-On 450 randomly drawn active wallets, 37.5 days of public fills (latest data), following the quality-weighted herd with the final rules (one trade a day, post-only limit entry with maker fees, exit model **full**, 10x, funding charged) gave 1 profitable cells out of 8 that held up. The first decision bar of the UTC day on which the herd leans at least 75% one way is the day's only trade, and only if its limit fills.
+On 450 randomly drawn active wallets, 37.8 days of public fills (latest data), following the quality-weighted herd with the final rules (one trade a day, post-only limit entry with maker fees, exit model **single**, 10x, funding charged) gave 0 profitable cells out of 8 that held up. The first decision bar of the UTC day on which the herd leans at least 75% one way is the day's only trade, and only if its limit fills.
 
 | Asset | Timeframe | Trades | Trades/day | Win rate | Payoff | $100 becomes |
 |---|---|---:|---:|---:|---:|---:|
-| HYPE | 30m | 7 | 0.19 | 29% | 0.87 | $74.35 |
-| HYPE | 1h | 7 | 0.19 | 29% | 0.62 | $56.03 |
-| HYPE | 4h | 7 | 0.19 | 29% | 1.97 | $57.44 |
-| HYPE | 1d | 1 | 0.03 | 100% | n/a | $123.06 |
-| SOL | 30m | 22 | 0.59 | 50% | 1.25 | $111.58 |
-| SOL | 1h | 22 | 0.59 | 59% | 1.15 | $155.72 |
-| SOL | 4h | 17 | 0.45 | 59% | 1.01 | $117.57 |
-| SOL | 1d | 7 | 0.19 | 57% | 0.79 | $0.00 |
+| HYPE | 30m | 16 | 0.42 | 44% | 1.47 | $99.48 |
+| HYPE | 1h | 14 | 0.37 | 57% | 1.35 | $152.81 |
+| HYPE | 4h | 12 | 0.32 | 50% | 1.05 | $0.00 |
+| HYPE | 1d | 7 | 0.19 | 43% | 0.92 | $0.00 |
+| SOL | 30m | 23 | 0.61 | 39% | 1.49 | $83.38 |
+| SOL | 1h | 23 | 0.61 | 48% | 1.20 | $91.95 |
+| SOL | 4h | 18 | 0.48 | 44% | 1.24 | $51.07 |
+| SOL | 1d | 5 | 0.13 | 60% | 1.45 | $135.71 |
 
 Exit model picked on the first half only. Full tables, equity curves, baselines, worked trades and bias tests are on the Backtest tab.
 <!--/BT-->
@@ -49,14 +49,14 @@ Exit model picked on the first half only. Full tables, equity curves, baselines,
 
 | Variant | HYPE 30m | HYPE 1h | HYPE 4h | HYPE 1d | SOL 30m | SOL 1h | SOL 4h | SOL 1d | Fill rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Old rule (taker entry, size-weighted votes) | $52 (18) | $48 (18) | $16 (14) | $17 (9) | $76 (20) | $59 (19) | $0 (16) | $11 (7) | n/a |
-| Quality-only votes, taker entry | $72 (7) | $54 (7) | $56 (7) | $122 (1) | $99 (22) | $140 (22) | $69 (18) | $0 (7) | n/a |
-| **Final: quality votes + post-only limit** | $74 (7) | $56 (7) | $57 (7) | $123 (1) | $112 (22) | $156 (22) | $118 (17) | $0 (7) | 99% (90 of 91) |
-| Final + 4h EMA 200 gate | $97 (2) | $83 (2) | $108 (2) | $100 (0) | $107 (21) | $149 (21) | $118 (17) | $0 (7) | 99% (72 of 73) |
-| Final + limit beyond the stop pool | $65 (7) | $46 (7) | $43 (5) | $100 (0) | $95 (22) | $105 (22) | $0 (12) | $342 (3) | 55% (78 of 143) |
-| Final + pool limit + EMA 200 gate | $97 (2) | $80 (2) | $69 (1) | $100 (0) | $91 (21) | $100 (21) | $0 (12) | $342 (3) | 53% (62 of 116) |
+| Old rule (taker entry, size-weighted votes) | $52 (15) | $71 (14) | $0 (11) | $65 (7) | $99 (29) | $238 (28) | $166 (24) | $196 (8) | n/a |
+| Quality-only votes, taker entry | $91 (16) | $141 (14) | $0 (12) | $0 (7) | $73 (23) | $82 (23) | $48 (18) | $132 (5) | n/a |
+| **Final: quality votes + post-only limit** | $99 (16) | $153 (14) | $0 (12) | $0 (7) | $83 (23) | $92 (23) | $51 (18) | $136 (5) | 98% (118 of 121) |
+| Final + 4h EMA 200 gate | $99 (14) | $161 (12) | $0 (11) | $0 (6) | $83 (23) | $92 (23) | $51 (18) | $136 (5) | 97% (112 of 115) |
+| Final + limit beyond the stop pool | $99 (16) | $71 (11) | $0 (8) | $69 (5) | $66 (22) | $66 (21) | $52 (11) | $172 (4) | 53% (98 of 185) |
+| Final + pool limit + EMA 200 gate | $99 (14) | $75 (9) | $0 (8) | $99 (4) | $66 (22) | $66 (21) | $52 (11) | $172 (4) | 52% (93 of 178) |
 
-Walk-forward: picked on the first half, **Final + 4h EMA 200 gate**; second half, mean $100 outcome per cell: Old rule $66 (median $75); Quality-only votes, taker entry $86 (median $98); Final: quality votes + post-only limit $92 (median $98); Final + 4h EMA 200 gate $90 (median $98); Final + limit beyond the stop pool $104 (median $98); Final + pool limit + EMA 200 gate $102 (median $98). Reality check over 48 variant-by-cell series (38 days): studentised p = 0.46, raw p = 0.31. Costs on the final rule (mean outcome per cell): base $87, fees doubled $81, fees doubled and slippage tripled $78. No edge is proven.
+Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; second half, mean $100 outcome per cell: Old rule $112 (median $99); Quality-only votes, taker entry $65 (median $81); Final: quality votes + post-only limit $68 (median $84); Final + 4h EMA 200 gate $68 (median $84); Final + limit beyond the stop pool $62 (median $68); Final + pool limit + EMA 200 gate $62 (median $68). Reality check over 48 variant-by-cell series (38 days): studentised p = 0.37, raw p = 0.22. Costs on the final rule (mean outcome per cell): base $77, fees doubled $71, fees doubled and slippage tripled $68. No edge is proven.
 <!--/FINAL-->
 
 **Live calls and Track Record.** The Live tab shows one card per coin: LONG, SHORT or NO TRADE, with one post-only limit price and a fill-by time (cancel if not filled, do not chase), the stop and TP1/TP2 with the booking split, $ risk and reward on $100 at 10x, R:R, a Strong or Weak confidence tag, a three-step what-to-do and a collapsed "Why this call" (liquidity map, EMAs, trap risk, frozen parameters). Calls are appended to `data/calls.json` and never edited; `python -m app.calls` grades them from public candles into `data/grades.json`; the Track Record tab shows the live record (table, filters, equity curve, max drawdown), kept apart from every backtest. Three rules are frozen and forward-tested, each with its own record: **A** funding extreme plus real-trader herd, fade; **B** big-bar continuation (`data/frozen_rules.json`).
