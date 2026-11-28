@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://prafullj0shi.github.io/herd-of-top-traders/"><img alt="site" src="https://img.shields.io/badge/site-live-26743B"></a>
-  <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/actions/workflows/sweep.yml"><img alt="refresh" src="https://img.shields.io/badge/refresh-every%2030%20min-2B4FB8"></a>
+  <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/actions/workflows/sweep.yml"><img alt="refresh" src="https://img.shields.io/badge/refresh-about%20every%2020%20min-2B4FB8"></a>
   <img alt="python" src="https://img.shields.io/badge/python-3.11%2B-23201B">
   <img alt="backtest" src="https://img.shields.io/badge/backtest-not%20profitable-C8321E">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-56503F"></a>
@@ -28,7 +28,7 @@ It reads public data only. No keys, no orders, no wallet connect. It trades noth
 **Not profitable.** Hard rules everywhere: at most ONE trade per day per asset, or none; entries are post-only limit orders (an unfilled order is no trade); votes are weighted by trader quality, never by account or position size. The numbers below are regenerated from the latest data by `research/backtest/run.py` and `final_rerun.py`; nothing here is typed by hand.
 
 <!--BT-->
-On 450 randomly drawn active wallets, 37.8 days of public fills (latest data), following the quality-weighted herd with the final rules (one trade a day, post-only limit entry with maker fees, exit model **single**, 10x, funding charged) gave 0 profitable cells out of 8 that held up. The first decision bar of the UTC day on which the herd leans at least 75% one way is the day's only trade, and only if its limit fills.
+On 450 randomly drawn active wallets, 37.8 days of public fills (latest data), following the quality-weighted herd with the final rules (one trade a day, post-only limit entry with maker fees, exit model **single**, 10x, funding charged) gave 0 of 8 cells that pass the bar (return above $100, positive in the second half, at least 15 trades, better than 90% of coin-flip runs). 2 cells end above $100 (HYPE 1h, SOL 1d), but each has too few trades or fails another test. The first decision bar of the UTC day on which the herd leans at least 75% one way is the day's only trade, and only if its limit fills.
 
 | Asset | Timeframe | Trades | Trades/day | Win rate | Payoff | $100 becomes |
 |---|---|---:|---:|---:|---:|---:|
@@ -66,9 +66,9 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 **The real-trader funnel.** Votes come from real human traders only, ranked by ROI % and weighted by quality (ROI consistency, win rate times payoff, drawdown control, number of good periods, the human screens), not by size. The Live tab opens with the funnel, regenerated on every sweep:
 
 <!--FUNNEL-->
-> **46,949 wallets scanned → 4,262 pass the basic screen → 966 hold HYPE or SOL now → only 12 real traders.**
+> **46,951 wallets scanned → 4,261 pass the basic screen → 965 hold HYPE or SOL now → only 12 real traders.**
 >
-> Dropped among the 966 holders: market-making bots 429, too few trades 184, not profitable 111, deposit games 110, one-hit wonders 50, hedgers 45, wash 17, other bots 8. Degen caption: the leaderboard is mostly bots farming rebates; copy the few humans.
+> Dropped among the 965 holders: market-making bots 432, too few trades 185, not profitable 112, deposit games 110, one-hit wonders 49, hedgers 43, wash 14, other bots 8. Degen caption: the leaderboard is mostly bots farming rebates; copy the few humans.
 <!--/FUNNEL-->
 
 ![Funnel](docs/funnel.svg)

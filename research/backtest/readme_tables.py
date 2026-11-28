@@ -17,7 +17,9 @@ for coin in ("HYPE", "SOL"):
         win = f"{100*s['win_rate']:.0f}%" if s.get("win_rate") is not None else "n/a"; pay = f"{s['payoff']:.2f}" if s.get("payoff") else "n/a"
         rows.append(f"| {coin} | {tf} | {n} | {n / W['days']:.2f} | {win} | {pay} | ${100 * (1 + s['total_return']):.2f} |")
 v = b["verdict"]
-bt = (f"On {pl['wallets']} randomly drawn active wallets, {W['days']:.1f} days of public fills (latest data), following the quality-weighted herd with the final rules (one trade a day, post-only limit entry with maker fees, exit model **{b['winner']}**, 10x, funding charged) gave {v['printed']} profitable cells out of {v['cells']} that held up. "
+above_l = [f"{c} {tf}" for c in ("HYPE","SOL") for tf in ("30m","1h","4h","1d") if b["main"][c][tf]["stats"]["total_return"] > 0]
+n_above = len(above_l); above = ", ".join(above_l)
+bt = (f"On {pl['wallets']} randomly drawn active wallets, {W['days']:.1f} days of public fills (latest data), following the quality-weighted herd with the final rules (one trade a day, post-only limit entry with maker fees, exit model **{b['winner']}**, 10x, funding charged) gave {v['printed']} of {v['cells']} cells that pass the bar (return above $100, positive in the second half, at least 15 trades, better than 90% of coin-flip runs). " + (f"{n_above} cells end above $100 ({above}), but each has too few trades or fails another test. " if n_above else "") +
       "The first decision bar of the UTC day on which the herd leans at least 75% one way is the day's only trade, and only if its limit fills.\n\n" + "\n".join(rows) +
       "\n\nExit model picked on the first half only. Full tables, equity curves, baselines, worked trades and bias tests are on the Backtest tab.")
 s = (ROOT / "README.md").read_text(); s = put(s, "BT", bt)
