@@ -177,3 +177,8 @@ table.vt td { text-align: right; } table.vt td .cap { text-align: right; }
 .jlab{margin:10px 0 2px;font-weight:600;color:#7A7468;font-size:.85em;text-transform:uppercase;letter-spacing:.04em}
 .jtitle .jhand{height:46px;width:auto;max-width:100%;display:block}
 .jtitle .jplain{position:absolute;left:-9999px}
+
+/* call cards: a plain label / value list, readable at any width */
+.callkv { margin: 8px 0 0; padding: 0; }
+.callkv dt { font-weight: 600; font-size: 13px; margin: 12px 0 2px; border-top: 1px solid var(--rule, #c9c2ad); padding-top: 8px; }
+.callkv dd { margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }

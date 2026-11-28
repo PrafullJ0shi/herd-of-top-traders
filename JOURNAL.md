@@ -254,6 +254,38 @@ From the first ask to now, in order, with the real numbers. Every chapter says w
 ![The uncapped equity curves, for contrast.](research/journal/img/02-v1-equity.svg)
 *The uncapped equity curves, for contrast.*
 
+## Chapter 9: Real human traders only: 12 of 931 wallets holding HYPE or SOL
+*28 Nov 2026, 23:43 IST*
+
+**The question.** 'Find real human traders, not bots.' Make the filter strict across the full leaderboard: drop high fill rates, wallets with no sleep gap, metronome timing, high maker share, tiny holds, hedged books and API-like order sizes.
+
+**What we did**
+
+- Scanned open positions of all 3,972 leaderboard wallets that survive the base filters; 931 hold or recently held HYPE or SOL, and only those can vote.
+- Fetched 30 days of fills for each holder (the 7-day window starved swing traders of trades) and tested: fills per day over 100, maker share over 50%, no daily quiet stretch of 4 hours, gap-timing coefficient of variation under 0.9, over 35% of fills at an identical size, plus hedged or delta-neutral books and the earlier checks.
+- The default herd on the Live tab becomes this human cohort once it has at least 8 voters in both coins.
+
+**The real numbers**
+
+- universe 3,972; scanned 3,972; holders 931; passed 12
+- dropped for market_maker: 409
+- dropped for too_few_trades: 152
+- dropped for not_profitable: 111
+- dropped for cash_flow: 106
+- dropped for one_hit: 50
+- dropped for hedger: 41
+- dropped for short_record: 20
+- dropped for wash: 12
+- dropped for maker share: 10
+- dropped for no sleep gap: 4
+- dropped for fill rate: 3
+- dropped for API-like sizes: 1
+
+**What it taught us.** Most 'traders' on the leaderboard are not people at a screen: they are market makers and scripts. What is left is small, which is the point. The live human herd has no backtest of its own yet (history for it cannot be rebuilt past about 5 weeks), so its calls are shown, not trusted.
+
+![From the whole leaderboard to real human traders.](research/journal/img/12-human.svg)
+*From the whole leaderboard to real human traders.*
+
 ## Batch A: Funding fade, refined: positive in both halves, still unproven
 *28 Nov 2026, 22:04 IST*
 
