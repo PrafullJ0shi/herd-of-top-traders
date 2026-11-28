@@ -156,7 +156,9 @@ def decide(coin: str, herd: dict, fund: list, cs15: list, now_ms: int) -> tuple[
 RULES = {
     "FHF": {"name": "Funding + herd fade", "frozen": "funding at the 10th/90th percentile of its last 7 days AND the real-trader herd on the paying side: fade both. 1h ATR stop 3, TP1 2R / TP2 4R, 50/50, breakeven after TP1, 24h expiry, 2% risk, 10x, limit at the last close for 1 hour."},
     "BBC": {"name": "Big-bar continuation", "frozen": "a closed 4h bar whose body is at least 1.5 ATR(14, 4h): trade the same way. Stop 2.5 ATR, single target 3R, 48h time limit, 2% risk, notional capped at 3x the account. Entry is a post-only limit at the last close, valid 8 hours, then cancelled (unfilled = no trade)."},
+    "FZE": {"name": "Funding-extreme fade with the 4h EMA 200", "frozen": "funding z-score of at least 1.5 (24h mean funding against the prior 30 days of the same series) on a just-closed 4h bar: fade it, only WITH the 4h EMA 200 trend (short below it, long above it). Post-only limit at the last close, valid 24h, unfilled = no trade. Stop 2.5 ATR(14, 4h), single target 3R, 48h time limit, 2% risk, notional capped at 3x. Frozen 29 Nov 2026 after a 2-year backtest on 20 coins that did NOT pass the reality check; this is its forward test, starting from zero."},
 }
+FZE = dict(z=1.5, ema=200, stop=2.5, tp=3.0, hold_h=48, risk=0.02, ntl_cap=3.0, window_ms=60 * 60_000, fill_h=24)
 BBC = dict(k=1.5, stop=2.5, tp=3.0, hold_h=48, risk=0.02, ntl_cap=3.0, window_ms=60 * 60_000, fill_h=8)
 MAKER = 0.00015
 SLIP = {"HYPE": 0.0003, "SOL": 0.0002}
@@ -210,6 +212,57 @@ def decide_bbc(coin: str, cs15: list, now_ms: int) -> tuple[Optional[dict], str]
     return call, "call"
 
 
+def decide_fze(coin: str, cs4: list, cs15: list, fund: list, now_ms: int) -> tuple[Optional[dict], str]:
+    """Rule C. Same exits as rule B; the signal is an extreme in funding, taken only with the 4h EMA 200 trend. Needs 35 days of 15m candles and 33 days of funding."""
+    cl4 = [c for c in cs4 if int(c["t"]) + 4 * H1 <= now_ms]            # closed 4h candles only
+    bars = {"t": np.array([int(c["t"]) for c in cl4], np.int64), **{k: np.array([float(c[k]) for c in cl4]) for k in ("o", "h", "l", "c")}}
+    n = len(bars["t"])
+    if n < 300 or not fund:
+        return None, "not enough history yet for the 4h EMA 200 and the funding z-score"
+    i = n - 1; close_ms = int(bars["t"][i]) + 4 * H1
+    if not (close_ms <= now_ms < close_ms + FZE["window_ms"]):
+        return None, "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+    ft = np.array([int(x["time"]) for x in fund], np.int64); fr = np.array([float(x["fundingRate"]) for x in fund])
+    f24 = np.full(n, np.nan)
+    for k in range(max(0, n - 190), n):
+        m = (ft >= bars["t"][k] + 4 * H1 - 24 * H1) & (ft < bars["t"][k] + 4 * H1)
+        if m.sum() >= 18:
+            f24[k] = fr[m].mean()
+    w = f24[i - 180:i]; w = w[~np.isnan(w)]
+    if len(w) <= 60 or w.std() <= 0 or np.isnan(f24[i]):
+        return None, "funding history too short for a z-score"
+    z = float((f24[i] - w.mean()) / w.std())
+    if abs(z) < FZE["z"]:
+        return None, f"funding z-score is {z:+.2f}; the rule needs {FZE['z']} or more either way"
+    d = -1 if z > 0 else 1
+    e200 = float(LQ.ema(bars["c"], 200)[i]); cl = float(bars["c"][i])
+    if d * (cl - e200) <= 0:
+        return None, f"funding z {z:+.2f} would fade {'longs' if d < 0 else 'shorts'}, but price is {'above' if cl > e200 else 'below'} the 4h EMA 200 ({e200:.4g}), against the trend, so no trade"
+    A = atr(bars); a = float(A[i])
+    closed = [c for c in cs15 if int(c["t"]) + M15 <= now_ms]
+    ref = float(closed[-1]["c"]); sd = FZE["stop"] * a / ref
+    if sd <= 0 or sd > 0.5:
+        return None, "stop distance out of range"
+    ntl = min(FZE["ntl_cap"] * 100.0, FZE["risk"] * 100.0 / sd); risk_usd = ntl * sd
+    sl, tp = ref * (1 - d * sd), ref * (1 + d * FZE["tp"] * sd)
+    fees = ntl * (MAKER + MAKER)
+    ev = _read(ROOT / "research" / "stress" / "ema_fade_check.json", {}).get("all", {})
+    call = {
+        "id": f"FZE-{coin}-{datetime.fromtimestamp(now_ms / 1000, timezone.utc).strftime('%Y%m%d-%H%M')}", "rule": "FZE", "rule_name": RULES["FZE"]["name"], "frozen_params": RULES["FZE"]["frozen"],
+        "coin": coin, "created_ms": int(now_ms), "created_ist": ist_stamp(now_ms), "day_utc": int(now_ms // DAY), "side": "LONG" if d > 0 else "SHORT",
+        "leverage": 10, "account_usd": 100.0, "ref": ref, "atr_1h": a, "atr_4h": a, "entry": ref, "entry_zone": [ref, ref],
+        "sl": sl, "tp1": tp, "tp2": None, "split": [1.0], "breakeven_after_tp1": False, "stop_pct": sd, "notional_usd": ntl, "margin_usd": ntl / 10.0, "risk_usd": risk_usd,
+        "reward_tp1_usd": risk_usd * FZE["tp"], "reward_tp2_usd": 0.0, "reward_if_all_usd": risk_usd * FZE["tp"], "rr": FZE["tp"], "fees_usd_worst": fees,
+        "entry_valid_until_ms": int(now_ms + FZE["fill_h"] * H1), "expires_ms": int(now_ms + (FZE["fill_h"] + FZE["hold_h"]) * H1),
+        "validity": "Post-only limit, valid for 24 hours. If it is not filled by then, cancel it: the call is void and is not graded as a win or a loss. Do not chase.",
+        "invalidation": "Void if the limit is not filled in 24 hours. After a fill the stop is the only invalidation. Not re-entered after a stop.",
+        "why": {"funding_z": z, "ema200_4h": e200, "bar_close": cl}, "evidence": ev,
+        "expected_roi_usd": ev.get("mean_pnl_pct") if ev else None, "probability_win": ev.get("win") if ev else None,
+        "spec": {"entry": "post-only limit at the last close, 24h", "stop_atr": FZE["stop"], "tp1_r": FZE["tp"], "split": [1.0], "expiry_hours": FZE["hold_h"], "leverage": 10},
+    }
+    return call, "call"
+
+
 def enrich(call: dict, snap: Optional[dict]) -> dict:
     """Attach the smart-money context to a call: the trend check, trap risk, the pools around the price and a Strong / Weak tag with its reasons."""
     d = 1 if call["side"] == "LONG" else -1
@@ -219,7 +272,9 @@ def enrich(call: dict, snap: Optional[dict]) -> dict:
     tr = LQ.trap_risk(d, lv, pl) if lv else {"flag": False}
     checks = []
     w = call.get("why") or {}
-    if call.get("rule") == "BBC":
+    if call.get("rule") == "FZE":
+        checks.append((abs(w.get("funding_z", 0)) >= 2.0, "funding z-score is 2 or more" if abs(w.get("funding_z", 0)) >= 2.0 else "funding z-score is between 1.5 and 2"))
+    elif call.get("rule") == "BBC":
         checks.append((abs(w.get("bar_body_atr", 0)) >= 2.5, "the 4h bar was 2.5 ATR or more" if abs(w.get("bar_body_atr", 0)) >= 2.5 else "the 4h bar was only 1.5 to 2.5 ATR (the weaker, more frequent version)"))
     else:
         pct = w.get("funding_pct"); p = w.get("herd_p_long")
@@ -240,7 +295,7 @@ def enrich(call: dict, snap: Optional[dict]) -> dict:
 def grade_bbc(call: dict, cs15: list, fund: list, now_ms: int) -> dict:
     """Post-only limit at the call's entry price, valid 8 hours (a fill needs price to trade THROUGH the limit); then a stop 2.5 ATR away and a 3R target, 48 hours max.
     Same worst-case rules as the backtest: in the fill candle the stop is checked first and a target cannot be hit. Maker fees on the entry and the target, taker plus slippage on a stop or a time exit."""
-    base = {"id": call["id"], "coin": call["coin"], "side": call["side"], "created_ms": call["created_ms"], "graded_ms": int(now_ms), "rule": "BBC"}
+    base = {"id": call["id"], "coin": call["coin"], "side": call["side"], "created_ms": call["created_ms"], "graded_ms": int(now_ms), "rule": call.get("rule", "BBC")}
     t = np.array([int(c["t"]) for c in cs15], np.int64)
     o, h, l, c = [np.array([float(x[k]) for x in cs15]) for k in ("o", "h", "l", "c")]
     d = 1 if call["side"] == "LONG" else -1
@@ -257,7 +312,7 @@ def grade_bbc(call: dict, cs15: list, fund: list, now_ms: int) -> dict:
     if fill is None:
         waited = int(t[-1]) + M15 >= call["entry_valid_until_ms"]
         return {**base, "status": "no_fill" if waited else "open", "final": bool(waited), "phase": "closed" if waited else "waiting", "roi_usd": 0.0 if waited else None, "ret": 0.0 if waited else None,
-                "note": "limit not filled inside 8 hours, call void" if waited else "limit order still live"}
+                "note": "limit not filled inside its window, call void" if waited else "limit order still live"}
     end = min(len(t), fill + BBC["hold_h"] * 4 + 1); ex = why = None; j = fill
     for j in range(fill, end):
         lo, hi = l[j], h[j]
@@ -283,7 +338,7 @@ def grade_bbc(call: dict, cs15: list, fund: list, now_ms: int) -> dict:
 
 def grade(call: dict, cs15: list, fund: list, now_ms: int) -> dict:
     """Replay one call on public 15m candles with the same simulator as the backtest. Final once it closes or expires."""
-    if call.get("rule") == "BBC":
+    if call.get("rule") in ("BBC", "FZE"):
         return grade_bbc(call, cs15, fund, now_ms)
     base = {"id": call["id"], "coin": call["coin"], "side": call["side"], "created_ms": call["created_ms"], "graded_ms": int(now_ms)}
     mk = Mk(call["coin"], cs15, fund)
@@ -345,6 +400,7 @@ async def run(now_ms: Optional[int] = None) -> dict:
         for coin in COINS:
             fund = await hl.funding_history(coin, now_ms - 9 * DAY, now_ms)
             cs = await hl.candles(coin, "15m", now_ms - 5 * DAY, now_ms)
+            cs_long = fund_long = None
             today = now_ms // DAY
             try:
                 snap = await LQ.snapshot(hl, coin, now_ms, ((herd.get("assets") or {}).get(coin) or {}).get("liq_map"))
@@ -361,7 +417,9 @@ async def run(now_ms: Optional[int] = None) -> dict:
                 elif opens:
                     st = {"call": None, "reason": "a call from an earlier day is still open: one position at a time"}
                 else:
-                    call, why = decide(coin, herd, fund, cs, now_ms) if rid == "FHF" else decide_bbc(coin, cs, now_ms)
+                    if rid == "FZE" and cs_long is None:
+                        cs_long = await hl.candles(coin, "4h", now_ms - 120 * DAY, now_ms); fund_long = await hl.funding_history(coin, now_ms - 34 * DAY, now_ms)
+                    call, why = decide(coin, herd, fund, cs, now_ms) if rid == "FHF" else decide_bbc(coin, cs, now_ms) if rid == "BBC" else decide_fze(coin, cs_long, cs, fund_long, now_ms)
                     if call:
                         enrich(call, snap)
                         other = [c for c in calls["calls"] if c["coin"] == coin and c["day_utc"] == today and c.get("headline", True)]

@@ -48,5 +48,22 @@
    },
    "backtest": "about 2 years of 4h bars with limit entries: HYPE, SOL, BTC, ETH positive (BTC and ETH not used to choose it); on 16 never-tuned extra coins the mean was +0.057% of the account per trade with a 95% interval that includes zero and a median $94.1 per $100 under doubled costs; cumulative reality check over 168 variants not significant"
   }
+ },
+ "FZE": {
+  "name": "Funding-extreme fade with the 4h EMA 200",
+  "params": {
+   "signal": "funding z-score >= 1.5 either way on a just-closed 4h bar (24h mean funding vs the prior 30 days of the same series); fade it",
+   "filter": "only with the 4h EMA 200 trend: short below it, long above it",
+   "entry": "post-only limit at the last close, valid 24 hours, unfilled = no trade; strict trade-through fill",
+   "stop_atr": 2.5,
+   "target_r": 3.0,
+   "time_limit_hours": 48,
+   "risk_pct": 2.0,
+   "notional_cap_x": 3.0,
+   "leverage": 10,
+   "max_calls_per_day_per_coin": 1,
+   "frozen_ist": "29 Nov 2026"
+  },
+  "backtest": "2 years, 20 coins: 493 trades, 49% winners, +0.25% of account per trade (95% CI +0.06 to +0.42), second half +0.09% (CI -0.17 to +0.34), 13 of 20 coins positive; counted among all variants it did NOT pass the studentised reality check"
  }
 }

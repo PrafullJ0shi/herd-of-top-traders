@@ -219,13 +219,13 @@ function liqMap(c, ctx) {
 
 function whyBlock(c) {
   const ctx = c.context || (CALLS.liq && CALLS.liq.coins && CALLS.liq.coins[c.coin] ? { ...CALLS.liq.coins[c.coin], levels: CALLS.liq.coins[c.coin].levels, pools: CALLS.liq.coins[c.coin].pools, ema: null } : {});
-  const bbc = c.rule === "BBC", ev = c.evidence || {};
+  const bbc = c.rule === "BBC", fze = c.rule === "FZE", ev = c.evidence || {};
   const conf = c.confidence;
   const reasons = conf ? `<ul class="why">${conf.reasons.map((r) => `<li class="${r.ok ? "ok" : "no"}">${r.ok ? "✓" : "✗"} ${esc(r.text)}</li>`).join("")}</ul><p class="cap">${esc(conf.note)}</p>` : `<p class="cap">This earlier call was logged before the confidence checks were added, and calls are never edited.</p>`;
   const trap = ctx.trap && ctx.trap.flag ? `<p class="trap"><b>Trap risk.</b> ${esc(ctx.trap.why)}.</p>` : "";
-  const signal = bbc ? `The last 4h bar closed ${nf(Math.abs(c.why.bar_body_atr), 1)} ATR ${c.side === "LONG" ? "up" : "down"} (open ${px4(c.why.bar_open)}, close ${px4(c.why.bar_close)}): continuation.`
+  const signal = fze ? `Funding is stretched (z-score ${nf(c.why.funding_z, 2)} against its own last 30 days): ${c.side === "LONG" ? "shorts are paying longs, so fade the shorts" : "longs are paying shorts, so fade the longs"}, and price (${px4(c.why.bar_close)}) is ${c.side === "LONG" ? "above" : "below"} its 4h EMA 200 (${px4(c.why.ema200_4h)}), so this is with the trend.` : bbc ? `The last 4h bar closed ${nf(Math.abs(c.why.bar_body_atr), 1)} ATR ${c.side === "LONG" ? "up" : "down"} (open ${px4(c.why.bar_open)}, close ${px4(c.why.bar_close)}): continuation.`
     : `Funding ${nf(100 * c.why.funding_hourly, 4)}% an hour (${nf(100 * c.why.funding_pct, 0)}th percentile of its last 7 days) and the real-trader herd ${nf(100 * c.why.herd_p_long, 0)}% long with ${c.why.herd_voters} voters: both lean to the side that pays, so fade it.`;
-  const exp = ev.win_rate != null ? `In the backtest of this rule ${nf(100 * ev.win_rate, 0)}% of ${ev.n} trades closed in profit and the average trade made ${usd2(100 * ev.avg_trade_pct_of_account)} on $100 after fees. ${esc(ev.caveat || "")}` : "";
+  const exp = fze && ev.n ? `In the 2-year backtest (20 coins) this rule made ${ev.n} trades, ${nf(100 * ev.win, 0)}% winners, average ${nf(ev.mean_pnl_pct, 2)}% of the account per trade after fees, 95% interval ${nf(ev.ci95[0], 2)}% to ${nf(ev.ci95[1], 2)}%. It did not pass the reality check once every variant tried was counted, so this is a forward test, not a proven edge.` : ev.win_rate != null ? `In the backtest of this rule ${nf(100 * ev.win_rate, 0)}% of ${ev.n} trades closed in profit and the average trade made ${usd2(100 * ev.avg_trade_pct_of_account)} on $100 after fees. ${esc(ev.caveat || "")}` : "";
   return `<details class="why-d"><summary>Why this call</summary>
     <p><b>Signal.</b> ${esc(signal)}</p>${trap}
     <p><b>Confidence ${conf ? esc(conf.level) : ""}</b> ${conf ? `(${esc(conf.score)})` : ""}</p>${reasons}
@@ -237,7 +237,7 @@ function whyBlock(c) {
 }
 
 function callCard(c) {
-  const bbc = c.rule === "BBC", d = c.side === "LONG" ? 1 : -1, ph = phaseOf(c), g = gradeOf(c), px = LIVE.px[c.coin];
+  const bbc = !!c.rule && c.rule !== "FHF", d = c.side === "LONG" ? 1 : -1, ph = phaseOf(c), g = gradeOf(c), px = LIVE.px[c.coin];
   const verb = d > 0 ? "BUY" : "SELL";
   const action = ph === "waiting" ? `${verb} ${c.coin} (${c.side}): post-only limit at ${px4(c.entry)}, 10×`
     : ph === "open" ? `HOLD ${c.coin} ${c.side}: filled at ${px4(c.entry)}, stop ${px4(c.sl)}`
@@ -259,7 +259,7 @@ function callCard(c) {
   const tp2 = !bbc && c.tp2;
   return `<div class="callcard ${d > 0 ? "long" : "short"}">
     <div class="action">${action}</div>
-    <p class="chips"><span class="chip st ${chipCls}">${esc(chipFull)}</span>${conf ? `<span class="chip cf ${conf === "Strong" ? "c-strong" : "c-weak"}">${conf}</span>` : ""}<span class="chip rl">${bbc ? "Rule B" : "Rule A"}</span>${c.context && c.context.trap && c.context.trap.flag ? '<span class="chip c-trap">Trap risk</span>' : ""}</p>
+    <p class="chips"><span class="chip st ${chipCls}">${esc(chipFull)}</span>${conf ? `<span class="chip cf ${conf === "Strong" ? "c-strong" : "c-weak"}">${conf}</span>` : ""}<span class="chip rl">${c.rule === "FZE" ? "Rule C" : bbc ? "Rule B" : "Rule A"}</span>${c.context && c.context.trap && c.context.trap.flag ? '<span class="chip c-trap">Trap risk</span>' : ""}</p>
     <div class="lvls">
       <div class="lv"><span class="k">Limit entry</span><span class="n">${px4(c.entry)}</span><span class="s">post-only, ${usd2(c.notional_usd)} position, ${usd2(c.margin_usd)} margin</span></div>
       <div class="lv sl"><span class="k">Stop loss</span><span class="n">${px4(c.sl)}</span><span class="s">loses <b>${usd2(c.risk_usd)}</b> (${nf(100 * c.stop_pct, 1)}% away)</span></div>
@@ -276,14 +276,14 @@ function callCard(c) {
   </div>`;
 }
 
-function noCallCard(coin, st, bst) {
+function noCallCard(coin, st, bst, cst) {
   const lq = CALLS.liq && CALLS.liq.coins && CALLS.liq.coins[coin];
   const pl = lq ? lq.pools.slice(0, 6) : [];
   return `<div class="callcard flat"><div class="action none">NO TRADE TODAY</div>
     <p class="cap">${coin}: no setup clears the bar. Doing nothing is a position.</p>
     <details class="why-d"><summary>Why no trade</summary>
       <p><b>Rule A, funding + herd fade:</b> ${st ? esc(st.reason) : "The call checker has not run yet."}</p>
-      ${bst ? `<p><b>Rule B, big-bar continuation:</b> ${esc(bst.reason)}</p>` : ""}
+      ${bst ? `<p><b>Rule B, big-bar continuation:</b> ${esc(bst.reason)}</p>` : ""}${cst ? `<p><b>Rule C, funding fade with the EMA 200:</b> ${esc(cst.reason)}</p>` : ""}
       ${lq ? `<p class="cap">Pools around the price now: ${pl.map((q) => `${esc(q.label.replace(/ \(.*\)/, ""))} ${px4(q.px)}`).join("; ")}.</p>` : ""}</details></div>`;
 }
 
@@ -294,13 +294,13 @@ function callsBlock(cs, calls, gr) {
     const st = cs && cs.coins && cs.coins[coin];
     const all = calls ? calls.calls.filter((c) => c.coin === coin) : [];
     const shown = all.filter((c) => isOpen(c) || c.day_utc === today).sort((a, b) => (b.headline !== false) - (a.headline !== false) || a.created_ms - b.created_ms).slice(0, 1);
-    const bst = cs && cs.rules && cs.rules.BBC && cs.rules.BBC[coin];
-    return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}</div>${shown.length ? shown.map(callCard).join("") : noCallCard(coin, st, bst)}</div>`;
+    const bst = cs && cs.rules && cs.rules.BBC && cs.rules.BBC[coin], cst = cs && cs.rules && cs.rules.FZE && cs.rules.FZE[coin];
+    return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}</div>${shown.length ? shown.map(callCard).join("") : noCallCard(coin, st, bst, cst)}</div>`;
   }).join("");
   return `<div class="block rule-top">${heading(2, "h-todaycall", "Call of the day", "ink", 70)}
     <p class="lede">One card per coin: LONG, SHORT or NO TRADE. At most one call a day per coin. Entries are always post-only limit orders at a fixed price with a fill-by time, never market orders. Every call is logged with its timestamp on the <a href="#track" data-go="track">Track Record</a> tab and graded from public candles; past calls are never edited.${cs && cs.updated_ist ? ` Checked ${esc(cs.updated_ist)}.` : ""}</p>
     <div class="cols">${rows}</div>
-    <p class="cap">Price source: ${esc(LIVE.src || "n/a")}. Neither rule is a proven edge: after counting every variant tried, the reality checks are nowhere near significant. Treat a call as a small, defined-risk bet, not a sure thing. Not financial advice.</p></div>`;
+    <p class="cap">Price source: ${esc(LIVE.src || "n/a")}. None of the rules is a proven edge: after counting every variant tried, the reality checks are nowhere near significant. Treat a call as a small, defined-risk bet, not a sure thing. Not financial advice.</p></div>`;
 }
 
 
@@ -668,9 +668,9 @@ function renderTrack(CL, tb) {
   const eqChart = closed.length >= 2 ? `<figure>${lineChart({ series: [{ pts: curve, color: C.blue, label: "live", w: 3 }], w: 560, h: 190, title: "Live equity", desc: "Equity of the live calls on a 100 dollar account, one point per closed call.", yfmt: (v) => `$${nf(v, 0)}`, xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }), xticks: 3, hlines: [{ v: 100, label: "", color: C.hair }] })}<figcaption class="cap">Fig. T0. Live equity from the closed calls only. Voids and open calls do not move it.</figcaption></figure>` : `<p class="cap emptyeq">The equity curve appears after two closed live calls. It is empty now on purpose: no backfilling, no backtest mixed in.</p>`;
   const liveBlock = `<div class="block">${heading(2, "h-track", "Track record", "ink", 60)}
     <p class="lede">Every live call, logged with its timestamp the moment it is made and graded automatically from public Hyperliquid 15 minute candles. Calls are never edited or deleted. A limit that never fills is <b>Void</b>: it counts as no trade. The backtest is further down and is kept apart.</p>
-    <p class="cap">Two rules are frozen and forward-tested, each with its own record. Parameters fixed on ${esc(FROZEN.frozen_ist || "28 Nov 2026")} and never changed; a different variant would be a new rule starting from zero.</p>
-    ${Object.values(gr && gr.by_rule ? gr.by_rule : {}).map((r) => `<div class="rulecard"><p class="lede"><b>Rule ${r.rule === "BBC" ? "B" : "A"}: ${esc(r.name)}.</b> ${r.calls} calls: ${r.traded} filled, ${r.no_fill} void, ${r.open} open.</p><p class="cap"><b>Frozen params:</b> ${esc(r.frozen)}</p></div>`).join("")}
-    <div class="filters"><span class="k">Coin</span>${btn("coin", "ALL", "All")}${btn("coin", "HYPE", "HYPE")}${btn("coin", "SOL", "SOL")}<span class="k sp">Rule</span>${btn("rule", "ALL", "All")}${btn("rule", "FHF", "A: funding fade")}${btn("rule", "BBC", "B: big bar")}</div>
+    <p class="cap">Three rules are frozen and forward-tested, each with its own record. Parameters fixed on ${esc(FROZEN.frozen_ist || "28 Nov 2026")} and never changed; a different variant would be a new rule starting from zero.</p>
+    ${Object.values(gr && gr.by_rule ? gr.by_rule : {}).map((r) => `<div class="rulecard"><p class="lede"><b>Rule ${r.rule === "FZE" ? "C" : r.rule === "BBC" ? "B" : "A"}: ${esc(r.name)}.</b> ${r.calls} calls: ${r.traded} filled, ${r.no_fill} void, ${r.open} open.</p><p class="cap"><b>Frozen params:</b> ${esc(r.frozen)}</p></div>`).join("")}
+    <div class="filters"><span class="k">Coin</span>${btn("coin", "ALL", "All")}${btn("coin", "HYPE", "HYPE")}${btn("coin", "SOL", "SOL")}<span class="k sp">Rule</span>${btn("rule", "ALL", "All")}${btn("rule", "FHF", "A: funding fade")}${btn("rule", "BBC", "B: big bar")}${btn("rule", "FZE", "C: funding + EMA")}</div>
     ${strip}${eqChart}
     ${calls.length ? `<div class="t-wrap"><table class="rec"><caption class="sr">Live calls</caption><thead><tr><th>Called (IST)</th><th>Coin</th><th>Side</th><th>Entry</th><th>SL</th><th>TP1 / TP2</th><th>Result</th><th>ROI %</th><th>ROI on $100</th><th>R</th><th>Rule</th></tr></thead><tbody>${rows || '<tr><td colspan="11">No calls match this filter.</td></tr>'}</tbody></table></div>` : `<p class="lede"><b>No live calls yet.</b> At most one call a day per coin, and only when a rule fires; most days there is none.</p>`}</div>`;
   let bt = "";

@@ -348,6 +348,22 @@ def chapters():
             dead="", images=[("15-call-ticket.svg", "A call as a ticket: entry, stop, targets and the dollars on $100.")]))
     except Exception as e:
         print("memes chapter skipped:", e)
+    try:
+        ef = json.load(open(ROOT / "research/stress/ema_fade_check.json"))
+        a_, h1, h2 = ef["all"], ef["first_half"], ef["second_half"]
+        CH.append(dict(id="fze", hand="h-ch20", ts=ist_now(), batch="Chapter 16",
+            title="The strongest candidate becomes forward-test rule C",
+            question="Keep validating new edges honestly: is the funding-extreme fade with the 4h EMA 200 real?",
+            did=["Re-priced the strongest backtest candidate (funding z-score of 1.5 or more, post-only limit at the 4h close, only with the 4h EMA 200 trend) on 20 coins over two years, split it in halves, by coin, and with costs doubled and slippage tripled.",
+                 "Froze it as rule C with its parameters timestamped (29 Nov 2026), wired it into the live calls and the Track Record as its own record starting from zero, and checked the live code reproduces the backtest signal bar for bar (0 mismatches over 253 signals on SOL, ETH and BTC)."],
+            numbers=[f"{a_['n']} trades, {100*a_['win']:.0f}% winners, average {a_['avg_R']:.2f} R, {a_['mean_pnl_pct']:.2f}% of the account per trade, 95% interval {a_['ci95'][0]:.2f}% to {a_['ci95'][1]:.2f}%",
+                     f"first half {h1['mean_pnl_pct']:.2f}% per trade (interval {h1['ci95'][0]:.2f} to {h1['ci95'][1]:.2f}); second half {h2['mean_pnl_pct']:.2f}% (interval {h2['ci95'][0]:.2f} to {h2['ci95'][1]:.2f}), so the edge faded and the later half cannot be told from zero",
+                     f"{ef['coins_positive']} of {ef['coins_with_trades']} coins positive; with costs doubled it still averages {ef['costs_x2_slip_x3']['mean_pnl_pct']:.2f}% per trade",
+                     "counted among every variant tried, it does not pass the studentised reality check"],
+            taught="A promising backtest that fades in its second half and fails the reality check is a hypothesis, not an edge. The honest move is to freeze it and let live trades decide, not to promote it.",
+            dead="", images=[]))
+    except Exception as e:
+        print("fze chapter skipped:", e)
     return CH
 
 
