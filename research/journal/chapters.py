@@ -7,7 +7,12 @@ J = lambda p: json.loads((ROOT / p).read_text())
 
 
 def total_variants(v2, lj, mj, pj):
-    return v2["n_variants_total"] + 30 + lj["reality"]["n_variants"] + mj["reality"]["n_variants"] + pj["reality"]["n_variants"]
+    t = v2["n_variants_total"] + 30 + lj["reality"]["n_variants"] + mj["reality"]["n_variants"] + pj["reality"]["n_variants"]
+    p = ROOT / "research/stress/stress_herd.json"
+    if p.exists():
+        sh = J("research/stress/stress_herd.json"); sl = J("research/stress/stress_long.json")
+        t += sh["reality"]["n_new"] + len(sl["rows"]) + len(sl["costs"])
+    return t
 
 
 def chapters():
@@ -184,6 +189,35 @@ def chapters():
         taught="With four times the data the AUC falls to a coin flip. The 0.55 to 0.61 from the small herd dataset was drift and a short bias in a falling market. More features, ensembles and meta-labelling did not change that. If there is an edge it is not in price, momentum, volatility or funding level alone.",
         dead="Ensembles and meta-labelling on funding fade and momentum.",
         images=[("11-ml-long.svg", "AUC of every long-history ML variant and the spread trade's sign flip.")]))
+    if (ROOT / "research/stress/stress_herd.json").exists():
+        sh = J("research/stress/stress_herd.json"); sl = J("research/stress/stress_long.json"); rr = sh["reality"]; bo = sh["boot"]; pm = bo["pooled_mean_balance"]; tm_ = bo["trade_mean"]; db = bo["day_block_second_half"]; pl = sh["placebo"]
+        rows = sh["rows"]; worst = min(rows, key=lambda x: x["oos_lg"])
+        grp = lambda g: [x for x in rows if x["group"] == g]
+        up_all = sum(1 for x in rows if x["oos_lg"] > 0)
+        hy = [x for x in sl["rows"] if x["coin"] == "HYPE" and x["pct"] == 10 and x["hold"] == 6][0]; so = [x for x in sl["rows"] if x["coin"] == "SOL" and x["pct"] == 10 and x["hold"] == 6][0]
+        import datetime as _dt
+        mt = _dt.datetime.fromtimestamp((ROOT / "research/stress/stress_herd.json").stat().st_mtime, _dt.timezone(_dt.timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %H:%M IST")
+        CH.append(dict(id="stress", hand="h-ch13", ts=mt, batch="Batch D",
+            title="Stress test of the one lead: it survives the nudges, not the long history",
+            question="Does the funding plus herd fade survive being poked? Try other thresholds, stops, holds and costs, put a confidence interval on the $100 result, and run the funding half on every candle we have.",
+            did=[f"Pinned the rule first (fundH, wide real-trader herd, funding at the 10/90 percentile, scale-in exits, tiered cap) and changed one knob at a time: funding percentile, herd lean, minimum voters, stop, hold, trail, entry ladder, risk, fees, slippage and the daily cap. {rr['n_new']} settings, all counted as variants.",
+                 f"Bootstrapped the second half 4,000 times at trade level and in 3-day blocks, and ran {pl['random_time']['draws']} placebos each with random times and random sides under the same management and cap.",
+                 f"Ran the funding half on the full history ({sl['window']['bars_4h']['HYPE']:,} four-hour bars of HYPE, {sl['window']['bars_4h']['SOL']:,} of SOL): {len(sl['rows'])} funding-fade variants plus {len(sl['costs'])} cost runs, with fees and slippage charged and real funding. The herd half cannot be tested there because wallet fills only reach back about five weeks.",
+                 f"Added every new series to the reality check: {rr['n_before']:,} before, {rr['n_after']:,} after."],
+            numbers=[f"pinned rule, second half: {', '.join(f'{k.replace(chr(124), chr(32))} ${v:.0f}' for k, v in sh['base']['oos_usd'].items())}; {sh['base']['n_oos']} trades",
+                     f"{up_all} of {len(rows)} settings stayed positive in the second half; worst: {worst['group']} {worst['label']} at {worst['oos_lg']*100:+.1f}% log growth ({worst['cells_up']} of 6 cells above $100, {worst['n_oos']} trades)",
+                     f"funding percentile 5 to 25: {min(x['oos_lg'] for x in grp('funding percentile'))*100:+.1f}% to {max(x['oos_lg'] for x in grp('funding percentile'))*100:+.1f}%; herd lean 0.50 to 0.80: {min(x['oos_lg'] for x in grp('herd lean needed'))*100:+.1f}% to {max(x['oos_lg'] for x in grp('herd lean needed'))*100:+.1f}%; stop 2 to 5 ATR: {min(x['oos_lg'] for x in grp('stop (ATR)'))*100:+.1f}% to {max(x['oos_lg'] for x in grp('stop (ATR)'))*100:+.1f}%",
+                     f"costs: fees 3x gives {[x for x in rows if x['group']=='fees x' and x['label']=='3'][0]['oos_lg']*100:+.1f}%, slippage 5x gives {[x for x in rows if x['group']=='slippage x' and x['label']=='5'][0]['oos_lg']*100:+.1f}%, fees 2x with slippage 3x gives {[x for x in rows if x['label']=='fees 2x, slip 3x'][0]['oos_lg']*100:+.1f}% (the rule trades about {sh['base']['tpd']:.2f} times a day per cell, so costs are small)",
+                     f"minimum voters: 3 gives {[x for x in rows if x['group']=='min voters' and x['label']=='3'][0]['oos_lg']*100:+.1f}%, 8 gives {[x for x in rows if x['group']=='min voters' and x['label']=='8'][0]['oos_lg']*100:+.1f}%, 12 gives {[x for x in rows if x['group']=='min voters' and x['label']=='12'][0]['oos_lg']*100:+.1f}% on {[x for x in rows if x['group']=='min voters' and x['label']=='12'][0]['n_oos']} trades: a stricter voter minimum leaves too few trades to say anything",
+                     f"bootstrap, trade level: mean trade {tm_['mean']*100:+.2f}% of the account, 95% range {tm_['ci95'][0]*100:+.2f}% to {tm_['ci95'][1]*100:+.2f}%, n = {tm_['n']}; average six-cell balance ${pm['actual']:.0f}, 90% range ${pm['p05']:.0f} to ${pm['p95']:.0f}",
+                     f"bootstrap, 3-day blocks: mean day {db['mean_daily']*100:+.2f}%, 95% range {db['ci95'][0]*100:+.2f}% to {db['ci95'][1]*100:+.2f}% over {db['days']} days",
+                     f"placebos with the same management and cap: random times matched or beat the rule in {int(round(pl['random_time']['p_ge_actual']*pl['random_time']['draws']))} of {pl['random_time']['draws']} draws, random sides in {int(round(pl['random_side']['p_ge_actual']*pl['random_side']['draws']))} of {pl['random_side']['draws']}",
+                     f"funding half on all history, live setting (10/90, 24 hour hold, 2x): HYPE $100 became ${hy['growth']:.0f} over {hy['trades']} trades, SOL ${so['growth']:.0f} over {so['trades']}; in the last 39 days the same rule made ${hy['last39d']['growth']:.0f} and ${so['last39d']['growth']:.0f}, in the stretch before that ${hy['before_last39d']['growth']:.0f} and ${so['before_last39d']['growth']:.0f}",
+                     f"on all history, random bars with the same count and side mix beat the funding fade Sharpe in {sl['placebo']['HYPE']['p_random_ge_actual']*100:.0f}% (HYPE) and {sl['placebo']['SOL']['p_random_ge_actual']*100:.0f}% (SOL) of 500 draws; reality check on the {sl['reality_pooled']['n_series']} long-history funding variants p = {sl['reality_pooled']['p']:.2f}",
+                     f"reality check, all {rr['n_after']:,} Edge-tab series: studentised p = {rr['studentised_p_after']:.2f} (before the new settings {rr['studentised_p_before']:.2f}); the older unscaled version gives {rr['p_after_raw']:.2f} with the risk-size settings and {rr['p_after_no_risk_rescales']:.2f} without them, but the risk settings only rescale the same bets, so the studentised number is the fair one; deflated Sharpe of the best {rr['dsr_best']:.4f}"],
+            taught="Inside the 20 day window the lead is sturdy: thresholds, stops, holds and costs barely move it, the bootstrap range sits above $100 and no placebo beats it. That is what a real edge and a lucky regime both look like from the inside. The long history decides it: the funding half alone lost almost everything over two years and the last 39 days were its best stretch, so this window flatters it. The herd gate may add something, but it cannot be tested before the wallet history is longer. Reality-check p stays far from 0.05 once the search is counted. Verdict: still a promising, unproven lead, and a regime bet.",
+            dead="Reading the bootstrap as proof: it measures luck inside the window, not whether the window is typical.",
+            images=[("13-sensitivity.svg", "Range of the second-half result as each setting is changed."), ("14-bootstrap.svg", "Bootstrap of the average second-half balance, with trade-level and day-block ranges."), ("14b-long-funding.svg", "The funding half alone on the full history against the herd window.")]))
     return CH
 
 

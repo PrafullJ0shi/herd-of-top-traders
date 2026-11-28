@@ -100,6 +100,19 @@ def main():
     if (LD / "long.json").exists():
         lj = json.loads((LD / "long.json").read_text()); mj = json.loads((LD / "ml_long.json").read_text()); pj = json.loads((LD / "pairs.json").read_text())
         out["long"] = {"long": lj, "ml": mj, "pairs": pj}
+    SD = HERE.parent / "stress"
+    if (SD / "stress_herd.json").exists():
+        sh = json.loads((SD / "stress_herd.json").read_text()); sl = json.loads((SD / "stress_long.json").read_text())
+        groups = {}
+        for r in sh["rows"]:
+            g = groups.setdefault(r["group"], {"min": None, "max": None, "n": 0})
+            g["n"] += 1
+            if g["min"] is None or r["oos_lg"] < g["min"]["oos_lg"]: g["min"] = {"label": r["label"], "oos_lg": r["oos_lg"], "cells_up": r["cells_up"]}
+            if g["max"] is None or r["oos_lg"] > g["max"]["oos_lg"]: g["max"] = {"label": r["label"], "oos_lg": r["oos_lg"], "cells_up": r["cells_up"]}
+        lr = {c: next(x for x in sl["rows"] if x["coin"] == c and x["pct"] == 10 and x["hold"] == 6) for c in ("HYPE", "SOL")}
+        out["stress"] = {"n_variants": sh["reality"]["n_new"] + len(sl["rows"]) + len(sl["costs"]), "base": sh["base"], "groups": groups, "boot": {k: v for k, v in sh["boot"].items() if k != "per_cell_trade_bootstrap"},
+                         "placebo": sh["placebo"], "reality": sh["reality"], "days_oos": sh["days_oos"], "days_all": sh["days_all"],
+                         "long": {c: {k: lr[c][k] for k in ("growth", "sharpe", "trades", "last39d", "before_last39d")} for c in lr}, "long_placebo": sl["placebo"], "long_reality_p": sl["reality_pooled"]["p"]}
     # cohort comparison: the same pre-declared v1 rule (follow, no gate, single exit) at 1% risk, second half only
     cc = {}
     for c in COHS:

@@ -2,7 +2,7 @@
 
 From the first ask to now, in order, with the real numbers. Every chapter says what we asked, what we did, what the data said and what it taught us, including the dead ends. Times are IST on 28 Nov 2026. New batches get appended as the work continues.
 
-**Variants tried so far: 1,167.** Best reality-check p so far: 0.24 (needs 0.05). No proven edge.
+**Variants tried so far: 1,256.** Best reality-check p so far: 0.24 (needs 0.05). No proven edge.
 
 *Not financial advice.*
 
@@ -298,3 +298,42 @@ From the first ask to now, in order, with the real numbers. Every chapter says w
 
 ![AUC of every long-history ML variant and the spread trade's sign flip.](research/journal/img/11-ml-long.svg)
 *AUC of every long-history ML variant and the spread trade's sign flip.*
+
+## Batch D: Stress test of the one lead: it survives the nudges, not the long history
+*28 Nov 2026, 23:19 IST*
+
+**The question.** Does the funding plus herd fade survive being poked? Try other thresholds, stops, holds and costs, put a confidence interval on the $100 result, and run the funding half on every candle we have.
+
+**What we did**
+
+- Pinned the rule first (fundH, wide real-trader herd, funding at the 10/90 percentile, scale-in exits, tiered cap) and changed one knob at a time: funding percentile, herd lean, minimum voters, stop, hold, trail, entry ladder, risk, fees, slippage and the daily cap. 53 settings, all counted as variants.
+- Bootstrapped the second half 4,000 times at trade level and in 3-day blocks, and ran 150 placebos each with random times and random sides under the same management and cap.
+- Ran the funding half on the full history (4,341 four-hour bars of HYPE, 5,001 of SOL): 24 funding-fade variants plus 12 cost runs, with fees and slippage charged and real funding. The herd half cannot be tested there because wallet fills only reach back about five weeks.
+- Added every new series to the reality check: 1,042 before, 1,095 after.
+
+**The real numbers**
+
+- pinned rule, second half: HYPE 30m $122, HYPE 1h $119, HYPE 4h $103, SOL 30m $119, SOL 1h $110, SOL 4h $105; 75 trades
+- 52 of 53 settings stayed positive in the second half; worst: min voters 12 at -0.5% log growth (1 of 6 cells above $100, 19 trades)
+- funding percentile 5 to 25: +10.0% to +13.7%; herd lean 0.50 to 0.80: +8.5% to +13.0%; stop 2 to 5 ATR: +9.9% to +15.5%
+- costs: fees 3x gives +11.1%, slippage 5x gives +11.2%, fees 2x with slippage 3x gives +11.1% (the rule trades about 0.55 times a day per cell, so costs are small)
+- minimum voters: 3 gives +12.1%, 8 gives +8.8%, 12 gives -0.5% on 19 trades: a stricter voter minimum leaves too few trades to say anything
+- bootstrap, trade level: mean trade +1.00% of the account, 95% range +0.41% to +1.62%, n = 75; average six-cell balance $113, 90% range $107 to $121
+- bootstrap, 3-day blocks: mean day +0.60%, 95% range +0.15% to +1.18% over 21 days
+- placebos with the same management and cap: random times matched or beat the rule in 0 of 150 draws, random sides in 0 of 150
+- funding half on all history, live setting (10/90, 24 hour hold, 2x): HYPE $100 became $2 over 191 trades, SOL $11 over 309; in the last 39 days the same rule made $126 and $152, in the stretch before that $1 and $7
+- on all history, random bars with the same count and side mix beat the funding fade Sharpe in 12% (HYPE) and 42% (SOL) of 500 draws; reality check on the 12 long-history funding variants p = 0.85
+- reality check, all 1,095 Edge-tab series: studentised p = 0.37 (before the new settings 0.44); the older unscaled version gives 0.04 with the risk-size settings and 0.09 without them, but the risk settings only rescale the same bets, so the studentised number is the fair one; deflated Sharpe of the best 0.0002
+
+**What it taught us.** Inside the 20 day window the lead is sturdy: thresholds, stops, holds and costs barely move it, the bootstrap range sits above $100 and no placebo beats it. That is what a real edge and a lucky regime both look like from the inside. The long history decides it: the funding half alone lost almost everything over two years and the last 39 days were its best stretch, so this window flatters it. The herd gate may add something, but it cannot be tested before the wallet history is longer. Reality-check p stays far from 0.05 once the search is counted. Verdict: still a promising, unproven lead, and a regime bet.
+
+**Dead end.** Reading the bootstrap as proof: it measures luck inside the window, not whether the window is typical.
+
+![Range of the second-half result as each setting is changed.](research/journal/img/13-sensitivity.svg)
+*Range of the second-half result as each setting is changed.*
+
+![Bootstrap of the average second-half balance, with trade-level and day-block ranges.](research/journal/img/14-bootstrap.svg)
+*Bootstrap of the average second-half balance, with trade-level and day-block ranges.*
+
+![The funding half alone on the full history against the herd window.](research/journal/img/14b-long-funding.svg)
+*The funding half alone on the full history against the herd window.*

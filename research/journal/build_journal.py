@@ -6,7 +6,7 @@ import chapters as C
 ROOT = C.ROOT
 CH = C.chapters()
 v2 = C.J("research/v2/v2.json"); lj = C.J("research/long/long.json"); mj = C.J("research/long/ml_long.json"); pj = C.J("research/long/pairs.json")
-total = v2["n_variants_total"] + 30 + lj["reality"]["n_variants"] + mj["reality"]["n_variants"] + pj["reality"]["n_variants"]
+total = C.total_variants(v2, lj, mj, pj)
 out = {"intro": C.INTRO, "cumulative": {"total": total, "v2_reality_check_p": v2["reality_check_p"]}, "chapters": [{**c, "images": [{"src": "img/journal/" + f, "alt": cap, "caption": cap} for f, cap in c["images"]]} for c in CH]}
 (ROOT / "site/data/journal.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
 md = ["# Journal: Herd of Top Traders", "", C.INTRO, "", f"**Variants tried so far: {total:,}.** Best reality-check p so far: " + f"{v2['reality_check_p']:.2f}" + " (needs 0.05). No proven edge.", "", "*Not financial advice.*", ""]

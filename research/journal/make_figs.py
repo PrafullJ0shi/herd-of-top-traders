@@ -301,10 +301,78 @@ def fig12():
     done(s, "12-human.svg")
 
 
+def figD1():
+    r = J("research/stress/stress_herd.json"); rows = r["rows"]; base = r["base"]["oos_lg"] * 100
+    groups = []
+    for x in rows:
+        if x["group"] == "daily cap": pass
+        if x["group"] not in groups: groups.append(x["group"])
+    s = Svg(880, 530, "sens", "Sensitivity of the funding plus herd fade", "Each bar spans the lowest and highest second-half result across the values tried for one setting; the blue tick is the pinned rule.")
+    s.title("Batch D", "Nudge every knob: the second half stays positive, except with too few voters")
+    x0, w, lo, hi = 320, 480, -2.0, 18.0
+    X = lambda v: x0 + (min(max(v, lo), hi) - lo) / (hi - lo) * w
+    s.line(X(0), 80, X(0), 80 + 28 * len(groups), INK, 1)
+    for i, g in enumerate(groups):
+        y = 90 + i * 28; vs = [(x["oos_lg"] * 100, x["label"]) for x in rows if x["group"] == g]
+        a, b = min(vs), max(vs)
+        s.text(x0 - 14, y + 14, g, 12, INK, "end", 600)
+        s.rect(X(a[0]), y, max(2, X(b[0]) - X(a[0])), 18, MUTED if a[0] > 0 else ACCENT_T, MUTED)
+        s.text(X(a[0]) - 6, y + 14, f"{a[0]:+.1f}", 11, INK, "end", family=MONO)
+        s.text(X(b[0]) + 6, y + 14, f"{b[0]:+.1f}  ({b[1].replace('funding ', '').replace(', lean >', ' & >')})", 11, INK, family=MONO)
+    s.line(X(base), 80, X(base), 90 + 28 * len(groups) - 4, ACCENT, 2, "4 3")
+    s.text(X(base), 76, f"pinned rule {base:+.1f}%", 11, ACCENT, "middle", 600)
+    s.text(x0, 90 + 28 * len(groups) + 20, "second-half log growth per cell, averaged over six cells, % (0 = break-even)", 11, MUTED)
+    worst = min(rows, key=lambda x: x["oos_lg"])
+    s.foot(f"{len(rows)} settings tried, all counted. Worst: {worst['group']} {worst['label']} at {worst['oos_lg']*100:+.1f}%, {worst['cells_up']} of 6 cells above $100. Second half, {r['days_oos']:.0f} days.")
+    done(s, "13-sensitivity.svg")
+
+
+def figD2():
+    r = J("research/stress/stress_herd.json"); b = r["boot"]; pm = b["pooled_mean_balance"]; h = pm["hist"]; e = pm["hist_edges"]
+    s = Svg(880, 400, "boot", "Bootstrap of the second-half balance", "Resampling the 75 trades 4,000 times gives a 90 percent range of the average six-cell balance; the range sits above $100.")
+    s.title("Batch D", f"Bootstrap: $100 became ${pm['actual']:.0f}, and 90% of resamples land ${pm['p05']:.0f} to ${pm['p95']:.0f}")
+    x0, w, y1, hh = 60, 560, 300, 170; lo, hi = 95, 130
+    X = lambda v: x0 + (min(max(v, lo), hi) - lo) / (hi - lo) * w
+    mx = max(h)
+    for i, c in enumerate(h):
+        xa, xb = X(e[i]), X(e[i + 1]); bh = c / mx * hh
+        s.rect(xa, y1 - bh, xb - xa - 1, bh, ACCENT if pm["p05"] <= (e[i] + e[i + 1]) / 2 <= pm["p95"] else MUTED)
+    s.line(x0, y1, x0 + w, y1, INK, 1)
+    s.line(X(100), y1 - hh - 6, X(100), y1, INK, 1, "4 3"); s.text(X(100), y1 - hh - 12, "$100 start", 11, INK, "middle")
+    for v in (100, 105, 110, 115, 120, 125, 130): s.text(X(v), y1 + 18, f"${v}", 11, MUTED, "middle")
+    s.text(x0, y1 + 40, "average final balance of the six cells in a resample, $", 11, MUTED)
+    t = b["trade_mean"]; d = b["day_block_second_half"]
+    s.text(660, 120, "Trade level", 12, INK, weight=600); s.text(660, 140, f"mean trade {t['mean']*100:+.2f}% of account", 12, INK, family=MONO)
+    s.text(660, 158, f"95% range {t['ci95'][0]*100:+.2f}% to {t['ci95'][1]*100:+.2f}%", 12, INK, family=MONO); s.text(660, 176, f"win rate {t['win']*100:.0f}%, n = {t['n']}", 12, INK, family=MONO)
+    s.text(660, 214, "Day-block level", 12, INK, weight=600); s.text(660, 234, f"mean day {d['mean_daily']*100:+.2f}%", 12, INK, family=MONO)
+    s.text(660, 252, f"95% range {d['ci95'][0]*100:+.2f}% to {d['ci95'][1]*100:+.2f}%", 12, INK, family=MONO); s.text(660, 270, f"{d['days']} days, blocks of about 3", 12, INK, family=MONO)
+    pl = r["placebo"]
+    s.foot(f"Placebos with the same management and cap: random times beat the rule in {pl['random_time']['p_ge_actual']*100:.0f}% of 150 draws, random sides in {pl['random_side']['p_ge_actual']*100:.0f}%. Window is {r['days_oos']:.0f} days.")
+    done(s, "14-bootstrap.svg")
+
+
+def figD3():
+    r = J("research/stress/stress_long.json"); rows = {x["coin"]: x for x in r["rows"] if x["pct"] == 10 and x["hold"] == 6}
+    s = Svg(880, 360, "longfund", "Funding fade on all the history", "The funding half alone, with no herd, lost money over two years, and the last 39 days were the best stretch it had.")
+    s.title("Batch D", "Funding half alone, all history: the herd window was the exception")
+    x0, w = 300, 440; hi = 170
+    X = lambda v: x0 + min(v, hi) / hi * w
+    for i, c in enumerate(("HYPE", "SOL")):
+        x = rows[c]
+        for j, (lab, v) in enumerate((("whole history", x["growth"]), ("before the last 39 days", x["before_last39d"]["growth"]), ("last 39 days (herd window)", x["last39d"]["growth"]))):
+            y = 94 + i * 120 + j * 32
+            s.text(x0 - 14, y + 17, f"{c}, {lab}" if j == 0 else lab, 12, INK, "end", 600 if j == 0 else 400)
+            s.rect(x0, y, X(v) - x0, 22, ACCENT if j == 2 else MUTED)
+            s.text(X(v) + 8, y + 16, f"${v:.0f}  ({x['trades']} trades)" if j == 0 else f"${v:.0f}", 12, INK, family=MONO)
+    s.line(X(100), 84, X(100), 304, INK, 1, "4 3"); s.text(X(100), 322 - 12, "$100 start", 11, INK, "middle")
+    s.foot("4h bars, 2x leverage, fade funding at the 10/90 percentile of its previous 7 days, 24 hour hold, fees and slippage charged.")
+    done(s, "14b-long-funding.svg")
+
+
 if __name__ == "__main__":
     which = sys.argv[1:] or ["all"]
     if "all" in which:
-        for f in (fig01, fig02, fig03, fig04, fig05, fig05b, fig06, fig07, fig07b, fig08, figA, figB, figC): f()
+        for f in (fig01, fig02, fig03, fig04, fig05, fig05b, fig06, fig07, fig07b, fig08, figA, figB, figC, figD1, figD2, figD3): f()
     try:
         fig12()
     except Exception as e:
