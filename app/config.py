@@ -28,8 +28,9 @@ WINDOWS_MIN = (30, 60, 240)
 MIN_EQUITY = 10_000.0
 MIN_MONTH_PNL = 0.0
 MAX_TURNOVER = 100.0
-TOP_N = 500
-CANDIDATE_POOL = 700
+import os as _os
+TOP_N = int(_os.environ.get("HERD_TOP_N", "500"))          # env overrides are for local smoke tests only
+CANDIDATE_POOL = int(_os.environ.get("HERD_POOL", "700"))
 
 # Weights (same as the BTC plate)
 EQUITY_FULL_WEIGHT = 100_000.0

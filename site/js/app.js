@@ -175,7 +175,7 @@ async function renderLive(bt) {
   html += `<div class="block"><p class="lede">${d.cohort.size} top wallets by one-month perp PnL, ranked from public Hyperliquid data. For each coin: who is long, who is short, and what they did in the last 30 minutes, 1 hour and 4 hours. Refreshed ${istStamp(d.built_at_unix)}.</p>
     <div class="cols">${COINS.map((c) => liveColumn(c, d.assets[c], hist)).join("")}</div></div>`;
   html += `<div class="block rule-top">${heading(2, "h-call", "The call", "ink", 8)}
-    <div class="call-grid"><div><div class="t-wrap"><table><caption class="sr">Table C, the call</caption><thead><tr><th>Coin</th><th>Call</th><th>P(long) (95% interval)</th><th>Voters</th><th>Shift</th></tr></thead><tbody>${callLedger(d, bt)}</tbody></table></div>
+    <div><div><div class="t-wrap"><table><caption class="sr">Table C, the call</caption><thead><tr><th>Coin</th><th>Call</th><th>P(long) (95% interval)</th><th>Voters</th><th>Shift</th></tr></thead><tbody>${callLedger(d, bt)}</tbody></table></div>
     <p class="cap">Table C. The call is the backtested rule: LONG at P(long) of 0.60 or more, SHORT at 0.40 or less, otherwise no trade, and no trade at all with fewer than 8 voters. "Shift" is context only; it is not part of the rule.</p></div>
     </div></div></div>
     <div class="block rule-top">${heading(2, "h-now", "A 100 buck trade right now", "ink", 9)}<div class="t-wrap">${planBlock(d)}</div></div>`;

@@ -369,6 +369,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--force-cohort", action="store_true")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     payload = asyncio.run(run_sweep(force_cohort=args.force_cohort))
     write_outputs(payload)
     for coin, a in payload["assets"].items():
