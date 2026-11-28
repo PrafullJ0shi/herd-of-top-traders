@@ -71,6 +71,9 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 > Dropped among the 965 holders: market-making bots 432, too few trades 185, not profitable 112, deposit games 110, one-hit wonders 49, hedgers 43, wash 14, other bots 8. Degen caption: the leaderboard is mostly bots farming rebates; copy the few humans.
 <!--/FUNNEL-->
 
+<!--CENSUS-->
+<!--/CENSUS-->
+
 ![Funnel](docs/funnel.svg)
 
 The target of 100 real human traders is **not** reached, and it is not being forced: the filters (market-maker, hedger, wash, one-hit, bot tests) are not loosened, and the public API does not expose trade-level addresses, so large HYPE/SOL/BTC/ETH fills cannot be traced to wallets.

@@ -43,4 +43,9 @@ grp = {"market-making bots": ["market_maker", "maker share", "fill rate"], "othe
 dr = sorted(((n, sum(hr.get(k, 0) for k in ks)) for n, ks in grp.items()), key=lambda x: -x[1])
 fun = (f"> **{H['leaderboard_rows']:,} wallets scanned → {H['universe']:,} pass the basic screen → {H['holding']} hold HYPE or SOL now → only {H['human_passed']} real traders.**\n>\n> Dropped among the {H['holding']} holders: " + ", ".join(f"{n} {v}" for n, v in dr if v) + ". Degen caption: the leaderboard is mostly bots farming rebates; copy the few humans.")
 s = put(s, "FUNNEL", fun)
+if (ROOT / "data/census.json").exists():
+    C = J("data/census.json")
+    cen = (f"> **Census of the whole pool: {C['real_humans']} real human traders found in {C['screened']:,} of {C['universe']:,} wallets checked so far{'' if C['complete'] else ' (still running)'}; target 100.** "
+           f"Same fixed tests, ranked by month ROI %, size gives no weight. Updated {C['updated_ist']}.")
+    s = put(s, "CENSUS", cen)
 (ROOT / "README.md").write_text(s); print("README updated")
