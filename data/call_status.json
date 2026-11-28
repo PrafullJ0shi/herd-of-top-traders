@@ -1,0 +1,41 @@
+{
+ "updated_ms": 1795889066042,
+ "updated_ist": "28 Nov 2026, 23:34 IST",
+ "coins": {
+  "HYPE": {
+   "call": null,
+   "reason": "funding is extreme (shorts pay) but the herd is on the other side (86% long), so the crowd is not stacked"
+  },
+  "SOL": {
+   "call": null,
+   "reason": "funding is not at an extreme (it sits at the 70th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
+  }
+ },
+ "spec": {
+  "entry": "one limit order at the last close, valid for 1 hour",
+  "stop_atr": 3.0,
+  "tp1_r": 2.0,
+  "tp2_r": 4.0,
+  "split": [
+   0.5,
+   0.5
+  ],
+  "breakeven_after_tp1": true,
+  "expiry_hours": 24,
+  "leverage": 10,
+  "risk_usd": 2.0,
+  "account": 100.0,
+  "max_calls_per_day_per_coin": 1
+ },
+ "evidence": {
+  "source": "backtest of this call format, second half of 39 days, 6 cells, after fees and slippage",
+  "n": 61,
+  "win_rate": 0.5901639344262295,
+  "avg_trade_pct_of_account": 0.011260007437030855,
+  "payoff": 1.7286944326970075,
+  "p_tp1": 0.3770491803278688,
+  "p_stop": 0.36065573770491804,
+  "p_expired": 0.6065573770491803,
+  "caveat": "20 days, one market regime, picked after looking. A prior, not a forecast."
+ }
+}

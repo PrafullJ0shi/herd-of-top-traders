@@ -1,0 +1,19 @@
+{
+ "spec": {
+  "entry": "one limit order at the last close, valid for 1 hour",
+  "stop_atr": 3.0,
+  "tp1_r": 2.0,
+  "tp2_r": 4.0,
+  "split": [
+   0.5,
+   0.5
+  ],
+  "breakeven_after_tp1": true,
+  "expiry_hours": 24,
+  "leverage": 10,
+  "risk_usd": 2.0,
+  "account": 100.0,
+  "max_calls_per_day_per_coin": 1
+ },
+ "calls": []
+}

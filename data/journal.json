@@ -42,18 +42,18 @@
    "question": "Does following the herd with 10x, TP and SL make money on HYPE and SOL at 30m, 1h, 4h and 1d?",
    "did": [
     "Ran the herd-following rule through all 8 cells (2 coins x 4 timeframes) on the 450-wallet pool.",
-    "HYPE 30m took 365 trades, won 44% of them with a profit factor of 0.61, and turned $100 into $0.01.",
+    "HYPE 30m took 18 trades, won 33% of them with a profit factor of 0.64, and turned $100 into $63.73.",
     "Compounding all-in at 10x on a near coin-flip direction, after fees and slippage, is a machine for going to zero."
    ],
    "numbers": [
-    "HYPE 30m: 365 trades, $0.01",
-    "HYPE 1h: 185 trades, $0.05",
-    "HYPE 4h: 49 trades, $0.70",
-    "HYPE 1d: 22 trades, $3.15",
-    "SOL 30m: 398 trades, $0.05",
-    "SOL 1h: 195 trades, $0.59",
-    "SOL 4h: 51 trades, $1.99",
-    "SOL 1d: 14 trades, $0.00"
+    "HYPE 30m: 18 trades, $63.73",
+    "HYPE 1h: 18 trades, $46.19",
+    "HYPE 4h: 13 trades, $23.48",
+    "HYPE 1d: 8 trades, $21.19",
+    "SOL 30m: 20 trades, $56.01",
+    "SOL 1h: 20 trades, $53.37",
+    "SOL 4h: 16 trades, $0.00",
+    "SOL 1d: 7 trades, $13.02"
    ],
    "taught": "All 8 cells lose. The best result kept $3.15 of the $100 (HYPE, 1 day, 22 trades). At 10x with costs, a herd lean that is no better than 50/50 cannot survive. No amount of exit tuning rescues a signal that has no direction in it.",
    "dead": "Tuning the exit ladder (full TP ladder, break-even stop, trail). It changed how fast we died, not whether.",
@@ -254,6 +254,41 @@
    ]
   },
   {
+   "id": "oneaday",
+   "hand": "h-ch14",
+   "ts": "28 Nov 2026, 23:35 IST",
+   "batch": "Chapter 8b",
+   "title": "One trade a day: the Backtest tab, rebuilt with the hard cap",
+   "question": "'330+ trades on HYPE 30m looks like bs.' New hard rule everywhere: at most ONE trade per day per asset, or no trade, and only the first setup of the day that clears a high bar, with no lookahead. Re-run the Backtest tab for 30m, 1h, 4h and 1d, HYPE and SOL, $100, 10x.",
+   "did": [
+    "Pre-committed the bar before running: the herd must lean at least 0.75 long or 0.25 short (the old rule acted at 0.60 and 0.40). Never tuned.",
+    "Added the cap to the engine: the first decision bar of the UTC day that clears the bar is the day's only trade; later signals that day are skipped. Checked bar by bar in order, so there is no lookahead. The exit model is still picked on the first half only.",
+    "Replaced every number in the Backtest tab. The old uncapped table is kept in an archive section at the bottom, labelled as not the strategy."
+   ],
+   "numbers": [
+    "HYPE 30m: 18 trades, 0.48 a day, win rate 33%, payoff 1.28, $100 became $63.73",
+    "HYPE 1h: 18 trades, 0.48 a day, win rate 28%, payoff 1.58, $100 became $46.19",
+    "HYPE 4h: 13 trades, 0.35 a day, win rate 31%, payoff 1.14, $100 became $23.48",
+    "HYPE 1d: 8 trades, 0.21 a day, win rate 25%, payoff 1.38, $100 became $21.19",
+    "SOL 30m: 20 trades, 0.53 a day, win rate 30%, payoff 1.25, $100 became $56.01",
+    "SOL 1h: 20 trades, 0.53 a day, win rate 35%, payoff 1.30, $100 became $53.37",
+    "SOL 4h: 16 trades, 0.43 a day, win rate 50%, payoff 1.00, $100 became $0.00",
+    "SOL 1d: 7 trades, 0.19 a day, win rate 29%, payoff 1.45, $100 became $13.02",
+    "before: HYPE 30m took 365 trades and SOL 30m 398; now 18 and 20",
+    "7 of 7 cells with 8 or more trades lost money; 0 printed",
+    "conviction bar (information only), pooled $100 outcomes: 0.60: 0 of 8 cells positive, 245 trades; 0.65: 0 of 8 cells positive, 217 trades; 0.70: 0 of 8 cells positive, 174 trades; 0.75: 0 of 8 cells positive, 120 trades; 0.80: 3 of 8 cells positive, 60 trades"
+   ],
+   "taught": "Cutting the trade count from hundreds to about 20 a cell cut the damage: the worst cells now keep $0 to $23 instead of $0.01, and the 30m cells keep $56 to $64. But the cap does not create a direction. Win rates sit near 30% with payoffs of 1.0 to 1.6, so the herd's lean still loses to costs and noise even when it is extreme. A cap on a signal with no edge is a smaller loss, not a profit.",
+   "dead": "Herd v1 with a conviction bar and a one-a-day cap: still loses in every cell.",
+   "images": [
+    {
+     "src": "img/journal/02-v1-equity.svg",
+     "alt": "The uncapped equity curves, for contrast.",
+     "caption": "The uncapped equity curves, for contrast."
+    }
+   ]
+  },
+  {
    "id": "funding",
    "hand": "h-ch10",
    "ts": "28 Nov 2026, 22:04 IST",
@@ -384,6 +419,53 @@
      "caption": "The funding half alone on the full history against the herd window."
     }
    ]
+  },
+  {
+   "id": "calls",
+   "hand": "h-ch15",
+   "ts": "29 Nov 2026, 00:20 IST",
+   "batch": "Chapter 10",
+   "title": "Calls with a price, and a Track Record nobody can edit",
+   "question": "'Be a good caller with real calls and real ROI.' Every call needs a side, entry zone, stop, two targets with the booking split, 10x, dollars at risk and at reward on $100, the risk to reward, a probability and an expected ROI after fees, how long it stays valid and what invalidates it. Log every call with a timestamp, grade it automatically from public candles and keep the live record apart from any backtest.",
+   "did": [
+    "Pinned a single call format before grading anything: a limit at the last close valid for an hour, a stop 3 ATR away, half off at 2R, half at 4R, the stop to breakeven after the first target, a 24 hour expiry, 2% of the account risked at 10x. The format was picked on the first half of 39 days only.",
+    "Wrote the call rule: funding at an extreme and the real-trader herd stacked on the paying side, then fade both. At most one call a day per coin; otherwise the page says NO CALL and why.",
+    "Calls are appended to a file that is never edited. Each call is graded by replaying the public 15 minute candles with the same simulator as the backtest, and its final grade is written once. The Track Record tab shows live calls and, separately, the backtest of the same format labelled as a backtest."
+   ],
+   "numbers": [
+    "backtest of the format (not live), 39 days, both coins, 1 per day cap: 37 filled trades, 59% winners, payoff 2.19, $100 became $159, max drawdown 6.4%",
+    "second half, the only part that did not choose the format: 20 trades, 65% winners, +35.1%",
+    "live record at launch: 0 calls. Both coins read NO CALL at the first check, so the live win rate and ROI are empty until real calls close"
+   ],
+   "taught": "A call is only worth something with a record that cannot be improved afterwards. The backtest number is a prior, not a forecast: 20 days, one regime, chosen after looking. The first real evidence is whatever the live Track Record shows after enough closed calls.",
+   "dead": null,
+   "images": []
+  },
+  {
+   "id": "hunt",
+   "hand": "h-ch16",
+   "ts": "29 Nov 2026, 00:50 IST",
+   "batch": "Chapter 11",
+   "title": "The hunt under the one-a-day cap: nothing passes, one family is worth watching",
+   "question": "Find the best strategy that is profitable out of sample with at most one trade a day per coin, validated walk-forward, with a reality check and costs. If nothing passes, say so, name the strongest candidate and say what would confirm it.",
+   "did": [
+    "Built a new one-trade-a-day tester on every 4 hour bar there is (724 days of HYPE and SOL; BTC and ETH only as cross-checks), with real funding, fees, slippage, 2% risk per trade, notional capped at 3x.",
+    "Tried six families not run in this form before: volatility squeeze breakout, prior-day high/low sweep reversal, big-bar continuation and reversal, RSI extremes, and the funding fade with and without a trend or chop gate: 128 variants, all counted.",
+    "Selection was walk-forward only: 60 day blocks, pick the best training Sharpe, trade the next block. Then a studentised reality check, deflated Sharpe, doubled costs, a random-side placebo, and BTC and ETH as coins the choice never saw."
+   ],
+   "numbers": [
+    "walk-forward pick: $100 became $103; random picks: median $95 (5th to 95th $79 to $113)",
+    "reality check over 128 variants: raw p = 0.79, studentised p = 0.23; deflated Sharpe of the best = 0.12",
+    "by family, median Sharpe in the second period: bigbar_cont +0.96, bigbar_rev -1.43, fundfade -0.44, fundfade_chop -1.29, fundfade_trend -0.18, rsi -0.89, squeeze +0.32, sweep +0.26",
+    "never positive in the exam: big-bar reversal, RSI extremes, the funding fade with and without a chop gate. The trend-gated funding fade was positive in only 31% of settings",
+    "strongest candidate: big-bar continuation (a 4 hour bar closing 1.5 ATR or more from its open, trade the same way; stop 2.5 ATR, target 3R, 48 hour limit): HYPE $136 in 88 trades, SOL $114 in 143; on BTC $109 and ETH $167, coins it was never tuned on",
+    "the same candidate with costs doubled and slippage tripled: HYPE $129, SOL $101, BTC $89, ETH $146",
+    "the 2.5 ATR version: only 11 HYPE and 19 SOL trades in two years; placebo with random sides matched or beat HYPE in 0.7% of draws",
+    "both sides pay: long and short legs were each positive on HYPE and ETH, so it is not a bull-market lean (HYPE rose 4.6x over the window)"
+   ],
+   "taught": "Nothing here passes the bar. The walk-forward pick did no better than random picks, and after counting 128 variants the reality check is nowhere near 0.05. The one family that keeps showing up positive is continuation after a very large 4 hour bar. Over the whole window it is positive on all four coins in the 1.5 ATR version, and on both the long and the short side for HYPE and ETH. But SOL and BTC lost in the second half, BTC loses a little with costs doubled, the trade-level confidence intervals on BTC and ETH still reach zero, and the family was found by looking. Only a forward sample of its own, with the rule frozen first, can confirm it.",
+   "dead": "Squeeze breakouts, prior-day sweep fades, big-bar reversals, RSI extremes, and the funding fade without the herd: none beat random.",
+   "images": []
   }
  ]
 }
