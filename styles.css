@@ -240,3 +240,7 @@ table.rec { font-family: "IBM Plex Sans", sans-serif; font-variant-numeric: tabu
 .jlocknote { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; padding: 6px 10px; font: 600 13px "IBM Plex Sans", sans-serif; white-space: nowrap; box-shadow: 3px 3px 0 var(--ink); }
 
 table.rec.fin th, table.rec.fin td { padding: 6px 5px; font-size: 12px; } table.rec.fin td:first-child { min-width: 150px; max-width: 190px; }
+
+.census .fh2 { font: 700 clamp(18px, 3vw, 24px)/1.2 "IBM Plex Sans", sans-serif; margin: 4px 0 8px; color: var(--ink); }
+.census .bar { height: 14px; border: 1.5px solid var(--ink); max-width: 640px; } .census .bar span { display: block; height: 100%; background: var(--blue); }
+.census .tbl { max-width: 640px; } .census .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
