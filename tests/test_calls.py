@@ -80,3 +80,58 @@ def test_stats_win_rate_roi_and_drawdown():
     s = C.stats(calls, g)
     assert s["traded"] == 2 and s["no_fill"] == 1 and s["win_rate"] == 0.5
     assert abs(s["final_balance"] - 100 * 1.05 * 0.98) < 1e-9 and s["max_drawdown_pct"] > 1.9
+
+
+# ---- frozen rule B: big-bar continuation
+def _bbc_path():
+    base = 4 * 3600_000 // M15                       # 16 candles per 4h bar
+    n_bars = 24
+    start = (T0 // (4 * 3600_000) + 1) * (4 * 3600_000)   # a 4h boundary
+    path, t0 = [], start
+    p = 100.0
+    for b in range(n_bars):
+        last = b == n_bars - 1
+        for k in range(base):
+            p += (0.6 / base * 6 if last else 0.01 * np.sin(k + b))   # the last bar rips up
+            path.append(p)
+    return candles(path, t0=t0, spread=0.001), t0 + n_bars * 4 * 3600_000
+
+
+def test_bbc_calls_after_a_big_bar_and_only_in_the_window():
+    cs, t_end = _bbc_path()
+    call, why = C.decide_bbc("HYPE", cs, t_end + 10 * 60_000)
+    assert call and call["rule"] == "BBC" and call["side"] == "LONG"
+    assert call["sl"] < call["entry"] < call["tp1"]
+    assert abs((call["tp1"] - call["entry"]) / (call["entry"] - call["sl"]) - 3.0) < 1e-9
+    assert call["notional_usd"] <= 300.0 + 1e-9 and abs(call["risk_usd"] - 2.0) < 1e-6 or call["notional_usd"] == 300.0
+    none, why = C.decide_bbc("HYPE", cs, t_end + 3 * 3600_000)
+    assert none is None and "last 60 minutes" in why
+
+
+def test_bbc_no_call_on_a_small_bar():
+    cs, t_end = _bbc_path()
+    cs2 = [dict(c, c=c["o"] * 1.0 if i > len(cs) - 17 else c["c"]) for i, c in enumerate(cs)]
+    path = [100 + 0.01 * np.sin(i) for i in range(len(cs))]
+    flat = candles(path, t0=cs[0]["t"], spread=0.001)
+    call, why = C.decide_bbc("HYPE", flat, t_end + 10 * 60_000)
+    assert call is None and "ATR" in why
+
+
+def test_bbc_grades_tp_and_stop_and_is_final_once():
+    cs, t_end = _bbc_path()
+    call, _ = C.decide_bbc("HYPE", cs, t_end + 10 * 60_000)
+    after = []
+    p = call["ref"]; t = ((call["created_ms"] + M15 - 1) // M15) * M15
+    for i in range(40):
+        p *= 1.004; after.append({"t": t + i * M15, "o": p / 1.004, "h": p * 1.001, "l": p / 1.004 * 0.999, "c": p})
+    g = C.grade_bbc(call, after, [], t + 40 * M15)
+    assert g["final"] and g["status"] == "target" and g["ret"] > 0
+    # a drop through the stop
+    down = []; p = call["ref"]
+    for i in range(40):
+        p *= 0.996; down.append({"t": t + i * M15, "o": p / 0.996, "h": p / 0.996 * 1.001, "l": p * 0.999, "c": p})
+    g2 = C.grade_bbc(call, down, [], t + 40 * M15)
+    assert g2["final"] and g2["status"] == "sl" and g2["ret"] < 0
+    # still running: not final
+    g3 = C.grade_bbc(call, after[:2], [], t + 2 * M15)
+    assert not g3["final"]

@@ -1,0 +1,822 @@
+{
+ "extra_coins": [
+  "AAVE",
+  "ADA",
+  "APT",
+  "ARB",
+  "AVAX",
+  "BNB",
+  "DOGE",
+  "INJ",
+  "LINK",
+  "LTC",
+  "NEAR",
+  "OP",
+  "SUI",
+  "TIA",
+  "WLD",
+  "XRP"
+ ],
+ "families": {
+  "bigbar_cont_frozen": {
+   "per_coin": {
+    "HYPE": {
+     "trades": 88,
+     "win": 0.5113636363636364,
+     "growth": 135.6462594842234,
+     "mean_pnl_pct": 0.37095574186376834,
+     "growth_first_half": 118.00088441022439,
+     "growth_second_half": 114.95359561260207,
+     "days": 723.5
+    },
+    "SOL": {
+     "trades": 143,
+     "win": 0.46853146853146854,
+     "growth": 114.11959243765554,
+     "mean_pnl_pct": 0.11458784877827835,
+     "growth_first_half": 130.64322484721083,
+     "growth_second_half": 87.3520938962736,
+     "days": 833.5
+    },
+    "BTC": {
+     "trades": 174,
+     "win": 0.47701149425287354,
+     "growth": 109.24729359869112,
+     "mean_pnl_pct": 0.07372264014706259,
+     "growth_first_half": 114.84008316514642,
+     "growth_second_half": 95.12993250064753,
+     "days": 833.5
+    },
+    "ETH": {
+     "trades": 161,
+     "win": 0.45962732919254656,
+     "growth": 166.78482520900258,
+     "mean_pnl_pct": 0.3449503961447933,
+     "growth_first_half": 141.1785948714115,
+     "growth_second_half": 118.13747357445641,
+     "days": 833.5
+    },
+    "AAVE": {
+     "trades": 140,
+     "win": 0.37857142857142856,
+     "growth": 86.94203573307576,
+     "mean_pnl_pct": -0.07628609618011233,
+     "growth_first_half": 107.64442761899491,
+     "growth_second_half": 80.7677997423194,
+     "days": 833.3333333333334
+    },
+    "ADA": {
+     "trades": 146,
+     "win": 0.410958904109589,
+     "growth": 104.20984005245191,
+     "mean_pnl_pct": 0.05444007073031374,
+     "growth_first_half": 139.47856089560895,
+     "growth_second_half": 74.71387673009231,
+     "days": 833.5
+    },
+    "APT": {
+     "trades": 129,
+     "win": 0.3953488372093023,
+     "growth": 89.19958416452832,
+     "mean_pnl_pct": -0.06742107293427155,
+     "growth_first_half": 113.27075422644728,
+     "growth_second_half": 78.74899816258257,
+     "days": 833.3333333333334
+    },
+    "ARB": {
+     "trades": 136,
+     "win": 0.47794117647058826,
+     "growth": 165.17315301450367,
+     "mean_pnl_pct": 0.3948453058394417,
+     "growth_first_half": 143.6232989070937,
+     "growth_second_half": 115.00442774354454,
+     "days": 833.3333333333334
+    },
+    "AVAX": {
+     "trades": 161,
+     "win": 0.45962732919254656,
+     "growth": 120.3762674201643,
+     "mean_pnl_pct": 0.13652818138399972,
+     "growth_first_half": 128.7987450650765,
+     "growth_second_half": 93.46074556809026,
+     "days": 833.3333333333334
+    },
+    "BNB": {
+     "trades": 144,
+     "win": 0.3680555555555556,
+     "growth": 87.24432304968397,
+     "mean_pnl_pct": -0.07334640592778055,
+     "growth_first_half": 104.05964336314521,
+     "growth_second_half": 83.84069004082649,
+     "days": 833.3333333333334
+    },
+    "DOGE": {
+     "trades": 148,
+     "win": 0.42567567567567566,
+     "growth": 105.28053689262534,
+     "mean_pnl_pct": 0.06045421964882841,
+     "growth_first_half": 121.87812572518533,
+     "growth_second_half": 86.3818148385505,
+     "days": 833.3333333333334
+    },
+    "INJ": {
+     "trades": 127,
+     "win": 0.4881889763779528,
+     "growth": 120.97949805099057,
+     "mean_pnl_pct": 0.1703476290675089,
+     "growth_first_half": 127.97582957435827,
+     "growth_second_half": 94.5330836716299,
+     "days": 833.3333333333334
+    },
+    "LINK": {
+     "trades": 147,
+     "win": 0.4557823129251701,
+     "growth": 84.64641770562308,
+     "mean_pnl_pct": -0.09472391415586648,
+     "growth_first_half": 125.13080825917744,
+     "growth_second_half": 67.64634455992568,
+     "days": 833.3333333333334
+    },
+    "LTC": {
+     "trades": 137,
+     "win": 0.45255474452554745,
+     "growth": 120.50190424749469,
+     "mean_pnl_pct": 0.16206617971926388,
+     "growth_first_half": 135.15636801562593,
+     "growth_second_half": 89.15740043677629,
+     "days": 833.3333333333334
+    },
+    "NEAR": {
+     "trades": 140,
+     "win": 0.45714285714285713,
+     "growth": 104.92094122028544,
+     "mean_pnl_pct": 0.05518868598255311,
+     "growth_first_half": 105.08967628460411,
+     "growth_second_half": 99.8394370690974,
+     "days": 833.5
+    },
+    "OP": {
+     "trades": 140,
+     "win": 0.4142857142857143,
+     "growth": 98.6493304663278,
+     "mean_pnl_pct": 0.01256611572357876,
+     "growth_first_half": 101.17436421081376,
+     "growth_second_half": 97.50427515489525,
+     "days": 833.3333333333334
+    },
+    "SUI": {
+     "trades": 140,
+     "win": 0.45714285714285713,
+     "growth": 107.05747024001475,
+     "mean_pnl_pct": 0.07084863319693087,
+     "growth_first_half": 114.05766045765643,
+     "growth_second_half": 93.86258652899457,
+     "days": 833.3333333333334
+    },
+    "TIA": {
+     "trades": 132,
+     "win": 0.36363636363636365,
+     "growth": 85.67806095448256,
+     "mean_pnl_pct": -0.0963092071465825,
+     "growth_first_half": 110.42514470900129,
+     "growth_second_half": 77.58926753527581,
+     "days": 833.5
+    },
+    "WLD": {
+     "trades": 145,
+     "win": 0.5103448275862069,
+     "growth": 128.2643254135388,
+     "mean_pnl_pct": 0.1931794249173413,
+     "growth_first_half": 127.46887233736244,
+     "growth_second_half": 100.62403711713334,
+     "days": 833.3333333333334
+    },
+    "XRP": {
+     "trades": 149,
+     "win": 0.4161073825503356,
+     "growth": 98.38027547451804,
+     "mean_pnl_pct": 0.014791909717633007,
+     "growth_first_half": 103.46465175503292,
+     "growth_second_half": 95.08588083536699,
+     "days": 833.3333333333334
+    }
+   },
+   "extra_pooled": {
+    "coins": 16,
+    "trades": 2261,
+    "win": 0.43343653250773995,
+    "mean_pnl_pct": 0.05725594698829075,
+    "ci95_mean_pnl_pct": [
+     -0.03008455894698598,
+     0.1457066473653263
+    ],
+    "coins_up": 9,
+    "median_growth": 104.56539063636868,
+    "median_growth_costs_x2_slip3": 94.13596441454659,
+    "coins_up_costs_x2_slip3": 4,
+    "placebo_p95_mean_pnl_pct": 0.0418041461218956,
+    "share_placebo_ge_actual": 0.0
+   }
+  },
+  "orb_break": {
+   "per_coin": {
+    "HYPE": {
+     "trades": 308,
+     "win": 0.44155844155844154,
+     "growth": 83.91569768603361,
+     "mean_pnl_pct": -0.041863122765740855,
+     "growth_first_half": 93.55237165145594,
+     "growth_second_half": 89.69916657877438,
+     "days": 723.5
+    },
+    "SOL": {
+     "trades": 371,
+     "win": 0.4339622641509434,
+     "growth": 68.44243487883165,
+     "mean_pnl_pct": -0.08486638187656133,
+     "growth_first_half": 86.44561606966296,
+     "growth_second_half": 79.17398011679008,
+     "days": 833.5
+    },
+    "BTC": {
+     "trades": 372,
+     "win": 0.44623655913978494,
+     "growth": 58.412460546009456,
+     "mean_pnl_pct": -0.12703001354264343,
+     "growth_first_half": 73.8308072367057,
+     "growth_second_half": 79.11664890610746,
+     "days": 833.5
+    },
+    "ETH": {
+     "trades": 364,
+     "win": 0.41208791208791207,
+     "growth": 99.05682160193015,
+     "mean_pnl_pct": 0.015865785602898495,
+     "growth_first_half": 150.89800360221608,
+     "growth_second_half": 65.64488544398178,
+     "days": 833.5
+    },
+    "AAVE": {
+     "trades": 375,
+     "win": 0.42133333333333334,
+     "growth": 41.828883170702134,
+     "mean_pnl_pct": -0.21667584333821513,
+     "growth_first_half": 54.02132540474926,
+     "growth_second_half": 77.43031637469747,
+     "days": 833.3333333333334
+    },
+    "ADA": {
+     "trades": 369,
+     "win": 0.5121951219512195,
+     "growth": 143.25938867474989,
+     "mean_pnl_pct": 0.11488277151970652,
+     "growth_first_half": 135.63689239613262,
+     "growth_second_half": 105.61978097843428,
+     "days": 833.5
+    },
+    "APT": {
+     "trades": 368,
+     "win": 0.45108695652173914,
+     "growth": 93.33972895122038,
+     "mean_pnl_pct": -0.0009488168348237766,
+     "growth_first_half": 85.06076991411067,
+     "growth_second_half": 109.73299330051832,
+     "days": 833.3333333333334
+    },
+    "ARB": {
+     "trades": 372,
+     "win": 0.4946236559139785,
+     "growth": 135.69248513987029,
+     "mean_pnl_pct": 0.0997223407387256,
+     "growth_first_half": 119.7594816997386,
+     "growth_second_half": 113.30416866706159,
+     "days": 833.3333333333334
+    },
+    "AVAX": {
+     "trades": 365,
+     "win": 0.473972602739726,
+     "growth": 131.94274178046277,
+     "mean_pnl_pct": 0.09272530481548903,
+     "growth_first_half": 122.87057612188421,
+     "growth_second_half": 107.38351356762522,
+     "days": 833.3333333333334
+    },
+    "BNB": {
+     "trades": 361,
+     "win": 0.46814404432132967,
+     "growth": 116.76036673862873,
+     "mean_pnl_pct": 0.060594693924646836,
+     "growth_first_half": 88.87779595418476,
+     "growth_second_half": 131.3718071933477,
+     "days": 833.3333333333334
+    },
+    "DOGE": {
+     "trades": 367,
+     "win": 0.4332425068119891,
+     "growth": 139.45958401544914,
+     "mean_pnl_pct": 0.11069371900333771,
+     "growth_first_half": 186.7460154396022,
+     "growth_second_half": 74.6787467926209,
+     "days": 833.3333333333334
+    },
+    "INJ": {
+     "trades": 373,
+     "win": 0.450402144772118,
+     "growth": 85.07505980362076,
+     "mean_pnl_pct": -0.026642330945272262,
+     "growth_first_half": 104.20740612096967,
+     "growth_second_half": 81.6401280585192,
+     "days": 833.3333333333334
+    },
+    "LINK": {
+     "trades": 380,
+     "win": 0.4631578947368421,
+     "growth": 90.45190656975662,
+     "mean_pnl_pct": -0.009854530649198086,
+     "growth_first_half": 102.85326742294652,
+     "growth_second_half": 87.94266709856299,
+     "days": 833.3333333333334
+    },
+    "LTC": {
+     "trades": 366,
+     "win": 0.46174863387978143,
+     "growth": 100.64766844830552,
+     "mean_pnl_pct": 0.018027925856222014,
+     "growth_first_half": 94.79818167656968,
+     "growth_second_half": 106.1704630492737,
+     "days": 833.3333333333334
+    },
+    "NEAR": {
+     "trades": 378,
+     "win": 0.46296296296296297,
+     "growth": 99.92819192163223,
+     "mean_pnl_pct": 0.017417322755109935,
+     "growth_first_half": 127.37523190673694,
+     "growth_second_half": 78.45182334568686,
+     "days": 833.5
+    },
+    "OP": {
+     "trades": 372,
+     "win": 0.47580645161290325,
+     "growth": 120.43639362622451,
+     "mean_pnl_pct": 0.06757752223787482,
+     "growth_first_half": 86.82379492922551,
+     "growth_second_half": 138.71357929516697,
+     "days": 833.3333333333334
+    },
+    "SUI": {
+     "trades": 366,
+     "win": 0.453551912568306,
+     "growth": 74.961647101869,
+     "mean_pnl_pct": -0.06137366548483715,
+     "growth_first_half": 89.2701048163643,
+     "growth_second_half": 83.97172519968598,
+     "days": 833.3333333333334
+    },
+    "TIA": {
+     "trades": 378,
+     "win": 0.4708994708994709,
+     "growth": 100.34000355637174,
+     "mean_pnl_pct": 0.01845450092561306,
+     "growth_first_half": 115.39268873803843,
+     "growth_second_half": 86.95525223800016,
+     "days": 833.5
+    },
+    "WLD": {
+     "trades": 372,
+     "win": 0.5053763440860215,
+     "growth": 116.5442721059995,
+     "mean_pnl_pct": 0.05875935801689448,
+     "growth_first_half": 112.03706889708033,
+     "growth_second_half": 104.02295709204927,
+     "days": 833.3333333333334
+    },
+    "XRP": {
+     "trades": 371,
+     "win": 0.4420485175202156,
+     "growth": 114.70296074035171,
+     "mean_pnl_pct": 0.0586292075714592,
+     "growth_first_half": 145.02120758459742,
+     "growth_second_half": 79.09392195168444,
+     "days": 833.3333333333334
+    }
+   },
+   "extra_pooled": {
+    "coins": 16,
+    "trades": 5933,
+    "win": 0.4650261250632058,
+    "mean_pnl_pct": 0.024775209212700423,
+    "ci95_mean_pnl_pct": [
+     -0.025586041139336314,
+     0.07187820108288838
+    ],
+    "coins_up": 10,
+    "median_growth": 107.67531459432863,
+    "median_growth_costs_x2_slip3": 77.60175092935148,
+    "coins_up_costs_x2_slip3": 3,
+    "placebo_p95_mean_pnl_pct": 0.008774555318420156,
+    "share_placebo_ge_actual": 0.0
+   }
+  },
+  "relstrength_follow": {
+   "per_coin": {
+    "HYPE": {
+     "trades": 7,
+     "win": 0.42857142857142855,
+     "growth": 101.04605730039037,
+     "mean_pnl_pct": 0.1850520378976085,
+     "growth_first_half": 100.01840763337376,
+     "growth_second_half": 101.02746053584812,
+     "days": 723.5
+    },
+    "SOL": {
+     "trades": 1,
+     "win": 0.0,
+     "growth": 99.46923583988307,
+     "mean_pnl_pct": -0.5307641601169311,
+     "growth_first_half": 99.46923583988307,
+     "growth_second_half": 100.0,
+     "days": 833.5
+    },
+    "BTC": {
+     "trades": 0,
+     "win": null,
+     "growth": 100.0,
+     "mean_pnl_pct": null,
+     "growth_first_half": 100.0,
+     "growth_second_half": 100.0,
+     "days": 833.5
+    },
+    "ETH": {
+     "trades": 3,
+     "win": 1.0,
+     "growth": 112.60486033442925,
+     "mean_pnl_pct": 4.050877909886932,
+     "growth_first_half": 107.81306713819683,
+     "growth_second_half": 104.44453842509667,
+     "days": 833.5
+    },
+    "AAVE": {
+     "trades": 6,
+     "win": 0.5,
+     "growth": 99.40382672710936,
+     "mean_pnl_pct": -0.08758596378714376,
+     "growth_first_half": 103.95590755736022,
+     "growth_second_half": 95.62114271597395,
+     "days": 833.3333333333334
+    },
+    "ADA": {
+     "trades": 5,
+     "win": 0.6,
+     "growth": 110.22424233242174,
+     "mean_pnl_pct": 2.028758388019477,
+     "growth_first_half": 110.22424233242174,
+     "growth_second_half": 100.0,
+     "days": 833.5
+    },
+    "APT": {
+     "trades": 6,
+     "win": 0.5,
+     "growth": 97.69059238638937,
+     "mean_pnl_pct": -0.3747515559024274,
+     "growth_first_half": 99.352929749872,
+     "growth_second_half": 98.32683609062391,
+     "days": 833.3333333333334
+    },
+    "ARB": {
+     "trades": 8,
+     "win": 0.25,
+     "growth": 99.32178545284596,
+     "mean_pnl_pct": -0.06412370294720422,
+     "growth_first_half": 94.23927682542246,
+     "growth_second_half": 105.39319570208374,
+     "days": 833.3333333333334
+    },
+    "AVAX": {
+     "trades": 5,
+     "win": 0.4,
+     "growth": 101.17793259724064,
+     "mean_pnl_pct": 0.2800508255271388,
+     "growth_first_half": 96.55508623817146,
+     "growth_second_half": 104.78778129581497,
+     "days": 833.3333333333334
+    },
+    "BNB": {
+     "trades": 5,
+     "win": 0.2,
+     "growth": 92.51404001828537,
+     "mean_pnl_pct": -1.5400752124941064,
+     "growth_first_half": 96.05244082398617,
+     "growth_second_half": 96.3161781467013,
+     "days": 833.3333333333334
+    },
+    "DOGE": {
+     "trades": 5,
+     "win": 0.2,
+     "growth": 99.0865347785122,
+     "mean_pnl_pct": -0.13682419532150894,
+     "growth_first_half": 101.15450088722898,
+     "growth_second_half": 97.95563609075367,
+     "days": 833.3333333333334
+    },
+    "INJ": {
+     "trades": 4,
+     "win": 0.25,
+     "growth": 101.36331958542118,
+     "mean_pnl_pct": 0.35545337339580724,
+     "growth_first_half": 100.0,
+     "growth_second_half": 101.36331958542118,
+     "days": 833.3333333333334
+    },
+    "LINK": {
+     "trades": 6,
+     "win": 0.6666666666666666,
+     "growth": 102.49626493273422,
+     "mean_pnl_pct": 0.4271721077640376,
+     "growth_first_half": 102.70911789945801,
+     "growth_second_half": 99.79276137204086,
+     "days": 833.3333333333334
+    },
+    "LTC": {
+     "trades": 4,
+     "win": 0.25,
+     "growth": 98.77590940674362,
+     "mean_pnl_pct": -0.30070801783563117,
+     "growth_first_half": 101.10168427968543,
+     "growth_second_half": 97.6995686179591,
+     "days": 833.3333333333334
+    },
+    "NEAR": {
+     "trades": 8,
+     "win": 0.625,
+     "growth": 115.72925223595536,
+     "mean_pnl_pct": 1.8788093520449647,
+     "growth_first_half": 99.52632598282815,
+     "growth_second_half": 116.28004057531749,
+     "days": 833.5
+    },
+    "OP": {
+     "trades": 4,
+     "win": 0.75,
+     "growth": 102.33312740206244,
+     "mean_pnl_pct": 0.5906643113355186,
+     "growth_first_half": 100.0,
+     "growth_second_half": 102.33312740206244,
+     "days": 833.3333333333334
+    },
+    "SUI": {
+     "trades": 11,
+     "win": 0.45454545454545453,
+     "growth": 101.96473318049739,
+     "mean_pnl_pct": 0.20002442536640924,
+     "growth_first_half": 106.89777685339428,
+     "growth_second_half": 95.38527009812155,
+     "days": 833.3333333333334
+    },
+    "TIA": {
+     "trades": 12,
+     "win": 0.25,
+     "growth": 94.28689840992666,
+     "mean_pnl_pct": -0.46050262310901996,
+     "growth_first_half": 92.98799885976877,
+     "growth_second_half": 101.39684643834173,
+     "days": 833.5
+    },
+    "WLD": {
+     "trades": 16,
+     "win": 0.25,
+     "growth": 100.14044207706525,
+     "mean_pnl_pct": 0.043504341092893126,
+     "growth_first_half": 108.73299529846537,
+     "growth_second_half": 92.0975659708315,
+     "days": 833.3333333333334
+    },
+    "XRP": {
+     "trades": 9,
+     "win": 0.3333333333333333,
+     "growth": 97.40578532063093,
+     "mean_pnl_pct": -0.2632034746823568,
+     "growth_first_half": 95.83962769060756,
+     "growth_second_half": 101.63414410903107,
+     "days": 833.3333333333334
+    }
+   },
+   "extra_pooled": {
+    "coins": 16,
+    "trades": 114,
+    "win": 0.38596491228070173,
+    "mean_pnl_pct": 0.1320101386362632,
+    "ci95_mean_pnl_pct": [
+     -0.30343665989208807,
+     0.5980140963615322
+    ],
+    "coins_up": 8,
+    "median_growth": 99.7721344020873,
+    "median_growth_costs_x2_slip3": 99.31924555523656,
+    "coins_up_costs_x2_slip3": 7,
+    "placebo_p95_mean_pnl_pct": 0.37241857222443325,
+    "share_placebo_ge_actual": 0.35
+   }
+  },
+  "relstrength_fade": {
+   "per_coin": {
+    "HYPE": {
+     "trades": 7,
+     "win": 0.2857142857142857,
+     "growth": 96.04283370915064,
+     "mean_pnl_pct": -0.5585015243812621,
+     "growth_first_half": 99.90089080184184,
+     "growth_second_half": 96.1381154244722,
+     "days": 723.5
+    },
+    "SOL": {
+     "trades": 1,
+     "win": 0.0,
+     "growth": 98.0083032528626,
+     "mean_pnl_pct": -1.9916967471373899,
+     "growth_first_half": 98.0083032528626,
+     "growth_second_half": 100.0,
+     "days": 833.5
+    },
+    "BTC": {
+     "trades": 0,
+     "win": null,
+     "growth": 100.0,
+     "mean_pnl_pct": null,
+     "growth_first_half": 100.0,
+     "growth_second_half": 100.0,
+     "days": 833.5
+    },
+    "ETH": {
+     "trades": 3,
+     "win": 0.0,
+     "growth": 94.06699675758416,
+     "mean_pnl_pct": -2.018121143760717,
+     "growth_first_half": 96.01332020215332,
+     "growth_second_half": 97.97286101504329,
+     "days": 833.5
+    },
+    "AAVE": {
+     "trades": 7,
+     "win": 0.42857142857142855,
+     "growth": 94.03167070166771,
+     "mean_pnl_pct": -0.8691864374133104,
+     "growth_first_half": 95.17727855053579,
+     "growth_second_half": 98.79634313324078,
+     "days": 833.3333333333334
+    },
+    "ADA": {
+     "trades": 5,
+     "win": 0.4,
+     "growth": 97.47871491707066,
+     "mean_pnl_pct": -0.4910298792504526,
+     "growth_first_half": 97.47871491707066,
+     "growth_second_half": 100.0,
+     "days": 833.5
+    },
+    "APT": {
+     "trades": 7,
+     "win": 0.42857142857142855,
+     "growth": 100.76942898279948,
+     "mean_pnl_pct": 0.1273007264310619,
+     "growth_first_half": 100.15129753261014,
+     "growth_second_half": 100.61719764538053,
+     "days": 833.3333333333334
+    },
+    "ARB": {
+     "trades": 9,
+     "win": 0.4444444444444444,
+     "growth": 95.79794051657518,
+     "mean_pnl_pct": -0.45802278546002845,
+     "growth_first_half": 101.22231095620737,
+     "growth_second_half": 94.64113159599864,
+     "days": 833.3333333333334
+    },
+    "AVAX": {
+     "trades": 6,
+     "win": 0.5,
+     "growth": 98.22919704755188,
+     "mean_pnl_pct": -0.28038128269850926,
+     "growth_first_half": 101.89225490570311,
+     "growth_second_half": 96.40496928687932,
+     "days": 833.3333333333334
+    },
+    "BNB": {
+     "trades": 6,
+     "win": 0.6666666666666666,
+     "growth": 108.20219545335223,
+     "mean_pnl_pct": 1.3633585626823488,
+     "growth_first_half": 102.75512959999116,
+     "growth_second_half": 105.30101599264736,
+     "days": 833.3333333333334
+    },
+    "DOGE": {
+     "trades": 5,
+     "win": 0.8,
+     "growth": 106.02550574889334,
+     "mean_pnl_pct": 1.1942941520168457,
+     "growth_first_half": 103.17424404332938,
+     "growth_second_half": 102.76354019552257,
+     "days": 833.3333333333334
+    },
+    "INJ": {
+     "trades": 4,
+     "win": 0.5,
+     "growth": 97.5961083455283,
+     "mean_pnl_pct": -0.5960693408330725,
+     "growth_first_half": 100.0,
+     "growth_second_half": 97.5961083455283,
+     "days": 833.3333333333334
+    },
+    "LINK": {
+     "trades": 7,
+     "win": 0.42857142857142855,
+     "growth": 98.3593884701918,
+     "mean_pnl_pct": -0.22697882704564373,
+     "growth_first_half": 98.37780262883673,
+     "growth_second_half": 99.98128220172349,
+     "days": 833.3333333333334
+    },
+    "LTC": {
+     "trades": 4,
+     "win": 0.5,
+     "growth": 101.97291411977803,
+     "mean_pnl_pct": 0.5410642905951837,
+     "growth_first_half": 96.03325984472393,
+     "growth_second_half": 106.1849970360872,
+     "days": 833.3333333333334
+    },
+    "NEAR": {
+     "trades": 9,
+     "win": 0.3333333333333333,
+     "growth": 91.27897956122042,
+     "mean_pnl_pct": -0.9963560065592791,
+     "growth_first_half": 100.38236518336178,
+     "growth_second_half": 90.93128996760257,
+     "days": 833.5
+    },
+    "OP": {
+     "trades": 4,
+     "win": 0.25,
+     "growth": 97.8215645968064,
+     "mean_pnl_pct": -0.5310629364371289,
+     "growth_first_half": 100.0,
+     "growth_second_half": 97.8215645968064,
+     "days": 833.3333333333334
+    },
+    "SUI": {
+     "trades": 11,
+     "win": 0.5454545454545454,
+     "growth": 98.32966642243845,
+     "mean_pnl_pct": -0.14049701248463262,
+     "growth_first_half": 94.26692987721931,
+     "growth_second_half": 104.30982164212918,
+     "days": 833.3333333333334
+    },
+    "TIA": {
+     "trades": 13,
+     "win": 0.6923076923076923,
+     "growth": 103.9354421621762,
+     "mean_pnl_pct": 0.31107134246226226,
+     "growth_first_half": 106.42470712871082,
+     "growth_second_half": 97.66100839392108,
+     "days": 833.5
+    },
+    "WLD": {
+     "trades": 17,
+     "win": 0.6470588235294118,
+     "growth": 102.44375874871221,
+     "mean_pnl_pct": 0.15818464601138651,
+     "growth_first_half": 97.29457036733417,
+     "growth_second_half": 105.29236972005465,
+     "days": 833.3333333333334
+    },
+    "XRP": {
+     "trades": 9,
+     "win": 0.6666666666666666,
+     "growth": 108.33320828385415,
+     "mean_pnl_pct": 0.9127688207466789,
+     "growth_first_half": 103.3487708013846,
+     "growth_second_half": 104.82292865587017,
+     "days": 833.3333333333334
+    }
+   },
+   "extra_pooled": {
+    "coins": 16,
+    "trades": 123,
+    "win": 0.5365853658536586,
+    "mean_pnl_pct": 0.009763990945187404,
+    "ci95_mean_pnl_pct": [
+     -0.33271729364024927,
+     0.36741608164146206
+    ],
+    "coins_up": 7,
+    "median_growth": 98.34452744631513,
+    "median_growth_costs_x2_slip3": 97.93865928679008,
+    "coins_up_costs_x2_slip3": 7,
+    "placebo_p95_mean_pnl_pct": 0.322536510712714,
+    "share_placebo_ge_actual": 0.6166666666666667
+   }
+  }
+ }
+}

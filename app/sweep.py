@@ -24,7 +24,7 @@ from . import strategy
 from .bars import atr as bars_atr, tf_bars
 from .fills import PositionTape, compact_fills
 from .hl_client import HyperliquidClient
-from .lean import bootstrap_interval, verdict_from_p, voter_weight, weighted_lean
+from .lean import bootstrap_interval, skill_weight, verdict_from_p, voter_weight, weighted_lean
 from .timeutil import format_ist, iso_utc, now_utc
 
 log = logging.getLogger("herd")
@@ -41,7 +41,8 @@ def _f(x: Any, default: float = 0.0) -> float:
 FUNNEL: dict[str, int] = {}
 
 
-def filter_leaderboard(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def filter_leaderboard(rows: list[dict[str, Any]], min_equity: float | None = None) -> list[dict[str, Any]]:
+    min_equity = config.MIN_EQUITY if min_equity is None else min_equity
     kept = []
     f = {"rows": len(rows), "tiny": 0, "turnover": 0, "not_profitable_month": 0}
     for row in rows:
@@ -49,7 +50,7 @@ def filter_leaderboard(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         month = dict(row.get("windowPerformances") or []).get("month") or {}
         pnl, vlm = _f(month.get("pnl")), _f(month.get("vlm"))
         week = dict(row.get("windowPerformances") or []).get("week") or {}
-        if equity < config.MIN_EQUITY:
+        if equity < min_equity:
             f["tiny"] += 1
             continue
         if pnl <= config.MIN_MONTH_PNL:
@@ -121,12 +122,14 @@ async def build_cohort(client: HyperliquidClient) -> dict[str, Any]:
     roi   the 500 best by one-month return on account value, with a profitable week
     real  every wallet that is profitable over the week, the month and all time (the wide search for real traders)"""
     rows = await client.fetch_leaderboard()
+    wide = filter_leaderboard(rows, config.REAL_MIN_EQUITY)           # the wide search for real traders also takes smaller accounts
     kept = filter_leaderboard(rows)
     funnel = dict(FUNNEL)
     pnl = kept[: config.TOP_N]
     roi = roi_ranked(kept)[: config.TOP_N]
-    real = list(kept)                       # the whole leaderboard after the base filters; profit is judged by the screen itself
+    real = list(wide)                       # the whole leaderboard after the base filters (equity floor lowered for this set); profit is judged by the screen itself
     funnel["after_filters"] = len(kept)
+    funnel["real_equity_floor"] = config.REAL_MIN_EQUITY
     funnel["week_and_alltime_profitable"] = len(real)
 
     def pc(xs):
@@ -170,6 +173,31 @@ async def refresh_portfolios(client: HyperliquidClient, wallets: list[dict[str, 
 
 def cohort_fresh(c: Optional[dict[str, Any]]) -> bool:
     return bool(c and c.get("traders") and c.get("roi_traders") and time.time() - float(c.get("built_at_unix", 0)) < config.COHORT_TTL_SEC)
+
+
+def liq_clusters(obs: list[dict[str, Any]], coin: str, mark: float, width: float = 0.004) -> dict[str, Any]:
+    """Where the liquidation prices of the wallets we track pile up, from clearinghouseState (public). Long liquidations sit below the price, shorts above.
+    Bins are 0.4% of price wide. Notional is the size of the position being liquidated; it describes the pool, not a trader's weight."""
+    bins: dict[tuple[str, int], list[float]] = {}
+    n_tracked = 0
+    for o in obs:
+        p = (o.get("pos") or {}).get(coin)
+        if not p or not p.get("liq") or not p.get("szi"):
+            continue
+        n_tracked += 1
+        side = "long" if p["szi"] > 0 else "short"
+        b = int(round(float(p["liq"]) / (mark * width)))
+        e = bins.setdefault((side, b), [0.0, 0])
+        e[0] += abs(float(p["szi"])) * mark
+        e[1] += 1
+    out = {"long": [], "short": [], "wallets": n_tracked, "bin_pct": width * 100.0}
+    for (side, b), (ntl, n) in bins.items():
+        px = b * mark * width
+        if (side == "long" and px < mark) or (side == "short" and px > mark):
+            out[side].append({"px": round(px, 6), "ntl": round(ntl), "n": n})
+    for side in ("long", "short"):
+        out[side] = sorted(out[side], key=lambda r: -r["ntl"])[:6]
+    return out
 
 
 def extract(state: dict[str, Any]) -> dict[str, Any]:
@@ -519,13 +547,14 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
         v = verdicts[o["address"]]
         if not v["hok"]:
             reasons_h[v["hreason"]] = reasons_h.get(v["hreason"], 0) + 1
+    roi_by = {r["address"]: round(float(r.get("roi") or 0.0), 4) for r in real_traders}
     quality["human"] = {"universe": len(real_traders), "scanned": len(scanned), "holders": len(obs_real), "passed": len(clean_human),
                         "reasons": reasons_h, "thresholds": {"min_fills": Q.HUMAN_MIN_FILLS, "max_fills_per_day": Q.HUMAN_MAX_FPD, "max_maker": Q.HUMAN_MAX_MAKER,
                                                             "min_sleep_h": Q.HUMAN_MIN_SLEEP_H, "quiet_share": Q.HUMAN_QUIET_SHARE, "min_gap_cv": Q.HUMAN_MIN_GAP_CV,
                                                             "max_size_repeat": Q.HUMAN_MAX_SIZE_REPEAT},
                         "top": [{"a": o["address"][:6] + "…" + o["address"][-4:], "score": round(o["hscore"], 3), "eq": round(o["equity"]),
                                  "pnl30d": round(qcache[o["address"]]["stats"]["total"], 1), "coins": sorted(o["pos"]),
-                                 "sleep_h": (qcache[o["address"]].get("human") or {}).get("sleep_run_h"),
+                                 "roi_month": roi_by.get(o["address"]), "sleep_h": (qcache[o["address"]].get("human") or {}).get("sleep_run_h"),
                                  "gap_cv": (qcache[o["address"]].get("human") or {}).get("gap_cv")} for o in clean_human[:15]]}
     quality["real"] = {"universe": len(real_traders), "scanned_holders": len(obs_real), "passed": len(clean_real),
                        "reasons": {k: v for k, v in reasons_real.items() if v},
@@ -536,7 +565,10 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
                                 "coins": sorted(o["pos"])} for o in clean_real[:15]]}
     quality["funnel_live"] = {"leaderboard_rows": cohort["funnel"].get("rows"), "after_filters": cohort["funnel"].get("after_filters"),
                               "week_and_alltime_profitable": cohort["funnel"].get("week_and_alltime_profitable"),
-                              "scanned": len(scanned), "holding": len(all_obs), "real_holding": len(obs_real), "real_passed": len(clean_real)}
+                              "scanned": len(scanned), "holding": len(all_obs), "real_holding": len(obs_real), "real_passed": len(clean_real),
+                              "tiny": cohort["funnel"].get("tiny"), "turnover": cohort["funnel"].get("turnover"), "not_profitable_month": cohort["funnel"].get("not_profitable_month"),
+                              "real_equity_floor": cohort["funnel"].get("real_equity_floor"), "universe": len(real_traders), "human_passed": len(clean_human), "human_reasons": reasons_h,
+                              "updated_unix": now_ms / 1000.0}
     quality["roi"] = {"screened": len(obs_roi), "passed": len(clean_roi), "reasons": {k: v for k, v in reasons_roi.items() if v}}
 
     def skill_of(o, skill):
@@ -568,7 +600,10 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
                     unknown += 1
                     continue
                 eq = o["equity"]
-                w = voter_weight(skill_of(o, skill), eq, pos_t * px)
+                if skill in ("human", "broad", "real"):
+                    w = skill_weight(skill_of(o, skill))        # trader quality only: not account size, not position size
+                else:
+                    w = voter_weight(skill_of(o, skill), eq, pos_t * px)
                 if pos_t != 0:
                     votes.append((pos_t * px, w))
                 if m:
@@ -626,8 +661,9 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
                          "w": round(voter_weight(o["perp_month_pnl"] or 0.0, eq, ntl), 4),
                          "lev": p["lev"], "entry": p["entry"], "upnl": round(p["upnl"]), "liq": p["liq"]})
         comb.sort(key=lambda r: -r["w"])
+        liq_map = liq_clusters(all_obs, coin, mark)
         out_assets[coin] = {"market": market[coin], "windows": res_w, "windows_raw": res_raw, "windows_roi": res_roi, "windows_roi_raw": res_roi_raw, "windows_real": res_real, "windows_broad": res_broad, "windows_human": res_human,
-                            "positions": comb, "state": herd_state(res_w, candles[coin], market[coin]["funding_hourly"]),
+                            "liq_map": liq_map, "positions": comb, "state": herd_state(res_w, candles[coin], market[coin]["funding_hourly"]),
                             "state_roi": herd_state(res_roi, candles[coin], market[coin]["funding_hourly"]),
                             "state_human": herd_state(res_human, candles[coin], market[coin]["funding_hourly"]),
                             "state_broad": herd_state(res_broad, candles[coin], market[coin]["funding_hourly"]),

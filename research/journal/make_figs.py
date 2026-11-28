@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from svg import *
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).parent / "img"; OUT.mkdir(exist_ok=True)
-SITE_IMG = ROOT / "site" / "img" / "journal"; SITE_IMG.mkdir(parents=True, exist_ok=True)
+SITE_IMG = ROOT / ("site/img/journal" if json.loads((ROOT / "flags.json").read_text()).get("JOURNAL_UNLOCKED") is True else "private/journal/img"); SITE_IMG.mkdir(parents=True, exist_ok=True)
 J = lambda p: json.loads((ROOT / p).read_text())
 
 
@@ -368,11 +368,188 @@ def figD3():
     s.foot("4h bars, 2x leverage, fade funding at the 10/90 percentile of its previous 7 days, 24 hour hold, fees and slippage charged.")
     done(s, "14b-long-funding.svg")
 
+def figE1():
+    c = J("data/calls.json")["calls"][0]
+    s = Svg(880, 470, "ticket", "Anatomy of a call", "A price ladder for the first logged call, HYPE long: entry, stop, two targets with the booking split, breakeven after the first target, and the risk and reward in dollars on $100.")
+    s.title("Chapter 10", "One call, priced: where it enters, where it is wrong, where it books")
+    top, bot = 100, 400
+    lv = [("TP2", c["tp2"], f"book the other 50%   +${c['reward_tp2_usd']:.2f}", True), ("TP1", c["tp1"], f"book 50%, stop moves to breakeven   +${c['reward_tp1_usd']:.2f}", True),
+          ("ENTRY", c["entry"], "limit at the last close, valid 1 hour, 10x", False), ("STOP", c["sl"], f"3 ATR away, {100 * c['stop_pct']:.1f}%   -${c['risk_usd']:.2f}", False)]
+    lo, hi = c["sl"], c["tp2"]; Y = lambda v: bot - (v - lo) / (hi - lo) * (bot - top)
+    xa = 170; s.line(xa, top - 10, xa, bot + 10, INK, 1.5)
+    s.rect(xa - 8, Y(c["entry"]), 16, Y(c["sl"]) - Y(c["entry"]), ACCENT_T, MUTED, 1)
+    s.rect(xa - 8, Y(c["tp2"]), 16, Y(c["entry"]) - Y(c["tp2"]), "#EFEBDD", MUTED, 1)
+    for name, v, note, up in lv:
+        y = Y(v); s.line(xa - 30, y, 640, y, ACCENT if name in ("ENTRY",) else RULE, 1.5 if name == "ENTRY" else 1)
+        s.text(xa - 38, y + 4, f"{v:.3f}", 12, INK, "end", family=MONO); s.text(xa + 24, y - 6, name, 12, ACCENT if name == "ENTRY" else INK, weight=600); s.text(xa + 84, y - 6, note, 12, MUTED)
+    # breakeven connector: TP1 -> entry, right angle
+    orth(s, [(660, Y(c["tp1"])), (700, Y(c["tp1"])), (700, Y(c["entry"])), (644, Y(c["entry"]))], accent=True)
+    s.text(712, (Y(c["tp1"]) + Y(c["entry"])) / 2 + 4, "after TP1", 12, ACCENT, weight=600)
+    s.text(32, bot + 44, f"Risk ${c['risk_usd']:.2f} if stopped. Reward ${c['reward_tp1_usd']:.2f} at TP1 plus ${c['reward_tp2_usd']:.2f} at TP2 = ${c['reward_if_all_usd']:.2f}. R:R {c['rr']:.1f}. Position ${c['notional_usd']:.2f} on a $100 account at 10x.", 12, INK)
+    s.foot("Call HYPE-20261128-1816, logged 28 Nov 2026, 23:46 IST. Expires after 24 hours if neither target nor stop is hit. A pending entry that is not filled in the hour is void.")
+    done(s, "15-call-ticket.svg")
+
+
+def figF1():
+    o = J("research/stress/oneaday_long.json"); fm = o["families"]
+    nm = {"bigbar_cont": "big-bar continuation", "bigbar_rev": "big-bar reversal", "squeeze": "volatility squeeze breakout", "sweep": "prior-day sweep fade", "rsi": "RSI extremes",
+          "fundfade": "funding fade, alone", "fundfade_trend": "funding fade, trend-gated", "fundfade_chop": "funding fade, chop-gated"}
+    rows = sorted(fm.items(), key=lambda kv: -kv[1]["median_sharpe_test"])
+    s = Svg(880, 470, "fams", "Eight families under the one-a-day cap", "Median Sharpe in the second period for each family of 16 variants, on HYPE and SOL pooled. Only big-bar continuation is clearly positive.")
+    s.title("Chapter 11", "Eight families, 128 variants, one a day: one family sits above zero")
+    x0, w, lo, hi = 320, 380, -2.0, 1.5; X = lambda v: x0 + (v - lo) / (hi - lo) * w
+    s.line(X(0), 84, X(0), 84 + 38 * len(rows), INK, 1.2)
+    for i, (k, v) in enumerate(rows):
+        y = 96 + i * 38; m = v["median_sharpe_test"]; hot = k == "bigbar_cont"
+        s.text(x0 - 14, y + 15, nm[k], 12, INK, "end", 600 if hot else 400)
+        a, b = sorted((X(0), X(m))); s.rect(a, y, b - a, 22, ACCENT if hot else MUTED)
+        s.text(X(m) + (8 if m >= 0 else -8), y + 16, f"{m:+.2f}", 12, INK, "start" if m >= 0 else "end", family=MONO)
+        s.text(848, y + 16, f"{v['share_positive_test']*100:.0f}% of 16 up", 11, MUTED, "end")
+    s.text(x0, 84 + 38 * len(rows) + 24, "median Sharpe in the second period (0 = nothing)", 11, MUTED)
+    s.foot(f"{o['n_variants']} variants counted. Walk-forward pick: $100 became ${o['walk_forward']['growth']:.0f}; random picks median ${o['walk_forward']['random_pick_median']:.0f}. Studentised reality check p = {o['reality']['p_studentised']:.2f}.")
+    done(s, "16-families.svg")
+
+
+def figF2():
+    b = J("research/stress/bigbar_check.json")["k1.5 sl2.5 tp3 48h"]
+    s = Svg(880, 440, "bigbar", "Big-bar continuation by coin and cost level", "Growth of $100 for each coin at base costs, doubled costs, and doubled costs with tripled slippage. HYPE and ETH hold up; BTC slips under $100 with costs doubled.")
+    s.title("Chapter 11", "Big-bar continuation: it holds on HYPE and ETH, BTC slips with costs")
+    x0, w, hi = 230, 480, 170; X = lambda v: x0 + v / hi * w
+    s.line(X(100), 84, X(100), 84 + 4 * 74, INK, 1.2, "4 3"); s.text(X(100), 78, "$100", 11, INK, "middle")
+    for i, c in enumerate(("HYPE", "SOL", "ETH", "BTC")):
+        d = b[c]; y = 92 + i * 74
+        s.text(x0 - 14, y + 17, f"{c}  ({d['base']['trades']} trades)", 12, INK, "end", 600)
+        for j, (lab, key, col) in enumerate((("base costs", "base", ACCENT), ("fees x2", "costs_x2", MUTED), ("fees x2, slippage x3", "costs_x2_slip3", "#B9B2A2"))):
+            yy = y + j * 20; v = d[key]["growth"]
+            a, bb = sorted((X(100), X(v))); s.rect(a, yy, max(bb - a, 1), 15, col)
+            s.text(X(max(v, 100)) + 8, yy + 12, f"${v:.0f}", 11, INK, family=MONO)
+            if i == 0: s.text(x0 + w + 60, yy + 12, lab, 11, MUTED, "end")
+    s.text(32, 396, "Rule: a 4h bar closing 1.5 ATR or more from its open, trade the same way; stop 2.5 ATR, target 3R, 48h limit, 2% risk, one trade a day.", 11, MUTED)
+    s.foot("Chosen on HYPE and SOL pooled; BTC and ETH were never used to choose it. About 2 years of data, fees and slippage charged.")
+    done(s, "16b-bigbar.svg")
+
+
+def figG1():
+    v = J("research/stress/smart_money.json")["variants"]
+    s = Svg(880, 470, "limits", "Limit entries against market entries, same signals", "Average R per signal for a market entry, a plain limit at the last close and a sweep-pool limit, for the big-bar and funding-fade signals. The plain limit matches the market entry; the pool limit fills only about half the time and does not beat it.")
+    s.title("Chapter 17", "Limit entries: a plain limit costs nothing; a pool limit fills half the time and only ties")
+    rows = [("big bar", "bigbar"), ("funding fade", "fundfade")]
+    x0, w, hi = 290, 330, 0.07; X = lambda r: x0 + r / hi * w
+    s.line(X(0), 80, X(0), 80 + 2 * 150, INK, 1.2)
+    for i, (lab, key) in enumerate(rows):
+        y = 92 + i * 150
+        s.text(32, y - 8, lab, 13, INK, "start", 700)
+        for j, (nm, k, col) in enumerate((("market entry", f"{key}|MKT|emanone|W0", MUTED), ("limit at last close", f"{key}|LIM_CLOSE|emanone|W6", ACCENT), ("limit beyond the pool", f"{key}|LIM_POOL|emanone|W6", "#B9B2A2"))):
+            d = v[k]; r = d["R_per_signal"]; yy = y + j * 30
+            a, b = sorted((X(0), X(r))); s.rect(a, yy, max(b - a, 1), 22, col)
+            s.text(X(r) + (8 if r >= 0 else -8), yy + 16, f"{r:+.3f} R", 12, INK, "start" if r >= 0 else "end", family=MONO)
+            s.text(x0 + w + 200, yy + 16, f"{nm}, fills {d['fill_rate']*100:.0f}%", 11, MUTED, "end")
+            if i == 0: s.text(x0 + w + 20, 86, "", 11, MUTED)
+        if i == 0: s.text(x0 + 12, y - 8, "R per signal (a missed order counts as zero)", 11, MUTED)
+    s.text(32, 410, "Blue = the entry that is used now: a post-only limit at the last close, valid 6 to 8 hours. Grey bars are alternatives.", 11, MUTED)
+    s.foot("About 2 years of 4h bars, 20 coins, maker 0.015%, taker 0.045% plus slippage, real funding. 168 variants counted so far; no result survives the reality check.")
+    done(s, "17-limits.svg")
+
+
+def figG2():
+    v = J("research/stress/smart_money.json")["variants"]; rc = J("research/stress/smart_money.json")["reality"]
+    s = Svg(880, 440, "ema", "Trend filter: 4h EMA 200 alignment", "Average R per signal with no trend filter and with the EMA 20, 50 and 200 as a filter, for the funding fade and big bar with a limit entry. EMA 200 helps the funding fade most.")
+    s.title("Chapter 17", "EMAs as a trend filter: EMA 200 helps, but not enough to pass the reality check")
+    x0, w, hi = 290, 330, 0.14; X = lambda r: x0 + r / hi * w
+    s.line(X(0), 80, X(0), 80 + 2 * 170, INK, 1.2)
+    for i, (lab, key) in enumerate((("funding fade", "fundfade"), ("big bar", "bigbar"))):
+        y = 92 + i * 170
+        s.text(32, y - 8, lab, 13, INK, "start", 700)
+        for j, e in enumerate(("emanone", "ema20", "ema50", "ema200")):
+            d = v[f"{key}|LIM_CLOSE|{e}|W6"]; r = d["R_per_signal"]; yy = y + j * 30; foc = e == "ema200"
+            a, b = sorted((X(0), X(r))); s.rect(a, yy, max(b - a, 1), 22, ACCENT if foc else MUTED)
+            s.text(X(r) + (8 if r >= 0 else -8), yy + 16, f"{r:+.3f} R", 12, INK, "start" if r >= 0 else "end", family=MONO)
+            s.text(x0 - 14, yy + 16, "" if j else "", 11, MUTED)
+            s.text(x0 + w + 200, yy + 16, {"emanone": "no filter", "ema20": "EMA 20", "ema50": "EMA 50", "ema200": "EMA 200"}[e] + f", {d['trades']} trades", 11, MUTED, "end")
+    s.foot(f"Limit at the last close. Over all {J('research/stress/smart_money.json')['n_variants_cumulative_with_earlier_128']} variants counted, studentised reality check p = {rc['p_studentised']:.2f} (raw {rc['p_raw']:.2f}). Used as a confidence tag, not as a gate.")
+    done(s, "17b-ema.svg")
+
+
+def figG3():
+    a = J("research/stress/frozen_oos.json")["families"]
+    names = {"bigbar_cont_frozen": "big-bar continuation (frozen)", "orb_break": "opening-range breakout", "relstrength_follow": "relative strength, follow", "relstrength_fade": "relative strength, fade"}
+    s = Svg(880, 400, "oos", "Out-of-sample on 16 never-tuned coins", "Mean profit per trade as percent of the account for four families on 16 coins that were never used to choose anything, with the 95 percent interval. All intervals include zero.")
+    s.title("Chapter 17", "16 fresh coins: the frozen big-bar rule is mildly positive, the interval still includes zero")
+    x0, w, lo, hi = 250, 450, -0.4, 0.7; X = lambda r: x0 + (r - lo) / (hi - lo) * w
+    s.line(X(0), 80, X(0), 84 + 4 * 60, INK, 1.2)
+    for i, (k, nm) in enumerate(names.items()):
+        e = a[k]["extra_pooled"]; y = 96 + i * 60; foc = k == "bigbar_cont_frozen"
+        s.text(x0 - 14, y + 14, nm, 12, INK, "end", 600); s.text(x0 - 14, y + 30, f"{e['trades']} trades", 11, MUTED, "end", family=MONO)
+        l, h = e["ci95_mean_pnl_pct"]; s.line(X(l), y + 12, X(h), y + 12, ACCENT if foc else MUTED, 3)
+        s.line(X(l), y + 5, X(l), y + 19, INK, 1.5); s.line(X(h), y + 5, X(h), y + 19, INK, 1.5)
+        s.rect(X(e["mean_pnl_pct"]) - 4, y + 6, 8, 12, ACCENT if foc else INK)
+        s.text(X(h) + 10, y + 16, f"{e['mean_pnl_pct']:+.3f}%", 12, INK, family=MONO)
+    s.text(X(0), 78, "0", 11, INK, "middle")
+    s.foot("Mean per trade, % of account, maker/taker fees and slippage charged. Median $100 under doubled costs: big bar $94.1, opening range $77.6.")
+    done(s, "17c-oos.svg")
+
+
+def figG4():
+    lq = J("data/liquidity.json")["coins"]["HYPE"]; lv = lq["levels"]; call = J("data/calls.json")["calls"][0]
+    px = lv["price"]; entry, sl, tp1 = call["entry"], call["sl"], call["tp1"]
+    rows = [(lv["prev_day_high"], "prior-day high", "stops"), (lv["prev_day_low"], "prior-day low", "stops"), (lv["today_high"], "today's high", "stops"), (lv["today_low"], "today's low", "stops"),
+            (lv["round_below"], "round number", "stops"), (lv["round_above"], "round number", "stops"), (lv["ema"]["4h"]["50"], "4h EMA 50", "ema"), (lv["ema"]["4h"]["20"], "4h EMA 20", "ema"),
+            (entry, "your limit", "call"), (sl, "stop", "call"), (tp1, "TP1", "call"), (px, "price now", "px")]
+    rows = [r for r in rows if sl - 3 <= r[0] <= tp1 + 3]
+    lo, hi = min(r[0] for r in rows) - 0.6, max(r[0] for r in rows) + 0.6
+    H = 470; Y = lambda p: 90 + (hi - p) / (hi - lo) * (H - 150)
+    s = Svg(880, H, "liqmap", "Liquidity map around the HYPE call", "Price levels around the HYPE call: prior-day and today's highs and lows and round numbers where stops probably sit, the EMAs, and the call's limit, stop and TP1 in the accent colour.")
+    s.title("Chapter 17", "Be the smart money: where the crowd's stops sit, and where our limit sits")
+    X0, X1 = 330, 560; s.line(X0, 84, X0, H - 62, INK, 1.5)
+    last = -99
+    for p, lab, kind in sorted(rows, key=lambda r: -r[0]):
+        y = Y(p); ly = max(y, last + 15); last = ly
+        col = ACCENT if kind == "call" else INK if kind == "px" else MUTED
+        s.line(X0, y, X1, y, col, 3 if kind == "call" else 2.5 if kind == "px" else 1.3, "5 4" if kind == "stops" else "2 3" if kind == "ema" else None)
+        s.text(X0 - 12, ly + 4, lab, 12, col, "end", 600 if kind in ("call", "px") else 400); s.text(X1 + 12, ly + 4, f"{p:.3f}", 12, col, family=MONO)
+    s.text(32, H - 36, "Dashed = obvious stop pools; dotted = EMAs; solid blue = the call. Our limit sits at the last close, not inside a pool: waiting for a sweep missed the good trades.", 11, MUTED)
+    s.foot("HYPE, from public candles at the time of the first live call. Levels come from the app's liquidity snapshot; context only, not a signal.")
+    done(s, "17d-liquidity-map.svg")
+
+
+HR_GROUPS = [("Market-making bots", ["market_maker", "maker share", "fill rate"]), ("Other bots", ["API-like sizes", "no sleep gap", "bot"]), ("Hedgers", ["hedger"]), ("Wash trading", ["wash"]),
+             ("One-hit wonders", ["one_hit"]), ("Not profitable or erratic", ["not_profitable", "inconsistent", "inflated"]), ("Too few trades", ["too_few_trades", "short_record"]), ("Deposit games", ["cash_flow"])]
+
+
+def funnel_numbers():
+    f = J("data/herd.json")["cohort"]["quality"]["funnel_live"]
+    hr = f.get("human_reasons") or {}
+    groups = sorted([(n, sum(hr.get(k, 0) for k in ks)) for n, ks in HR_GROUPS], key=lambda g: -g[1]); groups = [g for g in groups if g[1] > 0]
+    return f, groups
+
+
+def figH1(name="19-funnel.svg", chapter="Chapter 19"):
+    f, groups = funnel_numbers()
+    n0, n1 = f["leaderboard_rows"], f.get("universe") or f["after_filters"]; n2 = f.get("real_holding", f.get("holding")); n3 = f["human_passed"]
+    s = Svg(880, 520, "funnel", "Funnel from leaderboard wallets to real traders", f"{n0} leaderboard wallets, {n1} after the basic screen, {n2} holding HYPE or SOL, {n3} real human traders, with the reasons the rest were dropped.")
+    s.title(chapter, f"{n0:,} wallets scanned, only {n3} real traders")
+    stages = [(n0, "on the leaderboard"), (n1, "pass the basic screen"), (n2, "hold HYPE or SOL now"), (n3, "real human traders")]
+    x0, w = 250, 380; mx = math.log10(n0)
+    for i, (v, lab) in enumerate(stages):
+        y = 90 + i * 46; ww = max(6, w * math.log10(max(v, 1)) / mx); last = i == 3
+        s.text(x0 - 14, y + 20, lab, 13, INK, "end", 600)
+        s.rect(x0, y, ww, 30, ACCENT if last else INK); s.text(x0 + ww + 10, y + 22, f"{v:,}", 18, ACCENT if last else INK, family=MONO, weight=700)
+    y0 = 90 + 4 * 46 + 26
+    s.text(32, y0, f"Where the {n2 - n3:,} holders were dropped (first failing test)", 12, MUTED, weight=600)
+    mg = groups[0][1] if groups else 1
+    for i, (n, v) in enumerate(groups[:6]):
+        y = y0 + 12 + i * 24; ww = max(3, 240 * v / mg)
+        s.text(x0 - 14, y + 13, n, 12, INK, "end"); s.rect(x0, y, ww, 16, MUTED); s.text(x0 + ww + 8, y + 13, str(v), 12, INK, family=MONO)
+    s.foot("Real numbers from the latest sweep. Bar length is a log scale in the top block. Weighted by trader quality, never by account size. Filters are not loosened to raise the count.")
+    done(s, name)
+
 
 if __name__ == "__main__":
     which = sys.argv[1:] or ["all"]
+    for w in which:
+        if w in globals() and w.startswith("fig") and callable(globals()[w]): globals()[w]()
     if "all" in which:
-        for f in (fig01, fig02, fig03, fig04, fig05, fig05b, fig06, fig07, fig07b, fig08, figA, figB, figC, figD1, figD2, figD3): f()
+        for f in (fig01, fig02, fig03, fig04, fig05, fig05b, fig06, fig07, fig07b, fig08, figA, figB, figC, figD1, figD2, figD3, figE1, figF1, figF2, figG1, figG2, figG3, figG4): f()
     try:
         fig12()
     except Exception as e:

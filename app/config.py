@@ -26,6 +26,7 @@ WINDOWS_MIN = (30, 60, 240)
 
 # Cohort filters (same family as the BTC plate)
 MIN_EQUITY = 10_000.0
+REAL_MIN_EQUITY = 2_000.0       # equity floor of the wide real-trader / human search only (the PnL and ROI top-500 sets keep MIN_EQUITY)
 MIN_MONTH_PNL = 0.0
 MAX_TURNOVER = 100.0
 import os as _os

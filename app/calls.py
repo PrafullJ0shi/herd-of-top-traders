@@ -27,6 +27,7 @@ import numpy as np
 
 from . import config
 from .bars import atr, tf_bars
+from . import liquidity as LQ
 from .hl_client import HyperliquidClient
 
 log = logging.getLogger("herd.calls")
@@ -150,27 +151,159 @@ def decide(coin: str, herd: dict, fund: list, cs15: list, now_ms: int) -> tuple[
     return call, "call"
 
 
+# ---------------------------------------------------------------- frozen rule B: big-bar continuation (forward test)
+# FROZEN on 28 Nov 2026. Never change these numbers; a different variant must get a new rule id and a new, empty record.
+RULES = {
+    "FHF": {"name": "Funding + herd fade", "frozen": "funding at the 10th/90th percentile of its last 7 days AND the real-trader herd on the paying side: fade both. 1h ATR stop 3, TP1 2R / TP2 4R, 50/50, breakeven after TP1, 24h expiry, 2% risk, 10x, limit at the last close for 1 hour."},
+    "BBC": {"name": "Big-bar continuation", "frozen": "a closed 4h bar whose body is at least 1.5 ATR(14, 4h): trade the same way. Stop 2.5 ATR, single target 3R, 48h time limit, 2% risk, notional capped at 3x the account. Entry is a post-only limit at the last close, valid 8 hours, then cancelled (unfilled = no trade)."},
+}
+BBC = dict(k=1.5, stop=2.5, tp=3.0, hold_h=48, risk=0.02, ntl_cap=3.0, window_ms=60 * 60_000, fill_h=8)
+MAKER = 0.00015
+SLIP = {"HYPE": 0.0003, "SOL": 0.0002}
+
+
+def evidence_bbc(coin: str) -> dict:
+    b = _read(ROOT / "research" / "stress" / "bigbar_check.json", {}).get("k1.5 sl2.5 tp3 48h", {})
+    if not b:
+        return {}
+    r = b.get(coin, {}).get("base", {})
+    both = [b[c]["base"] for c in ("HYPE", "SOL") if c in b]
+    n = sum(x["trades"] for x in both)
+    return {"source": "backtest of this exact rule on about 2 years of 4h bars, fees, slippage and funding charged", "n": n, "win_rate": sum(x["win"] * x["trades"] for x in both) / n if n else None,
+            "avg_trade_pct_of_account": sum(x["mean_pnl_pct"] * x["trades"] for x in both) / n / 100.0 if n else None, "this_coin": {"n": r.get("trades"), "win_rate": r.get("win"), "growth_100": r.get("growth")},
+            "caveat": "found by looking at that same history, 128 variants tried, reality check not significant (p 0.23). BTC and ETH, never used to choose it, were mixed. A forward test, not a forecast."}
+
+
+def decide_bbc(coin: str, cs15: list, now_ms: int) -> tuple[Optional[dict], str]:
+    t = np.array([int(c["t"]) for c in cs15], np.int64)
+    bars = tf_bars(t, *[np.array([float(c[k]) for c in cs15]) for k in ("o", "h", "l", "c")], "4h")
+    if len(bars["t"]) < 16:
+        return None, "not enough 4h bars yet"
+    A = atr(bars); i = len(bars["t"]) - 1
+    close_ms = int(bars["t"][i]) + 4 * H1
+    if not (close_ms <= now_ms < close_ms + BBC["window_ms"]):
+        return None, "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
+    body = (bars["c"][i] - bars["o"][i]) / A[i]
+    if abs(body) < BBC["k"]:
+        return None, f"the last 4h bar moved {abs(body):.1f} ATR; the rule needs {BBC['k']} or more"
+    d = 1 if body > 0 else -1
+    closed = [c for c in cs15 if int(c["t"]) + M15 <= now_ms]
+    ref = float(closed[-1]["c"]); a = float(A[i]); sd = BBC["stop"] * a / ref
+    if sd <= 0 or sd > 0.5:
+        return None, "stop distance out of range"
+    ntl = min(BBC["ntl_cap"] * 100.0, BBC["risk"] * 100.0 / sd); risk_usd = ntl * sd
+    sl, tp = ref * (1 - d * sd), ref * (1 + d * BBC["tp"] * sd)
+    fees = ntl * (MAKER + MAKER); ev = evidence_bbc(coin)   # maker entry and maker target; a stop would cost a taker fee
+    call = {
+        "id": f"BBC-{coin}-{datetime.fromtimestamp(now_ms / 1000, timezone.utc).strftime('%Y%m%d-%H%M')}", "rule": "BBC", "rule_name": RULES["BBC"]["name"], "frozen_params": RULES["BBC"]["frozen"],
+        "coin": coin, "created_ms": int(now_ms), "created_ist": ist_stamp(now_ms), "day_utc": int(now_ms // DAY), "side": "LONG" if d > 0 else "SHORT",
+        "leverage": 10, "account_usd": 100.0, "ref": ref, "atr_1h": a, "atr_4h": a, "entry": ref, "entry_zone": [ref, ref],
+        "sl": sl, "tp1": tp, "tp2": None, "split": [1.0], "breakeven_after_tp1": False, "stop_pct": sd, "notional_usd": ntl, "margin_usd": ntl / 10.0, "risk_usd": risk_usd,
+        "reward_tp1_usd": risk_usd * BBC["tp"], "reward_tp2_usd": 0.0, "reward_if_all_usd": risk_usd * BBC["tp"], "rr": BBC["tp"], "fees_usd_worst": fees,
+        "entry_valid_until_ms": int(now_ms + BBC["fill_h"] * H1), "expires_ms": int(now_ms + (BBC["fill_h"] + BBC["hold_h"]) * H1),
+        "validity": "Post-only limit, valid for 8 hours. If it is not filled by then, cancel it: the call is void and is not graded as a win or a loss. Do not chase. A filled trade is closed after 48 hours if neither the target nor the stop was hit.",
+        "invalidation": "Void if the limit is not filled in 8 hours. After a fill the stop is the only invalidation. Not re-entered after a stop.",
+        "why": {"bar_body_atr": float(body), "bar_close": float(bars["c"][i]), "bar_open": float(bars["o"][i])}, "evidence": ev,
+        "expected_roi_usd": (ev.get("avg_trade_pct_of_account") or 0) * 100.0 if ev else None, "probability_win": ev.get("win_rate") if ev else None,
+        "spec": {"entry": "post-only limit at the last close, 8h", "stop_atr": BBC["stop"], "tp1_r": BBC["tp"], "split": [1.0], "expiry_hours": BBC["hold_h"], "leverage": 10, "risk_usd": 2.0, "account": 100.0},
+    }
+    return call, "call"
+
+
+def enrich(call: dict, snap: Optional[dict]) -> dict:
+    """Attach the smart-money context to a call: the trend check, trap risk, the pools around the price and a Strong / Weak tag with its reasons."""
+    d = 1 if call["side"] == "LONG" else -1
+    lv = (snap or {}).get("levels") or {}
+    es = LQ.ema_state(lv, d) if lv else {"aligned": None, "text": "EMA levels not available"}
+    pl = (snap or {}).get("pools") or []
+    tr = LQ.trap_risk(d, lv, pl) if lv else {"flag": False}
+    checks = []
+    w = call.get("why") or {}
+    if call.get("rule") == "BBC":
+        checks.append((abs(w.get("bar_body_atr", 0)) >= 2.5, "the 4h bar was 2.5 ATR or more" if abs(w.get("bar_body_atr", 0)) >= 2.5 else "the 4h bar was only 1.5 to 2.5 ATR (the weaker, more frequent version)"))
+    else:
+        pct = w.get("funding_pct"); p = w.get("herd_p_long")
+        ext = pct is not None and (pct <= 0.05 or pct >= 0.95)
+        checks.append((ext, "funding is in its extreme 5%" if ext else "funding is extreme but not in the top 5%"))
+        lean = p is not None and ((d < 0 and p >= 0.6) or (d > 0 and p <= 0.4))
+        checks.append((lean, "the herd leans hard (60/40 or more) to the paying side" if lean else "the herd lean is weak (inside 40 to 60%)"))
+    checks.append((es.get("aligned") is True, "with the 4h EMA 200 trend" if es.get("aligned") is True else ("against the 4h EMA 200 trend" if es.get("aligned") is False else "trend unknown")))
+    checks.append((not tr.get("flag"), "no big pool right ahead" if not tr.get("flag") else "trap risk: a big pool sits right ahead"))
+    good = sum(1 for ok, _ in checks if ok)
+    level = "Strong" if good >= len(checks) - (1 if call.get("rule") != "BBC" else 0) and good >= 3 else "Weak"
+    call["context"] = {"ema": es, "trap": tr, "pools": pl[:8], "walls": (snap or {}).get("walls"), "liq_map": (snap or {}).get("liq_map"), "levels": lv}
+    call["confidence"] = {"level": level, "score": f"{good} of {len(checks)}", "reasons": [{"ok": bool(ok), "text": t} for ok, t in checks],
+                          "note": "A tag on signal quality from the checks above. It is not a win probability: neither rule is a proven edge."}
+    return call
+
+
+def grade_bbc(call: dict, cs15: list, fund: list, now_ms: int) -> dict:
+    """Post-only limit at the call's entry price, valid 8 hours (a fill needs price to trade THROUGH the limit); then a stop 2.5 ATR away and a 3R target, 48 hours max.
+    Same worst-case rules as the backtest: in the fill candle the stop is checked first and a target cannot be hit. Maker fees on the entry and the target, taker plus slippage on a stop or a time exit."""
+    base = {"id": call["id"], "coin": call["coin"], "side": call["side"], "created_ms": call["created_ms"], "graded_ms": int(now_ms), "rule": "BBC"}
+    t = np.array([int(c["t"]) for c in cs15], np.int64)
+    o, h, l, c = [np.array([float(x[k]) for x in cs15]) for k in ("o", "h", "l", "c")]
+    d = 1 if call["side"] == "LONG" else -1
+    i0 = int(np.searchsorted(t, ((call["created_ms"] + M15 - 1) // M15) * M15))
+    if i0 >= len(t):
+        return {**base, "status": "open", "final": False, "phase": "waiting", "note": "waiting for the first candle after the call"}
+    px = call["entry"]; slip = SLIP[call["coin"]]
+    fill = None
+    for j in range(i0, len(t)):
+        if int(t[j]) >= call["entry_valid_until_ms"]:
+            break
+        if (d > 0 and l[j] < px) or (d < 0 and h[j] > px):
+            fill = j; break
+    if fill is None:
+        waited = int(t[-1]) + M15 >= call["entry_valid_until_ms"]
+        return {**base, "status": "no_fill" if waited else "open", "final": bool(waited), "phase": "closed" if waited else "waiting", "roi_usd": 0.0 if waited else None, "ret": 0.0 if waited else None,
+                "note": "limit not filled inside 8 hours, call void" if waited else "limit order still live"}
+    end = min(len(t), fill + BBC["hold_h"] * 4 + 1); ex = why = None; j = fill
+    for j in range(fill, end):
+        lo, hi = l[j], h[j]
+        if (d > 0 and lo <= call["sl"]) or (d < 0 and hi >= call["sl"]):
+            ex, why = call["sl"], "stop"; break
+        if j > fill and ((d > 0 and hi >= call["tp1"]) or (d < 0 and lo <= call["tp1"])):
+            ex, why = call["tp1"], "tp"; break
+    clock_done = int(t[-1]) + M15 >= int(t[fill]) + BBC["hold_h"] * H1
+    if ex is None:
+        if not clock_done:
+            return {**base, "status": "open", "final": False, "phase": "open", "t_in": int(t[fill]), "entry_px": float(px), "note": "filled, trade still running; only closed results are scored", "ret": None, "roi_usd": None}
+        j = end - 1; ex, why = c[j], "time stop"
+    exit_adj = ex if why == "tp" else ex * (1 - d * slip)
+    ft = np.array([int(x["time"]) for x in fund], np.int64); fr = np.array([float(x["fundingRate"]) for x in fund])
+    fsum = float(fr[(ft > t[fill]) & (ft <= t[j] + M15)].sum()) if len(ft) else 0.0
+    ntl = call["notional_usd"]; fee_out = MAKER if why == "tp" else FEE_T
+    pnl = ntl * (d * (exit_adj - px) / px) - ntl * (MAKER + fee_out) - ntl * d * fsum
+    ret = pnl / 100.0
+    status = {"tp": "target", "stop": "sl", "time stop": "expired"}[why]
+    return {**base, "status": status, "final": True, "phase": "closed", "ret": float(ret), "roi_usd": float(pnl), "tp_hits": 1 if why == "tp" else 0, "r_multiple": float(ret / BBC["risk"]), "t_in": int(t[fill]), "t_out": int(t[j]),
+            "exit": float(ex), "exit_reason": why, "fees_usd": float(ntl * (MAKER + fee_out))}
+
+
 def grade(call: dict, cs15: list, fund: list, now_ms: int) -> dict:
     """Replay one call on public 15m candles with the same simulator as the backtest. Final once it closes or expires."""
+    if call.get("rule") == "BBC":
+        return grade_bbc(call, cs15, fund, now_ms)
     base = {"id": call["id"], "coin": call["coin"], "side": call["side"], "created_ms": call["created_ms"], "graded_ms": int(now_ms)}
     mk = Mk(call["coin"], cs15, fund)
     d = 1 if call["side"] == "LONG" else -1
     i0 = int(np.searchsorted(mk.t, ((call["created_ms"] + M15 - 1) // M15) * M15))
     if i0 >= len(mk.t) - 1:
-        return {**base, "status": "open", "final": False, "note": "waiting for the first candle after the call"}
+        return {**base, "status": "open", "final": False, "phase": "waiting", "note": "waiting for the first candle after the call"}
     end = len(mk.t)
     expired_by_clock = now_ms >= call["expires_ms"] + M15
     tr, nxt = SM.sim_trade(mk, i0, d, call["ref"], call["atr_1h"], SPEC, max_i=min(end, i0 + SPEC["hold"] + 1))
     last_full = int(mk.t[-1]) + M15
     if tr is None:
         waited = last_full >= call["entry_valid_until_ms"]
-        return {**base, "status": "no_fill" if waited else "open", "final": bool(waited), "roi_usd": 0.0 if waited else None, "ret": 0.0 if waited else None,
+        return {**base, "status": "no_fill" if waited else "open", "final": bool(waited), "phase": "closed" if waited else "waiting", "roi_usd": 0.0 if waited else None, "ret": 0.0 if waited else None,
                 "note": "entry never filled inside the hour, call void" if waited else "limit order still live"}
     done = tr["reason"] in ("stop", "tp", "liquidated") or (tr["reason"] == "time stop" and expired_by_clock and last_full >= call["expires_ms"])
     status = {"tp": "tp2", "stop": ("tp1_then_breakeven" if tr["tp_hits"] >= 1 else "sl"), "time stop": "expired", "liquidated": "liquidated"}.get(tr["reason"], tr["reason"])
     if tr["reason"] == "time stop" and tr["tp_hits"] >= 1:
         status = "expired_after_tp1"
-    out = {**base, "status": status if done else "open", "final": bool(done), "ret": float(tr["ret"]), "roi_usd": float(tr["ret"]) * 100.0, "tp_hits": tr["tp_hits"],
+    out = {**base, "status": status if done else "open", "final": bool(done), "phase": "closed" if done else ("tp1_be" if tr["tp_hits"] >= 1 else "open"), "ret": float(tr["ret"]), "roi_usd": float(tr["ret"]) * 100.0, "tp_hits": tr["tp_hits"],
            "r_multiple": float(tr["ret"]) / SPEC["risk"], "t_in": tr["t_in"], "t_out": tr["t_out"], "exit": tr["exit"], "exit_reason": tr["reason"],
            "fees_usd": float(tr["fees"]) if tr.get("fees") is not None else None}
     if not done:
@@ -186,10 +319,18 @@ def stats(calls: list, grades: dict) -> dict:
     for c, g in sorted(traded, key=lambda x: x[1].get("t_out") or x[0]["created_ms"]):
         eq *= 1 + g["ret"]; peak = max(peak, eq); mdd = max(mdd, 1 - eq / peak); curve.append([g.get("t_out"), round(eq, 4)])
     wins = sum(1 for _, g in traded if g["ret"] > 0)
-    return {"calls": len(calls), "graded": len(rows), "traded": len(traded), "no_fill": len(rows) - len(traded), "open": sum(1 for c in calls if not (grades.get(c["id"]) or {}).get("final")),
+    return {"rule": None, "calls": len(calls), "graded": len(rows), "traded": len(traded), "no_fill": len(rows) - len(traded), "open": sum(1 for c in calls if not (grades.get(c["id"]) or {}).get("final")),
             "wins": wins, "losses": len(traded) - wins, "win_rate": (wins / len(traded)) if traded else None,
             "roi_total_pct": (eq / 100.0 - 1) * 100.0, "final_balance": eq, "avg_roi_usd": (sum(g["roi_usd"] for _, g in traded) / len(traded)) if traded else None,
             "max_drawdown_pct": mdd * 100.0, "curve": curve[1:]}
+
+
+def stats_by_rule(calls: list, grades: dict) -> dict:
+    out = {}
+    for rid in RULES:
+        cs = [c for c in calls if c.get("rule", "FHF") == rid]
+        out[rid] = {**stats(cs, grades), "rule": rid, "name": RULES[rid]["name"], "frozen": RULES[rid]["frozen"]}
+    return out
 
 
 async def run(now_ms: Optional[int] = None) -> dict:
@@ -199,25 +340,41 @@ async def run(now_ms: Optional[int] = None) -> dict:
     calls = _read(calls_p, {"spec": SPEC_TEXT, "calls": []})
     gr = _read(grades_p, {"final": {}, "open": {}})
     status: dict[str, Any] = {}
+    liquidity: dict[str, Any] = {}
     async with HyperliquidClient() as hl:
         for coin in COINS:
             fund = await hl.funding_history(coin, now_ms - 9 * DAY, now_ms)
             cs = await hl.candles(coin, "15m", now_ms - 5 * DAY, now_ms)
             today = now_ms // DAY
-            have = [c for c in calls["calls"] if c["coin"] == coin and c["day_utc"] == today]
-            opens = [c for c in calls["calls"] if c["coin"] == coin and not gr["final"].get(c["id"])]
-            if have:
-                status[coin] = {"call": have[0]["id"], "reason": "already called today: one call a day per coin"}
-            elif opens:
-                status[coin] = {"call": None, "reason": "a call from an earlier day is still open: one position at a time"}
-            else:
-                call, why = decide(coin, herd, fund, cs, now_ms)
-                if call:
-                    calls["calls"].append(call)                       # append only, never edited
-                    status[coin] = {"call": call["id"], "reason": "call made"}
-                    log.info("NEW CALL %s %s", call["id"], call["side"])
+            try:
+                snap = await LQ.snapshot(hl, coin, now_ms, ((herd.get("assets") or {}).get(coin) or {}).get("liq_map"))
+            except Exception as exc:  # noqa: BLE001
+                log.warning("liquidity snapshot failed %s: %s", coin, exc); snap = None
+            if snap:
+                liquidity[coin] = snap
+            rl = lambda c: c.get("rule", "FHF")
+            for rid in RULES:
+                have = [c for c in calls["calls"] if c["coin"] == coin and c["day_utc"] == today and rl(c) == rid]
+                opens = [c for c in calls["calls"] if c["coin"] == coin and rl(c) == rid and not gr["final"].get(c["id"])]
+                if have:
+                    st = {"call": have[0]["id"], "reason": "already called today: one call a day per coin per rule"}
+                elif opens:
+                    st = {"call": None, "reason": "a call from an earlier day is still open: one position at a time"}
                 else:
-                    status[coin] = {"call": None, "reason": why}
+                    call, why = decide(coin, herd, fund, cs, now_ms) if rid == "FHF" else decide_bbc(coin, cs, now_ms)
+                    if call:
+                        enrich(call, snap)
+                        other = [c for c in calls["calls"] if c["coin"] == coin and c["day_utc"] == today and c.get("headline", True)]
+                        call["headline"] = not other          # the day's headline call is the earliest one; a later rule still gets its own forward record
+                        calls["calls"].append(call)                       # append only, never edited
+                        st = {"call": call["id"], "reason": "call made" + ("" if call["headline"] else " (forward-test record only: the day's headline call for this coin was already taken)")}
+                        log.info("NEW CALL %s %s", call["id"], call["side"])
+                    else:
+                        st = {"call": None, "reason": why}
+                if rid == "FHF":
+                    status[coin] = st
+                else:
+                    status.setdefault("rules", {}).setdefault(rid, {})[coin] = st
             # grade every call of this coin that is not final
             for c in calls["calls"]:
                 if c["coin"] != coin or gr["final"].get(c["id"]):
@@ -230,12 +387,14 @@ async def run(now_ms: Optional[int] = None) -> dict:
                 else:
                     gr["open"][c["id"]] = g
     _write(calls_p, calls)
+    _write(DATA / "liquidity.json", {"updated_ms": now_ms, "updated_ist": ist_stamp(now_ms), "coins": liquidity})
     gr["stats"] = stats(calls["calls"], gr["final"])
+    gr["by_rule"] = stats_by_rule(calls["calls"], gr["final"])
     gr["updated_ms"] = now_ms
     _write(grades_p, gr)
     _write(DATA / "call_status.json", {"updated_ms": now_ms, "updated_ist": ist_stamp(now_ms), "coins": status, "spec": SPEC_TEXT, "evidence": evidence()})
     sd = ROOT / "site" / "data"
-    for n in ("calls.json", "grades.json", "call_status.json"):
+    for n in ("calls.json", "grades.json", "call_status.json", "liquidity.json"):
         (sd / n).write_text((DATA / n).read_text())
     return status
 

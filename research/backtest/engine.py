@@ -13,6 +13,8 @@ No number in the output is typed in by hand.
 
 from __future__ import annotations
 
+import os
+
 import json
 import math
 import random
@@ -31,7 +33,7 @@ from app.bars import atr, tf_bars as _tf_bars  # noqa: E402
 from app.fills import PositionTape  # noqa: E402
 from app.lean import equity_shrink, skill_weight, conviction  # noqa: E402
 
-RAW = Path(__file__).resolve().parent / "raw"
+RAW = Path(os.environ.get("HERD_RAW") or (Path(__file__).resolve().parent / "raw"))
 MIN = 60_000
 M15 = 15 * MIN
 H1 = 60 * MIN
@@ -49,8 +51,9 @@ CAP_P_LONG, CAP_P_SHORT = 0.75, 0.25
 DAILY_CAP = 1
 from app.strategy import (LEVERAGE, TAKER_FEE, SLIP, SL_ATR, SL_MIN, SL_CAP_OF_LIQ, START_EQUITY,  # noqa: E402
                           VARIANT_SPECS)
+MAKER_FEE = 0.00015           # post-only limit entries and limit targets
+ENTRY_MODE = os.environ.get("HERD_ENTRY", "limit")   # "limit" (final rule: post-only limit, unfilled = no trade) or "market" (the old taker entry)
 MAX_HOLD_BARS = 12             # time stop, in bars of the decision timeframe
-import os
 N_RANDOM = int(os.environ.get("HERD_RANDOM", "200"))  # random-direction runs per cell
 VARIANTS = tuple(VARIANT_SPECS)
 VARIANT_LABEL = {k: v["label"] for k, v in VARIANT_SPECS.items()}
@@ -146,7 +149,7 @@ def trailing_pnl(w: Wallet, t: int) -> float:
 
 
 def herd_series(wallets: list[Wallet], mk: dict[str, Market], grid: np.ndarray,
-                top_frac: float = TOP_FRAC, rank_mode: str = "rolling") -> dict[str, dict[str, np.ndarray]]:
+                top_frac: float = TOP_FRAC, rank_mode: str = "rolling", weighting: str = "quality") -> dict[str, dict[str, np.ndarray]]:
     """P(long), voter count and net notional at every grid time, per coin.
 
     rank_mode "rolling": rank on the prior 7 days (the honest one).
@@ -184,7 +187,8 @@ def herd_series(wallets: list[Wallet], mk: dict[str, Market], grid: np.ndarray,
                 if not pos:
                     continue
                 ntl = pos * px
-                wt = skill_weight(s) * equity_shrink(w.equity) * conviction(ntl, w.equity)
+                # quality only: the vote never depends on account or position size ("legacy" keeps the old size weights for the comparison table)
+                wt = skill_weight(s) if weighting == "quality" else skill_weight(s) * equity_shrink(w.equity) * conviction(ntl, w.equity)
                 net += ntl
                 if pos > 0:
                     nl += 1
@@ -245,7 +249,7 @@ def funding_between(m: Market, t0: int, t1: int) -> float:
 
 
 def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_i15: int, tf_ms: int,
-                   flip_i15: Optional[int]) -> tuple[Trade, int]:
+                   flip_i15: Optional[int], limit_px: Optional[float] = None) -> tuple[Trade, int]:
     """Run one position. Entry at the open of 15m candle `i_start`.
 
     Exits, in the order they are checked inside each candle (worst case first):
@@ -257,8 +261,9 @@ def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_
     Returns (trade, index of the first 15m candle on which a new position may be opened).
     """
     slip = SLIP[m.coin]
-    entry_raw = float(m.o[i_start])
-    entry = entry_raw * (1 + d * slip)
+    lim = limit_px is not None                 # a filled post-only limit: price is the limit, maker fee, no entry slippage, targets are resting limits too
+    entry_raw = float(limit_px) if lim else float(m.o[i_start])
+    entry = entry_raw if lim else entry_raw * (1 + d * slip)
     liq_px = entry_raw * (1 - d * m.liq_dist)
     sl = entry * (1 - d * R)
     sl0 = sl
@@ -267,19 +272,20 @@ def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_
     all_tps = [t[0] for t in tps]
     trail, be_after_first = spec["trail"], spec["be"]
     legs_log: list = []
-    remaining, pnl, fees = 1.0, 0.0, TAKER_FEE        # pnl as fraction of position notional
+    remaining, pnl, fees = 1.0, 0.0, (MAKER_FEE if lim else TAKER_FEE)        # pnl as fraction of position notional
     hwm, trail_on, n_done = entry, False, 0
     reason, liquidated = "", False
     ex_i, t_exit, flat_from = len(m.t) - 1, int(m.t[-1]) + M15, len(m.t)
 
-    slip_paid = slip          # entry slippage, as a fraction of notional
+    slip_paid = 0.0 if lim else slip          # entry slippage, as a fraction of notional
 
     def leg(frac: float, px: float, why: str = "") -> float:
         nonlocal fees, slip_paid
-        fees += TAKER_FEE * frac
-        slip_paid += slip * frac
+        maker = lim and why == "target"
+        fees += (MAKER_FEE if maker else TAKER_FEE) * frac
+        slip_paid += (0.0 if maker else slip) * frac
         legs_log.append((why, px, frac))
-        return frac * d * (px * (1 - d * slip) - entry) / entry
+        return frac * d * (px * (1 - d * (0.0 if maker else slip)) - entry) / entry
 
     i = i_start
     while True:
@@ -304,7 +310,7 @@ def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_
             pnl += leg(remaining, sl, reason); remaining = 0.0
             ex_i, t_exit, flat_from = i, int(m.t[i]) + M15, i + 1
             break
-        while tps and remaining > 1e-9 and ((d > 0 and hi >= tps[0][0]) or (d < 0 and lo <= tps[0][0])):
+        while tps and remaining > 1e-9 and not (lim and i == i_start) and ((d > 0 and hi >= tps[0][0]) or (d < 0 and lo <= tps[0][0])):
             px, frac = tps.pop(0)
             frac = min(frac, remaining)
             pnl += leg(frac, px, "target")
@@ -362,8 +368,47 @@ def decision_list(m: Market, tf: str, p_series: np.ndarray, nv_series: np.ndarra
     return bars, A, out
 
 
+def ema_array(x: np.ndarray, n: int) -> np.ndarray:
+    a = 2.0 / (n + 1.0); out = np.empty_like(x, dtype=float); out[0] = x[0]
+    for i in range(1, len(x)):
+        out[i] = a * x[i] + (1 - a) * out[i - 1]
+    return out
+
+
+def make_gate(m: Market, n: int = 200):
+    """Trend gate: longs only above, shorts only below the 4h EMA(n), using only 4h bars that have closed by the decision time."""
+    b4 = tf_bars(m, "4h"); e = ema_array(b4["c"], n); t4 = b4["t"] + TF_MS["4h"]; c4 = b4["c"]
+
+    def gate(t_close: int, s: int) -> bool:
+        k = int(np.searchsorted(t4, t_close, side="right")) - 1
+        if k < n // 2:
+            return False
+        return (s > 0 and c4[k] > e[k]) or (s < 0 and c4[k] < e[k])
+    return gate
+
+
+def make_pool_level(m: Market, bars, A, k_atr: float = 1.5, off_atr: float = 0.1):
+    """Smart-money limit: just beyond the nearest stop pool (prior-day or today's high/low) if it lies within k_atr ATR of the close, else the plain close."""
+    def level(bi: int, s: int, t_close: int) -> float:
+        c = float(bars["c"][bi]); a = float(A[bi])
+        d0 = (t_close // DAY) * DAY
+        i1 = int(np.searchsorted(m.t, t_close)); ia = int(np.searchsorted(m.t, d0 - DAY)); ib = int(np.searchsorted(m.t, d0))
+        pools = []
+        if ib > ia:
+            pools += [float(m.l[ia:ib].min())] if s > 0 else [float(m.h[ia:ib].max())]
+        if i1 > ib:
+            pools += [float(m.l[ib:i1].min())] if s > 0 else [float(m.h[ib:i1].max())]
+        cand = [p for p in pools if (p < c if s > 0 else p > c) and abs(c - p) <= k_atr * a]
+        if not cand:
+            return c
+        p = max(cand) if s > 0 else min(cand)
+        return p - s * off_atr * a
+    return level
+
+
 def run_strategy(m: Market, tf: str, bars, A, decisions: list[tuple[int, int, int]], variant: str,
-                 mode: str = "follow", rng: Optional[random.Random] = None, daily_cap: Optional[int] = None) -> list[Trade]:
+                 mode: str = "follow", rng: Optional[random.Random] = None, daily_cap: Optional[int] = None,
+                 entry: Optional[str] = None, gate=None, level=None, fill_mult: float = 1.0, counts: Optional[dict] = None) -> list[Trade]:
     """mode: follow | fade | random (coin-flip direction wherever the herd had a signal) |
     always_long | always_short (every bar, herd ignored)."""
     tfms = TF_MS[tf]
@@ -383,27 +428,48 @@ def run_strategy(m: Market, tf: str, bars, A, decisions: list[tuple[int, int, in
     flat_from = 0
     k = 0
     per_day: dict[int, int] = {}
+    entry = entry or ENTRY_MODE
+    fill_n = int(max(1, min(TF_MS[tf] if TF_MS[tf] >= H1 else H1, 8 * H1) * fill_mult // M15))
     while k < len(sigs):
         bi, ie, s = sigs[k]
         if s == 0 or ie < flat_from or np.isnan(A[bi]) or ie >= len(m.t):
             k += 1
             continue
+        t_close = int(bars["t"][bi] + tfms)
+        if gate is not None and not gate(t_close, s):
+            k += 1
+            continue
         if daily_cap is not None and per_day.get(int(m.t[ie]) // DAY, 0) >= daily_cap:
             k += 1
             continue
+        lim_px, j_in = None, ie
+        if entry == "limit":
+            lim_px = float(level(bi, s, t_close)) if level is not None else float(bars["c"][bi])
+            if counts is not None:
+                counts["orders"] = counts.get("orders", 0) + 1
+            j_in = None
+            for j in range(ie, min(ie + fill_n, len(m.t))):          # strict trade-through: the price must go past the limit
+                if (s > 0 and m.l[j] < lim_px) or (s < 0 and m.h[j] > lim_px):
+                    j_in = j
+                    break
+            if j_in is None:                                           # not filled: no trade, the day's one slot stays free
+                k += 1
+                continue
+            if counts is not None:
+                counts["fills"] = counts.get("fills", 0) + 1
         if daily_cap is not None:
-            per_day[int(m.t[ie]) // DAY] = per_day.get(int(m.t[ie]) // DAY, 0) + 1
+            per_day[int(m.t[j_in]) // DAY] = per_day.get(int(m.t[j_in]) // DAY, 0) + 1
         R = A[bi] / bars["c"][bi] * SL_ATR
         R = max(SL_MIN, min(R, SL_CAP_OF_LIQ * m.liq_dist))
-        max_i = ie + MAX_HOLD_BARS * per
+        max_i = j_in + MAX_HOLD_BARS * per
         flip_i = None
         for bj, ij, sj in sigs[k + 1:]:
             if ij >= max_i:
                 break
-            if sj == -s and mode not in ("always_long", "always_short"):
+            if ij > j_in and sj == -s and mode not in ("always_long", "always_short"):
                 flip_i = ij
                 break
-        tr, flat_from = simulate_trade(m, ie, s, R, variant, max_i, tfms, flip_i)
+        tr, flat_from = simulate_trade(m, j_in, s, R, variant, max_i, tfms, flip_i, limit_px=lim_px)
         trades.append(tr)
         k += 1
     return trades

@@ -2,7 +2,7 @@
 
 From the first ask to now, in order, with the real numbers. Every chapter says what we asked, what we did, what the data said and what it taught us, including the dead ends. Times are IST on 28 Nov 2026. New batches get appended as the work continues.
 
-**Variants tried so far: 1,256.** Best reality-check p so far: 0.24 (needs 0.05). No proven edge.
+**Variants tried so far: 1,300.** Best reality-check p so far: 0.24 (needs 0.05). No proven edge.
 
 *Not financial advice.*
 
@@ -254,30 +254,30 @@ From the first ask to now, in order, with the real numbers. Every chapter says w
 ![The uncapped equity curves, for contrast.](research/journal/img/02-v1-equity.svg)
 *The uncapped equity curves, for contrast.*
 
-## Chapter 9: Real human traders only: 12 of 931 wallets holding HYPE or SOL
-*28 Nov 2026, 23:43 IST*
+## Chapter 9: Real human traders only: 12 of 966 wallets holding HYPE or SOL
+*29 Nov 2026, 00:47 IST*
 
 **The question.** 'Find real human traders, not bots.' Make the filter strict across the full leaderboard: drop high fill rates, wallets with no sleep gap, metronome timing, high maker share, tiny holds, hedged books and API-like order sizes.
 
 **What we did**
 
-- Scanned open positions of all 3,972 leaderboard wallets that survive the base filters; 931 hold or recently held HYPE or SOL, and only those can vote.
+- Scanned open positions of all 4,262 leaderboard wallets that survive the base filters; 966 hold or recently held HYPE or SOL, and only those can vote.
 - Fetched 30 days of fills for each holder (the 7-day window starved swing traders of trades) and tested: fills per day over 100, maker share over 50%, no daily quiet stretch of 4 hours, gap-timing coefficient of variation under 0.9, over 35% of fills at an identical size, plus hedged or delta-neutral books and the earlier checks.
 - The default herd on the Live tab becomes this human cohort once it has at least 8 voters in both coins.
 
 **The real numbers**
 
-- universe 3,972; scanned 3,972; holders 931; passed 12
-- dropped for market_maker: 409
-- dropped for too_few_trades: 152
+- universe 4,262; scanned 4,262; holders 966; passed 12
+- dropped for market_maker: 416
+- dropped for too_few_trades: 163
 - dropped for not_profitable: 111
-- dropped for cash_flow: 106
+- dropped for cash_flow: 110
 - dropped for one_hit: 50
-- dropped for hedger: 41
-- dropped for short_record: 20
-- dropped for wash: 12
+- dropped for hedger: 45
+- dropped for short_record: 21
+- dropped for wash: 17
 - dropped for maker share: 10
-- dropped for no sleep gap: 4
+- dropped for no sleep gap: 7
 - dropped for fill rate: 3
 - dropped for API-like sizes: 1
 
@@ -421,6 +421,9 @@ From the first ask to now, in order, with the real numbers. Every chapter says w
 
 **What it taught us.** A call is only worth something with a record that cannot be improved afterwards. The backtest number is a prior, not a forecast: 20 days, one regime, chosen after looking. The first real evidence is whatever the live Track Record shows after enough closed calls.
 
+![A call priced on a ladder: entry, stop, two targets, breakeven, and the dollars at risk and at reward.](research/journal/img/15-call-ticket.svg)
+*A call priced on a ladder: entry, stop, two targets, breakeven, and the dollars at risk and at reward.*
+
 ## Chapter 11: The hunt under the one-a-day cap: nothing passes, one family is worth watching
 *29 Nov 2026, 00:50 IST*
 
@@ -446,3 +449,113 @@ From the first ask to now, in order, with the real numbers. Every chapter says w
 **What it taught us.** Nothing here passes the bar. The walk-forward pick did no better than random picks, and after counting 128 variants the reality check is nowhere near 0.05. The one family that keeps showing up positive is continuation after a very large 4 hour bar. Over the whole window it is positive on all four coins in the 1.5 ATR version, and on both the long and the short side for HYPE and ETH. But SOL and BTC lost in the second half, BTC loses a little with costs doubled, the trade-level confidence intervals on BTC and ETH still reach zero, and the family was found by looking. Only a forward sample of its own, with the rule frozen first, can confirm it.
 
 **Dead end.** Squeeze breakouts, prior-day sweep fades, big-bar reversals, RSI extremes, and the funding fade without the herd: none beat random.
+
+![Median second-period Sharpe of the eight families.](research/journal/img/16-families.svg)
+*Median second-period Sharpe of the eight families.*
+
+![Big-bar continuation by coin, at base and stressed costs.](research/journal/img/16b-bigbar.svg)
+*Big-bar continuation by coin, at base and stressed costs.*
+
+## Chapter 12: Be the smart money: limit entries, liquidity pools, EMAs and trap risk
+*29 Nov 2026, 00:49 IST*
+
+**The question.** Does entering with a post-only limit at a smart level (just beyond a stop pool, after a sweep and reclaim) beat a market entry for the same signals? Do EMAs 20, 50 and 200 help as a trend filter? Can we flag trap risk? Limit orders only, with maker fees, and unfilled orders count as no trade.
+
+**What we did**
+
+- Built a liquidity snapshot from public data only: the l2Book resting walls, the liquidation prices of the wallets we already track (binned into 0.4%-of-price clusters), prior-day and today's high and low, equal highs and lows, round numbers, and EMAs 20, 50 and 200 on 1h and 4h.
+- Replayed two signals (big-bar continuation and the funding fade) on 20 coins and about 2 years of 4h bars, with three entries each: a market entry, a plain post-only limit at the last close, and a limit just beyond the nearest stop pool (wait for the sweep, then enter on the reclaim). Limits fill only when price trades through; stop first in the fill bar; maker 0.015%, taker 0.045% plus slippage, real funding.
+- Counted all 40 variants in the reality check, on top of the earlier 128 (168 in total).
+
+**The real numbers**
+
+- big bar, market: +0.048 R a trade; plain limit at the close: +0.045 R, fills 98%, 43 missed; pool limit: +0.073 R a trade but fills only 67% (966 missed), so +0.049 R per signal
+- funding fade, market: -0.022 R; plain limit: -0.022 R, fills 99%; pool limit: +0.012 R, fills 52% (1332 missed), +0.006 R per signal
+- the trades the pool limit missed were the good ones: a market entry on them would have averaged +0.38 R (big bar) and +0.35 R (funding fade)
+- EMA 200 alignment (long above, short below the 4h EMA 200), plain limit: funding fade -0.022 R to +0.124 R on 493 trades (win 49%), big bar +0.045 R to +0.065 R; $100 pooled 106 and 114
+- the reality check over all 168 variants: raw p = 0.23, studentised p = 0.19, so EMA 200 is not a proven filter
+- trap risk (price sitting right before a big pool in the trade's direction) lowered the average R of the flagged big-bar trades (0.023 against 0.074), so it is shown as a caution on the card
+
+**What it taught us.** A plain post-only limit at the last close gives the same R as a market entry, fills 98% of the time and pays maker fees, so every live call now uses it. Waiting for a sweep sounds smart but the best trades often never sweep: the missed ones were the winners. EMA 200 alignment raises R per signal in both signals, which is why it feeds the Strong or Weak tag on the card, but it does not pass the reality check, so it is not a gate. Nothing here is a proven edge.
+
+**Dead end.** Sweep-and-reclaim limit entries beyond a pool: lower fill rate, no better R per signal. Not promoted.
+
+![R per signal for a market entry, a limit at the close and a pool limit.](research/journal/img/17-limits.svg)
+*R per signal for a market entry, a limit at the close and a pool limit.*
+
+![R per signal with and without the EMA trend filter.](research/journal/img/17b-ema.svg)
+*R per signal with and without the EMA trend filter.*
+
+![The liquidity map around the HYPE call: stop pools, EMAs and the call levels.](research/journal/img/17d-liquidity-map.svg)
+*The liquidity map around the HYPE call: stop pools, EMAs and the call levels.*
+
+## Chapter 13: Sixteen fresh coins: the frozen big-bar rule, opening-range breakout and relative strength
+*29 Nov 2026, 00:49 IST*
+
+**The question.** With the big-bar rule frozen, does it still work on coins that were never used to choose anything? Do two new families, an opening-range breakout and relative strength between coins, have an edge under the one-a-day cap?
+
+**What we did**
+
+- Fetched about 2 years of 15m and 4h candles for 16 more coins (AAVE, ADA, APT, ARB, AVAX, BNB, DOGE, INJ, LINK, LTC, NEAR, OP, SUI, TIA, WLD, XRP) from the public API and ran the frozen rule exactly as it is, with no tuning.
+- Ran an opening-range breakout and relative-strength follow and fade on the same coins with the same costs, plus a random-side placebo and a doubled-cost, tripled-slippage stress.
+- Froze both live rules in the Track Record with their parameters and a timestamp, so any change would count as a new rule starting from an empty record.
+
+**The real numbers**
+
+- big-bar continuation on 16 fresh coins: 2261 trades, win 43%, mean +0.057% of the account per trade, 95% interval -0.030% to +0.146% (includes zero); 9 of 16 coins ended up; median $100 became $104.6, and $94.1 with costs doubled and slippage tripled (4 coins up)
+- opening-range breakout: 5933 trades, mean +0.025%, interval -0.026% to +0.072%; median $107.7 base, $77.6 stressed. Edge gone under stress
+- relative strength follow: 114 trades, mean +0.132%, interval -0.30% to +0.60%; fade: 123 trades, mean +0.010%. Random sides beat the actual result in 35% and 62% of placebo runs: no edge
+- frozen rules in the Track Record: A = funding extreme plus real-trader herd, fade (1h ATR stop 3, TP1 2R, TP2 4R, breakeven after TP1, 24h expiry); B = a 4h bar of 1.5 ATR or more, continue (stop 2.5 ATR, 3R target, 48h limit, entry a post-only limit valid 8h)
+
+**What it taught us.** The big-bar rule is the only family that stays on the right side of zero on coins it never saw, but the margin is thin: the interval includes zero and it fades toward $94 when costs double. That is a candidate worth watching forward, not an edge. The opening-range breakout and relative strength add nothing. The live Track Record is now the real test.
+
+**Dead end.** Opening-range breakout and relative strength, follow or fade: no edge on 16 fresh coins.
+
+![Mean profit per trade with the 95% interval on 16 fresh coins.](research/journal/img/17c-oos.svg)
+*Mean profit per trade with the 95% interval on 16 fresh coins.*
+
+## Chapter 14: Counting real traders: 46,949 wallets in, 12 out, weighted by quality
+*29 Nov 2026, 00:49 IST*
+
+**The question.** Grow the cohort of real, human, good traders (the target was 100) without loosening the bot, hedger and wash filters, rank them by ROI % rather than dollars, and weight their votes by trader quality, never by account or position size.
+
+**What we did**
+
+- Scanned the whole leaderboard across the all-time, month and week windows, not just the top 500, and every wallet that survives the base screen gets a current-positions check and a 30-day fill record check. The scan runs in the background with rate limits and a disk cache, so an interrupted run resumes.
+- Kept every filter as it was: market-maker, hedger, wash, one-hit, deposit-game and bot tests, plus a minimum account size that only keeps out dust.
+- Ranked survivors by their return on account value (ROI %, net of deposits and withdrawals) and weight votes by quality: ROI consistency, win rate times payoff, drawdown control, number of good periods and the human screens. Account size and position size do not enter the weight.
+- Put the funnel on the Live tab as a headline with a live counter, updated on every sweep.
+
+**The real numbers**
+
+- 46,949 wallets on the leaderboard, 3,980 pass the basic screen, 966 hold HYPE or SOL now, 12 pass as real human traders
+- dropped, by first failing test: market_maker 416, too_few_trades 163, not_profitable 111, cash_flow 110, one_hit 50, hedger 45, short_record 21, wash 17, maker share 10, no sleep gap 7, fill rate 3, API-like sizes 1
+- 12 of the target 100: 88 short. The leaderboard has no more wallets that pass the filters, and the public API does not expose trade-level addresses, so large HYPE/SOL/BTC/ETH fills cannot be traced to wallets. Lowering the account floor to $2,000 adds only about 290 wallets
+
+**What it taught us.** 100 real human good traders is not reachable honestly today: most holders are market-making bots, and the humans who pass are rare. Loosening the filters would reach 100 by letting bots and wash traders back in, which would make the herd worse. So the number stays small, shown plainly, and the herd votes by quality.
+
+**Dead end.** Reaching 100 by widening: the extra wallets were bots, hedgers or one-hit accounts.
+
+![The funnel from leaderboard wallets to real human traders, and why the rest were dropped.](research/journal/img/19-funnel.svg)
+*The funnel from leaderboard wallets to real human traders, and why the rest were dropped.*
+
+## Chapter 15: Memes, the one-card call and the Track Record table
+*29 Nov 2026, 00:49 IST*
+
+**The question.** Make the site easier to read and a bit more fun, and make what-to-do crystal clear on every call.
+
+**What we did**
+
+- Ten original degen meme cards (drawn motifs, monochrome with one crayon accent) in a non-blocking pop-up: on a tab switch or after 60% scroll, at most one every two minutes and three a session, no repeats until all have shown, and a no-more-memes toggle.
+- One simple card per coin: the action line, one post-only limit with a fill-by time (cancel if not filled, do not chase), stop and TP1/TP2 with the $ on $100, confidence Strong or Weak, and a three-step what-to-do. Zones, the liquidity map, EMAs, trap risk and reasons are in a collapsed Why this call.
+- A professional Track Record: a table with the time in IST, side, entry, stop, targets, result, ROI % and $, and R, filters by coin and rule, a summary strip (calls, win rate, total ROI, average R, max drawdown) and a live equity curve that only appears after two closed calls.
+
+**The real numbers**
+
+- frozen rules, forward-tested and counted separately: A (funding + herd fade) and B (big-bar continuation), each with its parameters fixed and timestamped
+- the first live call, HYPE-20261128-1816, was logged at 23:46 IST on 28 Nov 2026 and is never edited; its result is graded from public candles
+
+**What it taught us.** The honest part of the product is the Track Record: forward calls, logged before the outcome, void when the limit never fills. The cards are for clarity only; neither rule is proven.
+
+![A call as a ticket: entry, stop, targets and the dollars on $100.](research/journal/img/15-call-ticket.svg)
+*A call as a ticket: entry, stop, targets and the dollars on $100.*

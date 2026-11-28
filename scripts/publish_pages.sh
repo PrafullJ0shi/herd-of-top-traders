@@ -2,6 +2,7 @@
 # Publish site/ to the gh-pages branch (used until the Actions workflow can deploy it).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 scripts/apply_flags.py
 tmp=$(mktemp -d)
 cp -r site/. "$tmp/"
 touch "$tmp/.nojekyll"

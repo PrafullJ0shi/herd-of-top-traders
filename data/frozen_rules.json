@@ -1,0 +1,52 @@
+{
+ "frozen_at_ms": 1795892114031,
+ "frozen_ist": "29 Nov 2026, 00:25 IST",
+ "note": "These two rules are frozen. Nothing below may be edited. A different variant must be added as a NEW rule id with its own empty record. Forward results are the calls in calls.json graded in grades.json.",
+ "rules": {
+  "FHF": {
+   "name": "Funding + herd fade",
+   "params": {
+    "funding_percentile": [
+     10,
+     90
+    ],
+    "funding_lookback_hours": 168,
+    "herd": "real-trader herd, P(long) on the paying side (any lean past 50%), at least 3 voters",
+    "decision_bars": "1h",
+    "entry": "post-only limit at the last close, valid 1 hour",
+    "stop_atr": 3.0,
+    "tp1_r": 2.0,
+    "tp2_r": 4.0,
+    "split": [
+     0.5,
+     0.5
+    ],
+    "breakeven_after_tp1": true,
+    "expiry_hours": 24,
+    "risk_pct": 2.0,
+    "leverage": 10,
+    "max_calls_per_day_per_coin": 1
+   },
+   "backtest": "39 days of 15m candles, second half 20 trades 65% winners, +35.1%; studentised reality check p 0.37 over 1,095 series; the funding half alone lost money over two years"
+  },
+  "BBC": {
+   "name": "Big-bar continuation",
+   "params": {
+    "bar": "4h, UTC-aligned, just closed (acted on within 60 minutes of the close)",
+    "min_body_atr": 1.5,
+    "atr": "mean true range of 14 closed 4h bars including the bar",
+    "side": "same as the bar",
+    "entry": "post-only limit at the last close, valid 8 hours, cancelled if unfilled (unfilled = no trade); strict trade-through fill",
+    "stop_atr": 2.5,
+    "target_r": 3.0,
+    "time_limit_hours": 48,
+    "risk_pct": 2.0,
+    "notional_cap_x": 3.0,
+    "max_calls_per_day_per_coin": 1,
+    "maker_fee_pct": 0.015,
+    "leverage": 10
+   },
+   "backtest": "about 2 years of 4h bars with limit entries: HYPE, SOL, BTC, ETH positive (BTC and ETH not used to choose it); on 16 never-tuned extra coins the mean was +0.057% of the account per trade with a 95% interval that includes zero and a median $94.1 per $100 under doubled costs; cumulative reality check over 168 variants not significant"
+  }
+ }
+}

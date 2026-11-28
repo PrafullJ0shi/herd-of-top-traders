@@ -1,6 +1,7 @@
 import { C, underline, circle, highlighter, hand } from "./scribble.js";
 import { pointer, comb, lineChart, ladder, flow } from "./charts.js";
 import { makeKit } from "./edge.js";
+import { initMemes } from "./memes.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const COINS = ["HYPE", "SOL"];
@@ -64,7 +65,7 @@ function initTabs() {
       t.tabIndex = on ? 0 : -1;
       $(`#${t.dataset.tab}`).hidden = !on;
     }
-    if (push) history.replaceState(null, "", `#${name}`);
+    if (push) { history.replaceState(null, "", `#${name}`); document.dispatchEvent(new CustomEvent("herd:tab", { detail: name })); }
   };
   for (const t of tabs) {
     t.addEventListener("click", () => show(t.dataset.tab));
@@ -165,40 +166,177 @@ function calibTable(bt) {
 }
 
 let COHORT_CHOICE = null;
-const CALLS = { status: null, calls: null, grades: null };
+const CALLS = { status: null, calls: null, grades: null, liq: null };
 const usd2 = (v) => (v == null ? "–" : `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const px4 = (v) => (v == null ? "–" : v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(3) : v.toFixed(5));
-function callCard(c) {
-  const ev = c.evidence || {};
-  return `<div class="callcard"><p class="lede"><b>CALL: ${c.side} ${c.coin}</b> at 10× <span class="cap">${esc(c.created_ist)}</span></p>
-    <dl class="callkv">
-    <dt>Entry</dt><dd>Limit order at <b>${px4(c.entry)}</b> (zone ${px4(c.entry_zone[0])} to ${px4(c.entry_zone[1])})</dd>
-    <dt>Stop loss</dt><dd><b>${px4(c.sl)}</b> (${nf(100 * c.stop_pct, 2)}% away, 3 ATR)</dd>
-    <dt>TP1</dt><dd><b>${px4(c.tp1)}</b>, book ${nf(100 * c.split[0], 0)}% of the position, then the stop moves to breakeven</dd>
-    <dt>TP2</dt><dd><b>${px4(c.tp2)}</b>, book the other ${nf(100 * c.split[1], 0)}%</dd>
-    <dt>Size on $100</dt><dd>${usd2(c.notional_usd)} position (${usd2(c.margin_usd)} margin at 10×)</dd>
-    <dt>Risk / reward</dt><dd>risk <b>${usd2(c.risk_usd)}</b> if stopped; reward ${usd2(c.reward_tp1_usd)} at TP1 plus ${usd2(c.reward_tp2_usd)} at TP2 = <b>${usd2(c.reward_if_all_usd)}</b>. R:R ${nf(c.rr, 1)}. Worst-case fees ${usd2(c.fees_usd_worst)}.</dd>
-    <dt>Probability and expected ROI</dt><dd>${ev.win_rate != null ? `In the backtest of this exact format, ${nf(100 * ev.win_rate, 0)}% of ${ev.n} trades closed in profit and the average trade made ${usd2(100 * ev.avg_trade_pct_of_account)} on $100 after fees and slippage. That is a prior from ${esc(ev.caveat || "a short sample")} It is not a forecast.` : "no backtest evidence attached"}</dd>
-    <dt>Valid</dt><dd>${esc(c.validity)}</dd>
-    <dt>Invalidation</dt><dd>${esc(c.invalidation)}</dd>
-    <dt>Why</dt><dd>Funding ${nf(100 * c.why.funding_hourly, 4)}% an hour (${nf(100 * c.why.funding_pct, 0)}th percentile of its last 7 days) and the real-trader herd ${nf(100 * c.why.herd_p_long, 0)}% long with ${c.why.herd_voters} voters: both lean to the side that pays, so fade it. ${Math.abs(c.why.herd_p_long - 0.5) < 0.1 ? "The herd lean is weak (inside 40 to 60%); the backtested rule counts any lean past 50%, so this is a thin signal." : ""}</dd>
-    </dl></div>`;
+const LIVE = { px: {}, src: "", at: 0 };
+async function loadLivePrices(herd) {
+  const out = {};
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "allMids" }), signal: ctl.signal });
+    clearTimeout(to);
+    if (r.ok) { const m = await r.json(); for (const k of COINS) if (m[k]) out[k] = Number(m[k]); LIVE.src = "Hyperliquid allMids, just now"; }
+  } catch (e) { /* offline or blocked: fall back to the last sweep */ }
+  for (const k of COINS) if (out[k] == null && herd && herd.assets && herd.assets[k]) { out[k] = herd.assets[k].market.mark; LIVE.src = `last sweep, ${herd.built_at_ist || ""}`; }
+  LIVE.px = out; LIVE.at = Date.now();
 }
-function callsBlock(cs, calls, gr) {
-  const today = Math.floor(Date.now() / 86400000);
-  const rows = COINS.map((coin) => {
-    const st = cs && cs.coins && cs.coins[coin];
-    const open = calls ? calls.calls.filter((c) => c.coin === coin && !(gr && gr.final && gr.final[c.id])) : [];
-    const last = calls ? calls.calls.filter((c) => c.coin === coin).slice(-1)[0] : null;
-    const shown = open[0] || (last && last.day_utc === today ? last : null);
-    return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}</div>${shown ? callCard(shown) : `<p class="lede"><b>NO CALL</b></p><p class="cap">${st ? esc(st.reason) : "The call checker has not run yet."}</p>`}</div>`;
-  }).join("");
-  return `<div class="block rule-top">${heading(2, "h-todaycall", "Today's call", "ink", 70)}
-    <p class="lede">The rule: at most ONE call a day per asset, or no call. A call needs funding at an extreme and the real-trader herd stacked on the side that pays: then fade both. Every call is logged with its timestamp on the <a href="#track" data-go="track">Track Record</a> tab and graded from public candles. Past calls are never edited.${cs && cs.updated_ist ? ` Checked ${esc(cs.updated_ist)}.` : ""}</p>
-    <div class="cols">${rows}</div>
-    <p class="cap">Honest status: this is the strongest lead found, not a proven edge. After counting every variant tried, the reality check is nowhere near significant, and the funding half alone lost money over two years of history. Treat a call as a small, defined-risk bet, not a sure thing. Not financial advice.</p></div>`;
+const istShort = (ms) => new Date(ms).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).replace(" am", " am").replace(" pm", " pm") + " IST";
+const gradeOf = (c) => (CALLS.grades && ((CALLS.grades.final || {})[c.id] || (CALLS.grades.open || {})[c.id])) || { phase: "waiting", status: "open" };
+const phaseOf = (c) => { const g = gradeOf(c); return g.final ? "closed" : (g.phase || "waiting"); };
+const PHASE_CHIP = { waiting: ["Waiting for entry", "c-wait"], open: ["Open", "c-open"], tp1_be: ["TP1 hit, stop at breakeven", "c-open"], closed: ["Closed", "c-closed"] };
+
+function liqMap(c, ctx) {
+  const lv = ctx.levels || {}, px = LIVE.px[c.coin] || lv.price || c.entry;
+  const rows = [];
+  const add = (p, label, kind) => { if (p) rows.push({ p: Number(p), label, kind }); };
+  for (const q of (ctx.pools || [])) if (q.kind !== "wall") add(q.px, q.label.replace(/ \(.*\)/, ""), q.kind);
+  add(px, `price ${px4(px)}`, "price");
+  if (c.entry) { add(c.entry, "your limit", "call"); add(c.sl, "stop", "call"); add(c.tp1, "TP1", "call"); if (c.tp2) add(c.tp2, "TP2", "call"); }
+  const e = (lv.ema || {})["4h"] || {};
+  if (e["200"]) add(e["200"], "4h EMA 200", "ema"); if (e["50"]) add(e["50"], "4h EMA 50", "ema");
+  const span = Math.abs(c.entry - c.sl) || px * 0.03, wlo = Math.min(c.sl, px) - 0.6 * span, whi = Math.max(c.tp1, px) + 0.6 * span;
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i].kind !== "call" && (rows[i].p < wlo || rows[i].p > whi)) rows.splice(i, 1);   // only what is near the trade
+  if (c.tp2 && (c.tp2 > whi || c.tp2 < wlo)) { const k = rows.findIndex((r) => r.label === "TP2"); if (k >= 0) rows.splice(k, 1); }
+  const ps = rows.map((r) => r.p).concat([px]); let lo = Math.min(...ps), hi = Math.max(...ps); const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+  const W = 460, H = 270, X0 = 150, X1 = 330, Y = (p) => 14 + (hi - p) / (hi - lo) * (H - 28);
+  rows.sort((a, b) => b.p - a.p);
+  // spread the labels so they never overlap
+  let last = -99; const lab = rows.map((r) => { let y = Y(r.p); if (y - last < 14) y = last + 14; last = y; return { ...r, ly: y, y: Y(r.p) }; });
+  const col = (k) => (k === "call" ? C.blue : k === "liq" ? C.ink : "#7A7468");
+  let g = `<line x1="${X0}" y1="10" x2="${X0}" y2="${H - 10}" stroke="#23201B" stroke-width="1.5"/>`;
+  g += `<line x1="${X0 - 14}" y1="${Y(px)}" x2="${X1 + 14}" y2="${Y(px)}" stroke="#23201B" stroke-width="2.5"/>`;
+  for (const r of lab) {
+    const k = r.kind, cc = col(k), bold = k === "call";
+    if (k === "price") { g += `<text x="${X1 + 26}" y="${r.ly + 4}" font-size="12" font-weight="700" fill="#23201B" font-family="IBM Plex Sans, sans-serif">${esc(r.label)}</text>`; continue; }
+    g += `<line x1="${X0}" y1="${r.y}" x2="${X1}" y2="${r.y}" stroke="${cc}" stroke-width="${bold ? 2.4 : 1.2}" ${k === "stops" || k === "wall" ? 'stroke-dasharray="5 4"' : k === "ema" ? 'stroke-dasharray="2 3"' : ""}/>`;
+    g += `<text x="${X0 - 8}" y="${r.ly + 4}" text-anchor="end" font-size="11" fill="${cc}" font-weight="${bold ? 600 : 400}" font-family="IBM Plex Sans, sans-serif">${esc(r.label)}</text>`;
+    g += `<text x="${X1 + 26}" y="${r.ly + 4}" font-size="11" fill="${cc}" font-family="IBM Plex Mono, monospace">${px4(r.p)}</text>`;
+  }
+  return `<figure class="liqmap"><svg viewBox="0 0 ${W + 70} ${H}" width="100%" role="img" aria-label="${c.coin} liquidity map: pools, EMAs and the call levels around the price">${g}</svg>
+    <figcaption class="cap">Liquidity map. Blue = this call. Dashed = where stops probably sit (prior-day and swing highs/lows, round numbers); solid dark = liquidation clusters of the wallets we track; dotted = EMAs. Context, not a signal.</figcaption></figure>`;
 }
 
+function whyBlock(c) {
+  const ctx = c.context || (CALLS.liq && CALLS.liq.coins && CALLS.liq.coins[c.coin] ? { ...CALLS.liq.coins[c.coin], levels: CALLS.liq.coins[c.coin].levels, pools: CALLS.liq.coins[c.coin].pools, ema: null } : {});
+  const bbc = c.rule === "BBC", ev = c.evidence || {};
+  const conf = c.confidence;
+  const reasons = conf ? `<ul class="why">${conf.reasons.map((r) => `<li class="${r.ok ? "ok" : "no"}">${r.ok ? "✓" : "✗"} ${esc(r.text)}</li>`).join("")}</ul><p class="cap">${esc(conf.note)}</p>` : `<p class="cap">This earlier call was logged before the confidence checks were added, and calls are never edited.</p>`;
+  const trap = ctx.trap && ctx.trap.flag ? `<p class="trap"><b>Trap risk.</b> ${esc(ctx.trap.why)}.</p>` : "";
+  const signal = bbc ? `The last 4h bar closed ${nf(Math.abs(c.why.bar_body_atr), 1)} ATR ${c.side === "LONG" ? "up" : "down"} (open ${px4(c.why.bar_open)}, close ${px4(c.why.bar_close)}): continuation.`
+    : `Funding ${nf(100 * c.why.funding_hourly, 4)}% an hour (${nf(100 * c.why.funding_pct, 0)}th percentile of its last 7 days) and the real-trader herd ${nf(100 * c.why.herd_p_long, 0)}% long with ${c.why.herd_voters} voters: both lean to the side that pays, so fade it.`;
+  const exp = ev.win_rate != null ? `In the backtest of this rule ${nf(100 * ev.win_rate, 0)}% of ${ev.n} trades closed in profit and the average trade made ${usd2(100 * ev.avg_trade_pct_of_account)} on $100 after fees. ${esc(ev.caveat || "")}` : "";
+  return `<details class="why-d"><summary>Why this call</summary>
+    <p><b>Signal.</b> ${esc(signal)}</p>${trap}
+    <p><b>Confidence ${conf ? esc(conf.level) : ""}</b> ${conf ? `(${esc(conf.score)})` : ""}</p>${reasons}
+    ${ctx.pools && ctx.pools.length ? liqMap(c, ctx) : ""}
+    <p><b>Probability and expected ROI.</b> ${exp || "n/a"}</p>
+    <p><b>Valid.</b> ${esc(c.validity)}</p><p><b>Invalidation.</b> ${esc(c.invalidation)}</p>
+    <p><b>Frozen rule (${esc(c.rule_name || "Funding + herd fade")}).</b> ${esc(c.frozen_params || "Funding at the 10th/90th percentile of its last 7 days and the real-trader herd on the paying side: fade both. 1h ATR stop 3, TP1 2R, TP2 4R, 50/50, breakeven after TP1, 24h expiry, 2% risk, 10x.")}</p>
+    <p class="cap">Call ${esc(c.id)}, logged ${esc(c.created_ist)}.${c.headline === false ? " Forward-test record only: the day's headline call for this coin was already taken." : ""}</p></details>`;
+}
+
+function callCard(c) {
+  const bbc = c.rule === "BBC", d = c.side === "LONG" ? 1 : -1, ph = phaseOf(c), g = gradeOf(c), px = LIVE.px[c.coin];
+  const verb = d > 0 ? "BUY" : "SELL";
+  const action = ph === "waiting" ? `${verb} ${c.coin} (${c.side}): post-only limit at ${px4(c.entry)}, 10×`
+    : ph === "open" ? `HOLD ${c.coin} ${c.side}: filled at ${px4(c.entry)}, stop ${px4(c.sl)}`
+    : ph === "tp1_be" ? `HOLD the rest of ${c.coin} ${c.side}: TP1 hit, stop now at entry ${px4(c.entry)}`
+    : `CLOSED: ${esc(STATUS_WORD[g.status] || g.status)}`;
+  const [chipTxt, chipCls] = PHASE_CHIP[ph] || PHASE_CHIP.waiting;
+  const chipFull = ph === "closed" ? `Closed: ${STATUS_WORD[g.status] || g.status}` : chipTxt;
+  const conf = c.confidence ? c.confidence.level : null;
+  // live price and P&L on $100
+  let live = "";
+  if (px != null) {
+    const dist = (px / c.entry - 1) * 100;
+    if (ph === "waiting") live = `Live ${px4(px)} (${dist >= 0 ? "+" : ""}${nf(dist, 2)}% from your limit). Not filled yet, so no P&amp;L.`;
+    else if (ph === "open" || ph === "tp1_be") {
+      const m = d * (px / c.entry - 1); const pnl = ph === "open" ? c.notional_usd * m : 0.5 * c.notional_usd * d * (c.tp1 / c.entry - 1) + 0.5 * c.notional_usd * m;
+      live = `Live ${px4(px)}. Open P&amp;L on $100: <b class="${cls(pnl)}">${pnl >= 0 ? "+" : ""}${usd2(pnl)}</b> (${pnl >= 0 ? "+" : ""}${nf(pnl, 2)}%), before fees${ph === "tp1_be" ? ", including half already booked at TP1" : ""}.`;
+    } else live = g.roi_usd != null ? `Final result on $100: <b class="${cls(g.roi_usd)}">${g.roi_usd >= 0 ? "+" : ""}${usd2(g.roi_usd)}</b> after fees.` : "";
+  }
+  const tp2 = !bbc && c.tp2;
+  return `<div class="callcard ${d > 0 ? "long" : "short"}">
+    <div class="action">${action}</div>
+    <p class="chips"><span class="chip st ${chipCls}">${esc(chipFull)}</span>${conf ? `<span class="chip cf ${conf === "Strong" ? "c-strong" : "c-weak"}">${conf}</span>` : ""}<span class="chip rl">${bbc ? "Rule B" : "Rule A"}</span>${c.context && c.context.trap && c.context.trap.flag ? '<span class="chip c-trap">Trap risk</span>' : ""}</p>
+    <div class="lvls">
+      <div class="lv"><span class="k">Limit entry</span><span class="n">${px4(c.entry)}</span><span class="s">post-only, ${usd2(c.notional_usd)} position, ${usd2(c.margin_usd)} margin</span></div>
+      <div class="lv sl"><span class="k">Stop loss</span><span class="n">${px4(c.sl)}</span><span class="s">loses <b>${usd2(c.risk_usd)}</b> (${nf(100 * c.stop_pct, 1)}% away)</span></div>
+      <div class="lv tp"><span class="k">${tp2 ? "TP1 (book 50%)" : "Target (book all)"}</span><span class="n">${px4(c.tp1)}</span><span class="s">+<b>${usd2(c.reward_tp1_usd)}</b></span></div>
+      ${tp2 ? `<div class="lv tp"><span class="k">TP2 (book 50%)</span><span class="n">${px4(c.tp2)}</span><span class="s">+<b>${usd2(c.reward_tp2_usd)}</b></span></div>` : ""}
+    </div>
+    <p class="rr">Risk <b>${usd2(c.risk_usd)}</b>, reward up to <b>${usd2(c.reward_if_all_usd)}</b> on $100. R:R ${nf(c.rr, 1)}. Win chance ${c.probability_win != null ? nf(100 * c.probability_win, 0) + "%" : "n/a"}, expected ROI ${c.expected_roi_usd != null ? usd2(c.expected_roi_usd) : "n/a"} per trade after fees (backtest prior, not a forecast).</p>
+    <p class="livep">${live}</p>
+    <ol class="todo"><li><b>Place</b> a post-only (maker) ${d > 0 ? "buy" : "sell"} limit on ${c.coin} at <b>${px4(c.entry)}</b>, size <b>${usd2(c.notional_usd)}</b> (${usd2(c.margin_usd)} margin, 10× isolated). It must fill by <b>${istShort(c.entry_valid_until_ms)}</b>; if not, cancel it. Do not chase.</li>
+      <li><b>Attach</b> reduce-only orders: stop at <b>${px4(c.sl)}</b> and ${tp2 ? `take-profit at <b>${px4(c.tp1)}</b> for 50% and <b>${px4(c.tp2)}</b> for the other 50%` : `take-profit at <b>${px4(c.tp1)}</b> for the whole position`}.</li>
+      <li>${tp2 ? `<b>At TP1</b> half is booked: move the stop to your entry ${px4(c.entry)}.` : "<b>Walk away.</b> Nothing else to do."} If nothing has hit by <b>${istShort(c.expires_ms)}</b>, close it.</li></ol>
+    <p class="cap how">On Hyperliquid: choose Limit, tick Post Only (never market), set price and size above, set leverage to 10× isolated, then add the reduce-only TP/SL in the order panel.</p>
+    ${whyBlock(c)}
+  </div>`;
+}
+
+function noCallCard(coin, st, bst) {
+  const lq = CALLS.liq && CALLS.liq.coins && CALLS.liq.coins[coin];
+  const pl = lq ? lq.pools.slice(0, 6) : [];
+  return `<div class="callcard flat"><div class="action none">NO TRADE TODAY</div>
+    <p class="cap">${coin}: no setup clears the bar. Doing nothing is a position.</p>
+    <details class="why-d"><summary>Why no trade</summary>
+      <p><b>Rule A, funding + herd fade:</b> ${st ? esc(st.reason) : "The call checker has not run yet."}</p>
+      ${bst ? `<p><b>Rule B, big-bar continuation:</b> ${esc(bst.reason)}</p>` : ""}
+      ${lq ? `<p class="cap">Pools around the price now: ${pl.map((q) => `${esc(q.label.replace(/ \(.*\)/, ""))} ${px4(q.px)}`).join("; ")}.</p>` : ""}</details></div>`;
+}
+
+function callsBlock(cs, calls, gr) {
+  const today = Math.floor(Date.now() / 86400000);
+  const isOpen = (c) => !(gr && gr.final && gr.final[c.id]);
+  const rows = COINS.map((coin) => {
+    const st = cs && cs.coins && cs.coins[coin];
+    const all = calls ? calls.calls.filter((c) => c.coin === coin) : [];
+    const shown = all.filter((c) => isOpen(c) || c.day_utc === today).sort((a, b) => (b.headline !== false) - (a.headline !== false) || a.created_ms - b.created_ms).slice(0, 1);
+    const bst = cs && cs.rules && cs.rules.BBC && cs.rules.BBC[coin];
+    return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}</div>${shown.length ? shown.map(callCard).join("") : noCallCard(coin, st, bst)}</div>`;
+  }).join("");
+  return `<div class="block rule-top">${heading(2, "h-todaycall", "Call of the day", "ink", 70)}
+    <p class="lede">One card per coin: LONG, SHORT or NO TRADE. At most one call a day per coin. Entries are always post-only limit orders at a fixed price with a fill-by time, never market orders. Every call is logged with its timestamp on the <a href="#track" data-go="track">Track Record</a> tab and graded from public candles; past calls are never edited.${cs && cs.updated_ist ? ` Checked ${esc(cs.updated_ist)}.` : ""}</p>
+    <div class="cols">${rows}</div>
+    <p class="cap">Price source: ${esc(LIVE.src || "n/a")}. Neither rule is a proven edge: after counting every variant tried, the reality checks are nowhere near significant. Treat a call as a small, defined-risk bet, not a sure thing. Not financial advice.</p></div>`;
+}
+
+
+const HR_GROUPS = [["Market-making bots", ["market_maker", "maker share", "fill rate"]], ["Other bots", ["API-like sizes", "no sleep gap", "bot"]], ["Hedgers", ["hedger"]], ["Wash trading", ["wash"]],
+  ["One-hit wonders", ["one_hit"]], ["Not profitable or erratic", ["not_profitable", "inconsistent", "inflated"]], ["Too few trades", ["too_few_trades", "short_record"]], ["Deposit games", ["cash_flow"]]];
+function funnelBlock(d) {
+  const f = d.cohort && d.cohort.quality && d.cohort.quality.funnel_live;
+  if (!f || !f.leaderboard_rows) return "";
+  const n0 = f.leaderboard_rows, n1 = f.universe || f.after_filters, n2 = f.holding != null ? (f.real_holding != null ? f.real_holding : f.holding) : null, n3 = f.human_passed != null ? f.human_passed : null;
+  if (n1 == null || n2 == null || n3 == null) return "";
+  const hr = f.human_reasons || {};
+  const groups = HR_GROUPS.map(([name, keys]) => [name, keys.reduce((a, k) => a + (hr[k] || 0), 0)]).filter((g) => g[1] > 0).sort((a, b) => b[1] - a[1]);
+  const known = new Set(HR_GROUPS.flatMap((g) => g[1])); const other = Object.entries(hr).filter(([k]) => !known.has(k)).reduce((a, [, v]) => a + v, 0); if (other) groups.push(["Other", other]);
+  const stages = [[n0, "on the leaderboard", "every ranked wallet"], [n1, "pass the basic screen", "profitable, sane turnover, $2k or more"], [n2, "hold HYPE or SOL right now", "only these can vote today"], [n3, "real human traders", "pass bot, hedger, wash tests"]];
+  const W = 640, X0 = 8, BX = 240, BW = 300, lg = (v) => Math.log10(Math.max(v, 1)), mx = lg(n0);
+  let g = "";
+  stages.forEach(([v, a, b], i) => {
+    const y = 18 + i * 54, w = Math.max(6, BW * lg(v) / mx), last = i === stages.length - 1;
+    g += `<text x="${X0}" y="${y + 14}" font-size="13" font-weight="600" fill="#23201B" font-family="IBM Plex Sans, sans-serif">${esc(a)}</text><text x="${X0}" y="${y + 30}" font-size="11" fill="#7A7468" font-family="IBM Plex Sans, sans-serif">${esc(b)}</text>`;
+    g += `<rect x="${BX}" y="${y}" width="${w}" height="30" fill="${last ? C.blue : "#23201B"}" ${last ? "" : 'opacity="0.82"'}/><text x="${BX + w + 8}" y="${y + 21}" font-size="20" font-weight="700" fill="${last ? C.blue : "#23201B"}" font-family="IBM Plex Mono, monospace">${v.toLocaleString()}</text>`;
+  });
+  const maxg = groups.length ? groups[0][1] : 1;
+  const dropped = n2 - n3;
+  let g2 = "";
+  groups.forEach(([name, v], i) => { const y = 12 + i * 26, w = Math.max(3, 250 * v / maxg); g2 += `<text x="190" y="${y + 13}" text-anchor="end" font-size="12" fill="#23201B" font-family="IBM Plex Sans, sans-serif">${esc(name)}</text><rect x="198" y="${y}" width="${w}" height="16" fill="#7A7468"/><text x="${206 + w}" y="${y + 13}" font-size="12" fill="#23201B" font-family="IBM Plex Mono, monospace">${v}</text>`; });
+  const H2 = 20 + groups.length * 26;
+  const when = f.updated_unix ? istStamp(f.updated_unix) : "";
+  return `<div class="block funnel"><p class="kicker">The funnel</p>
+    <h2 class="fh">${n0.toLocaleString()} wallets scanned <span class="arr">→</span> only <span class="acc">${n3}</span> real traders</h2>
+    <p class="degen">${n0.toLocaleString()} wallets walk in. ${n3} are people who can actually trade. The rest are bots farming rebates, hedgers, wash machines and lucky one-hit lottery tickets. Do not copy the leaderboard, copy the ${n3}.</p>
+    <figure><svg viewBox="0 0 ${W} ${18 + stages.length * 54}" width="100%" role="img" aria-label="Funnel from ${n0} leaderboard wallets to ${n3} real human traders"><title>${n0} wallets to ${n3} real traders</title>${g}</svg>
+      <figcaption class="cap">Bar length is on a log scale so the last stage stays visible. Real numbers from the latest sweep${when ? ` (${when})` : ""}.</figcaption></figure>
+    <p class="cap"><b>Where the ${dropped.toLocaleString()} holders were dropped</b> (each wallet is dropped once, for its first failing test):</p>
+    <figure><svg viewBox="0 0 520 ${H2}" width="100%" role="img" aria-label="Why wallets were dropped">${g2}</svg></figure>
+    <p class="cap">Votes are weighted by trader quality (ROI consistency, win rate times payoff, drawdown control, number of good periods and the human screens), never by account or position size. A small floor only keeps out dust accounts. The filters are fixed; they are not loosened to make the number bigger. Not financial advice.</p></div>`;
+}
 async function renderLive(bt, edge, kit) {
   const root = $("#live");
   let d, hist = [];
@@ -208,6 +346,7 @@ async function renderLive(bt, edge, kit) {
   $("#built").textContent = istStamp(d.built_at_unix);
   let html = "";
   if (age > 3) html += `<div class="err">${H("stale", "red", "This reading is old as hell")}<p class="cap">Built ${istStamp(d.built_at_unix)}. The sweep is meant to run every 30 minutes; if it keeps missing, check the Actions tab of the repo.</p></div>`;
+  html += funnelBlock(d);
   const lq = d.cohort.quality;
   let coh = "clean";
   if (edge && kit) {
@@ -236,6 +375,7 @@ async function renderLive(bt, edge, kit) {
       if (!a.length) return [["v-nothing", "blue", "DO NOTHING"], ["v-nothing-s", "blue", "no edge here, keep your cash"]];
       return a[0].act === "FOLLOW" ? [["v-follow", "green", "FOLLOW THEM"], ["v-follow-s", "green", "the numbers say go with the herd"]] : [["v-fade", "red", "FADE THEM"], ["v-fade-s", "red", "the numbers say bet against the herd"]];
     };
+    await loadLivePrices(d);
     html += callsBlock(CALLS.status, CALLS.calls, CALLS.grades);
     html += `<div class="block">${heading(2, "h-meter", "The edge meter", "ink", 51)}
       <div class="cols">${COINS.map((coin) => { const b = big(coin); return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}<span class="px">${fmtPx(d.assets[coin].market.mark)}</span></div><div class="verdict">${H(...b[0])}<div class="line">${H(...b[1])}</div></div></div>`; }).join("")}</div>
@@ -276,7 +416,7 @@ function renderStrategy(bt) {
     rule("7", "Stop", `${P.sl_atr} × ATR(14) of the timeframe (R), floored at ${pct0(P.sl_min, 1)} and capped at ${pct0(P.sl_cap_of_liq, 0)} of the liquidation distance. If a stop and a target are in the same candle, the stop wins.`),
     rule("8", "Time stop", `Close at the open after ${P.max_hold_bars} bars of the chosen timeframe.`),
     rule("9", "Herd flips", `If the herd signal turns to the opposite side while we hold, close at the next bar's open and take the new side.`),
-    rule("10", "Costs", `Taker fee ${pct0(P.taker_fee, 3)} per fill, slippage ${pct0(P.slippage.HYPE, 2)} (HYPE) and ${pct0(P.slippage.SOL, 2)} (SOL) per fill against us, and the real hourly funding rate for every hour held.`),
+    rule("10", "Costs", `Entries are post-only limit orders at the decision bar's close, filled only if price trades through, else no trade. Maker fee 0.015% on the entry and the targets; taker fee ${pct0(P.taker_fee, 3)} on stops and time exits, slippage ${pct0(P.slippage.HYPE, 2)} (HYPE) and ${pct0(P.slippage.SOL, 2)} (SOL) on those exits against us, and the real hourly funding rate for every hour held.`),
   ].join("");
   $("#strategy").innerHTML = `
     <div class="block">${heading(2, "h-rules", "The rules", "ink", 21)}<p class="lede">Follow the herd, but only when it leans hard (0.75 long or 0.25 short) and only once a day per asset: the first bar of the day that clears the bar is the one trade, copied at 10x with a stop, profit booked in steps, and out when the herd changes its mind. That is Herd v1, now with a one-trade-a-day cap. It is tested, not trusted, and the test says it still loses money. The Edge maths tab explains why, and the playbook there (do nothing unless a state is statistically proven) is the current recommendation.</p>
@@ -374,13 +514,13 @@ function examplesBlock(bt) {
     row("Opened", (e) => t(e.t_in)),
     row("Account", (e) => dol(e.account, 0)),
     row("Size at 10×", (e) => `${dol(e.notional, 0)} notional = ${e.size_coin.toFixed(e.coin === "SOL" ? 3 : 2)} ${e.coin}`),
-    row("Entry (bar open → our fill)", (e) => `${px(e.entry_open)} → ${px(e.entry_fill)}`),
+    row("Entry (decision close → our limit fill)", (e) => `${px(e.entry_open)} → ${px(e.entry_fill)}`),
     row("Stop", (e) => `${px(e.sl_px)} <span class="cap">risk ${dol(e.risk_usd)} (${pct0(e.R_pct, 2)})</span>`),
     row("Targets", (e) => (e.tp_px.length ? e.tp_px.map((v) => px(v)).join(", ") : "none, trailing stop only")),
     row("Liquidation", (e) => `${px(e.liq_px)} <span class="cap">whole ${dol(e.account, 0)} gone</span>`),
     row("How it ended", (e) => e.legs.map((l) => `${l.why} at ${px(l.px)} (${Math.round(l.share * 100)}%)`).join("<br>") + `<br><span class="cap">held ${e.held_bars.toFixed(1)} bars</span>`),
     row("Price result, after slippage", (e) => `<span class="${cls(e.gross_usd)}">${sdol(e.gross_usd)}</span>`),
-    row("Taker fees", (e) => `<span class="num-r">${sdol(-e.fees_usd)}</span>`),
+    row("Fees (maker entry and targets, taker stops)", (e) => `<span class="num-r">${sdol(-e.fees_usd)}</span>`),
     row("Funding", (e) => `<span class="${e.funding_usd > 0 ? "num-r" : "num-g"}">${sdol(-e.funding_usd, 3)}</span>`),
     row("<b>$100 became</b>", (e) => `<b class="${cls(e.pnl_usd)}">${dol(e.final_usd)}</b> <span class="cap">(${sdol(e.pnl_usd)})</span>`),
   ].join("");
@@ -406,7 +546,28 @@ function archiveBlock(old) {
     <div class="t-wrap"><table><caption class="sr">Archive, uncapped</caption><thead><tr><th>Cell</th><th>Trades</th><th>Trades a day</th><th>Win rate</th><th>$100 becomes</th></tr></thead><tbody>${rows}</tbody></table></div></details></div>`;
 }
 
-function renderBacktest(bt, err, old) {
+
+function finalBlock(F) {
+  if (!F) return "";
+  const names = { legacy_market: "Old rule: taker entry, size-weighted votes", quality_market: "Quality-only votes, taker entry", limit: "FINAL: quality votes + post-only limit", limit_ema: "Final + 4h EMA 200 gate", limit_pool: "Final + limit beyond the stop pool", limit_pool_ema: "Final + pool limit + EMA 200 gate" };
+  const cells = Object.keys(F.cells.limit);
+  const head = `<tr><th>Variant</th>${cells.map((k) => `<th>${k.replace("|", " ")}</th>`).join("")}<th>Fill rate</th></tr>`;
+  const rows = Object.keys(names).map((v) => {
+    const cs = F.cells[v]; let o = 0, f = 0; for (const k of cells) { o += cs[k].full.orders || 0; f += cs[k].full.fills || 0; }
+    return `<tr class="${v === "limit" ? "hl" : ""}"><td>${names[v]}</td>${cells.map((k) => { const c = cs[k].full; return `<td class="${cls(c.usd - 100)}">${dol(c.usd, 0)}<br><span class="cap">${c.n} tr${c.unfilled ? `, ${c.unfilled} unfilled` : ""}</span></td>`; }).join("")}<td>${o ? `${nf(100 * f / o, 0)}% (${f} of ${o})` : "n/a (market)"}</td></tr>`;
+  }).join("");
+  const wf = F.walk_forward, rc = F.reality;
+  const st = F.costs;
+  const sumst = (k) => cells.map((c) => st[k][c].usd);
+  const geo = (xs) => 100 * Math.exp(xs.reduce((a, x) => a + Math.log(Math.max(x, 0.01) / 100), 0) / xs.length);
+  return `<div class="block rule-top"><p class="lede"><b>Final rules, re-run on the latest data.</b> HYPE and SOL on 30m, 1h, 4h and 1d, $100 at 10×, one trade a day at most, a post-only limit entry (an unfilled order is no trade), votes weighted by trader quality only. The old table is row 1 for comparison. Data fetched ${new Date(F.data_fetched_ms).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} IST, window ${nf(F.window_days, 1)} days, ${F.wallets} wallets.</p>
+    <div class="t-wrap"><table class="rec"><caption class="sr">Final rules re-run</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Table F1. $100 becomes (whole window). Exit model: ${esc(F.exit_variant)}. Quality-only votes clear the 75% lean far less often on HYPE, so HYPE trades almost disappear; that is a result, not a bug. The EMA gate removes nothing here because both coins sat below their 4h EMA 200 almost the whole window and every herd trade was a short.</p>
+    <p class="lede"><b>Walk-forward.</b> Picked on the first half: <b>${esc(names[wf.selected_on_first_half])}</b>. Second-half growth of $100 (geometric mean over the 8 cells): ${Object.keys(names).map((v) => `${esc(names[v].split(":")[0])} ${dol(wf.second_half_usd_per_cell_geo[v], 0)}`).join("; ")}.</p>
+    <p class="lede"><b>Reality check.</b> ${rc.series} variant-by-cell series over ${rc.T_days} days: studentised p = <b>${nf(rc.p_studentised, 2)}</b>, raw p = ${nf(rc.p_raw, 2)}. Best series: ${esc(rc.best_series.replace(/\|/g, " "))}. After counting every variant ever tried, the evidence is nowhere near 0.05: no edge is proven.</p>
+    <p class="cap"><b>Costs.</b> The final rule with costs doubled: geometric mean per cell ${dol(geo(sumst("fees_x2")), 0)}; with fees doubled and slippage tripled: ${dol(geo(sumst("fees_x2_slip_x3")), 0)} (base ${dol(geo(sumst("base")), 0)}).</p></div>`;
+}
+function renderBacktest(bt, err, old, fin) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -419,7 +580,7 @@ function renderBacktest(bt, err, old) {
       <p class="cap">Window: ${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC (${W.days.toFixed(1)} days). Pool: ${pl.wallets} wallets, of which about ${pl.avg_top_size.toFixed(0)} are in the herd at any time. Reading rule for the verdict is on the Method tab.</p></div>
     <div class="block rule-top">${heading(2, "h-results", "Does it print or get rekt?", "ink", 32)}
       ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}${mainTable(bt, c)}</div>`).join("")}
-      <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, which the one-a-day cap rarely allows, so it reads n/a. "Second half" is the out-of-sample half. "Flips beating it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
+      <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, maker fees on limit entries and targets, taker fees and slippage on stops, funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, which the one-a-day cap rarely allows, so it reads n/a. "Second half" is the out-of-sample half. "Flips beating it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
     <div class="block rule-top">${heading(2, "h-curves", "Equity curves", "ink", 33)}
       ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: a $100 account following the strategy at 10× (blue) against $100 just holding the coin at 1× (dashed), on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
     <div class="block rule-top">${heading(2, "h-examples", "Three real trades, 100 bucks each", "ink", 38)}${examplesBlock(bt)}</div>
@@ -427,6 +588,7 @@ function renderBacktest(bt, err, old) {
     <div class="block rule-top">${heading(2, "h-baselines", "Versus coin flips", "ink", 35)}${baselineTable(bt)}</div>
     <div class="block rule-top">${heading(2, "h-bias", "The bias we know about", "ink", 36)}${biasTable(bt)}</div>
     ${bt.extra && bt.extra.conviction_bar ? `<div class="block rule-top"><p class="lede"><b>Does the conviction bar matter?</b> The same one-trade-a-day cap with other bars. Reported for information; the ${nf(bt.params.p_long, 2)} bar was fixed first and is the one used above.</p>${barTable(bt)}</div>` : ""}
+    ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
 }
@@ -458,7 +620,7 @@ function renderMethod(bt) {
         "<b>Rolling rank, not the live rank.</b> The backtest ranks wallets by realised PnL over the prior 7 days (closed PnL minus fees, no funding, no open PnL). Live uses one-month perp PnL from the portfolio endpoint. They are close cousins, not the same list.",
         "<b>The wallet check is weaker in the backtest.</b> It runs on fill-level PnL, HYPE and SOL hold times and the HYPE-versus-SOL hedge only. The stored pool has no maker share, deposits, other coins or unrealised PnL, so the live check is stricter than the one that was backtested. The clean herd is also thin: only about 7% of pool wallets pass at any time, so the backtest clean herd has a median of a few dozen voters and a floor of 3.",
         "<b>Smaller herd than live.</b> The pool is a roughly 16% random sample, so the backtest herd is smaller. The live floor of 8 voters becomes 5 in the backtest. The ranking selectivity (top 25% of a 16% sample) is about the same as the live top 500.",
-        "<b>Execution.</b> Fills are assumed at the next 15-minute open, stops at the stop price with slippage, targets at the target price. Real books gap. A stop and a target in the same candle resolves to the stop. Funding on partially closed positions is charged on the full size, a small overstatement.",
+        "<b>Execution.</b> Entries are post-only limits at the decision bar's close and only fill when price trades strictly through the limit within the fill window (1 to 8 hours); an unfilled order is no trade and leaves the day's one slot free. Targets are resting limits, checked only from the candle after the fill; stops fill at the stop price with slippage. Real books gap. A stop and a target in the same candle resolves to the stop. Funding on partially closed positions is charged on the full size, a small overstatement.",
         "<b>Drawdown is closed-trade.</b> Intra-trade swings are not in max drawdown. Liquidations are counted separately.",
         "<b>Selection.</b> The exit model was picked on the first half and judged on the second half; nothing else was tuned on this data. Fade-the-herd and the lookahead rank are shown as diagnostics, not as strategies.",
         "<b>Not financial advice.</b> The backtest shows what would have happened, not what will.",
@@ -467,24 +629,48 @@ function renderMethod(bt) {
 }
 
 /* ---------- TRACK RECORD ---------- */
-const STATUS_WORD = { tp2: "TP2 hit", tp1_then_breakeven: "TP1 hit, stopped at breakeven", sl: "Stop hit", expired: "Expired, closed at market", expired_after_tp1: "TP1 hit, then expired", no_fill: "Not filled, void", liquidated: "Liquidated", open: "Open" };
+const STATUS_WORD = { target: "Target hit (3R)", tp2: "TP2 hit", tp1_then_breakeven: "TP1 hit, stopped at breakeven", sl: "Stop hit", expired: "Expired, closed at market", expired_after_tp1: "TP1 hit, then expired", no_fill: "Not filled, void", liquidated: "Liquidated", open: "Open" };
 function trackStats(s, title) {
   return `<div class="grid3"><div class="stat"><div class="k">${title}: win rate</div><div class="v">${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</div><div class="cap">${s.wins ?? 0} wins of ${s.traded ?? s.n ?? 0} filled trades</div></div>
     <div class="stat"><div class="k">Total ROI on $100</div><div class="v ${cls(s.roi_total_pct)}">${s.roi_total_pct == null ? "–" : `${s.roi_total_pct >= 0 ? "+" : ""}${nf(s.roi_total_pct, 1)}%`}</div><div class="cap">compounded, balance ${usd2(s.final_balance ?? 100)}</div></div>
     <div class="stat"><div class="k">Max drawdown</div><div class="v">${nf(s.max_drawdown_pct ?? 0, 1)}%</div><div class="cap">on closed-trade equity</div></div></div>`;
 }
+const FROZEN = {};
+const TRACK_F = { coin: "ALL", rule: "ALL" };
+let LAST_TRACK = null;
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button.tf"); if (!b || !LAST_TRACK) return; TRACK_F[b.dataset.k] = b.dataset.v; renderTrack(...LAST_TRACK); });
 function renderTrack(CL, tb) {
   const el = $("#track");
   if (!el) return;
   const gr = CL.grades, calls = CL.calls ? CL.calls.calls : [];
   const live = gr && gr.stats ? gr.stats : { calls: 0, traded: 0, wins: 0, win_rate: null, roi_total_pct: 0, final_balance: 100, max_drawdown_pct: 0, no_fill: 0, open: 0 };
   const grade = (c) => (gr && gr.final && gr.final[c.id]) || (gr && gr.open && gr.open[c.id]) || { status: "open" };
-  const rows = calls.slice().reverse().map((c) => { const g = grade(c); return `<tr><td>${esc(c.created_ist)}</td><td>${c.coin}</td><td>${c.side}</td><td>${px4(c.entry)}</td><td>${px4(c.sl)}</td><td>${px4(c.tp1)} / ${px4(c.tp2)}</td><td>${usd2(c.risk_usd)}</td><td>${esc(STATUS_WORD[g.status] || g.status)}</td><td class="${cls(g.roi_usd)}">${g.final && g.roi_usd != null ? usd2(g.roi_usd) : "–"}</td></tr>`; }).join("");
+  const F = TRACK_F; LAST_TRACK = [CL, tb];
+  const keep = calls.filter((c) => (F.coin === "ALL" || c.coin === F.coin) && (F.rule === "ALL" || (c.rule || "FHF") === F.rule));
+  const withG = keep.map((c) => ({ c, g: grade(c) }));
+  const closed = withG.filter((x) => x.g.final && x.g.status !== "no_fill" && x.g.ret != null).sort((a, b) => (a.g.t_out || a.g.graded_ms) - (b.g.t_out || b.g.graded_ms));
+  let eq = 100, peak = 100, dd = 0; const curve = [[closed.length ? (closed[0].g.t_in || closed[0].c.created_ms) : Date.now(), 100]];
+  for (const x of closed) { eq *= 1 + x.g.ret; peak = Math.max(peak, eq); dd = Math.max(dd, 1 - eq / peak); curve.push([x.g.t_out || x.g.graded_ms, eq]); }
+  const wins = closed.filter((x) => x.g.ret > 0).length, Rs = closed.map((x) => x.g.roi_usd / x.c.risk_usd);
+  const avgR = Rs.length ? Rs.reduce((a, b) => a + b, 0) / Rs.length : null;
+  const voidN = withG.filter((x) => x.g.status === "no_fill").length, openN = withG.filter((x) => !x.g.final).length;
+  const chipFor = (c, g) => { const st = g.final ? g.status : (g.phase === "waiting" ? "waiting" : g.phase === "tp1_be" ? "tp1_be" : "open"); const m = { tp2: ["TP2", "c-strong"], target: ["TP", "c-strong"], tp1_then_breakeven: ["TP1+BE", "c-open"], expired_after_tp1: ["TP1, expired", "c-open"], sl: ["SL", "c-trap"], expired: ["Time exit", "c-wait"], no_fill: ["Void", "c-closed"], liquidated: ["Liquidated", "c-trap"], waiting: ["Open: waiting for fill", "c-wait"], open: ["Open", "c-wait"], tp1_be: ["Open: TP1 hit", "c-open"] }; const v = m[st] || [st, "c-closed"]; return `<span class="chip ${v[1]}">${v[0]}</span>`; };
+  const rows = withG.slice().reverse().map(({ c, g }) => { const pct = g.final && g.ret != null ? g.ret * 100 : null; const R = g.final && g.roi_usd != null && g.status !== "no_fill" ? g.roi_usd / c.risk_usd : null;
+    return `<tr><td>${esc(c.created_ist)}</td><td><b>${c.coin}</b></td><td class="${c.side === "LONG" ? "num-g" : "num-r"}">${c.side}</td><td>${px4(c.entry)}</td><td>${px4(c.sl)}</td><td>${px4(c.tp1)}${c.tp2 ? ` / ${px4(c.tp2)}` : ""}</td><td>${chipFor(c, g)}</td><td class="${cls(pct)}">${pct == null ? "–" : `${pct >= 0 ? "+" : ""}${nf(pct, 2)}%`}</td><td class="${cls(g.roi_usd)}">${pct == null ? "–" : usd2(g.roi_usd)}</td><td class="${cls(R)}">${R == null ? "–" : `${R >= 0 ? "+" : ""}${nf(R, 2)}R`}</td><td>${c.rule === "BBC" ? "B" : "A"}</td></tr>`; }).join("");
+  const btn = (k, v, t) => `<button class="tf ${F[k] === v ? "on" : ""}" data-k="${k}" data-v="${v}">${t}</button>`;
+  const strip = `<div class="strip"><div><span class="k">Calls</span><b>${keep.length}</b><i>${closed.length} closed, ${voidN} void, ${openN} open</i></div>
+    <div><span class="k">Win rate</span><b>${closed.length ? pct0(wins / closed.length, 0) : "–"}</b><i>${wins} of ${closed.length} closed</i></div>
+    <div><span class="k">Total ROI on $100</span><b class="${cls(eq - 100)}">${closed.length ? `${eq >= 100 ? "+" : ""}${nf(eq - 100, 1)}%` : "–"}</b><i>compounded, after fees</i></div>
+    <div><span class="k">Average R</span><b class="${cls(avgR)}">${avgR == null ? "–" : `${avgR >= 0 ? "+" : ""}${nf(avgR, 2)}R`}</b><i>1R = the $ risked</i></div>
+    <div><span class="k">Max drawdown</span><b>${nf(100 * dd, 1)}%</b><i>closed-trade equity</i></div></div>`;
+  const eqChart = closed.length >= 2 ? `<figure>${lineChart({ series: [{ pts: curve, color: C.blue, label: "live", w: 3 }], w: 560, h: 190, title: "Live equity", desc: "Equity of the live calls on a 100 dollar account, one point per closed call.", yfmt: (v) => `$${nf(v, 0)}`, xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }), xticks: 3, hlines: [{ v: 100, label: "", color: C.hair }] })}<figcaption class="cap">Fig. T0. Live equity from the closed calls only. Voids and open calls do not move it.</figcaption></figure>` : `<p class="cap emptyeq">The equity curve appears after two closed live calls. It is empty now on purpose: no backfilling, no backtest mixed in.</p>`;
   const liveBlock = `<div class="block">${heading(2, "h-track", "Track record", "ink", 60)}
-    <p class="lede">Every live call, logged with its timestamp the moment it is made, and graded automatically from public Hyperliquid 15 minute candles: TP2, TP1 then breakeven, SL, expired, or not filled (void, not counted as a win or a loss). Past calls are never edited: the log is append only and lives in the repo history. The backtest below is kept apart and is not live.</p>
-    <p class="cap">Live-forward record, calls made after ${calls.length ? esc(calls[0].created_ist) : "the first call"}. ${live.calls} calls so far: ${live.traded} filled, ${live.no_fill} void, ${live.open} open.</p>
-    ${trackStats({ ...live, n: live.traded }, "Live")}
-    ${calls.length ? `<div class="t-wrap"><table><caption class="sr">Live calls</caption><thead><tr><th>Called</th><th>Coin</th><th>Side</th><th>Entry</th><th>Stop</th><th>TP1 / TP2</th><th>Risk</th><th>Result</th><th>ROI on $100</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="lede"><b>No live calls yet.</b> The rule is strict (at most one a day per coin, and only when funding is extreme and the herd is stacked), so most days there is no call. The first row appears here when the first call is made.</p>`}</div>`;
+    <p class="lede">Every live call, logged with its timestamp the moment it is made and graded automatically from public Hyperliquid 15 minute candles. Calls are never edited or deleted. A limit that never fills is <b>Void</b>: it counts as no trade. The backtest is further down and is kept apart.</p>
+    <p class="cap">Two rules are frozen and forward-tested, each with its own record. Parameters fixed on ${esc(FROZEN.frozen_ist || "28 Nov 2026")} and never changed; a different variant would be a new rule starting from zero.</p>
+    ${Object.values(gr && gr.by_rule ? gr.by_rule : {}).map((r) => `<div class="rulecard"><p class="lede"><b>Rule ${r.rule === "BBC" ? "B" : "A"}: ${esc(r.name)}.</b> ${r.calls} calls: ${r.traded} filled, ${r.no_fill} void, ${r.open} open.</p><p class="cap"><b>Frozen params:</b> ${esc(r.frozen)}</p></div>`).join("")}
+    <div class="filters"><span class="k">Coin</span>${btn("coin", "ALL", "All")}${btn("coin", "HYPE", "HYPE")}${btn("coin", "SOL", "SOL")}<span class="k sp">Rule</span>${btn("rule", "ALL", "All")}${btn("rule", "FHF", "A: funding fade")}${btn("rule", "BBC", "B: big bar")}</div>
+    ${strip}${eqChart}
+    ${calls.length ? `<div class="t-wrap"><table class="rec"><caption class="sr">Live calls</caption><thead><tr><th>Called (IST)</th><th>Coin</th><th>Side</th><th>Entry</th><th>SL</th><th>TP1 / TP2</th><th>Result</th><th>ROI %</th><th>ROI on $100</th><th>R</th><th>Rule</th></tr></thead><tbody>${rows || '<tr><td colspan="11">No calls match this filter.</td></tr>'}</tbody></table></div>` : `<p class="lede"><b>No live calls yet.</b> At most one call a day per coin, and only when a rule fires; most days there is none.</p>`}</div>`;
   let bt = "";
   if (tb) {
     const pts = tb.curve.map(([t, v]) => [t, v]);
@@ -524,8 +710,26 @@ function renderJournal(j) {
 }
 
 /* ---------- boot ---------- */
+async function setupJournal() {
+  // One flag, flags.json (JOURNAL_UNLOCKED). Locked: the journal data is not shipped at all, the button only shows a note.
+  let on = false;
+  try { on = (await getJSON("data/flags.json")).JOURNAL_UNLOCKED === true; } catch (e) { on = false; }
+  const lock = $("#jlock");
+  if (!on) {
+    const note = $("#jlocknote");
+    if (lock) lock.addEventListener("click", () => { note.hidden = !note.hidden; lock.setAttribute("aria-expanded", String(!note.hidden)); });
+    return false;
+  }
+  if (lock) lock.parentElement.remove();
+  const tabs = document.querySelector('[role="tablist"]');
+  tabs.insertAdjacentHTML("beforeend", '<button role="tab" id="t-journal" aria-controls="journal" data-tab="journal" aria-selected="false"><img class="hand off" src="hand/tab-journal-ink.svg" alt="Journal"><img class="hand on" src="hand/tab-journal-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>');
+  document.querySelector("main.wrap").insertAdjacentHTML("beforeend", '<section class="panel" id="journal" role="tabpanel" aria-labelledby="t-journal" hidden></section>');
+  return true;
+}
 async function boot() {
+  const JOURNAL_ON = await setupJournal();
   initTabs();
+  initMemes();
   for (const t of document.querySelectorAll("nav.tabs .ul")) t.innerHTML = underline(90, 14, C.blue, 7 + t.parentElement.dataset.tab.length);
   let bt = null, btErr = null, edge = null, edgeErr = null;
   try { bt = await getJSON("data/backtest.json"); } catch (e) { btErr = e; }
@@ -533,9 +737,10 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null));
-  try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); }
-  try { CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null));
+  if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
+  try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
+  try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }
   let tb = null; try { tb = await getJSON("data/track_backtest.json"); } catch (e) { /* optional */ }
   renderTrack(CALLS, tb);
   let live = null;
