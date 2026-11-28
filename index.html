@@ -26,16 +26,20 @@
 <nav class="tabs" aria-label="Sections">
   <div class="wrap" role="tablist">
     <button role="tab" id="t-live" aria-controls="live" data-tab="live" aria-selected="true"><img class="hand off" src="hand/tab-live-ink.svg" alt="Live"><img class="hand on" src="hand/tab-live-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-edge" aria-controls="edge" data-tab="edge" aria-selected="false"><img class="hand off" src="hand/tab-edge-ink.svg" alt="Edge maths"><img class="hand on" src="hand/tab-edge-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
     <button role="tab" id="t-strategy" aria-controls="strategy" data-tab="strategy" aria-selected="false"><img class="hand off" src="hand/tab-strategy-ink.svg" alt="Strategy"><img class="hand on" src="hand/tab-strategy-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
     <button role="tab" id="t-backtest" aria-controls="backtest" data-tab="backtest" aria-selected="false"><img class="hand off" src="hand/tab-backtest-ink.svg" alt="Backtest"><img class="hand on" src="hand/tab-backtest-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
     <button role="tab" id="t-method" aria-controls="method" data-tab="method" aria-selected="false"><img class="hand off" src="hand/tab-method-ink.svg" alt="Method and limits"><img class="hand on" src="hand/tab-method-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-journal" aria-controls="journal" data-tab="journal" aria-selected="false"><img class="hand off" src="hand/tab-journal-ink.svg" alt="Journal"><img class="hand on" src="hand/tab-journal-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
   </div>
 </nav>
 <main class="wrap">
   <section class="panel" id="live" role="tabpanel" aria-labelledby="t-live"><p class="cap">Loading the herd…</p></section>
+  <section class="panel" id="edge" role="tabpanel" aria-labelledby="t-edge" hidden></section>
   <section class="panel" id="strategy" role="tabpanel" aria-labelledby="t-strategy" hidden></section>
   <section class="panel" id="backtest" role="tabpanel" aria-labelledby="t-backtest" hidden></section>
   <section class="panel" id="method" role="tabpanel" aria-labelledby="t-method" hidden></section>
+  <section class="panel" id="journal" role="tabpanel" aria-labelledby="t-journal" hidden></section>
 </main>
 <footer>
   <div class="wrap">Herd of Top Traders reads public Hyperliquid data and trades nothing. <strong>Not financial advice.</strong> Handwriting is rendered with <a href="https://github.com/PrafullJ0shi/ductus">ductus</a>. Source and method: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders">github.com/PrafullJ0shi/herd-of-top-traders</a>.</div>
