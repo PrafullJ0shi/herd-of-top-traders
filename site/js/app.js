@@ -18,6 +18,9 @@ function usd(n) {
   if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}k`;
   return `${s}$${a.toFixed(0)}`;
 }
+const d100 = (ret) => (ret == null ? "–" : `$${(100 * (1 + ret)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const dol = (n, d = 2) => (n == null ? "–" : `${n < 0 ? "−" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`);
+const sdol = (n, d = 2) => (n == null ? "–" : `${n > 0 ? "+" : ""}${dol(n, d)}`);
 const sgnUsd = (n) => (n == null ? "–" : (n > 0 ? "+" : "") + usd(n));
 const cls = (n) => (n > 0 ? "num-g" : n < 0 ? "num-r" : "");
 const fmtPx = (p) => (p == null ? "–" : p >= 100 ? p.toFixed(2) : p.toFixed(3));
@@ -128,17 +131,20 @@ function callLedger(d, bt) {
 
 function planBlock(d) {
   if (!d.plan) return "";
-  let html = `<table><caption class="sr">Table C2, trade plan</caption><thead><tr><th>Coin</th><th>Call</th><th>Timeframe</th><th>Entry (mark)</th><th>Stop</th><th>TP1 (40%)</th><th>TP2 (30%)</th><th>Liquidation</th></tr></thead><tbody>`;
+  const pl = d.plan;
+  let html = `<table><caption class="sr">Table C2, a $100 trade right now</caption><thead><tr><th>Coin</th><th>Call</th><th>Bars</th><th>Entry</th><th>Size</th><th>Stop (risk)</th><th>Targets (payout)</th><th>Liquidation</th></tr></thead><tbody>`;
   for (const coin of COINS) {
-    const p = d.plan[coin];
+    const p = pl[coin];
     if (!p) continue;
     for (const tf of ["30m", "1h", "4h"]) {
       const r = p[tf];
       if (!r) continue;
-      html += `<tr><td>${coin}</td><td>${p.call}</td><td>${tf}</td><td>${fmtPx(p.entry)}</td><td class="num-r">${p.call === "NO TRADE" ? "–" : fmtPx(r.sl)}</td><td class="num-g">${p.call === "NO TRADE" ? "–" : fmtPx(r.tp1)}</td><td class="num-g">${p.call === "NO TRADE" ? "–" : fmtPx(r.tp2)}</td><td>${p.call === "NO TRADE" ? "–" : fmtPx(r.liq)}</td></tr>`;
+      const no = p.call === "NO TRADE";
+      const tps = r.tps.map((x) => `${fmtPx(x.px)} <span class="cap">${sdol(x.usd)}</span>`).join("<br>") || "trailing stop only";
+      html += `<tr><td>${coin}</td><td>${p.call}</td><td>${tf}</td><td>${fmtPx(p.entry)}</td><td>${no ? "–" : `${dol(pl._notional, 0)} = ${p.size_coin.toFixed(coin === "SOL" ? 3 : 2)} ${coin}`}</td><td class="num-r">${no ? "–" : `${fmtPx(r.sl)} <span class="cap">${sdol(-r.risk_usd)}</span>`}</td><td class="num-g">${no ? "–" : tps}</td><td>${no ? "–" : fmtPx(r.liq)}</td></tr>`;
     }
   }
-  return html + `</tbody></table><p class="cap">Table C2. What the backtested rules would set right now if the herd call were taken at the mark. R is 1.0 × ATR(14) of the timeframe, floored at 0.4% and capped at 60% of the liquidation distance.</p>`;
+  return html + `</tbody></table><p class="cap">Table C2. What the backtested rules would set right now on a ${dol(pl._account, 0)} account at 10× (${dol(pl._notional, 0)} notional) if the call were taken at the mark, exit model "${pl._label}". Risk and payouts are before fees; a round trip costs about ${dol(pl._fee_round_trip_usd)} in taker fees. R is 1.0 × ATR(14) of the timeframe, floored at 0.4% and capped at 60% of the liquidation distance. "NO TRADE" rows show the entry only. Not financial advice.</p>`;
 }
 
 function calibTable(bt) {
@@ -171,7 +177,8 @@ async function renderLive(bt) {
   html += `<div class="block rule-top">${heading(2, "h-call", "The call", "ink", 8)}
     <div class="call-grid"><div><div class="t-wrap"><table><caption class="sr">Table C, the call</caption><thead><tr><th>Coin</th><th>Call</th><th>P(long) (95% interval)</th><th>Voters</th><th>Shift</th></tr></thead><tbody>${callLedger(d, bt)}</tbody></table></div>
     <p class="cap">Table C. The call is the backtested rule: LONG at P(long) of 0.60 or more, SHORT at 0.40 or less, otherwise no trade, and no trade at all with fewer than 8 voters. "Shift" is context only; it is not part of the rule.</p></div>
-    <div>${planBlock(d)}</div></div></div>`;
+    </div></div></div>
+    <div class="block rule-top">${heading(2, "h-now", "A 100 buck trade right now", "ink", 9)}<div class="t-wrap">${planBlock(d)}</div></div>`;
   html += `<div class="block rule-top">${heading(2, "h-calib", "Does the lean mean shit?", "ink", 12)}${calibTable(bt)}</div>`;
   html += nfaBlock();
   root.innerHTML = html;
@@ -219,9 +226,9 @@ function mainTable(bt, coin) {
   for (const tf of TFS) {
     const c = bt.main[coin][tf], s = c.stats, o = c.out_of_sample, r = c.random;
     const k = classOf(bt, coin, tf), wd = WORD[k];
-    rows += `<tr><td>${tf}</td><td>${s.n}</td><td>${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</td><td>${s.profit_factor == null ? "–" : s.profit_factor.toFixed(2)}</td><td class="${cls(s.total_return)}">${pct(s.total_return, 1)}</td><td class="num-r">${pct(s.max_dd, 1)}</td><td>${s.sharpe == null ? "n/a" : s.sharpe.toFixed(2)}</td><td class="${cls(o.total_return)}">${o.n ? pct(o.total_return, 1) : "–"} <span class="cap">(${o.n})</span></td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 1)}</td><td>${pct(r.median, 0)} <span class="cap">[${pct(r.p05, 0)}, ${pct(r.p95, 0)}]</span></td><td>${pct0(r.share_ge_herd, 0)}</td><td>${s.liquidations}</td><td>${H(...wd, "")}</td></tr>`;
+    rows += `<tr><td>${tf}</td><td>${s.n}</td><td>${s.win_rate == null ? "–" : pct0(s.win_rate, 0)}</td><td>${s.profit_factor == null ? "–" : s.profit_factor.toFixed(2)}</td><td class="${cls(s.total_return)}">${pct(s.total_return, 1)}</td><td class="${cls(s.total_return)}"><b>${d100(s.total_return)}</b></td><td class="num-r">${pct(s.max_dd, 1)}</td><td>${s.sharpe == null ? "n/a" : s.sharpe.toFixed(2)}</td><td class="${cls(o.total_return)}">${o.n ? `${pct(o.total_return, 1)} · ${d100(o.total_return)}` : "–"} <span class="cap">(${o.n})</span></td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 1)} · ${d100(c.buy_hold_unlevered)}</td><td>${d100(r.median)} <span class="cap">[${d100(r.p05)}, ${d100(r.p95)}]</span></td><td>${pct0(r.share_ge_herd, 0)}</td><td>${s.liquidations}</td><td>${H(...wd, "")}</td></tr>`;
   }
-  return `<div class="t-wrap"><table><caption class="sr">Backtest, ${coin}</caption><thead><tr><th>Timeframe</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Total return</th><th>Max drawdown</th><th>Sharpe</th><th>Out of sample (trades)</th><th>Buy and hold, 1×</th><th>Coin flips: median [5th, 95th]</th><th>Flips that beat it</th><th>Liquidations</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="t-wrap"><table><caption class="sr">Backtest, ${coin}</caption><thead><tr><th>Timeframe</th><th>Trades</th><th>Win rate</th><th>Profit factor</th><th>Total return</th><th>$100 becomes</th><th>Max drawdown</th><th>Sharpe</th><th>Out of sample (trades)</th><th>Holding the coin, 1×</th><th>Coin flips, $100 becomes: median [5th, 95th]</th><th>Flips that beat it</th><th>Liquidations</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function curves(bt, coin) {
@@ -232,8 +239,8 @@ function curves(bt, coin) {
     const herd = c.map(([t, v]) => [t, v]);
     const bh = bt.bh_curve[coin];
     const all = herd.map((p) => p[1]).concat(bh.map((p) => p[1]));
-    const lo = Math.min(0.2, ...all) * 0.9, hi = Math.max(2, ...all) * 1.1;
-    html += `<div class="mini"><h4>${coin} ${tf}</h4>${lineChart({ series: [{ pts: bh, color: C.ink, label: "hold 1×", dash: "6 5", w: 2 }, { pts: herd, color: C.blue, label: "herd 10×", w: 3 }], w: 280, h: 190, title: `${coin} ${tf} equity`, desc: `Equity of the Herd of Top Traders strategy at ten times leverage on ${tf} bars against holding the coin, starting at one.`, logy: true, ymin: lo, ymax: hi, yfmt: (v) => v.toFixed(v < 1 ? 2 : 1), xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }), xticks: 3, hlines: [{ v: 1, label: "", color: C.hair }], shade: undefined })}</div>`;
+    const lo = Math.min(20, ...all) * 0.9, hi = Math.max(200, ...all) * 1.1;
+    html += `<div class="mini"><h4>${coin} ${tf}</h4>${lineChart({ series: [{ pts: bh, color: C.ink, label: "hold", dash: "6 5", w: 2 }, { pts: herd, color: C.blue, label: "herd", w: 3 }], w: 280, h: 190, title: `${coin} ${tf} equity`, desc: `Equity of the Herd of Top Traders strategy at ten times leverage on ${tf} bars against holding the coin, starting at 100 dollars.`, logy: true, ymin: lo, ymax: hi, yfmt: (v) => `$${v >= 100 ? Math.round(v) : v.toFixed(0)}`, xfmt: (t) => new Date(t).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }), xticks: 3, hlines: [{ v: 100, label: "", color: C.hair }], shade: undefined })}</div>`;
   }
   return html + "</div>";
 }
@@ -257,22 +264,50 @@ function baselineTable(bt) {
   let rows = "";
   for (const coin of COINS) for (const tf of TFS) {
     const c = bt.main[coin][tf], b = c.baselines;
-    const f = (x) => `<td class="${cls(x.total_return)}">${x.n ? pct(x.total_return, 0) : "–"}</td>`;
-    rows += `<tr><td>${coin} ${tf}</td>${f(c.stats)}${f(b.fade)}${f(b.always_long)}${f(b.always_short)}<td class="${cls(c.random.median)}">${pct(c.random.median, 0)}</td><td class="${cls(c.buy_hold_unlevered)}">${pct(c.buy_hold_unlevered, 0)}</td></tr>`;
+    const f = (x) => `<td class="${cls(x.total_return)}">${x.n ? d100(x.total_return) : "–"}</td>`;
+    rows += `<tr><td>${coin} ${tf}</td>${f(c.stats)}${f(b.fade)}${f(b.always_long)}${f(b.always_short)}<td class="${cls(c.random.median)}">${d100(c.random.median)}</td><td class="${cls(c.buy_hold_unlevered)}">${d100(c.buy_hold_unlevered)}</td></tr>`;
   }
   return `<div class="t-wrap"><table><caption class="sr">Baselines</caption><thead><tr><th>Cell</th><th>${H("c-follow", "green", "Follow the herd")}</th><th>${H("c-fade", "red", "Fade the herd")}</th><th>Always long</th><th>Always short</th><th>${H("c-coin", "ink", "Coin flip")} median</th><th>${H("c-hodl", "ink", "Just holding")} 1×</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="cap">Table B. Total return over the test window with the same exits, fees, funding and 10× leverage. "Fade" is a diagnostic only: picking it now would be choosing after seeing the result.</p>`;
+  <p class="cap">Table B. What $100 becomes over the test window with the same exits, fees, funding and 10× leverage (holding is 1×). "Fade" is a diagnostic only: picking it now would be choosing after seeing the result.</p>`;
 }
 
 function biasTable(bt) {
   let rows = "";
   for (const coin of COINS) for (const tf of TFS) {
     const g = (lab) => bt.extra[lab][coin][tf];
-    const f = (x) => `<td class="${cls(x.total_return)}">${x.n ? pct(x.total_return, 0) : "–"} <span class="cap">(${x.n})</span></td>`;
+    const f = (x) => `<td class="${cls(x.total_return)}">${x.n ? d100(x.total_return) : "–"} <span class="cap">(${x.n})</span></td>`;
     rows += `<tr><td>${coin} ${tf}</td>${f(bt.main[coin][tf].stats)}${f(g("lookahead_rank"))}${f(g("top_10pct"))}${f(g("top_50pct"))}</tr>`;
   }
   return `<div class="t-wrap"><table><caption class="sr">Bias and sensitivity</caption><thead><tr><th>Cell</th><th>${H("c-honest", "green", "Honest version")}</th><th>${H("c-lookahead", "red", "Cheating version")}</th><th>Top 10%</th><th>Top 50%</th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="cap">Table X. Total return (trades). The honest version ranks wallets on the prior 7 days only. The cheating version ranks them on the PnL of the whole test window, which uses the future, and shows how much that flatters any copy-the-winners idea. Top 10% and Top 50% change how much of the pool counts as the herd.</p>`;
+  <p class="cap">Table X. What $100 becomes (trades). The honest version ranks wallets on the prior 7 days only. The cheating version ranks them on the PnL of the whole test window, which uses the future, and shows how much that flatters any copy-the-winners idea. Top 10% and Top 50% change how much of the pool counts as the herd.</p>`;
+}
+
+
+function examplesBlock(bt) {
+  const ex = bt.examples || [];
+  if (!ex.length) return `<p class="cap">No example trades in this run.</p>`;
+  const t = (ms) => new Date(ms).toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " UTC";
+  const row = (label, f) => `<tr><td>${label}</td>${ex.map((e) => `<td>${f(e)}</td>`).join("")}</tr>`;
+  const px = (v) => (v == null ? "–" : fmtPx(v));
+  const body = [
+    row("What it is", (e) => `<b>${e.label}</b>`),
+    row("Coin, side, timeframe", (e) => `${e.coin} ${e.side}, ${e.tf} bars`),
+    row("Exit model", (e) => e.variant),
+    row("Opened", (e) => t(e.t_in)),
+    row("Account", (e) => dol(e.account, 0)),
+    row("Size at 10×", (e) => `${dol(e.notional, 0)} notional = ${e.size_coin.toFixed(e.coin === "SOL" ? 3 : 2)} ${e.coin}`),
+    row("Entry (bar open → our fill)", (e) => `${px(e.entry_open)} → ${px(e.entry_fill)}`),
+    row("Stop", (e) => `${px(e.sl_px)} <span class="cap">risk ${dol(e.risk_usd)} (${pct0(e.R_pct, 2)})</span>`),
+    row("Targets", (e) => (e.tp_px.length ? e.tp_px.map((v) => px(v)).join(", ") : "none, trailing stop only")),
+    row("Liquidation", (e) => `${px(e.liq_px)} <span class="cap">whole ${dol(e.account, 0)} gone</span>`),
+    row("How it ended", (e) => e.legs.map((l) => `${l.why} at ${px(l.px)} (${Math.round(l.share * 100)}%)`).join("<br>") + `<br><span class="cap">held ${e.held_bars.toFixed(1)} bars</span>`),
+    row("Price result, after slippage", (e) => `<span class="${cls(e.gross_usd)}">${sdol(e.gross_usd)}</span>`),
+    row("Taker fees", (e) => `<span class="num-r">${sdol(-e.fees_usd)}</span>`),
+    row("Funding", (e) => `<span class="${e.funding_usd > 0 ? "num-r" : "num-g"}">${sdol(-e.funding_usd, 3)}</span>`),
+    row("<b>$100 became</b>", (e) => `<b class="${cls(e.pnl_usd)}">${dol(e.final_usd)}</b> <span class="cap">(${sdol(e.pnl_usd)})</span>`),
+  ].join("");
+  return `<div class="t-wrap"><table class="ex"><caption class="sr">Worked examples</caption><thead><tr><th></th>${ex.map((_, i) => `<th>Trade ${i + 1}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
+  <p class="cap">Table E. Real trades from the backtest, each replayed on a fresh $100 account at 10× (so $1,000 notional), not compounded. They are the middle trade of their group, not the best or worst. Slippage is already inside the price result. Funding is what the hourly rate cost while the trade was open (a minus sign in green means it paid us).</p>`;
 }
 
 function renderBacktest(bt, err) {
@@ -287,9 +322,10 @@ function renderBacktest(bt, err) {
       <p class="cap">Window: ${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC (${W.days.toFixed(1)} days). Pool: ${pl.wallets} wallets, of which about ${pl.avg_top_size.toFixed(0)} are in the herd at any time. Reading rule for the verdict is on the Method tab.</p></div>
     <div class="block rule-top">${heading(2, "h-results", "Does it print or get rekt?", "ink", 32)}
       ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "")}${mainTable(bt, c)}</div>`).join("")}
-      <p class="cap">Table R. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, otherwise n/a. "Out of sample" is the second half only. "Flips that beat it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
+      <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, taker fees, slippage and funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, otherwise n/a. "Out of sample" is the second half only. "Flips that beat it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
     <div class="block rule-top">${heading(2, "h-curves", "Equity curves", "ink", 33)}
-      ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: equity of the strategy at 10× (blue) against just holding the coin 1× (dashed), both starting at 1, on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
+      ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: a $100 account following the strategy at 10× (blue) against $100 just holding the coin at 1× (dashed), on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
+    <div class="block rule-top">${heading(2, "h-examples", "Three real trades, 100 bucks each", "ink", 38)}${examplesBlock(bt)}</div>
     <div class="block rule-top">${heading(2, "h-variants", "Which exit won", "ink", 34)}${variantTable(bt)}</div>
     <div class="block rule-top">${heading(2, "h-baselines", "Versus coin flips", "ink", 35)}${baselineTable(bt)}</div>
     <div class="block rule-top">${heading(2, "h-bias", "The bias we know about", "ink", 36)}${biasTable(bt)}</div>

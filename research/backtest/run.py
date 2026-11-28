@@ -39,10 +39,10 @@ def cell_stats(trades, days):
 
 
 def equity_points(trades, t0):
-    eq, pts = 1.0, [[t0, 1.0]]
+    eq, pts = E.START_EQUITY, [[t0, E.START_EQUITY]]
     for t in trades:
         eq *= 1 + t.ret
-        pts.append([t.t_out, eq])
+        pts.append([t.t_out, round(eq, 4)])
     return pts
 
 
@@ -92,6 +92,8 @@ def main() -> None:
     rng = random.Random(1234)
     main_tab = {}
     curves = {}
+    win_trades = {}
+    win_ctx = {}
     for coin in mk:
         main_tab[coin] = {}
         m = mk[coin]
@@ -129,7 +131,57 @@ def main() -> None:
                 "exits": {r: sum(1 for t in tr if t.reason == r) for r in sorted({t.reason for t in tr})},
             }
             curves.setdefault(coin, {})[tf] = equity_points(tr, t_lo)
+            win_trades[(coin, tf)] = tr
+            win_ctx[(coin, tf)] = (bars, A, d)
             print(coin, tf, st["n"], round(st["total_return"], 3), flush=True)
+
+
+    # ---- worked examples: real trades from this backtest, each on a fresh $100 account ----------
+    def trade_card(tr, tf, variant):
+        N = E.START_EQUITY * E.LEVERAGE
+        pr = [(w, px, fr) for (w, px, fr) in tr.legs]
+        return {
+            "coin": tr.coin, "tf": tf, "variant": E.VARIANT_LABEL[variant], "side": "LONG" if tr.dir > 0 else "SHORT",
+            "t_in": tr.t_in, "t_out": tr.t_out, "held_bars": tr.bars_held, "reason": tr.reason, "liquidated": tr.liquidated,
+            "account": E.START_EQUITY, "leverage": E.LEVERAGE, "notional": N,
+            "entry_open": tr.entry_px, "entry_fill": tr.entry_fill, "size_coin": N / tr.entry_fill,
+            "sl_px": tr.sl_px, "tp_px": tr.tp_px, "liq_px": tr.liq_px, "R_pct": tr.R,
+            "risk_usd": tr.R * N, "legs": [{"why": w, "px": px, "share": fr} for w, px, fr in pr],
+            "gross_usd": tr.gross_frac * N, "fees_usd": tr.fee_frac * N, "slip_usd": tr.slip_frac * N,
+            "funding_usd": tr.fund_frac * N, "final_usd": E.START_EQUITY * (1 + tr.ret), "pnl_usd": E.START_EQUITY * tr.ret,
+        }
+
+    def representative(trs, key):
+        """The trade whose return sits at the median of the group (not the best, not the worst)."""
+        if not trs:
+            return None
+        trs = sorted(trs, key=lambda x: x[1].ret)
+        return trs[len(trs) // 2] if key == "mid" else trs[0]
+
+    pool_tr = [((c, tf), t) for (c, tf), trs in win_trades.items() if tf in ("30m", "1h", "4h") for t in trs]
+    wins = [(k, t) for k, t in pool_tr if t.ret > 0 and not t.liquidated]
+    losses = [(k, t) for k, t in pool_tr if t.ret < 0 and t.reason.startswith("stop")]
+    partial = [(k, t) for k, t in pool_tr if any(w == "target" for w, _, _ in t.legs) and len(t.legs) >= 2]
+    partial_variant = winner
+    if not partial:
+        partial_variant = "full"
+        for (coin, tf), (bars, A, d) in win_ctx.items():
+            if tf not in ("30m", "1h", "4h"):
+                continue
+            trs = E.run_strategy(mk[coin], tf, bars, A, d, "full")
+            partial += [((coin, tf), t) for t in trs if any(w == "target" for w, _, _ in t.legs) and len(t.legs) >= 2]
+    examples = []
+    for label, group, var in (("A typical winner", wins, winner), ("A typical loser", losses, winner),
+                              ("Profit partly booked, then stopped at breakeven or trailed out", partial, partial_variant)):
+        pick = representative([(k, t) for k, t in group], "mid")
+        if pick is None:
+            continue
+        (coin, tf), t = pick
+        if label.startswith("Profit"):
+            be = [x for x in group if x[1].reason.startswith("stop after")]
+            pick = representative(be or group, "mid")
+            (coin, tf), t = pick
+        examples.append({"label": label, **trade_card(t, tf, var)})
 
     # ---- bias contrast + sensitivity (winner variant only) ---------------------------
     extra = {}
@@ -221,7 +273,7 @@ def main() -> None:
     for coin, m in mk.items():
         i0 = int(np.searchsorted(m.t, t_lo))
         idx = np.arange(i0, int(np.searchsorted(m.t, t_hi)), 4)
-        bh_curve[coin] = [[int(m.t[i]), float(m.c[i] / m.o[i0])] for i in idx]
+        bh_curve[coin] = [[int(m.t[i]), round(E.START_EQUITY * float(m.c[i] / m.o[i0]), 4)] for i in idx]
     out = {
         "generated_ms": int(time.time() * 1000),
         "window": {"from_ms": int(t_lo), "to_ms": int(t_hi), "split_ms": int(t_mid), "days": span_days,
@@ -229,7 +281,7 @@ def main() -> None:
         "params": {"lookback_days": E.LOOKBACK_MS / day, "top_frac": E.TOP_FRAC, "min_voters": E.MIN_VOTERS,
                    "p_long": E.P_LONG, "p_short": E.P_SHORT, "leverage": E.LEVERAGE, "taker_fee": E.TAKER_FEE,
                    "slippage": E.SLIP, "sl_atr": E.SL_ATR, "sl_min": E.SL_MIN, "sl_cap_of_liq": E.SL_CAP_OF_LIQ,
-                   "max_hold_bars": E.MAX_HOLD_BARS, "random_runs": E.N_RANDOM,
+                   "max_hold_bars": E.MAX_HOLD_BARS, "start_equity": E.START_EQUITY, "random_runs": E.N_RANDOM,
                    "max_leverage": {c: m.max_lev for c, m in mk.items()},
                    "liq_distance": {c: m.liq_dist for c, m in mk.items()}},
         "pool": {"wallets": len(wallets), **quality,
@@ -239,12 +291,15 @@ def main() -> None:
         "variants": {v: {"label": E.VARIANT_LABEL[v], "is_score": score[v], "oos_score": oos_score[v],
                          "cells": var_tab[v]} for v in E.VARIANTS},
         "winner": winner,
-        "main": main_tab, "classes": classes, "verdict": verdict, "calibration": calib, "bh_curve": bh_curve, "extra": extra, "curves": curves, "chart": chart,
+        "examples": examples, "main": main_tab, "classes": classes, "verdict": verdict, "calibration": calib, "bh_curve": bh_curve, "extra": extra, "curves": curves, "chart": chart,
     }
     out = clean(out)
     (HERE / "results.json").write_text(json.dumps(out, separators=(",", ":")))
     (ROOT / "site" / "data").mkdir(parents=True, exist_ok=True)
     (ROOT / "site" / "data" / "backtest.json").write_text(json.dumps(out, separators=(",", ":")))
+    (ROOT / "data").mkdir(exist_ok=True)
+    (ROOT / "data" / "strategy.json").write_text(json.dumps({"winner": winner, "spec": E.VARIANT_SPECS[winner],
+                                                              "start_equity": E.START_EQUITY, "leverage": E.LEVERAGE}, indent=1))
     print("done", round(time.time() - t_start), "s")
 
 

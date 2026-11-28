@@ -27,6 +27,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from app.bars import atr, tf_bars as _tf_bars  # noqa: E402
 from app.fills import PositionTape  # noqa: E402
 from app.lean import equity_shrink, skill_weight, conviction  # noqa: E402
 
@@ -42,21 +43,13 @@ LOOKBACK_MS = 7 * DAY          # rank wallets on realised PnL over the prior 7 d
 TOP_FRAC = 0.25                # top quarter of the covered pool, PnL > 0
 MIN_VOTERS = 5                 # pool is a ~16% random sample of active wallets, so the live floor of 8 scales to about 5
 P_LONG, P_SHORT = 0.60, 0.40   # same thresholds as the BTC plate
-LEVERAGE = 10.0
-TAKER_FEE = 0.00045            # Hyperliquid base-tier perp taker, per side
-SLIP = {"HYPE": 0.0003, "SOL": 0.0002}   # assumed adverse slippage per fill
-SL_ATR = 1.0                   # stop distance = 1.0 x ATR(14) of the timeframe ...
-SL_MIN, SL_CAP_OF_LIQ = 0.004, 0.60  # ... floored at 0.4%, capped at 60% of the liquidation distance
+from app.strategy import (LEVERAGE, TAKER_FEE, SLIP, SL_ATR, SL_MIN, SL_CAP_OF_LIQ, START_EQUITY,  # noqa: E402
+                          VARIANT_SPECS)
 MAX_HOLD_BARS = 12             # time stop, in bars of the decision timeframe
 import os
 N_RANDOM = int(os.environ.get("HERD_RANDOM", "200"))  # random-direction runs per cell
-VARIANTS = ("single", "ladder", "trail", "full")
-VARIANT_LABEL = {
-    "single": "Single TP",
-    "ladder": "Ladder + breakeven",
-    "trail": "Trailing stop",
-    "full": "Ladder + breakeven + trail",
-}
+VARIANTS = tuple(VARIANT_SPECS)
+VARIANT_LABEL = {k: v["label"] for k, v in VARIANT_SPECS.items()}
 
 
 @dataclass
@@ -212,28 +205,7 @@ def trailing_pnl_range(w: Wallet, t0: int, t1: int) -> float:
 
 # ---------------------------------------------------------------- bars
 def tf_bars(m: Market, tf: str) -> dict[str, np.ndarray]:
-    ms = TF_MS[tf]
-    bucket = m.t // ms
-    uniq, idx = np.unique(bucket, return_index=True)
-    ends = list(idx[1:]) + [len(m.t)]
-    t0, o, h, l, c, n15 = [], [], [], [], [], []
-    per = ms // M15
-    for u, a, b in zip(uniq, idx, ends):
-        if b - a != per:      # incomplete bar (edges): skip
-            continue
-        t0.append(int(u * ms)); o.append(m.o[a]); h.append(m.h[a:b].max()); l.append(m.l[a:b].min()); c.append(m.c[b - 1]); n15.append(a)
-    return {"t": np.array(t0, dtype=np.int64), "o": np.array(o), "h": np.array(h), "l": np.array(l),
-            "c": np.array(c), "i15": np.array(n15, dtype=int)}
-
-
-def atr(bars: dict[str, np.ndarray], n: int = 14) -> np.ndarray:
-    h, l, c = bars["h"], bars["l"], bars["c"]
-    pc = np.concatenate([[c[0]], c[:-1]])
-    tr = np.maximum(h - l, np.maximum(abs(h - pc), abs(l - pc)))
-    out = np.full(len(tr), np.nan)
-    for i in range(n, len(tr)):
-        out[i] = tr[i - n + 1:i + 1].mean()   # uses bars up to and including bar i (closed)
-    return out
+    return _tf_bars(m.t, m.o, m.h, m.l, m.c, tf)
 
 
 # ---------------------------------------------------------------- simulation
@@ -246,6 +218,19 @@ class Trade:
     bars_held: float
     reason: str
     liquidated: bool = False
+    # detail, for the worked examples (all prices in USD, costs as fractions of notional)
+    coin: str = ""
+    entry_px: float = 0.0
+    entry_fill: float = 0.0
+    sl_px: float = 0.0
+    tp_px: list = field(default_factory=list)
+    liq_px: float = 0.0
+    R: float = 0.0
+    legs: list = field(default_factory=list)    # (reason, price, share of position)
+    fee_frac: float = 0.0
+    slip_frac: float = 0.0
+    fund_frac: float = 0.0                       # signed: positive = paid
+    gross_frac: float = 0.0
 
 
 def funding_between(m: Market, t0: int, t1: int) -> float:
@@ -272,34 +257,35 @@ def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_
     entry = entry_raw * (1 + d * slip)
     liq_px = entry_raw * (1 - d * m.liq_dist)
     sl = entry * (1 - d * R)
-    tps: list[tuple[float, float]] = []
-    if variant == "single":
-        tps = [(entry * (1 + d * 1.5 * R), 1.0)]
-    elif variant == "ladder":
-        tps = [(entry * (1 + d * 1.0 * R), 0.5), (entry * (1 + d * 2.0 * R), 0.5)]
-    elif variant == "full":
-        tps = [(entry * (1 + d * 1.0 * R), 0.4), (entry * (1 + d * 2.0 * R), 0.3)]
-    trail = variant in ("trail", "full")
-    be_after_first = variant in ("ladder", "full")
+    sl0 = sl
+    spec = VARIANT_SPECS[variant]
+    tps: list[tuple[float, float]] = [(entry * (1 + d * r * R), frac) for r, frac in spec["tps"]]
+    all_tps = [t[0] for t in tps]
+    trail, be_after_first = spec["trail"], spec["be"]
+    legs_log: list = []
     remaining, pnl, fees = 1.0, 0.0, TAKER_FEE        # pnl as fraction of position notional
     hwm, trail_on, n_done = entry, False, 0
     reason, liquidated = "", False
     ex_i, t_exit, flat_from = len(m.t) - 1, int(m.t[-1]) + M15, len(m.t)
 
-    def leg(frac: float, px: float) -> float:
-        nonlocal fees
+    slip_paid = slip          # entry slippage, as a fraction of notional
+
+    def leg(frac: float, px: float, why: str = "") -> float:
+        nonlocal fees, slip_paid
         fees += TAKER_FEE * frac
+        slip_paid += slip * frac
+        legs_log.append((why, px, frac))
         return frac * d * (px * (1 - d * slip) - entry) / entry
 
     i = i_start
     while True:
         if i >= len(m.t):                       # ran out of data: mark out at the last close
-            pnl += leg(remaining, float(m.c[-1])); remaining = 0.0; reason = "end of data"
+            pnl += leg(remaining, float(m.c[-1]), "end of data"); remaining = 0.0; reason = "end of data"
             ex_i, t_exit, flat_from = len(m.t) - 1, int(m.t[-1]) + M15, len(m.t)
             break
         if i > i_start and ((flip_i15 is not None and i >= flip_i15) or i >= max_i15):
-            pnl += leg(remaining, float(m.o[i])); remaining = 0.0
             reason = "herd flipped" if (flip_i15 is not None and i >= flip_i15) else "time stop"
+            pnl += leg(remaining, float(m.o[i]), reason); remaining = 0.0
             ex_i, t_exit, flat_from = i, int(m.t[i]), i
             break
         hi, lo = float(m.h[i]), float(m.l[i])
@@ -310,14 +296,14 @@ def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_
             ex_i, t_exit, flat_from = i, int(m.t[i]) + M15, i + 1
             break
         if (d > 0 and lo <= sl) or (d < 0 and hi >= sl):
-            pnl += leg(remaining, sl); remaining = 0.0
             reason = "stop" if n_done == 0 and not trail_on else "stop after profit booked"
+            pnl += leg(remaining, sl, reason); remaining = 0.0
             ex_i, t_exit, flat_from = i, int(m.t[i]) + M15, i + 1
             break
         while tps and remaining > 1e-9 and ((d > 0 and hi >= tps[0][0]) or (d < 0 and lo <= tps[0][0])):
             px, frac = tps.pop(0)
             frac = min(frac, remaining)
-            pnl += leg(frac, px)
+            pnl += leg(frac, px, "target")
             remaining -= frac
             n_done += 1
             if be_after_first and n_done == 1:
@@ -335,13 +321,16 @@ def simulate_trade(m: Market, i_start: int, d: int, R: float, variant: str, max_
                 sl = max(sl, new_sl) if d > 0 else min(sl, new_sl)
         i += 1
     fund = funding_between(m, int(m.t[i_start]), t_exit)   # on full notional: small overstatement after partial exits
+    gross = pnl
     if liquidated:
         ret = -1.0
+        legs_log = [("liquidated", liq_px, 1.0)]
     else:
         pnl = pnl - d * fund - fees
         ret = max(pnl * LEVERAGE, -1.0)
     held = (t_exit - int(m.t[i_start])) / tf_ms
-    return Trade(int(m.t[i_start]), t_exit, d, ret, held, reason, liquidated), flat_from
+    return Trade(int(m.t[i_start]), t_exit, d, ret, held, reason, liquidated, m.coin, entry_raw, entry, sl0,
+                 all_tps, liq_px, R, legs_log, fees, slip_paid, d * fund, gross), flat_from
 
 
 def decision_list(m: Market, tf: str, p_series: np.ndarray, nv_series: np.ndarray, grid: np.ndarray,

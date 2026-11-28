@@ -105,51 +105,52 @@ export function lineChart({ series, w = 520, h = 220, title, desc, logy = false,
 }
 
 /* price ladder drawn to scale for a LONG entry with R = 1; shorts mirror it */
-export function ladder({ w = 520, h = 260 }) {
+export function ladder({ w = 560, h = 260 }) {
   const id = nextId("ld"), top = 20, bot = h - 20, R = (bot - top) / 4.2;
   const y = (r) => top + (3.0 - r) * R + 8;   // r in R units above entry
   let s = svgOpen(w, h, "Exit ladder for a long, in units of R", "Entry at zero. Stop at minus 1R. Take profit 1 at plus 1R, take profit 2 at plus 2R, then a trailing stop one R behind the best price.", id);
   s += `<defs>${crayonFilter(id, w, h, { seed: 31 })}</defs>`;
-  const rows = [[3, "trail the rest, 1R behind the high", C.blue, "dash"], [2, "TP2: close 30%", C.green], [1, "TP1: close 40%, stop moves to breakeven", C.green], [0, "ENTRY, next bar open, 10x", C.ink], [-1, "STOP: 1R below entry", C.red]];
+  const rows = [[3, "trail the last 30%, 1R behind", C.blue, "dash"], [2, "TP2: close 30%", C.green], [1, "TP1: close 40%, stop to breakeven", C.green], [0, "ENTRY, next bar open, 10x", C.ink], [-1, "STOP: 1R below entry", C.red]];
   s += `<line x1="64" x2="64" y1="${y(3)}" y2="${y(-1)}" stroke="${C.ink}" stroke-width="1"/>`;
   s += `<g filter="url(#${id})" stroke-linecap="round">`;
-  for (const [r, , col, dash] of rows) s += `<line x1="64" x2="${w - 190}" y1="${f1(y(r))}" y2="${f1(y(r))}" stroke="${col}" stroke-width="${r === 0 ? 4 : 3}" ${dash ? 'stroke-dasharray="10 8"' : ""}/>`;
+  for (const [r, , col, dash] of rows) s += `<line x1="64" x2="${w - 260}" y1="${f1(y(r))}" y2="${f1(y(r))}" stroke="${col}" stroke-width="${r === 0 ? 4 : 3}" ${dash ? 'stroke-dasharray="10 8"' : ""}/>`;
   s += "</g>";
   for (const [r, lab, col] of rows) {
     s += `<text x="56" y="${f1(y(r)) + 4}" text-anchor="end" font-size="12" fill="${C.muted}" ${FONT}>${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r)}R</text>`;
-    s += `<text x="${w - 182}" y="${f1(y(r)) + 4}" font-size="12" fill="${col}" font-weight="600" ${FONT}>${esc(lab)}</text>`;
+    s += `<text x="${w - 252}" y="${f1(y(r)) + 4}" font-size="12" fill="${col}" font-weight="600" ${FONT}>${esc(lab)}</text>`;
   }
   return s + "</svg>";
 }
 
-/* flow diagram: rank -> read -> lean -> gate -> enter -> exits (orthogonal connectors, 7 nodes) */
+/* flow diagram: seven steps, orthogonal connectors */
 export function flow({ w = 1040, thresholds }) {
-  const h = 300, id = nextId("fl");
+  const h = 290, id = nextId("fl");
   const [tl, ts] = thresholds;
+  const NW = 224, NH = 84, G = 48;
+  const col = (i) => 8 + i * (NW + G);
   const nodes = [
-    { x: 8, y: 32, w: 180, h: 76, t: "1  Rank wallets", s: "prior-7-day realised PnL", c: C.ink },
-    { x: 232, y: 32, w: 180, h: 76, t: "2  Read positions", s: "HYPE and SOL, exact, from fills", c: C.ink },
-    { x: 456, y: 32, w: 180, h: 76, t: "3  Herd lean", s: "weighted P(long), bootstrap CI", c: C.blue },
-    { x: 680, y: 32, w: 180, h: 76, t: "4  Gate", s: `P ≥ ${tl} long, ≤ ${ts} short, ≥ 8 voters`, c: C.ink },
-    { x: 680, y: 176, w: 180, h: 76, t: "5  Enter at 10x", s: "next bar open, taker + slippage", c: C.green },
-    { x: 456, y: 176, w: 180, h: 76, t: "6  Exits", s: "stop, ladder, trail, time stop", c: C.red },
-    { x: 232, y: 176, w: 180, h: 76, t: "7  Herd flips", s: "close and reverse next open", c: C.ink },
+    { x: col(0), y: 16, t: "1  Rank wallets", s: "prior-7-day realised PnL", c: C.ink },
+    { x: col(1), y: 16, t: "2  Read positions", s: "HYPE and SOL, from fills", c: C.ink },
+    { x: col(2), y: 16, t: "3  Herd lean", s: "weighted P(long) + interval", c: C.blue },
+    { x: col(3), y: 16, t: "4  Gate", s: `long ≥ ${tl}, short ≤ ${ts}`, c: C.ink },
+    { x: col(3), y: 156, t: "5  Enter at 10x", s: "next bar open, with costs", c: C.green },
+    { x: col(2), y: 156, t: "6  Exits", s: "stop, ladder, trail, time", c: C.red },
+    { x: col(1), y: 156, t: "7  Herd flips", s: "close, take the new side", c: C.ink },
   ];
   let s = svgOpen(w, h, "Herd of Top Traders strategy flow", "Seven steps: rank wallets, read positions, compute the herd lean, gate it by thresholds, enter at ten times leverage, exit by stop, ladder, trail or time stop, or reverse when the herd flips.", id);
   s += `<defs>${crayonFilter(id, w, h, { seed: 41, warp: 2 })}<marker id="${id}a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="${C.ink}" stroke-width="1.6"/></marker></defs>`;
   const arrow = (d) => `<path d="${d}" fill="none" stroke="${C.muted}" stroke-width="1.5" marker-end="url(#${id}a)"/>`;
-  s += arrow(`M188,70 L232,70`) + arrow(`M412,70 L456,70`) + arrow(`M636,70 L680,70`);
-  s += arrow(`M770,108 L770,176`) + arrow(`M680,214 L636,214`) + arrow(`M456,214 L412,214`);
-  s += `<path d="M322,176 L322,142 L770,142" fill="none" stroke="${C.muted}" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#${id}a)" opacity="0"/>`;
-  s += `<rect x="716" y="130" width="40" height="18" fill="#F7F2E7"/><text x="736" y="143" text-anchor="middle" font-size="12" fill="${C.muted}" ${FONT}>go</text>`;
-  s += `<text x="${nodes[3].x + 90}" y="${nodes[3].y + 100}" font-size="12" fill="${C.muted}" ${FONT} opacity="0"></text>`;
+  const mid = 16 + NH / 2, mid2 = 156 + NH / 2;
+  s += arrow(`M${col(0) + NW},${mid} L${col(1)},${mid}`) + arrow(`M${col(1) + NW},${mid} L${col(2)},${mid}`) + arrow(`M${col(2) + NW},${mid} L${col(3)},${mid}`);
+  s += arrow(`M${col(3) + NW / 2},${16 + NH} L${col(3) + NW / 2},156`);
+  s += arrow(`M${col(3)},${mid2} L${col(2) + NW},${mid2}`) + arrow(`M${col(2)},${mid2} L${col(1) + NW},${mid2}`);
   s += `<g filter="url(#${id})" fill="none" stroke-width="3" stroke-linejoin="round">`;
-  for (const n of nodes) s += `<path d="M${n.x + 2},${n.y + 2} L${n.x + n.w - 1},${n.y} L${n.x + n.w + 1},${n.y + n.h - 2} L${n.x},${n.y + n.h} Z" stroke="${n.c}"/>`;
+  for (const n of nodes) s += `<path d="M${n.x + 2},${n.y + 2} L${n.x + NW - 1},${n.y} L${n.x + NW + 1},${n.y + NH - 2} L${n.x},${n.y + NH} Z" stroke="${n.c}"/>`;
   s += "</g>";
   for (const n of nodes) {
-    s += `<text x="${n.x + 14}" y="${n.y + 30}" font-size="16" font-weight="600" fill="${C.ink}" ${FONT}>${esc(n.t)}</text>`;
-    s += `<text x="${n.x + 14}" y="${n.y + 54}" font-size="12" fill="${C.muted}" ${FONT}>${esc(n.s)}</text>`;
+    s += `<text x="${n.x + 14}" y="${n.y + 34}" font-size="16" font-weight="600" fill="${C.ink}" ${FONT}>${esc(n.t)}</text>`;
+    s += `<text x="${n.x + 14}" y="${n.y + 58}" font-size="12" fill="${C.muted}" ${FONT}>${esc(n.s)}</text>`;
   }
-  s += `<text x="8" y="284" font-size="12" fill="${C.muted}" ${FONT}>No keys, no orders, no wallet connect. Every step reads public data; the site never trades.</text>`;
+  s += `<text x="8" y="276" font-size="12" fill="${C.muted}" ${FONT}>No keys, no orders, no wallet connect. Every step reads public data; the site never trades.</text>`;
   return s + "</svg>";
 }

@@ -16,6 +16,10 @@ from bisect import bisect_right
 from typing import Any, Optional
 
 from . import config
+import numpy as np
+
+from . import strategy
+from .bars import atr as bars_atr, tf_bars
 from .fills import PositionTape, compact_fills
 from .hl_client import HyperliquidClient
 from .lean import bootstrap_interval, verdict_from_p, voter_weight, weighted_lean
@@ -136,6 +140,47 @@ def px_at(candles: list[dict[str, Any]], t_ms: int, fallback: float) -> float:
     return _f(candles[0]["o"], fallback) if candles else fallback
 
 
+
+def build_plan(assets: dict[str, Any], candles: dict[str, list[dict[str, Any]]], max_lev: dict[str, float]) -> dict[str, Any]:
+    """What the backtested rules would set right now on a $100 account at 10x, if the call were taken."""
+    winner = "full"
+    sp = config.DATA_DIR / "strategy.json"
+    if sp.exists():
+        try:
+            winner = json.loads(sp.read_text()).get("winner", winner)
+        except json.JSONDecodeError:
+            pass
+    spec = strategy.VARIANT_SPECS[winner]
+    equity = strategy.START_EQUITY
+    notional = equity * strategy.LEVERAGE
+    out: dict[str, Any] = {"_variant": winner, "_label": spec["label"], "_account": equity, "_notional": notional,
+                           "_fee_round_trip_usd": 2 * strategy.TAKER_FEE * notional}
+    for coin, a in assets.items():
+        w = a["windows"]["now"]
+        call = w["verdict"] if w["verdict"] in ("LONG", "SHORT") else "NO TRADE"
+        d = 1 if call == "LONG" else -1
+        entry = a["market"]["mark"]
+        ld = strategy.liq_distance(max_lev[coin])
+        arr = candles[coin]
+        t = np.array([int(c["t"]) for c in arr], dtype=np.int64)
+        cols = {k: np.array([_f(c[k]) for c in arr]) for k in ("o", "h", "l", "c")}
+        row: dict[str, Any] = {"call": call, "entry": entry, "liq_distance": ld, "max_leverage": max_lev[coin],
+                               "size_coin": notional / entry if entry else None}
+        for tf in ("30m", "1h", "4h"):
+            bars = tf_bars(t, cols["o"], cols["h"], cols["l"], cols["c"], tf)
+            A = bars_atr(bars)
+            ok = [i for i in range(len(A)) if not np.isnan(A[i])]
+            if not ok:
+                continue
+            i = ok[-1]
+            R = strategy.risk_fraction(float(A[i] / bars["c"][i]), max_lev[coin])
+            tps = [{"r": r, "share": sh, "px": entry * (1 + d * r * R), "usd": r * R * notional * sh} for r, sh in spec["tps"]]
+            row[tf] = {"R_pct": R, "risk_usd": R * notional, "sl": entry * (1 - d * R), "tps": tps,
+                       "liq": entry * (1 - d * ld), "atr_pct": float(A[i] / bars["c"][i]), "bars_used": len(ok)}
+        out[coin] = row
+    return out
+
+
 async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
     t_wall = time.monotonic()
     prev_cohort = None
@@ -165,11 +210,13 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
         ctxs = await client.meta_and_asset_ctxs()
         uni = [a["name"] for a in ctxs[0]["universe"]]
         market = {}
+        max_lev: dict[str, float] = {}
         for coin in config.ASSETS:
             ctx = ctxs[1][uni.index(coin)]
+            max_lev[coin] = float(ctxs[0]["universe"][uni.index(coin)]["maxLeverage"])
             market[coin] = {"mark": _f(ctx.get("markPx")), "funding_hourly": _f(ctx.get("funding")),
                             "open_interest": _f(ctx.get("openInterest")), "day_volume": _f(ctx.get("dayNtlVlm"))}
-        candles = {c: sorted(await client.candles(c, "15m", now_ms - 6 * 3600_000, now_ms), key=lambda x: x["t"])
+        candles = {c: sorted(await client.candles(c, "15m", now_ms - 110 * 3600_000, now_ms), key=lambda x: x["t"])
                    for c in config.ASSETS}
 
         async def st(r: dict[str, Any]) -> dict[str, Any]:
@@ -281,6 +328,7 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
         comb.sort(key=lambda r: -r["w"])
         out_assets[coin] = {"market": market[coin], "windows": res_w, "positions": comb}
 
+    plan = build_plan(out_assets, candles, max_lev)
     built = now_utc()
     payload = {
         "built_at_utc": iso_utc(built), "built_at_ist": format_ist(built), "built_at_unix": built.timestamp(),
@@ -288,7 +336,7 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
                    "candidates": cohort.get("candidates"),
                    "state_ok": sum(1 for o in obs if o["ok"]), "fills_wallets": len(need),
                    "ranking": "perpMonth PnL from public portfolio endpoint"},
-        "assets": out_assets, "sweep_seconds": round(time.monotonic() - t_wall, 1),
+        "assets": out_assets, "plan": plan, "sweep_seconds": round(time.monotonic() - t_wall, 1),
     }
     return payload
 

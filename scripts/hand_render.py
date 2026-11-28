@@ -54,8 +54,9 @@ def paths_from_svg(svg_text: str) -> str:
 def crayon_svg(body: str, bbox: tuple[int, int, int, int], colour: str, seed: int, title: str,
                stroke: float = 6.0) -> str:
     x0, y0, x1, y1 = bbox
-    pad = 18
-    vb = (x0 - pad, y0 - pad, (x1 - x0) + 2 * pad, (y1 - y0) + 2 * pad)
+    pad = 30
+    extra = int(0.07 * (x1 - x0))   # the traced SVG runs a little wider than its PNG
+    vb = (x0 - pad, y0 - pad, (x1 - x0) + 2 * pad + extra, (y1 - y0) + 2 * pad)
     uid = f"h{seed}"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]} {vb[1]} {vb[2]} {vb[3]}" '
@@ -84,8 +85,8 @@ def main() -> None:
         key = p["id"]
         if args.only and args.only != key:
             continue
-        r = writer.write(p["text"], Options(look="neat", seed=p.get("seed", 3), bank=True,
-                                            log=lambda *a: None, style=p.get("style", "upright")))
+        r = writer.write(p["text"], Options(look="neat", seed=p.get("seed", 2), bank=True,
+                                            log=lambda *a: None, style=p.get("style", "loose")))
         png = tmp / f"{key}.png"
         svg = tmp / f"{key}.svg"
         cv2.imwrite(str(png), r.pages[0][..., ::-1])
