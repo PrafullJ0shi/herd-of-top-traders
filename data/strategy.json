@@ -1,19 +1,15 @@
 {
- "winner": "full",
+ "winner": "single",
  "spec": {
-  "label": "Ladder + breakeven + trail",
+  "label": "Single TP",
   "tps": [
    [
-    1.0,
-    0.4
-   ],
-   [
-    2.0,
-    0.3
+    1.5,
+    1.0
    ]
   ],
-  "be": true,
-  "trail": true
+  "be": false,
+  "trail": false
  },
  "start_equity": 100.0,
  "leverage": 10.0
