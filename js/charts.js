@@ -11,7 +11,7 @@ function svgOpen(w, h, title, desc, id) {
 
 /* 0..1 scale with thresholds, the P(long) pointer and its interval */
 export function pointer({ p, lo, hi, w = 520, title }) {
-  const h = 76, id = nextId("pt"), x0 = 12, x1 = w - 12, X = (v) => x0 + (x1 - x0) * v;
+  const h = 92, id = nextId("pt"), x0 = 12, x1 = w - 12, X = (v) => x0 + (x1 - x0) * v;
   let s = svgOpen(w, h, title, `Weighted P(long) ${p == null ? "unavailable" : p.toFixed(2)} on a 0 to 1 scale with thresholds at 0.40 and 0.60.`, id);
   s += `<defs>${crayonFilter(id, w, h, { seed: 7 })}</defs>`;
   s += `<line x1="${x0}" x2="${x1}" y1="44" y2="44" stroke="${C.ink}" stroke-width="1"/>`;
@@ -19,8 +19,8 @@ export function pointer({ p, lo, hi, w = 520, title }) {
     s += `<line x1="${X(v)}" x2="${X(v)}" y1="40" y2="${v === 0.4 || v === 0.6 ? 52 : 48}" stroke="${C.ink}" stroke-width="1"/>`;
     s += `<text x="${X(v)}" y="68" text-anchor="middle" font-size="12" fill="${C.muted}" ${FONT}>${lab}</text>`;
   }
-  s += `<text x="${X(0.2)}" y="34" text-anchor="middle" font-size="12" fill="${C.red}" ${FONT}>short zone</text>`;
-  s += `<text x="${X(0.8)}" y="34" text-anchor="middle" font-size="12" fill="${C.green}" ${FONT}>long zone</text>`;
+  s += `<text x="${X(0.2)}" y="88" text-anchor="middle" font-size="12" fill="${C.red}" ${FONT}>short zone</text>`;
+  s += `<text x="${X(0.8)}" y="88" text-anchor="middle" font-size="12" fill="${C.green}" ${FONT}>long zone</text>`;
   if (p != null) {
     s += `<g filter="url(#${id})">`;
     if (lo != null && hi != null) s += `<line x1="${X(lo)}" x2="${X(hi)}" y1="44" y2="44" stroke="${C.blue}" stroke-width="6" stroke-linecap="round" opacity="0.45"/>`;
