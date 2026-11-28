@@ -171,18 +171,18 @@ const px4 = (v) => (v == null ? "–" : v >= 100 ? v.toFixed(2) : v >= 1 ? v.toF
 function callCard(c) {
   const ev = c.evidence || {};
   return `<div class="callcard"><p class="lede"><b>CALL: ${c.side} ${c.coin}</b> at 10× <span class="cap">${esc(c.created_ist)}</span></p>
-    <div class="t-wrap"><table><tbody>
-    <tr><th>Entry</th><td>Limit order at <b>${px4(c.entry)}</b> (zone ${px4(c.entry_zone[0])} to ${px4(c.entry_zone[1])})</td></tr>
-    <tr><th>Stop loss</th><td><b>${px4(c.sl)}</b> (${nf(100 * c.stop_pct, 2)}% away, 3 ATR)</td></tr>
-    <tr><th>TP1</th><td><b>${px4(c.tp1)}</b>, book ${nf(100 * c.split[0], 0)}% of the position, then the stop moves to breakeven</td></tr>
-    <tr><th>TP2</th><td><b>${px4(c.tp2)}</b>, book the other ${nf(100 * c.split[1], 0)}%</td></tr>
-    <tr><th>Size on $100</th><td>${usd2(c.notional_usd)} position (${usd2(c.margin_usd)} margin at 10×)</td></tr>
-    <tr><th>Risk / reward</th><td>risk <b>${usd2(c.risk_usd)}</b> if stopped; reward ${usd2(c.reward_tp1_usd)} at TP1 plus ${usd2(c.reward_tp2_usd)} at TP2 = <b>${usd2(c.reward_if_all_usd)}</b>. R:R ${nf(c.rr, 1)}. Worst-case fees ${usd2(c.fees_usd_worst)}.</td></tr>
-    <tr><th>Probability and expected ROI</th><td>${ev.win_rate != null ? `In the backtest of this exact format, ${nf(100 * ev.win_rate, 0)}% of ${ev.n} trades closed in profit and the average trade made ${usd2(100 * ev.avg_trade_pct_of_account)} on $100 after fees and slippage. That is a prior from ${esc(ev.caveat || "a short sample")} It is not a forecast.` : "no backtest evidence attached"}</td></tr>
-    <tr><th>Valid</th><td>${esc(c.validity)}</td></tr>
-    <tr><th>Invalidation</th><td>${esc(c.invalidation)}</td></tr>
-    <tr><th>Why</th><td>Funding ${nf(100 * c.why.funding_hourly, 4)}% an hour (${nf(100 * c.why.funding_pct, 0)}th percentile of its last 7 days) and the real-trader herd ${nf(100 * c.why.herd_p_long, 0)}% long with ${c.why.herd_voters} voters: both crowded on the paying side, so fade it.</td></tr>
-    </tbody></table></div></div>`;
+    <dl class="callkv">
+    <dt>Entry</dt><dd>Limit order at <b>${px4(c.entry)}</b> (zone ${px4(c.entry_zone[0])} to ${px4(c.entry_zone[1])})</dd>
+    <dt>Stop loss</dt><dd><b>${px4(c.sl)}</b> (${nf(100 * c.stop_pct, 2)}% away, 3 ATR)</dd>
+    <dt>TP1</dt><dd><b>${px4(c.tp1)}</b>, book ${nf(100 * c.split[0], 0)}% of the position, then the stop moves to breakeven</dd>
+    <dt>TP2</dt><dd><b>${px4(c.tp2)}</b>, book the other ${nf(100 * c.split[1], 0)}%</dd>
+    <dt>Size on $100</dt><dd>${usd2(c.notional_usd)} position (${usd2(c.margin_usd)} margin at 10×)</dd>
+    <dt>Risk / reward</dt><dd>risk <b>${usd2(c.risk_usd)}</b> if stopped; reward ${usd2(c.reward_tp1_usd)} at TP1 plus ${usd2(c.reward_tp2_usd)} at TP2 = <b>${usd2(c.reward_if_all_usd)}</b>. R:R ${nf(c.rr, 1)}. Worst-case fees ${usd2(c.fees_usd_worst)}.</dd>
+    <dt>Probability and expected ROI</dt><dd>${ev.win_rate != null ? `In the backtest of this exact format, ${nf(100 * ev.win_rate, 0)}% of ${ev.n} trades closed in profit and the average trade made ${usd2(100 * ev.avg_trade_pct_of_account)} on $100 after fees and slippage. That is a prior from ${esc(ev.caveat || "a short sample")} It is not a forecast.` : "no backtest evidence attached"}</dd>
+    <dt>Valid</dt><dd>${esc(c.validity)}</dd>
+    <dt>Invalidation</dt><dd>${esc(c.invalidation)}</dd>
+    <dt>Why</dt><dd>Funding ${nf(100 * c.why.funding_hourly, 4)}% an hour (${nf(100 * c.why.funding_pct, 0)}th percentile of its last 7 days) and the real-trader herd ${nf(100 * c.why.herd_p_long, 0)}% long with ${c.why.herd_voters} voters: both lean to the side that pays, so fade it. ${Math.abs(c.why.herd_p_long - 0.5) < 0.1 ? "The herd lean is weak (inside 40 to 60%); the backtested rule counts any lean past 50%, so this is a thin signal." : ""}</dd>
+    </dl></div>`;
 }
 function callsBlock(cs, calls, gr) {
   const today = Math.floor(Date.now() / 86400000);

@@ -289,6 +289,43 @@
    ]
   },
   {
+   "id": "humans",
+   "hand": "h-ch9",
+   "ts": "28 Nov 2026, 23:43 IST",
+   "batch": "Chapter 9",
+   "title": "Real human traders only: 12 of 931 wallets holding HYPE or SOL",
+   "question": "'Find real human traders, not bots.' Make the filter strict across the full leaderboard: drop high fill rates, wallets with no sleep gap, metronome timing, high maker share, tiny holds, hedged books and API-like order sizes.",
+   "did": [
+    "Scanned open positions of all 3,972 leaderboard wallets that survive the base filters; 931 hold or recently held HYPE or SOL, and only those can vote.",
+    "Fetched 30 days of fills for each holder (the 7-day window starved swing traders of trades) and tested: fills per day over 100, maker share over 50%, no daily quiet stretch of 4 hours, gap-timing coefficient of variation under 0.9, over 35% of fills at an identical size, plus hedged or delta-neutral books and the earlier checks.",
+    "The default herd on the Live tab becomes this human cohort once it has at least 8 voters in both coins."
+   ],
+   "numbers": [
+    "universe 3,972; scanned 3,972; holders 931; passed 12",
+    "dropped for market_maker: 409",
+    "dropped for too_few_trades: 152",
+    "dropped for not_profitable: 111",
+    "dropped for cash_flow: 106",
+    "dropped for one_hit: 50",
+    "dropped for hedger: 41",
+    "dropped for short_record: 20",
+    "dropped for wash: 12",
+    "dropped for maker share: 10",
+    "dropped for no sleep gap: 4",
+    "dropped for fill rate: 3",
+    "dropped for API-like sizes: 1"
+   ],
+   "taught": "Most 'traders' on the leaderboard are not people at a screen: they are market makers and scripts. What is left is small, which is the point. The live human herd has no backtest of its own yet (history for it cannot be rebuilt past about 5 weeks), so its calls are shown, not trusted.",
+   "dead": null,
+   "images": [
+    {
+     "src": "img/journal/12-human.svg",
+     "alt": "From the whole leaderboard to real human traders.",
+     "caption": "From the whole leaderboard to real human traders."
+    }
+   ]
+  },
+  {
    "id": "funding",
    "hand": "h-ch10",
    "ts": "28 Nov 2026, 22:04 IST",

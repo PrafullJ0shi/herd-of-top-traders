@@ -24,7 +24,8 @@ export function makeKit(U) {
   const fmtP = (p) => (p == null ? "–" : p < 0.001 ? "<0.001" : p.toFixed(3));
   let COH = "clean";
   const LIVEKEYS = { clean: { w: "windows", s: "state" }, raw: { w: "windows_raw", s: "state_raw" }, roi_clean: { w: "windows_roi", s: "state_roi" }, roi_raw: { w: "windows_roi_raw", s: "state_roi_raw" }, real: { w: "windows_real", s: "state_real" }, broad: { w: "windows_broad", s: "state_broad" }, human: { w: "windows_human", s: "state_human" } };
-  const cellOf = (edge, tf, coin, state, cohort = COH) => (((edge.states[cohort].tfs[tf] || {}).states || {}).base || {})[coin]?.[state];
+  const bt = (edge, c) => edge.states[c] || edge.states.real;   // live-only cohorts (human, broad) have no backtest of their own: read the real-trader backtest
+  const cellOf = (edge, tf, coin, state, cohort = COH) => (((bt(edge, cohort).tfs[tf] || {}).states || {}).base || {})[coin]?.[state];
   const ev100 = (x) => (x ? sdol(x.ev_usd100) : "–");
 
   /* the direction with the better out-of-sample number, for display */
@@ -64,7 +65,7 @@ export function makeKit(U) {
       }
       rows += `<tr><th scope="row"><b>${LABEL[s]}</b><div class="cap">${DEF[s]}</div></th>${tds}</tr>`;
     }
-    const m = edge.states[COH].multiple_testing;
+    const m = bt(edge, COH).multiple_testing;
     return `<div class="t-wrap"><table class="pb"><caption class="sr">Playbook: herd state to action</caption><thead><tr><th>The top wallets are doing this</th><th>30 minutes</th><th>1 hour</th><th>4 hours</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="cap">Table P. Each cell is the action that survived: it must be the better of follow or fade on the first half of the data, positive after 10× costs on the second half, and significant after a Benjamini-Hochberg correction across all ${m.m_tests} candidate actions tried (q = 0.10). ${m.n_significant === 0 ? "Not one cell survived, so every cell says do nothing." : `${m.n_significant} cell(s) survived.`} The small text is the better direction's second-half average on a $100 account at 10×, after fees and slippage, pooled over HYPE and SOL. "now" marks where each coin sits this minute.</p>`;
   }
