@@ -130,3 +130,24 @@ table.ex td:not(:first-child) { text-align: left; }
 td img.hand, th img.hand { height: 32px; max-width: none; width: auto; display: inline-block; vertical-align: middle; }
 th img.hand { height: 28px; }
 .mini { min-width: 0; }
+
+/* playbook, meter, edge tab */
+table.pb th[scope="row"] { text-align: left; white-space: normal; min-width: 260px; font-weight: 400; }
+table.pb th[scope="row"] b { font-weight: 600; }
+table.pb td { text-align: left; white-space: normal; vertical-align: top; min-width: 150px; position: relative; }
+table.pb td img.hand { height: 30px; margin: 2px 0 2px; }
+table.pb td.livecell { outline: 3px solid var(--blue); outline-offset: -3px; background: rgba(43, 79, 184, 0.07); }
+.chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border: 2px solid var(--blue); color: var(--blue); margin: 0 4px 2px 0; border-radius: 3px; }
+.chip-sol { border-color: var(--green); color: var(--green); }
+.meter { margin: 0 0 16px; }
+.meter h4, h4.tfh { margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+.meter td img.hand { height: 26px; }
+.facts { margin: 0; padding: 0; list-style: none; max-width: 78ch; }
+.facts li { margin: 0 0 12px; padding-left: 16px; border-left: 3px solid var(--hair); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.stat .v { font-size: 26px; font-weight: 500; margin: 2px 0 4px; }
+details { margin: 8px 0 16px; } summary { cursor: pointer; font-size: 13px; color: var(--blue); }
+table.vt th, table.vt td { padding: 6px 5px; font-size: 12px; }
+tr.win td { background: rgba(227, 169, 0, 0.13); }
+@media (max-width: 820px) { .grid3 { grid-template-columns: 1fr; } }

@@ -110,12 +110,17 @@ def composite(s: dict) -> float:
 def screen(t: np.ndarray, v: np.ndarray, now: int, *, maker_share: Optional[float] = None,
            median_hold_min: Optional[float] = None, n_trips: int = 0,
            span_ms: int = WINDOW, extra: Optional[dict] = None) -> Verdict:
-    """Return the verdict for one wallet at time `now`.
+    """Return the verdict for one wallet at time `now` from its fill-level net PnL events."""
+    return judge(window_stats(t, v, now, span_ms), maker_share, median_hold_min, n_trips, extra)
+
+
+def judge(s: dict, maker_share: Optional[float] = None, median_hold_min: Optional[float] = None,
+          n_trips: int = 0, extra: Optional[dict] = None) -> Verdict:
+    """Verdict from precomputed window statistics (so the live sweep can cache them).
 
     extra (live only, all optional): hedged (bool), linked (bool), unrealised_share, flow_ratio, wash (bool)
     """
     ex = extra or {}
-    s = window_stats(t, v, now, span_ms)
     if ex.get("wash"):
         return Verdict(False, "wash", 0.0, s["total"], s)
     fpd = s["fills_per_day"]

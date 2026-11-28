@@ -61,3 +61,11 @@ MAX_RETRIES = 6
 # Refresh policy
 COHORT_TTL_SEC = 6 * 60 * 60  # the portfolio re-rank is the expensive part
 HISTORY_MAX_POINTS = 1440     # 30 days of half-hourly rows
+
+# Wallet-quality screen (see app/quality.py)
+QUALITY_JSON = DATA_DIR / "quality.json"
+SITE_QUALITY_JSON = SITE_DATA_DIR / "quality.json"
+QUALITY_TTL_SEC = 12 * 60 * 60     # a wallet's verdict is reused for this long
+QUALITY_MAX_REFRESH = 200          # at most this many wallets are re-fetched per half-hourly pass
+QUALITY_PAGES = 1                  # one page of 2,000 fills from the last 7 days; more than that is a market-maker pace anyway
+MIN_VOTERS_LIVE = 8   # below this the call is NOBODYS HOME (applies to the quality-screened herd)

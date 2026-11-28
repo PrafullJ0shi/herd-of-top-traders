@@ -1,5 +1,6 @@
 import { C, underline, circle, highlighter, hand } from "./scribble.js";
 import { pointer, comb, lineChart, ladder, flow } from "./charts.js";
+import { makeKit } from "./edge.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const COINS = ["HYPE", "SOL"];
@@ -163,7 +164,7 @@ function calibTable(bt) {
   <p class="cap">Table C1. From the reconstructed history (${dayStamp(bt.window.from_ms)} to ${dayStamp(bt.window.to_ms)}): how often price was higher a horizon later, given the herd reading at that moment. Samples are every 15 minutes and overlap, so "independent" divides by the horizon. This is a measurement, not a promise.</p>`;
 }
 
-async function renderLive(bt) {
+async function renderLive(bt, edge, kit) {
   const root = $("#live");
   let d, hist = [];
   try { d = await getJSON("data/herd.json"); } catch (e) { root.innerHTML = errorBlock(`Could not load <code>data/herd.json</code>: ${e.message}`); return; }
@@ -172,13 +173,33 @@ async function renderLive(bt) {
   $("#built").textContent = istStamp(d.built_at_unix);
   let html = "";
   if (age > 3) html += `<div class="err">${H("stale", "red", "This reading is old as hell")}<p class="cap">Built ${istStamp(d.built_at_unix)}. The refresh job runs every 30 minutes; if it keeps missing, check the Actions tab of the repo.</p></div>`;
-  html += `<div class="block"><p class="lede">${d.cohort.size} top wallets by one-month perp PnL, ranked from public Hyperliquid data. For each coin: who is long, who is short, and what they did in the last 30 minutes, 1 hour and 4 hours. Refreshed ${istStamp(d.built_at_unix)}.</p>
-    <div class="cols">${COINS.map((c) => liveColumn(c, d.assets[c], hist)).join("")}</div></div>`;
+  const lq = d.cohort.quality;
+  if (edge && kit) {
+    const acts = {};
+    for (const coin of COINS) {
+      const st = d.assets[coin].state || {};
+      acts[coin] = ["30m", "1h", "4h"].map((tf) => { const c = st[tf] && st[tf].state ? kit.cellOf(edge, tf, coin, st[tf].state) : null; return { tf, act: c ? c.action : "DO NOTHING" }; });
+    }
+    const big = (coin) => {
+      const a = acts[coin].filter((x) => x.act !== "DO NOTHING");
+      if (!a.length) return [["v-nothing", "blue", "DO NOTHING"], ["v-nothing-s", "blue", "no edge here, keep your cash"]];
+      return a[0].act === "FOLLOW" ? [["v-follow", "green", "FOLLOW THEM"], ["v-follow-s", "green", "the numbers say go with the herd"]] : [["v-fade", "red", "FADE THEM"], ["v-fade-s", "red", "the numbers say bet against the herd"]];
+    };
+    html += `<div class="block">${heading(2, "h-meter", "The edge meter", "ink", 51)}
+      <div class="cols">${COINS.map((coin) => { const b = big(coin); return `<div class="col"><div class="coinhead">${H(`coin-${coin.toLowerCase()}`, "blue", coin)}<span class="px">${fmtPx(d.assets[coin].market.mark)}</span></div><div class="verdict">${H(...b[0])}<div class="line">${H(...b[1])}</div></div></div>`; }).join("")}</div>
+      <p class="lede">The playbook, not the herd's mood, decides what you do. Below: where each coin's herd stands right now, what that state did on the second half of the backtest, and the maths on it.</p>
+      ${kit.meter(edge, d)}</div>
+      <div class="block rule-top">${heading(2, "h-playbook", "If the herd does this, you do that", "ink", 52)}${kit.playbook(edge, d)}</div>`;
+  }
+  html += `<div class="block rule-top"><p class="lede">${lq ? `Of the ${lq.screened} top wallets by one-month perp PnL, <b>${lq.passed}</b> passed the wallet check (no market makers, hedgers, one-hit wonders, wash or cash-flow games) and vote below. ` : `${d.cohort.size} top wallets by one-month perp PnL. `}For each coin: who is long, who is short, and what they did in the last 30 minutes, 1 hour and 4 hours. Refreshed ${istStamp(d.built_at_unix)}.</p>
+    <div class="cols">${COINS.map((c) => liveColumn(c, d.assets[c], hist)).join("")}</div>
+    <p class="cap">Herd reading only. The big words above the P(long) number say what the herd is doing, not what you should do; the edge meter and the playbook at the top of this tab decide that. ${COINS.map((c) => { const r = d.assets[c].windows_raw && d.assets[c].windows_raw.now; return r && r.p_long != null ? `The unscreened top 500 read ${nf(r.p_long)} for ${c} (${r.n_voters} voters).` : ""; }).join(" ")} The Edge maths tab has the wallet check counts.</p></div>`;
+
   html += `<div class="block rule-top">${heading(2, "h-call", "The call", "ink", 8)}
     <div><div><div class="t-wrap"><table><caption class="sr">Table C, the call</caption><thead><tr><th>Coin</th><th>Call</th><th>P(long) (95% interval)</th><th>Voters</th><th>Shift</th></tr></thead><tbody>${callLedger(d, bt)}</tbody></table></div>
     <p class="cap">Table C. The call is the backtested rule: LONG at P(long) of 0.60 or more, SHORT at 0.40 or less, otherwise no trade, and no trade at all with fewer than 8 voters. "Shift" is context only; it is not part of the rule.</p></div>
     </div></div></div>
-    <div class="block rule-top">${heading(2, "h-now", "A 100 buck trade right now", "ink", 9)}<div class="t-wrap">${planBlock(d)}</div></div>`;
+    <div class="block rule-top">${heading(2, "h-ignore", "If you ignore all that anyway", "red", 9)}<p class="lede">This is the plan the old strategy would set right now on a $100 account at 10×, if you took the herd's call regardless of the playbook. It is here so you can see the size of the risk, not as a recommendation.</p><div class="t-wrap">${planBlock(d)}</div></div>`;
   html += `<div class="block rule-top">${heading(2, "h-calib", "Does the lean mean shit?", "ink", 12)}${calibTable(bt)}</div>`;
   html += nfaBlock();
   root.innerHTML = html;
@@ -192,7 +213,8 @@ function renderStrategy(bt) {
   const LD = P.liq_distance || {};
   const rule = (n, k, v) => `<div class="n">${n}</div><div class="k">${k}</div><div>${v}</div>`;
   const rows = [
-    rule("1", "Who is the herd", `The top ${bt ? bt.pool.avg_top_size.toFixed(0) : "…"} wallets of the tested pool (top ${P.top_frac * 100}% by realised PnL over the prior ${P.lookback_days} days) in the backtest. Live: the top 500 wallets by one-month perp PnL, equity of at least $10,000, turnover of at most 100×.`),
+    rule("1", "Who is the herd", `The top ${bt ? bt.pool.avg_top_size.toFixed(0) : "…"} wallets of the tested pool (top ${P.top_frac * 100}% by realised PnL over the prior ${P.lookback_days} days) in the backtest. Live: the top 500 wallets by one-month perp PnL, equity of at least $10,000, turnover of at most 100×, and then a wallet check (below).`),
+    rule("1b", "Wallet check", `Only wallets that pass vote: no market makers, hedgers, wash traders, one-hit wonders, unrealised-profit inflators or deposit games, and a record of steady realised profit over the prior 7 days, using only data from before the call. Live needs at least 8 passing voters in a coin; the backtest needs 3. The counts per reason are on the Edge maths tab.`),
     rule("2", "Weights", `skill × equity × conviction. Skill is log(1 + PnL), equity shrinks linearly below $100k, conviction is position notional over equity capped at 3. Same as the BTC plate.`),
     rule("3", "Lean", `P(long) is the long weight divided by long plus short weight. Wallets that are flat in the coin do not vote. A 95% bootstrap interval resamples wallets.`),
     rule("4", "Signal", `LONG when P(long) is at least ${P.p_long}, SHORT at ${P.p_short} or less, otherwise nothing. Fewer than ${P.min_voters} voters in the backtest (8 live): nothing.`),
@@ -204,7 +226,7 @@ function renderStrategy(bt) {
     rule("10", "Costs", `Taker fee ${pct0(P.taker_fee, 3)} per fill, slippage ${pct0(P.slippage.HYPE, 2)} (HYPE) and ${pct0(P.slippage.SOL, 2)} (SOL) per fill against us, and the real hourly funding rate for every hour held.`),
   ].join("");
   $("#strategy").innerHTML = `
-    <div class="block">${heading(2, "h-rules", "The rules", "ink", 21)}<p class="lede">Follow the herd. When the top wallets lean hard one way in HYPE or SOL, copy them at 10x, set a stop, book profit in steps, and get out when the herd changes its mind. That is the entire idea. It is tested, not trusted.</p>
+    <div class="block">${heading(2, "h-rules", "The rules", "ink", 21)}<p class="lede">Follow the herd. When the top wallets lean hard one way in HYPE or SOL, copy them at 10x, set a stop, book profit in steps, and get out when the herd changes its mind. That is the entire idea, called Herd v1. It is tested, not trusted, and the test says it loses money. The Edge maths tab explains why, and the playbook there (do nothing unless a state is statistically proven) is the current recommendation.</p>
       <div class="ledger">${rows}</div></div>
     <div class="block rule-top">${heading(2, "h-flow", "The whole flow", "ink", 22)}<figure>${flow({ thresholds: [P.p_long.toFixed(2), P.p_short.toFixed(2)] })}<figcaption>Fig. S1. The strategy as seven steps. Nothing connects to an exchange.</figcaption></figure></div>
     <div class="block rule-top">${heading(2, "h-booking", "Profit booking", "ink", 23)}
@@ -360,6 +382,7 @@ function renderMethod(bt) {
         "<b>Survivorship.</b> The pool is drawn from wallets that are active and funded today. Wallets that blew up and stopped trading are mostly missing, which flatters following the herd. Direction of the bias: toward looking better than it is.",
         "<b>Equity scale.</b> Historic account equity is not public. Conviction weights use the equity at fetch time. Direction and rank never use the future; only the size scale does.",
         "<b>Rolling rank, not the live rank.</b> The backtest ranks wallets by realised PnL over the prior 7 days (closed PnL minus fees, no funding, no open PnL). Live uses one-month perp PnL from the portfolio endpoint. They are close cousins, not the same list.",
+        "<b>The wallet check is weaker in the backtest.</b> It runs on fill-level PnL, HYPE and SOL hold times and the HYPE-versus-SOL hedge only. The stored pool has no maker share, deposits, other coins or unrealised PnL, so the live check is stricter than the one that was backtested. The clean herd is also thin: only about 7% of pool wallets pass at any time, so the backtest clean herd has a median of a few dozen voters and a floor of 3.",
         "<b>Smaller herd than live.</b> The pool is a roughly 16% random sample, so the backtest herd is smaller. The live floor of 8 voters becomes 5 in the backtest. The ranking selectivity (top 25% of a 16% sample) is about the same as the live top 500.",
         "<b>Execution.</b> Fills are assumed at the next 15-minute open, stops at the stop price with slippage, targets at the target price. Real books gap. A stop and a target in the same candle resolves to the stop. Funding on partially closed positions is charged on the full size, a small overstatement.",
         "<b>Drawdown is closed-trade.</b> Intra-trade swings are not in max drawdown. Liquidations are counted separately.",
@@ -373,11 +396,18 @@ function renderMethod(bt) {
 async function boot() {
   initTabs();
   for (const t of document.querySelectorAll("nav.tabs .ul")) t.innerHTML = underline(90, 14, C.blue, 7 + t.parentElement.dataset.tab.length);
-  let bt = null, btErr = null;
+  let bt = null, btErr = null, edge = null, edgeErr = null;
   try { bt = await getJSON("data/backtest.json"); } catch (e) { btErr = e; }
+  try { edge = await getJSON("data/edge.json"); } catch (e) { edgeErr = e; }
+  const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
   renderBacktest(bt, btErr);
-  await renderLive(bt);
+  let live = null;
+  try { live = await getJSON("data/herd.json"); } catch (e) { /* renderLive shows the error */ }
+  const el = $("#edge");
+  if (edge) el.innerHTML = kit.renderEdge(edge, live, bt);
+  else el.innerHTML = errorBlock(`Could not load <code>data/edge.json</code>: ${edgeErr ? edgeErr.message : "unknown"}`);
+  await renderLive(bt, edge, kit);
 }
 boot();

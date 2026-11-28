@@ -97,6 +97,12 @@ def state_cell(rows_is, rows_oos, sdir):
     f_is, x_is = desc(rows_is, sdir), desc(rows_is, -sdir)
     f_oo, x_oo = desc(rows_oos, sdir), desc(rows_oos, -sdir)
     cell.update(follow_is=f_is, fade_is=x_is, follow_oos=f_oo, fade_oos=x_oo)
+    if len(rows_oos) >= 10:
+        for nm, dd, ds in (("follow", sdir, f_oo), ("fade", -sdir, x_oo)):
+            by = bayes(nets(rows_oos, dd))
+            cell["bayes_" + nm] = by
+            if by and ds:
+                cell["size_" + nm] = size_plan(by["post_hit_mean"], ds["avg_win"], ds["avg_loss"], by["p_ev_gt0"])
     if len(rows_is) < MIN_CELL_IS:
         cell["why"] = "too few in-sample cases"
         return cell
