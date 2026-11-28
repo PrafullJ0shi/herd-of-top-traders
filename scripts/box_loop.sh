@@ -3,18 +3,18 @@
 # Every 20 minutes: make and grade calls (rules A, B, C), commit, push, publish. Every 3rd round (hourly): a full sweep first.
 # Run:  setsid nohup bash scripts/box_loop.sh >> /tmp/box_loop.log 2>&1 &     Log: /tmp/box_loop.log
 cd "$(dirname "$0")/.."
-PY=${PY:-.venv/bin/python}; n=0
+PY=${PY:-.venv/bin/python}; n=${N0:-0}
 FILES="data/calls.json data/grades.json data/call_status.json data/liquidity.json site/data/calls.json site/data/grades.json site/data/call_status.json site/data/liquidity.json"
-SWEEP="data/herd.json data/history.json data/cohort.json data/held.json site/data/herd.json site/data/history.json"
+SWEEP="data/herd.json data/history.json data/cohort.json data/held.json data/portfolio.json data/quality.json site/data/herd.json site/data/history.json"
 while true; do
   echo "== $(date -Is) round $n"
-  git pull --rebase -q 2>&1 | tail -2
+  git pull --rebase --autostash -q 2>&1 | tail -2
   if [ $((n % 3)) -eq 0 ]; then timeout 2400 $PY -m app.sweep 2>&1 | tail -3; fi
   timeout 600 $PY -m app.calls 2>&1 | tail -3
   git add $FILES $SWEEP 2>/dev/null
   if ! git diff --staged --quiet; then
     git -c user.name="Prafull Joshi" -c user.email="prafulljoshi92@gmail.com" commit -q -m "Update herd snapshot and calls"
-    git pull --rebase -q 2>&1 | tail -2; git push -q 2>&1 | tail -2
+    git pull --rebase --autostash -q 2>&1 | tail -2; git push -q 2>&1 | tail -2
   fi
   bash scripts/publish_pages.sh 2>&1 | tail -1
   n=$((n+1)); sleep 1200
