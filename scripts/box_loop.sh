@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}; n=${N0:-0}
 FILES="data/calls.json data/grades.json data/call_status.json data/liquidity.json site/data/calls.json site/data/grades.json site/data/call_status.json site/data/liquidity.json"
-FASTBT="data/signal_log.json site/data/signal_log.json data/wf_results.json site/data/wf_results.json data/fastbt.json site/data/fastbt.json data/fastbt_ideas.json site/data/fastbt_ideas.json data/signals_now.json site/data/signals_now.json"
+FASTBT="data/wf_hf2.json site/data/wf_hf2.json data/signal_log.json site/data/signal_log.json data/wf_results.json site/data/wf_results.json data/fastbt.json site/data/fastbt.json data/fastbt_ideas.json site/data/fastbt_ideas.json data/signals_now.json site/data/signals_now.json"
 SWEEP="data/herd_versions.json site/data/herd_versions.json data/herd.json data/history.json data/cohort.json data/held.json data/portfolio.json data/quality.json site/data/herd.json site/data/history.json"
 while true; do
   echo "== $(date -Is) round $n"
