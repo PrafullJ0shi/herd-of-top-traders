@@ -1,5 +1,5 @@
 {
- "built_at_unix": 1795935906.6246996,
+ "built_at_unix": 1795936993.3708057,
  "spec": {
   "stop": 3.0,
   "tps": [
@@ -35,13 +35,13 @@
   ],
   "FRESH": [
    "18 Nov 00:00",
-   "29 Nov 07:30"
+   "29 Nov 07:45"
   ]
  },
  "herd_sizes": {
   "v1": 176,
-  "v2": 321,
-  "expanded": 944
+  "v2": 322,
+  "expanded": 947
  },
  "herd_note": "v1/v2 are the live filters (maker-based / maker-neutral) applied to today's universe, so the sizes differ from the 44 and 123 that were live on 29 Nov 2026. expanded = verified plus probable.",
  "lookahead_note": "Herd members were chosen with the whole 19 Oct - 17 Nov window in view, so IS and OOS both carry selection look-ahead; FRESH (after 17 Nov, positions from the API) is the only clean segment.",
@@ -1121,5 +1121,5 @@
   }
  },
  "verdict": "EDGE NOT SHOWN: the best variant does not beat the reality check out of sample",
- "seconds": 3.05
+ "seconds": 2.98
 }
