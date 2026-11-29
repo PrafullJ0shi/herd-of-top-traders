@@ -331,3 +331,7 @@ table.trd td:first-child { font-variant-numeric: tabular-nums; white-space: nowr
 .hero { display: flex; justify-content: center; align-items: center; gap: clamp(32px, 12vw, 160px); min-height: 160px; grid-template-columns: none; }
 @media (max-width: 640px) { .hero { min-height: 96px; gap: 40px; } }
 .fh3 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; }
+.sigtbl th, .sigtbl td { text-align: left; vertical-align: top; }
+.sigtbl th.num, .sigtbl td.num { text-align: right; white-space: nowrap; }
+.sigtbl td.why { white-space: normal; min-width: 240px; max-width: 520px; }
+@media (max-width: 640px) { .sigtbl td.why { min-width: 220px; } }
