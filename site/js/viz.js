@@ -9,13 +9,13 @@ const money = (v) => (v >= 1e6 ? `$${v / 1e6}M` : v >= 1e3 ? `$${v / 1e3}k` : `$
 export function scatter(box, nodes) {
   const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
   const s = el("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img", "aria-label": "Scatter of verified and probable traders: account size against 30-day ROI" });
-  const L = 48, R = 12, T = 12, B = 36, pw = w - L - R, ph = h - T - B, CAP = 4;      // ROI axis capped at 400%
+  const L = 48, R = 12, T = 30, B = 36, pw = w - L - R, ph = h - T - B, CAP = 4;      // ROI axis capped at 400%
   const lg = (v) => Math.log10(Math.max(v, 1000)); const x0 = 3, x1 = 7;
   const X = (v) => L + ((Math.min(Math.max(lg(v), x0), x1) - x0) / (x1 - x0)) * pw, Y = (r) => T + ph - (Math.min(Math.max(r, 0), CAP) / CAP) * ph;
   for (let i = 0; i <= 4; i++) { s.append(el("line", { x1: L, x2: L + pw, y1: Y(i), y2: Y(i), stroke: HAIR, "stroke-width": 1 }), el("text", { x: L - 6, y: Y(i) + 4, "text-anchor": "end", "font-size": 11, fill: MUTED }, `${i * 100}%`)); }
   for (let k = 3; k <= 7; k++) { const x = L + ((k - x0) / (x1 - x0)) * pw; s.append(el("line", { x1: x, x2: x, y1: T + ph, y2: T + ph + 4, stroke: INK }), el("text", { x, y: T + ph + 18, "text-anchor": "middle", "font-size": 11, fill: MUTED }, money(10 ** k))); }
   s.append(el("line", { x1: L, x2: L + pw, y1: T + ph, y2: T + ph, stroke: INK }), el("text", { x: L + pw / 2, y: h - 4, "text-anchor": "middle", "font-size": 11, fill: MUTED }, "account value (log scale)"),
-    el("text", { x: 4, y: T + 8, "font-size": 11, fill: MUTED }, "30-day ROI"));
+    el("text", { x: 4, y: 14, "font-size": 11, fill: MUTED }, "30-day ROI"));
   const sorted = nodes.slice().sort((a, b) => b.roi - a.roi);
   for (const n of nodes.slice().sort((a, b) => (a.t === "P" ? -1 : 1) - (b.t === "P" ? -1 : 1))) {
     const c = n.t === "V" ? GREEN : BLUE, cx = X(n.eq), cy = Y(n.roi), off = n.roi > CAP;
@@ -25,9 +25,9 @@ export function scatter(box, nodes) {
     s.append(g);
   }
   const lab = (n, dx, dy, anchor) => { const x = X(n.eq), y = Y(n.roi); s.append(el("text", { x: Math.min(Math.max(x + dx, L + 4), w - 4), y: Math.max(y + dy, T + 10), "text-anchor": anchor, "font-size": 11, fill: INK, stroke: "#F7F2E7", "stroke-width": 3, "paint-order": "stroke" }, `${n.a} ${(n.roi * 100).toFixed(0)}%`)); };
-  sorted.slice(0, 3).forEach((n, i) => lab(n, 10, 14 + i * 2, "start"));
+  sorted.slice(0, 3).forEach((n, i) => lab(n, 10, 4 + i * 13, "start"));
   const v = nodes.filter((n) => n.t === "V").length, p = nodes.length - v;
-  s.append(el("text", { x: L + pw - 4, y: T + 16, "text-anchor": "end", "font-size": 12, "font-weight": 600, fill: GREEN }, `${v} verified`), el("text", { x: L + pw - 4, y: T + 32, "text-anchor": "end", "font-size": 12, "font-weight": 600, fill: BLUE }, `${p} probable`));
+  s.append(el("text", { x: L + pw - 4, y: 14, "text-anchor": "end", "font-size": 12, "font-weight": 600, fill: GREEN }, `${v} verified`), el("text", { x: L + pw - 4, y: 28, "text-anchor": "end", "font-size": 12, "font-weight": 600, fill: BLUE }, `${p} probable`));
   box.replaceChildren(s);
 }
 
