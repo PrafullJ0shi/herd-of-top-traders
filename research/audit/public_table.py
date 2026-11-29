@@ -29,7 +29,7 @@ async def main():
             else:
                 s_, mk, hu = x["stats"], x["maker"], x["human"]; f = A.old_failures(s_, mk, hu, None); m = M.judge(s_, mk, hu, None, None, pnl)
                 row.update(old="pass" if not f else "reject: " + f[0], human_prob=m["human_prob"], quality=m["quality"], fills_per_day=round(s_["fills_per_day"], 1), maker=None if mk is None else round(mk, 2),
-                           window_end_unix=x["last_fill_unix"], new="real trader" if m["ok"] else {"mm_fill_rate": "market-maker fill rate", "bot_sizes": "bot-like sizes", "low_human_prob": "unclear: low human probability", "not_profitable": "human-like, not profitable in window", "low_quality": "human-like, weak profit quality"}.get(m["reason"], m["reason"]))
+                           window_end_unix=x["last_fill_unix"], new="real trader" if m["ok"] else {"mm_fill_rate": "market-maker fill rate", "bot_sizes": "bot-like sizes", "scheduled_bot": "scheduled bot (entries in one hour of the day)", "low_human_prob": "unclear: low human probability", "not_profitable": "human-like, not profitable in window", "low_quality": "human-like, weak profit quality"}.get(m["reason"], m["reason"]))
             if row.get("window_end_unix") and time.time() - row["window_end_unix"] > 30 * 86400:
                 row["new"] += f" (window ended {int((time.time() - row['window_end_unix']) / 86400)} days ago)"
             rows.append(row)

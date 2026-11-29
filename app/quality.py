@@ -74,6 +74,7 @@ def human_stats(t: np.ndarray, sz: Sequence[str], coins: Sequence[str]) -> dict:
     p = hist / hist.sum()
     nz = p[p > 0]
     out["hour_entropy"] = float(-(nz * np.log(nz)).sum() / np.log(24))
+    out["top_hour_share"] = float(p.max())
     quiet = (p < HUMAN_QUIET_SHARE).astype(int)
     best = run = 0
     for k in range(48):                       # circular scan for the longest run of quiet hours

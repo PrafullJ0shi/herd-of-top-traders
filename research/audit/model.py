@@ -11,6 +11,9 @@ from app import quality as Q
 HARD_FPD = 1000.0            # fills per day: a market maker or HFT bot runs in the thousands; swing and size traders with split limit orders do not
 HARD_REPEAT_FPD = 100.0      # identical (coin, size) on over half the fills together with this many fills a day = API loop
 HARD_REPEAT = 0.50
+SCHED_ENTROPY = 0.15          # hour-of-day entropy at or below this (0 = every fill in one hour) over several days is a scheduler, not a person
+SCHED_TOP_HOUR = 0.70
+SCHED_MIN_DAYS = 5
 HUMAN_MIN = 0.60
 QUALITY_MIN = 0.25
 MIN_BUCKETS, MIN_DAYS = 3, 3
@@ -28,6 +31,8 @@ def hard_reject(s: dict, maker: Optional[float], human: Optional[dict], ex: dict
     if s["fills_per_day"] > HARD_FPD:
         return "mm_fill_rate"
     h = human or {}
+    if h.get("enough") and s.get("active_days", 0) >= SCHED_MIN_DAYS and (h.get("hour_entropy", 1.0) <= SCHED_ENTROPY or h.get("top_hour_share", 0.0) > SCHED_TOP_HOUR):
+        return "scheduled_bot"
     if h.get("enough") and h.get("size_repeat", 0) > HARD_REPEAT and s["fills_per_day"] > HARD_REPEAT_FPD:
         return "bot_sizes"
     return None

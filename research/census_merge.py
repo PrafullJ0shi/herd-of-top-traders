@@ -60,6 +60,13 @@ async def main() -> None:
                 pass
         await asyncio.gather(*[pf(a) for a in people])
         CACHE.write_text(json.dumps(cache))
+    from research.audit import model as NM
+    qcs = {}
+    for d in ("census_work", "census_work_extra"):
+        qcs.update(jload(ROOT / f"data/{d}/quality.json", {}) or {})
+    sched = [a for a in list(people) if (qcs.get(a) or {}).get("stats") and NM.hard_reject(qcs[a]["stats"], qcs[a].get("maker"), qcs[a].get("human"), {}) == "scheduled_bot"]
+    for a in sched:
+        people.pop(a)
     for a, p in people.items():
         p["roi_month"] = cache.get(a)
     ranked = sorted(people.values(), key=lambda p: -(p["roi_month"] if p["roi_month"] is not None else -9))
@@ -70,7 +77,7 @@ async def main() -> None:
         per_src[t] = {"found": s["found"], "off_leaderboard": s["off_leaderboard"] + s.get("lb_window", 0), "in_pool": s["in_pool"], "screened": s["screened"], "passed": s["passed"], "new_passed": s["passed_new"],
                       "already_rejected_by_basic_screen": s["lb_rejected"] + s["basic_fail"]}
     out = {"updated_unix": time.time(), "updated_ist": ist.strftime("%d %b %Y, %H:%M") + " IST", "target": 100,
-           "real_humans": len(people), "from_leaderboard_only": sum(1 for p in people.values() if p["sources"] == ["leaderboard"]), "from_new_sources_only": len(new_union),
+           "real_humans": len(people), "excluded_scheduled_bots": len(sched), "from_leaderboard_only": sum(1 for p in people.values() if p["sources"] == ["leaderboard"]), "from_new_sources_only": len(new_union),
            "leaderboard": {"universe": L["universe"], "screened": L["screened"], "passed": L["real_humans"], "complete": L["complete"]},
            "per_source": per_src, "reasons_new_sources": E.get("reasons"), "roi_basis": "month perp PnL divided by mean account value over the month",
            "top": [{"a": p["a"], "roi": p["roi_month"], "pnl30d": p["pnl30d"], "score": p["score"], "source": p["sources"][0] if len(p["sources"]) == 1 else "+".join(p["sources"])} for p in ranked[:100]],
