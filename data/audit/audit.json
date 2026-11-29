@@ -1,5 +1,5 @@
 {
- "ts": 1795969869.747517,
+ "ts": 1795971676.825879,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,27 +355,27 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 5781,
+  "wallets_with_cached_fills": 5785,
   "old_pass_approx": 191,
-  "new_pass": 961,
+  "new_pass": 963,
   "old_first_reason": {
    "fill_rate>100": 196,
    "market_maker": 1919,
-   "too_few_trades": 2072,
-   "maker_share>0.5": 399,
+   "too_few_trades": 2073,
+   "maker_share>0.5": 400,
    "pass": 191,
    "api_sizes": 80,
    "not_profitable": 133,
    "short_record": 107,
    "no_sleep_gap": 228,
    "one_hit": 219,
-   "cash_flow": 223,
+   "cash_flow": 225,
    "regular_timing": 14
   },
   "new_reason": {
-   "low_quality": 1661,
-   "pass": 961,
-   "not_profitable": 2540,
+   "low_quality": 1662,
+   "pass": 963,
+   "not_profitable": 2541,
    "scheduled_bot": 74,
    "mm_fill_rate": 239,
    "low_human_prob": 173,
@@ -385,19 +385,19 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 783,
-   "cash_flow": 2255,
+   "cash_flow": 2258,
    "market_maker": 1919,
-   "maker_share>0.5": 2092,
-   "too_few_trades": 2918,
-   "short_record": 3313,
-   "not_profitable": 2638,
-   "one_hit": 1733,
+   "maker_share>0.5": 2093,
+   "too_few_trades": 2920,
+   "short_record": 3315,
+   "not_profitable": 2639,
+   "one_hit": 1734,
    "no_sleep_gap": 844,
    "api_sizes": 163,
    "regular_timing": 23
   },
   "old_pass_also_new_pass": 159,
-  "new_only": 802,
+  "new_only": 804,
   "old_only": 32,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
@@ -424,9 +424,9 @@
     "old_pass": 56
    },
    "trades": {
-    "screened": 1497,
-    "new_pass": 375,
-    "old_pass": 63
+    "screened": 1515,
+    "new_pass": 381,
+    "old_pass": 64
    },
    "hf:reservoir": {
     "screened": 632,
@@ -434,9 +434,9 @@
     "old_pass": 50
    },
    "explorer": {
-    "screened": 596,
-    "new_pass": 108,
-    "old_pass": 10
+    "screened": 605,
+    "new_pass": 112,
+    "old_pass": 11
    },
    "lb:allwindows": {
     "screened": 400,
