@@ -8,7 +8,7 @@ Leaderboard wallets already carry equity and month PnL in the file, so their fir
 screened by research.census, not here). Run:  setsid nohup .venv/bin/python -m research.fastscan run >> /tmp/fastscan.log 2>&1 &
 Other commands: ingest | stats. Throughput is logged per stage and stored in table meta."""
 from __future__ import annotations
-import asyncio, json, logging, sqlite3, sys, time
+import asyncio, subprocess, json, logging, sqlite3, sys, time
 from pathlib import Path
 from app import config, quality as Q, sweep as S
 from app.hl_client import HyperliquidClient
@@ -232,6 +232,11 @@ async def run() -> None:
                 log.warning("bulkscan: %s", exc)
             await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 1500)
             (U / "fastscan_stats.json").write_text(json.dumps(stats(c), indent=1))
+            n_ver = c.execute("select count(*) from wallets where status='real_human'").fetchone()[0]       # new verified wallets go straight into the backtest herds (research/fastbt.py reads this table)
+            if n_ver - int(float(dict(c.execute("select k,v from meta").fetchall()).get("fastbt_n", 0))) >= 25 and not (U / ".fastbt.lock").exists():
+                (U / ".fastbt.lock").write_text(str(time.time()))
+                subprocess.Popen(f"{sys.executable} -m research.fastbt --refresh > /tmp/fastbt_auto.log 2>&1; {sys.executable} -m research.fastbt_ideas --fetch >> /tmp/fastbt_auto.log 2>&1; {sys.executable} -m research.fastbt_ideas >> /tmp/fastbt_auto.log 2>&1; rm -f {U}/.fastbt.lock", shell=True, cwd=str(ROOT), start_new_session=True)
+                meta_set(c, "fastbt_n", n_ver)
             if c.execute("select count(*) from wallets where stage in (0,1,2)").fetchone()[0] == 0:
                 await asyncio.sleep(600)
             ingest(c)         # pick up new trade-feed addresses and social finds, then go again

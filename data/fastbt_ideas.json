@@ -1,0 +1,1793 @@
+{
+ "built_at_unix": 1795936917.3168023,
+ "prereg": "docs/fastbt-prereg.md",
+ "verified_wallets_with_fresh_fills": 176,
+ "persistent_wallets": 105,
+ "new_members_since_last_run": 0,
+ "holdout_from": "30 Nov 00:00",
+ "windows": {
+  "ranking": [
+   "18 Nov 00:00",
+   "24 Nov 00:00"
+  ],
+  "test": [
+   "24 Nov 00:00",
+   "29 Nov 07:15"
+  ]
+ },
+ "variants": {
+  "CL": {
+   "TEST": {
+    "signals": 10,
+    "filled": 10,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.849,
+    "total_usd": -8.49,
+    "win_rate": 0.3,
+    "pf": 0.31,
+    "max_dd_usd": 8.49,
+    "t": -1.65,
+    "tp2": 0,
+    "stop": 5,
+    "breakeven": 0,
+    "time": 5,
+    "open": 2
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.874,
+     "total_usd": -4.37,
+     "win_rate": 0.2,
+     "pf": 0.38,
+     "max_dd_usd": 6.21,
+     "t": -0.95,
+     "tp2": 0,
+     "stop": 3,
+     "breakeven": 0,
+     "time": 2,
+     "open": 1
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.825,
+     "total_usd": -4.12,
+     "win_rate": 0.4,
+     "pf": 0.21,
+     "max_dd_usd": 4.12,
+     "t": -1.39,
+     "tp2": 0,
+     "stop": 2,
+     "breakeven": 0,
+     "time": 3,
+     "open": 1
+    }
+   },
+   "max_drawdown_usd": 9.96,
+   "accuracy": {
+    "1h": {
+     "n": 12,
+     "hit_rate": 0.667,
+     "const_long": 0.667,
+     "const_short": 0.333,
+     "p_binomial_vs_50": 0.1938,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 12,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6128,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 10,
+     "hit_rate": 0.6,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.377,
+     "p_perm": 1.0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 22,
+    "filled": 22,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.63,
+    "total_usd": -13.86,
+    "win_rate": 0.273,
+    "pf": 0.47,
+    "max_dd_usd": 16.12,
+    "t": -1.43,
+    "tp2": 1,
+    "stop": 11,
+    "breakeven": 0,
+    "time": 10,
+    "open": 2
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 0.0,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": 0.0
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 0.0,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": -9.42
+   },
+   "HOLDOUT": null
+  },
+  "CS": {
+   "TEST": {
+    "signals": 10,
+    "filled": 9,
+    "void": 1,
+    "void_rate": 0.1,
+    "mean_usd": 0.103,
+    "total_usd": 0.93,
+    "win_rate": 0.444,
+    "pf": 1.14,
+    "max_dd_usd": 4.45,
+    "t": 0.15,
+    "tp2": 0,
+    "stop": 2,
+    "breakeven": 0,
+    "time": 7,
+    "open": 2
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 5,
+     "filled": 4,
+     "void": 1,
+     "void_rate": 0.2,
+     "mean_usd": 0.521,
+     "total_usd": 2.08,
+     "win_rate": 0.5,
+     "pf": 1.71,
+     "max_dd_usd": 2.95,
+     "t": 0.38,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 3,
+     "open": 1
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.231,
+     "total_usd": -1.16,
+     "win_rate": 0.4,
+     "pf": 0.69,
+     "max_dd_usd": 3.72,
+     "t": -0.34,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 4,
+     "open": 1
+    }
+   },
+   "max_drawdown_usd": 6.67,
+   "accuracy": {
+    "1h": {
+     "n": 12,
+     "hit_rate": 0.333,
+     "const_long": 0.667,
+     "const_short": 0.333,
+     "p_binomial_vs_50": 0.927,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 12,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6128,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 10,
+     "hit_rate": 0.4,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.8281,
+     "p_perm": 1.0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 22,
+    "filled": 21,
+    "void": 1,
+    "void_rate": 0.045,
+    "mean_usd": 0.085,
+    "total_usd": 1.79,
+    "win_rate": 0.476,
+    "pf": 1.09,
+    "max_dd_usd": 8.72,
+    "t": 0.14,
+    "tp2": 0,
+    "stop": 5,
+    "breakeven": 1,
+    "time": 14,
+    "open": 2
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 2.06,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": 9.42
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 0.0,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": 0.0
+   },
+   "HOLDOUT": null
+  },
+  "RA": {
+   "TEST": {
+    "signals": 7,
+    "filled": 7,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.508,
+    "total_usd": -3.55,
+    "win_rate": 0.286,
+    "pf": 0.59,
+    "max_dd_usd": 8.67,
+    "t": -0.61,
+    "tp2": 0,
+    "stop": 3,
+    "breakeven": 0,
+    "time": 4,
+    "open": 1
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 4,
+     "filled": 4,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -1.657,
+     "total_usd": -6.63,
+     "win_rate": 0.0,
+     "pf": null,
+     "max_dd_usd": 6.63,
+     "t": -7.0,
+     "tp2": 0,
+     "stop": 2,
+     "breakeven": 0,
+     "time": 2,
+     "open": 1
+    },
+    "SOL": {
+     "signals": 3,
+     "filled": 3,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": 1.024,
+     "total_usd": 3.07,
+     "win_rate": 0.667,
+     "pf": 2.5,
+     "max_dd_usd": 2.05,
+     "t": 0.63,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 2,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 4.11,
+   "accuracy": {
+    "1h": {
+     "n": 8,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6367,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 8,
+     "hit_rate": 0.25,
+     "const_long": 0.25,
+     "const_short": 0.75,
+     "p_binomial_vs_50": 0.9648,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 7,
+     "hit_rate": 0.571,
+     "const_long": 0.571,
+     "const_short": 0.429,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 17,
+    "filled": 17,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.598,
+    "total_usd": -10.16,
+    "win_rate": 0.235,
+    "pf": 0.56,
+    "max_dd_usd": 15.28,
+    "t": -1.02,
+    "tp2": 1,
+    "stop": 10,
+    "breakeven": 1,
+    "time": 5,
+    "open": 1
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 3.24,
+    "wins_missed_usd": 0.8,
+    "net_vs_baseline_usd": 4.94
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 2.95,
+    "wins_missed_usd": 1.07,
+    "net_vs_baseline_usd": -4.48
+   },
+   "HOLDOUT": null
+  },
+  "E2": {
+   "TEST": {
+    "signals": 8,
+    "filled": 8,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": 0.415,
+    "total_usd": 3.32,
+    "win_rate": 0.5,
+    "pf": 1.47,
+    "max_dd_usd": 4.98,
+    "t": 0.46,
+    "tp2": 0,
+    "stop": 3,
+    "breakeven": 0,
+    "time": 5,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": 0.467,
+     "total_usd": 2.33,
+     "win_rate": 0.4,
+     "pf": 1.47,
+     "max_dd_usd": 4.98,
+     "t": 0.35,
+     "tp2": 0,
+     "stop": 2,
+     "breakeven": 0,
+     "time": 3,
+     "open": 0
+    },
+    "SOL": {
+     "signals": 3,
+     "filled": 3,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": 0.328,
+     "total_usd": 0.98,
+     "win_rate": 0.667,
+     "pf": 1.48,
+     "max_dd_usd": 2.06,
+     "t": 0.25,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 2,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 7.04,
+   "accuracy": {
+    "1h": {
+     "n": 8,
+     "hit_rate": 0.75,
+     "const_long": 0.625,
+     "const_short": 0.375,
+     "p_binomial_vs_50": 0.1445,
+     "p_perm": 0.2729
+    },
+    "4h": {
+     "n": 8,
+     "hit_rate": 0.875,
+     "const_long": 0.75,
+     "const_short": 0.25,
+     "p_binomial_vs_50": 0.0352,
+     "p_perm": 0.1086
+    },
+    "24h": {
+     "n": 8,
+     "hit_rate": 0.625,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.3633,
+     "p_perm": 0.5077
+    }
+   },
+   "FRESH_desc": {
+    "signals": 16,
+    "filled": 15,
+    "void": 1,
+    "void_rate": 0.062,
+    "mean_usd": 1.41,
+    "total_usd": 21.15,
+    "win_rate": 0.667,
+    "pf": 3.32,
+    "max_dd_usd": 4.98,
+    "t": 2.05,
+    "tp2": 0,
+    "stop": 4,
+    "breakeven": 0,
+    "time": 11,
+    "open": 0
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 1.17,
+    "wins_missed_usd": 0.8,
+    "net_vs_baseline_usd": 11.81
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 2.06,
+    "wins_missed_usd": 1.07,
+    "net_vs_baseline_usd": 2.39
+   },
+   "HOLDOUT": null
+  },
+  "E3": {
+   "TEST": {
+    "signals": 3,
+    "filled": 3,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.267,
+    "total_usd": -0.8,
+    "win_rate": 0.333,
+    "pf": 0.81,
+    "max_dd_usd": 2.07,
+    "t": -0.15,
+    "tp2": 0,
+    "stop": 2,
+    "breakeven": 0,
+    "time": 1,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 3,
+     "filled": 3,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.267,
+     "total_usd": -0.8,
+     "win_rate": 0.333,
+     "pf": 0.81,
+     "max_dd_usd": 2.07,
+     "t": -0.15,
+     "tp2": 0,
+     "stop": 2,
+     "breakeven": 0,
+     "time": 1,
+     "open": 0
+    },
+    "SOL": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    }
+   },
+   "max_drawdown_usd": 2.07,
+   "accuracy": {
+    "1h": {
+     "n": 3,
+     "hit_rate": 0.333,
+     "const_long": 0.333,
+     "const_short": 0.667,
+     "p_binomial_vs_50": 0.875,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 3,
+     "hit_rate": 0.667,
+     "const_long": 0.667,
+     "const_short": 0.333,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 3,
+     "hit_rate": 0.333,
+     "const_long": 0.333,
+     "const_short": 0.667,
+     "p_binomial_vs_50": 0.875,
+     "p_perm": 1.0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 6,
+    "filled": 6,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": 0.76,
+    "total_usd": 4.56,
+    "win_rate": 0.5,
+    "pf": 1.74,
+    "max_dd_usd": 4.12,
+    "t": 0.57,
+    "tp2": 0,
+    "stop": 3,
+    "breakeven": 1,
+    "time": 2,
+    "open": 0
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 8.16,
+    "wins_missed_usd": 1.12,
+    "net_vs_baseline_usd": 7.69
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 4.61,
+    "wins_missed_usd": 3.28,
+    "net_vs_baseline_usd": -1.73
+   },
+   "HOLDOUT": null
+  },
+  "E2F": {
+   "TEST": {
+    "signals": 1,
+    "filled": 1,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -2.062,
+    "total_usd": -2.06,
+    "win_rate": 0.0,
+    "pf": null,
+    "max_dd_usd": 2.06,
+    "t": null,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 0,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 1,
+     "filled": 1,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -2.062,
+     "total_usd": -2.06,
+     "win_rate": 0.0,
+     "pf": null,
+     "max_dd_usd": 2.06,
+     "t": null,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 0,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 2.06,
+   "accuracy": {
+    "1h": {
+     "n": 1,
+     "hit_rate": 1.0,
+     "const_long": 0.0,
+     "const_short": 1.0,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 1,
+     "hit_rate": 0.0,
+     "const_long": 1.0,
+     "const_short": 0.0,
+     "p_binomial_vs_50": 1.0,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 1,
+     "hit_rate": 0.0,
+     "const_long": 1.0,
+     "const_short": 0.0,
+     "p_binomial_vs_50": 1.0,
+     "p_perm": 1.0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 3,
+    "filled": 2,
+    "void": 1,
+    "void_rate": 0.333,
+    "mean_usd": 0.16,
+    "total_usd": 0.32,
+    "win_rate": 0.5,
+    "pf": 1.16,
+    "max_dd_usd": 2.06,
+    "t": null,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 1,
+    "open": 0
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 12.29,
+    "wins_missed_usd": 3.47,
+    "net_vs_baseline_usd": 6.43
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 6.26,
+    "wins_missed_usd": 7.59,
+    "net_vs_baseline_usd": -2.99
+   },
+   "HOLDOUT": null
+  },
+  "E3F": {
+   "TEST": {
+    "signals": 0,
+    "filled": 0,
+    "void": 0,
+    "void_rate": null,
+    "mean_usd": null,
+    "total_usd": 0.0,
+    "win_rate": null,
+    "pf": null,
+    "max_dd_usd": 0.0,
+    "t": null
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    }
+   },
+   "max_drawdown_usd": 0.0,
+   "accuracy": {
+    "1h": {
+     "n": 0
+    },
+    "4h": {
+     "n": 0
+    },
+    "24h": {
+     "n": 0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 1,
+    "filled": 1,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": 1.95,
+    "total_usd": 1.95,
+    "win_rate": 1.0,
+    "pf": null,
+    "max_dd_usd": 0.0,
+    "t": null,
+    "tp2": 0,
+    "stop": 0,
+    "breakeven": 1,
+    "time": 0,
+    "open": 0
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 12.29,
+    "wins_missed_usd": 3.8,
+    "net_vs_baseline_usd": 8.49
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 6.67,
+    "wins_missed_usd": 7.59,
+    "net_vs_baseline_usd": -0.93
+   },
+   "HOLDOUT": null
+  },
+  "P1": {
+   "TEST": {
+    "signals": 10,
+    "filled": 10,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.826,
+    "total_usd": -8.26,
+    "win_rate": 0.3,
+    "pf": 0.31,
+    "max_dd_usd": 9.41,
+    "t": -1.72,
+    "tp2": 0,
+    "stop": 5,
+    "breakeven": 0,
+    "time": 5,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -1.263,
+     "total_usd": -6.31,
+     "win_rate": 0.2,
+     "pf": 0.1,
+     "max_dd_usd": 6.31,
+     "t": -2.29,
+     "tp2": 0,
+     "stop": 3,
+     "breakeven": 0,
+     "time": 2,
+     "open": 0
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.389,
+     "total_usd": -1.95,
+     "win_rate": 0.4,
+     "pf": 0.6,
+     "max_dd_usd": 4.89,
+     "t": -0.49,
+     "tp2": 0,
+     "stop": 2,
+     "breakeven": 0,
+     "time": 3,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 8.57,
+   "accuracy": {
+    "1h": {
+     "n": 10,
+     "hit_rate": 0.7,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.1719,
+     "p_perm": 0.2583
+    },
+    "4h": {
+     "n": 10,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.623,
+     "p_perm": 0.7357
+    },
+    "24h": {
+     "n": 10,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.623,
+     "p_perm": 0.7357
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 0.0,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": 0.23
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 0.0,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": -9.19
+   },
+   "HOLDOUT": null
+  },
+  "P2": {
+   "TEST": {
+    "signals": 3,
+    "filled": 3,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.775,
+    "total_usd": -2.32,
+    "win_rate": 0.333,
+    "pf": 0.21,
+    "max_dd_usd": 2.32,
+    "t": -0.99,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 2,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 2,
+     "filled": 2,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.714,
+     "total_usd": -1.43,
+     "win_rate": 0.5,
+     "pf": 0.31,
+     "max_dd_usd": 2.06,
+     "t": null,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 1,
+     "open": 0
+    },
+    "SOL": {
+     "signals": 1,
+     "filled": 1,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.897,
+     "total_usd": -0.9,
+     "win_rate": 0.0,
+     "pf": null,
+     "max_dd_usd": 0.9,
+     "t": null,
+     "tp2": 0,
+     "stop": 0,
+     "breakeven": 0,
+     "time": 1,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 2.96,
+   "accuracy": {
+    "1h": {
+     "n": 3,
+     "hit_rate": 0.333,
+     "const_long": 0.333,
+     "const_short": 0.667,
+     "p_binomial_vs_50": 0.875,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 3,
+     "hit_rate": 0.333,
+     "const_long": 0.333,
+     "const_short": 0.667,
+     "p_binomial_vs_50": 0.875,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 3,
+     "hit_rate": 0.333,
+     "const_long": 0.333,
+     "const_short": 0.667,
+     "p_binomial_vs_50": 0.875,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 6.11,
+    "wins_missed_usd": 3.8,
+    "net_vs_baseline_usd": 6.17
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 5.78,
+    "wins_missed_usd": 1.78,
+    "net_vs_baseline_usd": -3.25
+   },
+   "HOLDOUT": null
+  },
+  "P1F": {
+   "TEST": {
+    "signals": 4,
+    "filled": 4,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.294,
+    "total_usd": -1.18,
+    "win_rate": 0.5,
+    "pf": 0.71,
+    "max_dd_usd": 4.12,
+    "t": -0.29,
+    "tp2": 0,
+    "stop": 2,
+    "breakeven": 0,
+    "time": 2,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 4,
+     "filled": 4,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.294,
+     "total_usd": -1.18,
+     "win_rate": 0.5,
+     "pf": 0.71,
+     "max_dd_usd": 4.12,
+     "t": -0.29,
+     "tp2": 0,
+     "stop": 2,
+     "breakeven": 0,
+     "time": 2,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 4.12,
+   "accuracy": {
+    "1h": {
+     "n": 4,
+     "hit_rate": 0.75,
+     "const_long": 0.25,
+     "const_short": 0.75,
+     "p_binomial_vs_50": 0.3125,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 4,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6875,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 4,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6875,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 7.04,
+    "wins_missed_usd": 3.47,
+    "net_vs_baseline_usd": 7.32
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 5.01,
+    "wins_missed_usd": 5.03,
+    "net_vs_baseline_usd": -2.1
+   },
+   "HOLDOUT": null
+  },
+  "P2F": {
+   "TEST": {
+    "signals": 1,
+    "filled": 1,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.897,
+    "total_usd": -0.9,
+    "win_rate": 0.0,
+    "pf": null,
+    "max_dd_usd": 0.9,
+    "t": null,
+    "tp2": 0,
+    "stop": 0,
+    "breakeven": 0,
+    "time": 1,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 1,
+     "filled": 1,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.897,
+     "total_usd": -0.9,
+     "win_rate": 0.0,
+     "pf": null,
+     "max_dd_usd": 0.9,
+     "t": null,
+     "tp2": 0,
+     "stop": 0,
+     "breakeven": 0,
+     "time": 1,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 0.9,
+   "accuracy": {
+    "1h": {
+     "n": 1,
+     "hit_rate": 1.0,
+     "const_long": 1.0,
+     "const_short": 0.0,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 1,
+     "hit_rate": 1.0,
+     "const_long": 1.0,
+     "const_short": 0.0,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 1,
+     "hit_rate": 0.0,
+     "const_long": 0.0,
+     "const_short": 1.0,
+     "p_binomial_vs_50": 1.0,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 10.26,
+    "wins_missed_usd": 3.8,
+    "net_vs_baseline_usd": 7.6
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 6.67,
+    "wins_missed_usd": 6.1,
+    "net_vs_baseline_usd": -1.83
+   },
+   "HOLDOUT": null
+  },
+  "PV": {
+   "TEST": {
+    "signals": 8,
+    "filled": 8,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": 0.708,
+    "total_usd": 5.67,
+    "win_rate": 0.625,
+    "pf": 2.52,
+    "max_dd_usd": 3.72,
+    "t": 0.96,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 7,
+    "open": 2
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 3,
+     "filled": 3,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": 2.274,
+     "total_usd": 6.82,
+     "win_rate": 1.0,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": 1.82,
+     "tp2": 0,
+     "stop": 0,
+     "breakeven": 0,
+     "time": 3,
+     "open": 1
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.231,
+     "total_usd": -1.16,
+     "win_rate": 0.4,
+     "pf": 0.69,
+     "max_dd_usd": 3.72,
+     "t": -0.34,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 4,
+     "open": 1
+    }
+   },
+   "max_drawdown_usd": 2.36,
+   "accuracy": {
+    "1h": {
+     "n": 10,
+     "hit_rate": 0.4,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.8281,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 10,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.623,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 8,
+     "hit_rate": 0.625,
+     "const_long": 0.375,
+     "const_short": 0.625,
+     "p_binomial_vs_50": 0.3633,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 4.14,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": 14.16
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 0.89,
+    "wins_missed_usd": 0.0,
+    "net_vs_baseline_usd": 4.74
+   },
+   "HOLDOUT": null
+  },
+  "PVF": {
+   "TEST": {
+    "signals": 5,
+    "filled": 5,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.383,
+    "total_usd": -1.91,
+    "win_rate": 0.4,
+    "pf": 0.57,
+    "max_dd_usd": 4.48,
+    "t": -0.55,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 4,
+    "open": 1
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.383,
+     "total_usd": -1.91,
+     "win_rate": 0.4,
+     "pf": 0.57,
+     "max_dd_usd": 4.48,
+     "t": -0.55,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 4,
+     "open": 1
+    }
+   },
+   "max_drawdown_usd": 4.48,
+   "accuracy": {
+    "1h": {
+     "n": 6,
+     "hit_rate": 0.333,
+     "const_long": 0.667,
+     "const_short": 0.333,
+     "p_binomial_vs_50": 0.8906,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 6,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6562,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 5,
+     "hit_rate": 0.4,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.8125,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 7.04,
+    "wins_missed_usd": 2.68,
+    "net_vs_baseline_usd": 6.58
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 2.95,
+    "wins_missed_usd": 5.03,
+    "net_vs_baseline_usd": -2.84
+   },
+   "HOLDOUT": null
+  },
+  "E2P": {
+   "TEST": {
+    "signals": 5,
+    "filled": 5,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -1.82,
+    "total_usd": -9.1,
+    "win_rate": 0.0,
+    "pf": null,
+    "max_dd_usd": 9.1,
+    "t": -7.41,
+    "tp2": 0,
+    "stop": 4,
+    "breakeven": 0,
+    "time": 1,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 4,
+     "filled": 4,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -1.76,
+     "total_usd": -7.04,
+     "win_rate": 0.0,
+     "pf": null,
+     "max_dd_usd": 7.04,
+     "t": -5.72,
+     "tp2": 0,
+     "stop": 3,
+     "breakeven": 0,
+     "time": 1,
+     "open": 0
+    },
+    "SOL": {
+     "signals": 1,
+     "filled": 1,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -2.062,
+     "total_usd": -2.06,
+     "win_rate": 0.0,
+     "pf": null,
+     "max_dd_usd": 2.06,
+     "t": null,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 0,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 9.1,
+   "accuracy": {
+    "1h": {
+     "n": 5,
+     "hit_rate": 0.8,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.1875,
+     "p_perm": 0.3907
+    },
+    "4h": {
+     "n": 5,
+     "hit_rate": 0.6,
+     "const_long": 0.8,
+     "const_short": 0.2,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 5,
+     "hit_rate": 0.2,
+     "const_long": 0.4,
+     "const_short": 0.6,
+     "p_binomial_vs_50": 0.9688,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 7.31,
+    "wins_missed_usd": 0.8,
+    "net_vs_baseline_usd": -0.61
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 3.32,
+    "wins_missed_usd": 2.56,
+    "net_vs_baseline_usd": -10.03
+   },
+   "HOLDOUT": null
+  },
+  "E2PF": {
+   "TEST": {
+    "signals": 1,
+    "filled": 1,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -2.062,
+    "total_usd": -2.06,
+    "win_rate": 0.0,
+    "pf": null,
+    "max_dd_usd": 2.06,
+    "t": null,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 0,
+    "open": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 1,
+     "filled": 1,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -2.062,
+     "total_usd": -2.06,
+     "win_rate": 0.0,
+     "pf": null,
+     "max_dd_usd": 2.06,
+     "t": null,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 0,
+     "open": 0
+    }
+   },
+   "max_drawdown_usd": 2.06,
+   "accuracy": {
+    "1h": {
+     "n": 1,
+     "hit_rate": 1.0,
+     "const_long": 0.0,
+     "const_short": 1.0,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 1,
+     "hit_rate": 0.0,
+     "const_long": 1.0,
+     "const_short": 0.0,
+     "p_binomial_vs_50": 1.0,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 1,
+     "hit_rate": 0.0,
+     "const_long": 1.0,
+     "const_short": 0.0,
+     "p_binomial_vs_50": 1.0,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 12.29,
+    "wins_missed_usd": 3.47,
+    "net_vs_baseline_usd": 6.43
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 6.26,
+    "wins_missed_usd": 7.59,
+    "net_vs_baseline_usd": -2.99
+   },
+   "HOLDOUT": null
+  },
+  "H7": {
+   "TEST": {
+    "signals": 5,
+    "filled": 5,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.231,
+    "total_usd": -1.16,
+    "win_rate": 0.4,
+    "pf": 0.69,
+    "max_dd_usd": 3.72,
+    "t": -0.34,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 4,
+    "open": 1
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.231,
+     "total_usd": -1.16,
+     "win_rate": 0.4,
+     "pf": 0.69,
+     "max_dd_usd": 3.72,
+     "t": -0.34,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 4,
+     "open": 1
+    }
+   },
+   "max_drawdown_usd": 3.72,
+   "accuracy": {
+    "1h": {
+     "n": 6,
+     "hit_rate": 0.333,
+     "const_long": 0.667,
+     "const_short": 0.333,
+     "p_binomial_vs_50": 0.8906,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 6,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6562,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 5,
+     "hit_rate": 0.4,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.8125,
+     "p_perm": 1.0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 11,
+    "filled": 11,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": 0.417,
+    "total_usd": 4.59,
+    "win_rate": 0.545,
+    "pf": 1.67,
+    "max_dd_usd": 3.72,
+    "t": 0.67,
+    "tp2": 0,
+    "stop": 2,
+    "breakeven": 0,
+    "time": 9,
+    "open": 1
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 7.04,
+    "wins_missed_usd": 2.68,
+    "net_vs_baseline_usd": 7.34
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 2.95,
+    "wins_missed_usd": 5.03,
+    "net_vs_baseline_usd": -2.08
+   },
+   "HOLDOUT": null
+  },
+  "H7X": {
+   "TEST": {
+    "signals": 5,
+    "filled": 5,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.825,
+    "total_usd": -4.12,
+    "win_rate": 0.4,
+    "pf": 0.21,
+    "max_dd_usd": 4.12,
+    "t": -1.39,
+    "tp2": 0,
+    "stop": 2,
+    "breakeven": 0,
+    "time": 3,
+    "open": 1
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.825,
+     "total_usd": -4.12,
+     "win_rate": 0.4,
+     "pf": 0.21,
+     "max_dd_usd": 4.12,
+     "t": -1.39,
+     "tp2": 0,
+     "stop": 2,
+     "breakeven": 0,
+     "time": 3,
+     "open": 1
+    }
+   },
+   "max_drawdown_usd": 4.12,
+   "accuracy": {
+    "1h": {
+     "n": 6,
+     "hit_rate": 0.667,
+     "const_long": 0.667,
+     "const_short": 0.333,
+     "p_binomial_vs_50": 0.3438,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 6,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6562,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 5,
+     "hit_rate": 0.6,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.5,
+     "p_perm": 1.0
+    }
+   },
+   "FRESH_desc": {
+    "signals": 11,
+    "filled": 11,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.862,
+    "total_usd": -9.48,
+    "win_rate": 0.273,
+    "pf": 0.26,
+    "max_dd_usd": 9.48,
+    "t": -1.98,
+    "tp2": 0,
+    "stop": 5,
+    "breakeven": 0,
+    "time": 6,
+    "open": 1
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 7.04,
+    "wins_missed_usd": 2.68,
+    "net_vs_baseline_usd": 4.37
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 2.95,
+    "wins_missed_usd": 5.03,
+    "net_vs_baseline_usd": -5.05
+   },
+   "HOLDOUT": null
+  },
+  "H7P": {
+   "TEST": {
+    "signals": 5,
+    "filled": 5,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": -0.231,
+    "total_usd": -1.16,
+    "win_rate": 0.4,
+    "pf": 0.69,
+    "max_dd_usd": 3.72,
+    "t": -0.34,
+    "tp2": 0,
+    "stop": 1,
+    "breakeven": 0,
+    "time": 4,
+    "open": 1
+   },
+   "by_coin": {
+    "HYPE": {
+     "signals": 0,
+     "filled": 0,
+     "void": 0,
+     "void_rate": null,
+     "mean_usd": null,
+     "total_usd": 0.0,
+     "win_rate": null,
+     "pf": null,
+     "max_dd_usd": 0.0,
+     "t": null
+    },
+    "SOL": {
+     "signals": 5,
+     "filled": 5,
+     "void": 0,
+     "void_rate": 0.0,
+     "mean_usd": -0.231,
+     "total_usd": -1.16,
+     "win_rate": 0.4,
+     "pf": 0.69,
+     "max_dd_usd": 3.72,
+     "t": -0.34,
+     "tp2": 0,
+     "stop": 1,
+     "breakeven": 0,
+     "time": 4,
+     "open": 1
+    }
+   },
+   "max_drawdown_usd": 3.72,
+   "accuracy": {
+    "1h": {
+     "n": 6,
+     "hit_rate": 0.333,
+     "const_long": 0.667,
+     "const_short": 0.333,
+     "p_binomial_vs_50": 0.8906,
+     "p_perm": 1.0
+    },
+    "4h": {
+     "n": 6,
+     "hit_rate": 0.5,
+     "const_long": 0.5,
+     "const_short": 0.5,
+     "p_binomial_vs_50": 0.6562,
+     "p_perm": 1.0
+    },
+    "24h": {
+     "n": 5,
+     "hit_rate": 0.4,
+     "const_long": 0.6,
+     "const_short": 0.4,
+     "p_binomial_vs_50": 0.8125,
+     "p_perm": 1.0
+    }
+   },
+   "vs_CL": {
+    "losses_avoided_usd": 7.04,
+    "wins_missed_usd": 2.68,
+    "net_vs_baseline_usd": 7.34
+   },
+   "vs_CS": {
+    "losses_avoided_usd": 2.95,
+    "wins_missed_usd": 5.03,
+    "net_vs_baseline_usd": -2.08
+   },
+   "HOLDOUT": null
+  }
+ },
+ "reality_check": {
+  "p": 0.4717,
+  "best_mean_usd_per_day": 0.945,
+  "n_days": 6,
+  "variants": 18,
+  "best_variant": "PV"
+ },
+ "pass_rule": {
+  "best_variant": "PV",
+  "p_lt_0.05": false,
+  "mean_positive_after_costs": true,
+  "filled_ge_10": false,
+  "beats_baselines": true,
+  "passed": false
+ },
+ "decent": [
+  "PV"
+ ],
+ "right_side_shown": [],
+ "verdict": "No variant passes the preregistered rule. Nothing is added; FHF, BBC and FZE stay frozen.",
+ "seconds": 2.09
+}

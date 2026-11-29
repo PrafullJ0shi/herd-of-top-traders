@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -665,7 +665,20 @@ function fastbtBlock(fb) {
     <div class="t-wrap"><table><caption class="sr">Fast replay of the live call</caption><thead><tr><th>Coin</th><th>Herd</th><th class="num">In sample</th><th class="num">Out of sample</th><th class="num">Fresh</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="cap">Table R2. Filled calls out of signals, and the average result per filled call in dollars on a $100 account. Segments: ${seg.map((s) => `${s} ${esc((fb.segments[s] || []).join(" to "))}`).join("; ")} (UTC). Reality check across all ${(rc.OOS || {}).variants || ""} variants tried: ${rcl}. A small p means the best variant is unlikely to be luck; none counts as an edge unless it also holds on fresh data. ${esc(fb.lookahead_note || "")} Replay time ${fb.seconds}s.</p></div>`;
 }
-function renderBacktest(bt, err, old, fin, fb) {
+/* preregistered ideas on the clean window (research/fastbt_ideas.py, docs/fastbt-prereg.md) */
+function ideasBlock(id) {
+  if (!id || !id.variants) return "";
+  const rc = id.reality_check || {}, pr = id.pass_rule || {};
+  const rows = Object.entries(id.variants).map(([v, r]) => {
+    const t = r.TEST, a = r.accuracy && r.accuracy["4h"];
+    return `<tr><td>${esc(v)}${(id.decent || []).includes(v) ? ' <span class="cap">decent</span>' : ""}</td><td class="num">${t.filled}/${t.signals}</td><td class="num ${t.total_usd >= 0 ? "num-g" : "num-r"}">${sdol(t.total_usd)}</td><td class="num">${t.mean_usd == null ? "–" : sdol(t.mean_usd)}</td><td class="num">${dol(r.max_drawdown_usd)}</td><td class="num">${a && a.n ? nf(100 * a.hit_rate, 0) + "% of " + a.n : "–"}</td></tr>`;
+  }).join("");
+  return `<div class="block rule-top"><h2 class="fh2">Ideas tested on the clean window</h2>
+    <p class="lede">Eighteen variants fixed in advance (copying fresh entries of verified traders, ranking on 18 to 23 Nov and testing from 24 Nov, funding and crowding filters, strong-conviction-only, constant long and short baselines). <b>${esc(id.verdict || "")}</b></p>
+    <div class="t-wrap"><table><caption class="sr">Preregistered variants on the clean window</caption><thead><tr><th>Variant</th><th class="num">Filled / signals</th><th class="num">Total</th><th class="num">Per call</th><th class="num">Max drawdown</th><th class="num">Right side at 4h</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Table R3. ${esc((id.windows || {}).test ? id.windows.test.join(" to ") : "")} UTC, HYPE and SOL pooled, $100 account, live call spec, after fees, slippage and funding. Reality check over all ${rc.variants} variants: p = ${nf(rc.p, 2)} (best: ${esc(rc.best_variant || "")}, ${rc.n_days} days). About six days gives at most a dozen calls per variant, so no result here is strong evidence either way. "Decent" only means no loss, a smaller drawdown than both baselines and at least 5 calls; it is not an edge. Final holdout: calls made from ${esc(id.holdout_from || "")} UTC.</p></div>`;
+}
+function renderBacktest(bt, err, old, fin, fb, ideas) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -687,6 +700,7 @@ function renderBacktest(bt, err, old, fin, fb) {
     <div class="block rule-top">${heading(2, "h-bias", "The bias we know about", "ink", 36)}${biasTable(bt)}</div>
     ${bt.extra && bt.extra.conviction_bar ? `<div class="block rule-top"><p class="lede"><b>Does the conviction bar matter?</b> The same one-trade-a-day cap with other bars. Reported for information; the ${nf(bt.params.p_long, 2)} bar was fixed first and is the one used above.</p>${barTable(bt)}</div>` : ""}
     ${fastbtBlock(fb)}
+    ${ideasBlock(ideas)}
     ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
@@ -838,7 +852,7 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null));
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
   try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }

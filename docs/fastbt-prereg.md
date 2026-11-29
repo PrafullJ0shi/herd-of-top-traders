@@ -50,7 +50,7 @@ If no variant passes: no new rule is added. FHF, BBC and FZE stay frozen either 
 
 The test window is about six days, so at most about 12 calls per variant: the reality check has very little power and a pass is unlikely even for a real edge. Failing to pass is not evidence that an idea is wrong; it is evidence that it is not shown.
 
-## Addendum 1 (12:45 PM IST, still before any of these variants was run)
+## Addendum 1 (12:42 PM IST, still before any of these variants was run)
 
 Added at Prafull's request: not trading, trading less, or just picking the right side also counts as useful. The 15 variants above stay; three selective variants are added, which makes **18** in every reality check. Nothing was looked at on data between the first preregistration and this addendum.
 
