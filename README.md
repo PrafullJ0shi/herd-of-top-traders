@@ -72,7 +72,7 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census: 29 real human traders found so far (target 100)**, 8 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:21 IST.
+> **Census: 29 real human traders found so far (target 100)**, 8 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:25 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
@@ -101,7 +101,7 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 51,226 wallet addresses tracked** (leaderboard 46,956; social:github 4,148; trades 2,528; social:leaderboard-name 1,482; social:telegram 1,239; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20). Trade-feed collector: 3,062 distinct wallets seen in public trades. Scored model: 356 of 2,598 wallets with fills on record pass (strict checks: 44). Fastscan so far: 549 cleared stage A (account value), 136 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 184.5, B 12.5, C n/a.
+> **Universe: 51,712 wallet addresses tracked** (leaderboard 46,956; social:github 4,148; trades 3,062; social:leaderboard-name 1,482; social:telegram 1,239; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20). Trade-feed collector: 3,155 distinct wallets seen in public trades. Scored model: 356 of 2,598 wallets with fills on record pass (strict checks: 44). Fastscan so far: 4,981 cleared stage A (account value), 4,351 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 644.6, B 12.5, C n/a.
 <!--/UNIVERSE-->
 
 ## Filter audit and public traders
