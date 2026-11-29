@@ -50,4 +50,12 @@ if (ROOT / "data/census_all.json").exists():
     cen = (f"> **Census: {C['real_humans']} real human traders found so far (target 100)**, {C['from_new_sources_only']} of them only through the new sources. Leaderboard check: {lb['screened']:,} of {lb['universe']:,} wallets screened{'' if lb['complete'] else ' (still running)'}. "
            f"Per source: {srcs}. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated {C['updated_ist']}.")
     s = put(s, "CENSUS", cen)
+uf = ROOT / "data/universe/fastscan_stats.json"
+if uf.exists():
+    U = J("data/universe/fastscan_stats.json"); st = U["by_status"]; c = J("data/universe/collector.json") if (ROOT / "data/universe/collector.json").exists() else {}
+    tot = U["total"]; passed_a = sum(st.get(k, 0) for k in ("A_pass", "B_pass", "B_fail", "C_fail", "real_human")); passed_b = sum(st.get(k, 0) for k in ("B_pass", "C_fail", "real_human"))
+    srcs = "; ".join(f"{k.replace('web:', 'web ')} {v:,}" for k, v in list(U["by_source"].items())[:12])
+    uni = (f"> **Universe: {tot:,} wallet addresses tracked** ({srcs}). Trade-feed collector: {c.get('addresses', 0):,} distinct wallets seen in public trades. "
+           f"Fastscan so far: {passed_a:,} cleared stage A (account value), {passed_b:,} cleared stage B (month profit), {st.get('real_human', 0)} real human traders from this scan; rates per minute A {U['meta'].get('rate_A_per_min', 'n/a')}, B {U['meta'].get('rate_B_per_min', 'n/a')}, C {U['meta'].get('rate_C_per_min', 'n/a')}.")
+    s = put(s, "UNIVERSE", uni)
 (ROOT / "README.md").write_text(s); print("README updated")

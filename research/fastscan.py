@@ -167,4 +167,5 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
     if cmd == "run": asyncio.run(run())
     elif cmd == "ingest": c = db(); ingest(c); print(json.dumps(stats(c), indent=1))
-    else: print(json.dumps(stats(db()), indent=1))
+    else:
+        s = stats(db()); (U / "fastscan_stats.json").write_text(json.dumps(s, indent=1)); print(json.dumps(s, indent=1))

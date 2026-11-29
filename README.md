@@ -2,9 +2,9 @@
 
 <p align="center">
   <a href="https://prafullj0shi.github.io/herd-of-top-traders/"><img alt="site" src="https://img.shields.io/badge/site-live-26743B"></a>
-  <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/actions/workflows/sweep.yml"><img alt="refresh" src="https://img.shields.io/badge/refresh-about%20every%2020%20min-2B4FB8"></a>
-  <img alt="python" src="https://img.shields.io/badge/python-3.11%2B-23201B">
   <img alt="backtest" src="https://img.shields.io/badge/backtest-not%20profitable-C8321E">
+  <img alt="data" src="https://img.shields.io/badge/data-public%20only-2B4FB8">
+  <img alt="python" src="https://img.shields.io/badge/python-3.11%2B-23201B">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-56503F"></a>
 </p>
 
@@ -72,7 +72,7 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census: 15 real human traders found so far (target 100)**, 0 of them only through the new sources. Leaderboard check: 1,250 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1250 screened, 15 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 09:41 IST.
+> **Census: 15 real human traders found so far (target 100)**, 0 of them only through the new sources. Leaderboard check: 1,250 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1250 screened, 15 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 09:50 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
@@ -90,6 +90,19 @@ Treat it as a sketch, not a verdict on copy-trading in general. It is one short,
 <!--STARE-->
 <p align="center"><img src="docs/memes/thousand-yard-stare.jpg" alt="me after watching the 10x backtest go to $0" width="420"><br><em>me after watching the 10x backtest go to $0</em><br><sub>Image: Tom Lea, 1944</sub></p>
 <!--/STARE-->
+
+## Finding real traders
+
+Votes come only from wallets that pass the human and quality checks, so the size of that pool decides how good the herd can be. Two tools widen the search without loosening any check.
+
+- **fastscan** ([docs/fastscan.md](docs/fastscan.md)): resumable staged scanner. Cheap screens first (account value, month profit), the expensive fill-history and human checks only for survivors. SQLite checkpoints, rate-limited to the public API's weight budget.
+- **social finder** ([docs/social-finder.md](docs/social-finder.md)): full addresses that traders publish next to a public handle (leaderboard display names, public Telegram channels, GitHub files, X posts). Public handles only; it never posts or contacts anyone.
+
+![Fastscan staged funnel](docs/fastscan-stages.svg)
+
+<!--UNIVERSE-->
+> **Universe: 48,057 wallet addresses tracked** (leaderboard 46,956; trades 941; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20; web hydromancer 10; web reddit 5; x 3). Trade-feed collector: 1,295 distinct wallets seen in public trades. Fastscan so far: 261 cleared stage A (account value), 0 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 157.6, B n/a, C n/a.
+<!--/UNIVERSE-->
 
 ## How it is built
 
