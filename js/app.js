@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -650,7 +650,22 @@ function finalBlock(F) {
     <p class="lede"><b>Reality check.</b> ${rc.series} variant-by-cell series over ${rc.T_days} days: studentised p = <b>${nf(rc.p_studentised, 2)}</b>, raw p = ${nf(rc.p_raw, 2)}. Best series: ${esc(rc.best_series.replace(/\|/g, " "))}. After counting every variant ever tried, the evidence is nowhere near 0.05: no edge is proven.</p>
     <p class="cap"><b>Costs.</b> The final rule, mean $100 outcome per cell, with costs doubled: ${dol(geo(sumst("fees_x2")), 0)}; with fees doubled and slippage tripled: ${dol(geo(sumst("fees_x2_slip_x3")), 0)} (base ${dol(geo(sumst("base")), 0)}).</p></div>`;
 }
-function renderBacktest(bt, err, old, fin) {
+/* fast replay of the live call (research/fastbt.py): the live rule per herd and segment, the controls, one reality-check p-value */
+function fastbtBlock(fb) {
+  if (!fb || !fb.results) return "";
+  const seg = ["IS", "OOS", "FRESH"], rc = fb.reality_check || {};
+  const names = { v1: "herd v1", v2: "herd v2", expanded: "expanded herd" };
+  const rows = Object.entries(fb.results).filter(([k]) => k.endsWith("|live")).map(([k, v]) => {
+    const [coin, herd] = k.split("|");
+    return `<tr><td>${coin}</td><td>${names[herd] || herd}</td>${seg.map((s) => { const r = v[s]; return !r || !r.signals ? `<td class="num">none</td>` : `<td class="num">${r.filled}/${r.signals} <span class="cap">${r.mean_usd == null ? "" : sdol(r.mean_usd) + " each"}</span></td>`; }).join("")}</tr>`;
+  }).join("");
+  const rcl = seg.map((s) => rc[s] && rc[s].p != null ? `${s} p = ${nf(rc[s].p, 2)}` : null).filter(Boolean).join(", ");
+  return `<div class="block rule-top"><h2 class="fh2">Fast replay of the live call</h2>
+    <p class="lede">The exact live call (limit at the last close, stop 3 ATR, TP1 2R, TP2 4R, breakeven, 24 hour expiry, $2 risk on $100) replayed on every herd, with fees, slippage and funding. <b>${esc(fb.verdict || "")}</b></p>
+    <div class="t-wrap"><table><caption class="sr">Fast replay of the live call</caption><thead><tr><th>Coin</th><th>Herd</th><th class="num">In sample</th><th class="num">Out of sample</th><th class="num">Fresh</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Table R2. Filled calls out of signals, and the average result per filled call in dollars on a $100 account. Segments: ${seg.map((s) => `${s} ${esc((fb.segments[s] || []).join(" to "))}`).join("; ")} (UTC). Reality check across all ${(rc.OOS || {}).variants || ""} variants tried: ${rcl}. A small p means the best variant is unlikely to be luck; none counts as an edge unless it also holds on fresh data. ${esc(fb.lookahead_note || "")} Replay time ${fb.seconds}s.</p></div>`;
+}
+function renderBacktest(bt, err, old, fin, fb) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -671,6 +686,7 @@ function renderBacktest(bt, err, old, fin) {
     <div class="block rule-top">${heading(2, "h-baselines", "Versus coin flips", "ink", 35)}${baselineTable(bt)}</div>
     <div class="block rule-top">${heading(2, "h-bias", "The bias we know about", "ink", 36)}${biasTable(bt)}</div>
     ${bt.extra && bt.extra.conviction_bar ? `<div class="block rule-top"><p class="lede"><b>Does the conviction bar matter?</b> The same one-trade-a-day cap with other bars. Reported for information; the ${nf(bt.params.p_long, 2)} bar was fixed first and is the one used above.</p>${barTable(bt)}</div>` : ""}
+    ${fastbtBlock(fb)}
     ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
@@ -822,7 +838,7 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null));
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
   try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }
