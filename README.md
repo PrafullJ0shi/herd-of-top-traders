@@ -66,13 +66,13 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 **The real-trader funnel.** Votes come from real human traders only, ranked by ROI % and weighted by quality (ROI consistency, win rate times payoff, drawdown control, number of good periods, the human screens), not by size. The Live tab opens with the funnel, regenerated on every sweep:
 
 <!--FUNNEL-->
-> **46,951 wallets scanned → 4,261 pass the basic screen → 965 hold HYPE or SOL now → only 12 real traders.**
+> **46,956 wallets scanned → 4,215 pass the basic screen → 953 hold HYPE or SOL now → only 15 real traders.**
 >
-> Dropped among the 965 holders: market-making bots 432, too few trades 185, not profitable 112, deposit games 110, one-hit wonders 49, hedgers 43, wash 14, other bots 8. Degen caption: the leaderboard is mostly bots farming rebates; copy the few humans.
+> Dropped among the 953 holders: market-making bots 424, too few trades 181, deposit games 113, not profitable 107, one-hit wonders 50, hedgers 38, wash 19, other bots 6. Degen caption: the leaderboard is mostly bots farming rebates; copy the few humans.
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census: 29 real human traders found so far (target 100)**, 8 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:25 IST.
+> **Census: 29 real human traders found so far (target 100)**, 8 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:32 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
@@ -103,7 +103,7 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 51,712 wallet addresses tracked** (leaderboard 46,956; social:github 4,148; trades 3,062; social:leaderboard-name 1,482; social:telegram 1,239; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20). Trade-feed collector: 3,155 distinct wallets seen in public trades. Scored model: 356 of 2,598 wallets with fills on record pass (strict checks: 44). Fastscan so far: 4,981 cleared stage A (account value), 4,351 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 644.6, B 12.5, C n/a.
+> **Universe: 57,684 wallet addresses tracked** (leaderboard 46,956; vault_leader 6,846; social:github 4,148; trades 3,400; social:leaderboard-name 1,482; social:telegram 1,239; hypurrscan 475; lb:allwindows 400; explorer 398; vault 362; web hypertide 180; web underhyper 176). Trade-feed collector: 3,457 distinct wallets seen in public trades. Scored model: 356 of 2,598 wallets with fills on record pass (strict checks: 44). Fastscan so far: 5,065 cleared stage A (account value), 4,506 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 902.1, B 53.3, C n/a.
 <!--/UNIVERSE-->
 
 ## Filter audit and public traders
