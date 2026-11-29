@@ -322,7 +322,11 @@ def main() -> None:
     try:
         import research.scalp as SC
         th = {x["coin"]: x["thesis"] for x in out["signals"] if x["type"] == "persistent_lean" and x.get("thesis")}
-        out["setups"], out["setups_status"] = SC.live_setups(out, now, th); out["scalp_scorecard"] = SC.update_log(out["setups"], now)
+        import research.asym as AS
+        out["setups"], out["setups_status"] = SC.live_setups(out, now, th); su2, st2 = AS.live_asym(out, now, th); out["setups"] += su2; out["setups_status_asym"] = st2; out["scalp_scorecard"] = SC.update_log(out["setups"], now)
+        ab = json.loads((ROOT / "data/asym_wf.json").read_text()); r1 = ab["variants"]["AS-1"]
+        out["asym_backtest"] = {"verdict": ab["verdict"], "period": ab["period"], "days": ab["days"], "primary": "AS-1", "boot_p": r1["boot_p_mean_gt_0"], "reality_check_p_all3": ab["reality_check_all3"]["p"], "pass_rule_AS1": ab["pass_rule"]["AS-1"],
+                                "variants": {v: {k: r["summary"][k] for k in ("filled", "win_rate", "avg_win_usd", "avg_loss_usd", "payoff", "expectancy_usd", "expectancy_r", "total_usd")} | {"short_filled": r["by_side"]["SHORT"].get("filled", 0), "thirds_usd": r["thirds_usd"]} for v, r in ab["variants"].items()}, "prereg": "docs/herd-asymmetric-prereg.md"}
         bt = json.loads((ROOT / "data/scalp_wf.json").read_text())
         out["scalp_backtest"] = {"verdict": bt["verdict"], "period": bt["period"], "days": bt["days"], "best_variant": bt["pass_rule"]["best_variant"], "reality_check_p": bt["reality_check"]["p"], "bias": bt["bias"],
                                  "variants": {v: {k: r["summary"][k] for k in ("filled", "win_rate", "mean_usd", "total_usd")} | {"thirds_usd": r["thirds_usd"]} for v, r in bt["variants"].items()}, "prereg": "docs/herd-scalp-prereg.md"}

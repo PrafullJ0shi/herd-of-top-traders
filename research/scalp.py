@@ -25,7 +25,7 @@ def atr14(h, l, c):
 def ema(x, span): return pd.Series(x).ewm(span=span, adjust=False).mean().to_numpy()
 
 
-def build_triggers(o, h, l, c):
+def build_triggers(o, h, l, c, stopA=STOP_A, clip=(0.8, 2.5)):
     """stop distance (price units) per bar and direction for each variant; nan = no trigger. Returns {variant: {+1: arr, -1: arr}}, atr."""
     n = len(c); a = atr14(h, l, c); e20, e50 = ema(c, 20), ema(c, 50); out = {v: {1: np.full(n, np.nan), -1: np.full(n, np.nan)} for v in VARIANTS}
     sh = [j for j in range(2, n - 2) if h[j] > max(h[j - 2], h[j - 1], h[j + 1], h[j + 2])]; sl = [j for j in range(2, n - 2) if l[j] < min(l[j - 2], l[j - 1], l[j + 1], l[j + 2])]
@@ -34,18 +34,18 @@ def build_triggers(o, h, l, c):
         if np.isnan(a[i]) or a[i] <= 0: continue
         A = a[i]
         # SP-A
-        if e20[i] > e50[i] and l[i] <= e20[i] < c[i] and c[i] > o[i]: out["SP-A"][1][i] = STOP_A * A
-        if e20[i] < e50[i] and h[i] >= e20[i] > c[i] and c[i] < o[i]: out["SP-A"][-1][i] = STOP_A * A
+        if e20[i] > e50[i] and l[i] <= e20[i] < c[i] and c[i] > o[i]: out["SP-A"][1][i] = stopA * A
+        if e20[i] < e50[i] and h[i] >= e20[i] > c[i] and c[i] < o[i]: out["SP-A"][-1][i] = stopA * A
         # SP-B: swings confirmed by bar i are those with j <= i - 2, looked for in the last 48 bars
         ph = [j for j in sh[max(0, bisect.bisect_right(sh, i - 2) - 6):bisect.bisect_right(sh, i - 2)] if j >= i - 48]
         pl = [j for j in sl[max(0, bisect.bisect_right(sl, i - 2) - 6):bisect.bisect_right(sl, i - 2)] if j >= i - 48]
         if len(ph) >= 2 and len(pl) >= 1 and h[ph[-1]] < h[ph[-2]] and c[i] < l[pl[-1]] <= c[i - 1]:
-            out["SP-B"][-1][i] = min(max(h[ph[-1]] + 0.1 * A - c[i], 0.8 * A), 2.5 * A)
+            out["SP-B"][-1][i] = min(max(h[ph[-1]] + 0.1 * A - c[i], clip[0] * A), clip[1] * A)
         if len(pl) >= 2 and len(ph) >= 1 and l[pl[-1]] > l[pl[-2]] and c[i] > h[ph[-1]] >= c[i - 1]:
-            out["SP-B"][1][i] = min(max(c[i] - (l[pl[-1]] - 0.1 * A), 0.8 * A), 2.5 * A)
+            out["SP-B"][1][i] = min(max(c[i] - (l[pl[-1]] - 0.1 * A), clip[0] * A), clip[1] * A)
         # SP-C
-        if l[i] < lo8[i] < c[i] and c[i] > o[i]: out["SP-C"][1][i] = min(max(c[i] - (l[i] - 0.1 * A), 0.8 * A), 2.5 * A)
-        if h[i] > hi8[i] > c[i] and c[i] < o[i]: out["SP-C"][-1][i] = min(max((h[i] + 0.1 * A) - c[i], 0.8 * A), 2.5 * A)
+        if l[i] < lo8[i] < c[i] and c[i] > o[i]: out["SP-C"][1][i] = min(max(c[i] - (l[i] - 0.1 * A), clip[0] * A), clip[1] * A)
+        if h[i] > hi8[i] > c[i] and c[i] < o[i]: out["SP-C"][-1][i] = min(max((h[i] + 0.1 * A) - c[i], clip[0] * A), clip[1] * A)
     return out, a
 
 
@@ -203,8 +203,8 @@ def _bias(ps):
     return 0
 
 
-def _day_count(log, coin, now):
-    day = now // 86_400_000; return sum(1 for r in log["rows"] if r["coin"] == coin and r["t_ms"] // 86_400_000 == day)
+def _day_count(log, coin, now, kind="scalp"):
+    day = now // 86_400_000; return sum(1 for r in log["rows"] if r["coin"] == coin and r.get("kind", "scalp") == kind and r["t_ms"] // 86_400_000 == day)
 
 
 def _sizing(entry, sdist): sd = sdist / entry; ntl = min(RISK / sd, MAXLEV * ACCOUNT); return round(ntl, 0), round(ntl / ACCOUNT, 2)
@@ -263,18 +263,23 @@ def update_log(setups, now):
     for s in setups:
         if s["status"].startswith("watching") or s["id"] in have: continue
         d = 1 if s["side"] == "LONG" else -1
-        log["rows"].append({"id": s["id"], "t_ms": s["t_ms"], "time_ist": s["trigger_time_ist"], "coin": s["coin"], "side": s["side"], "variant": s["variant"], "entry": s["entry"], "stop": s["stop"], "tp1": s["tp1"], "tp1_r": s["tp1_r"], "atr15": s["atr15"], "sdist": abs(s["entry"] - s["stop"]), "reason": s["reason"], "label": LABEL, "result": None})
+        log["rows"].append({"id": s["id"], "t_ms": s["t_ms"], "time_ist": s["trigger_time_ist"], "coin": s["coin"], "side": s["side"], "variant": s["variant"], "entry": s["entry"], "stop": s["stop"], "tp1": s["tp1"], "tp1_r": s["tp1_r"], "atr15": s["atr15"], "sdist": abs(s["entry"] - s["stop"]), "kind": "asym" if s["kind"] == "herd_asymmetric" else "scalp", "reason": s["reason"], "label": LABEL, "result": None})
     for r in log["rows"]:
-        if r["result"] is not None or now < r["t_ms"] + (WAIT + HOLD + 2) * M15: continue
+        hold = 32 if r.get("kind") == "asym" else HOLD
+        if r["result"] is not None or now < r["t_ms"] + (WAIT + hold + 2) * M15: continue
         rows, fund = _fetch(r["coin"], r["t_ms"] - 3 * M15, now); t, o, h, l, cc = _arr(rows); w = np.nonzero(t + M15 == r["t_ms"])[0]
-        if not len(w) or len(cc) < w[0] + WAIT + HOLD + 2: continue
+        if not len(w) or len(cc) < w[0] + WAIT + hold + 2: continue
         i = int(w[0]); d = 1 if r["side"] == "LONG" else -1; a = np.full(len(cc), r["atr15"]); cc2 = cc.copy(); cc2[i] = r["entry"]
-        x = sim_trade(r["coin"], t, o, h, l, cc2, a, i, d, r["sdist"], r["tp1_r"], fund[:, 0].astype(np.int64), fund[:, 1])
+        if r.get("kind") == "asym":
+            import research.asym as AS
+            x = AS.sim_asym(r["coin"], t, o, h, l, cc2, a, i, d, r["sdist"], fund[:, 0].astype(np.int64), fund[:, 1])
+        else: x = sim_trade(r["coin"], t, o, h, l, cc2, a, i, d, r["sdist"], r["tp1_r"], fund[:, 0].astype(np.int64), fund[:, 1])
         r["result"] = {"filled": x["filled"], "pnl_usd": round(x["pnl"], 3) if x["filled"] else 0.0, "tp1_hit": x.get("tp1"), "bars_held": x.get("bars"), "scored_ist": _ist(now),
                        "note": "replayed with the same exits, fees, slippage and funding as the backtest on later 15m candles"}
     fl = [r for r in log["rows"] if r["result"] and r["result"]["filled"]]; res = [r for r in log["rows"] if r["result"]]
     log["scorecard"] = {"logged": len(log["rows"]), "resolved": len(res), "filled": len(fl), "wins": sum(1 for r in fl if r["result"]["pnl_usd"] > 0), "total_usd": round(sum(r["result"]["pnl_usd"] for r in fl), 2), "mean_usd": round(sum(r["result"]["pnl_usd"] for r in fl) / len(fl), 3) if fl else None,
-                        "by_variant": {v: {"logged": sum(1 for r in log["rows"] if r["variant"] == v), "filled": sum(1 for r in fl if r["variant"] == v), "total_usd": round(sum(r["result"]["pnl_usd"] for r in fl if r["variant"] == v), 2)} for v in VARIANTS}}
+                        "by_kind": {k: {"logged": sum(1 for r in log["rows"] if r.get("kind", "scalp") == k), "filled": sum(1 for r in fl if r.get("kind", "scalp") == k), "wins": sum(1 for r in fl if r.get("kind", "scalp") == k and r["result"]["pnl_usd"] > 0), "total_usd": round(sum(r["result"]["pnl_usd"] for r in fl if r.get("kind", "scalp") == k), 2)} for k in ("scalp", "asym")},
+                        "by_variant": {v: {"logged": sum(1 for r in log["rows"] if r["variant"] == v), "filled": sum(1 for r in fl if r["variant"] == v), "total_usd": round(sum(r["result"]["pnl_usd"] for r in fl if r["variant"] == v), 2)} for v in VARIANTS + ("AS-1", "AS-2", "AS-3")}}
     log["note"] = "Append-only: rows are added when a herd-scalp setup triggers and never edited; each result is written once, after the limit window and 4 hour time stop have passed. Forward evaluation: 28 Feb 2027 or 60 filled, whichever is later (docs/herd-scalp-prereg.md). Paper and untested, not financial advice."
     LOG.write_text(json.dumps(log, indent=1)); (ROOT / "site/data/scalp_log.json").write_text(json.dumps(log, separators=(",", ":"))); return log["scorecard"]
 
