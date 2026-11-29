@@ -74,7 +74,7 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census: 29 real human traders found so far (target 100)**, 8 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 17:19 IST.
+> **Census: 29 real human traders found so far (target 100)**, 8 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 18:02 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
@@ -115,7 +115,7 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 317,201 wallet addresses tracked** (hf:reservoir 239,495; leaderboard 47,024; hf:account_values 42,397; trades 25,425; vault_leader 6,846; social:github 4,148; explorer 2,596; social:leaderboard-name 1,482; social:telegram 1,239; hypurrscan 475; lb:allwindows 400; vault 362). Trade-feed collector: 25,452 distinct wallets seen in public trades; explorer feed: 2,598 more. Scored model: 955 of 5,719 wallets with fills on record pass (strict checks: 189). Fastscan so far: 5,404 cleared stage A (account value), 4,592 cleared stage B (month profit), 323 real human traders from this scan; rates per minute A 1849.2, B 1120.0, C 283.0.
+> **Universe: 317,501 wallet addresses tracked** (hf:reservoir 239,495; leaderboard 47,033; hf:account_values 42,397; trades 26,352; vault_leader 6,846; social:github 4,148; explorer 2,650; social:leaderboard-name 1,482; social:telegram 1,239; hypurrscan 475; lb:allwindows 400; vault 362). Trade-feed collector: 26,378 distinct wallets seen in public trades; explorer feed: 2,652 more. Scored model: 955 of 5,728 wallets with fills on record pass (strict checks: 189). Fastscan so far: 5,421 cleared stage A (account value), 4,601 cleared stage B (month profit), 323 real human traders from this scan; rates per minute A 1887.9, B 1100.9, C 314.0.
 <!--/UNIVERSE-->
 
 ## Filter audit and public traders
@@ -136,7 +136,7 @@ Ground truth: 9 publicly attributed discretionary traders and 7 known market-mak
 | One hour holds over half the profit | 44% | 71% |
 | Not profitable in window | 78% | 43% |
 
-The old rules flagged 8 of 9 humans as non-human. The old market-maker rule hit 1,905 wallets; the median of them made 14 fills a day and 70% made 100 or fewer. The scored model flags 0 of 9 humans and 3 of 7 bots on behaviour alone, and passes 0 of 7 bots as real traders (AUC of human probability 0.83; small sample, so a sanity check, not a fit). Over the 5,719 wallets with fills on record: old rules 189 pass, new model 955 pass (798 new).
+The old rules flagged 8 of 9 humans as non-human. The old market-maker rule hit 1,907 wallets; the median of them made 14 fills a day and 70% made 100 or fewer. The scored model flags 0 of 9 humans and 3 of 7 bots on behaviour alone, and passes 0 of 7 bots as real traders (AUC of human probability 0.83; small sample, so a sanity check, not a fit). Over the 5,728 wallets with fills on record: old rules 189 pass, new model 955 pass (798 new).
 <!--/AUDIT-->
 
 <!--PUBLIC-->
