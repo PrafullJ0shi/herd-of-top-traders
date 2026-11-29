@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "signals_now"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -412,6 +412,20 @@ document.addEventListener("click", (e) => {
     const rows = v.nodes.slice(0, TR_STATE.shown).map((n) => `<tr><td>${esc(n.a)}</td><td>${n.t === "V" ? "verified" : "probable"}</td><td class="num">${dol(n.eq, 0)}</td><td class="num ${cls(n.pnl)}">${dol(n.pnl, 0)}</td><td class="num">${nf(n.roi * 100, 0)}%</td><td class="num">${n.hp == null ? "–" : nf(n.hp, 2)}</td><td class="num">${n.q == null ? "–" : nf(n.q, 2)}</td></tr>`).join("");
     $("#trdBody").innerHTML = rows; $("#trdCount").textContent = `Showing ${TR_STATE.shown} of ${v.nodes.length}`; if (TR_STATE.shown >= v.nodes.length) b.hidden = true; });
 });
+/* what the verified and persistent traders hold and opened in the last hour (research/signals_now.py, refreshed every 12 minutes) */
+function signalsInner(sg) {
+  if (!sg || !sg.coins) return `<p class="cap">No reading yet.</p>`;
+  const nm = (n) => (n == null ? "–" : (n < 0 ? "-" : "") + "$" + Math.abs(n / 1e6).toFixed(2) + "M");
+  const row = (lab, x) => `<tr><td>${lab}</td><td class="num">${x.long ?? "–"} / ${x.short ?? "–"}</td><td class="num">${x.p_long == null ? "–" : nf(100 * x.p_long, 0) + "% long"}</td><td class="num">${nm(x.net_usd)}</td></tr>`;
+  const al = sg.alerts && sg.alerts.length ? `<ul class="notes">${sg.alerts.map((a) => `<li><b>${esc(a.coin)} ${esc(a.side || "")}</b>: ${esc(a.text)} <span class="cap">${esc(a.label)}</span></li>`).join("")}</ul>` : `<p class="cap">No alert right now.</p>`;
+  const coin = (c) => { const x = sg.coins[c]; const fe = x.fresh_entries_60m.length ? `<ul class="notes">${x.fresh_entries_60m.map((e) => `<li>${esc(e.who)} (${esc(e.tier)}) opened ${esc(e.side)} ${dol(e.usd, 0)} at ${esc(e.time_ist)}</li>`).join("")}</ul>` : `<p class="cap">No fresh entries in the last hour.</p>`;
+    return `<div class="live-wide"><h3 class="fh3">${c}</h3><div class="t-wrap"><table><caption class="sr">${c} positions</caption><thead><tr><th>Group</th><th class="num">Long / short</th><th class="num">Lean</th><th class="num">Net position</th></tr></thead><tbody>
+      ${row(`Live herd (v${x.live_herd.herd_version}, read ${x.live_herd.age_min} min ago)`, x.live_herd)}${row("Verified traders", x.verified)}${row("Persistent traders", x.persistent)}</tbody></table></div>${fe}</div>`; };
+  return `<p class="lede">Read ${esc(sg.built_at_ist)}. ${sg.tracked_wallets} verified wallets that traded HYPE or SOL, ${sg.persistent_wallets} of them persistent (up on 18 to 23 Nov). <b>All alerts are paper and untested, not advice.</b></p>${al}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>`;
+}
+const signalsNowBlock = (sg) => `<div class="block" id="sigNow"><h2 class="fh2">What the herd is doing now</h2><div id="sigBody">${signalsInner(sg)}</div></div>`;
+setInterval(async () => { const el = document.getElementById("sigBody"); if (!el) return; try { const r = await fetch(`data/signals_now.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) el.innerHTML = signalsInner(await r.json()); } catch (e) { /* keep the last reading */ } }, 300000);
+
 async function renderLive(bt, edge, kit) {
   const root = $("#live");
   let d, hist = [];
@@ -421,6 +435,7 @@ async function renderLive(bt, edge, kit) {
   $("#built").textContent = istStamp(d.built_at_unix);
   let html = "";
   if (age > 3) html += `<div class="err">${H("stale", "red", "This reading is old as hell")}<p class="cap">Built ${istStamp(d.built_at_unix)}. The sweep is meant to run every 30 minutes; if it keeps missing, check the Actions tab of the repo.</p></div>`;
+  try { html += signalsNowBlock(await getJSON("data/signals_now.json")); } catch (e) { /* not published yet */ }
   html += funnelBlock(d);
   try { html += universeBlock(await getJSON("data/universe.json")); } catch (e) { /* universe stats not published yet */ }
   try { html += winnersBlock(await getJSON("data/winners.json")); } catch (e) { /* study not published yet */ }
