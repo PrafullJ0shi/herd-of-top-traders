@@ -27,3 +27,8 @@ On **26 Jan 2027 at 00:00 UTC**, on every decision before that moment, by `pytho
 ## Limits stated up front
 
 Eight weeks of collection gives on the order of 100 to 200 calls per variant at best, and a gap in the websocket shrinks the sample. The three sources are each a reasonable guess about order flow; the prior that any of them survives costs at a 24-hour hold is low. Feature definitions use only what is known at the decision time.
+
+## Addendum 1 (implementation notes, 29 Nov 2026, written before any data was read; no rule changed)
+
+- The order book is subscribed with 3 significant figures so that the 20 levels per side the feed sends reach beyond 0.3% of the mid; depth is then summed over the levels inside 0.3% of the mid as aggregated by the feed.
+- "Distinct verified wallets in the hour" is counted from the wallet lists stored per bucket (first 10 characters of each address); the collector was restarted once, 2 minutes after its first start, to add those lists, and its first files were discarded before the evaluation script could have read anything.
