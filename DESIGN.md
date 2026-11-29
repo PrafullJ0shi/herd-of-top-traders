@@ -92,3 +92,23 @@ Degen, and says so. The headings, signal labels, empty and error states, the str
 ### Accessibility
 
 Body text at least 4.5:1 on paper. Handwritten images are decorative duplicates of their `alt` text, which carries the sentence. Tabs are real buttons with `role="tab"`; focus ring is a 2px blue outline. No motion. Greyscale-safe (see colour).
+
+## Update, 29 Nov 2026: more colour, lava logos, 3D, fur frame
+
+The owner asked for more colour and some spectacle. This overrides the no-glow and single-accent rules for the elements listed here only. Everything else (flat paper, ruled layout, tables in Plex, no gradients on content) is unchanged.
+
+| Crayon | Value | Job |
+| --- | --- | --- |
+| Lava | `#E8590C` | Accent: active filters and the 3D mode buttons, the lava logos |
+| Rose | `#C2185B` | Kiss marks (winning calls, the hero), the herd-version note, link hover |
+| Teal | `#0E7C86` | HYPE labels |
+| Violet | `#6B3FA0` | SOL labels |
+
+Green is still long, a profit and verified; red is still short, a loss and cooked; blue is still the call, links and structure.
+
+- **Lava logos**: HYPE and SOL as molten lava with a soft aura, drawn by a WebGL fragment shader (`site/js/lava.js`, no library) from the coins' own icon paths as served by Hyperliquid. A reserved 160 px box holds a static SVG poster until the shader is ready, so nothing moves.
+- **3D charts**: `site/js/herd3d.js`, three.js (a trimmed build, about 126 KB gzipped, `site/vendor/`). The herd cloud puts each verified (green) or probable (blue) trader in space (x equity, y 30-day ROI, z human probability, size by ROI). The bar chart shows out-of-sample return per variant and cell. Loaded only when the band nears the viewport; drag to rotate; paused when off screen or the tab is hidden; a fixed-aspect box with a PNG poster reserves the space.
+- **Low-end devices**: reduced motion, 4 or fewer cores, 2 GB or less memory, or a coarse pointer under 700 px get the still poster and a "load 3D" button instead of the animation. Lava shows one still frame.
+- **Kiss marks**: a drawn lip stamp (`#kiss` symbol), on the hero and next to each winning live call. Decorative, with a text alternative.
+- **Fur frame**: four fixed strips of hair strands along the viewport edge (`site/img/fur-*.svg`), `pointer-events: none`, narrower than the content padding so they never cover text; hidden in print.
+- **Copy**: a few light cheeky lines only (the hero line, the size-matters caption). Suggestive humour at most, never explicit; no toggle.

@@ -94,6 +94,11 @@ async def main() -> None:
         au = jload(ROOT / "data/audit/audit.json", {}).get("bulk", {})
         uni.update({"scored_pass": au.get("new_pass"), "scored_screened": au.get("wallets_with_cached_fills"), "strict_pass_screened": au.get("old_pass_approx")})
         (ROOT / "site/data/universe.json").write_text(json.dumps(uni, separators=(",", ":")))
+    try:
+        from research.universe import herd3d
+        herd3d.main()                                  # nodes for the 3D cloud on the site
+    except Exception as exc:  # noqa: BLE001
+        print("herd3d skipped:", exc)
     print("merged:", out["real_humans"], "real humans;", out["from_new_sources_only"], "only via new sources")
 
 
