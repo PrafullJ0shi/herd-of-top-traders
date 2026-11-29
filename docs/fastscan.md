@@ -66,13 +66,15 @@ The info API allows 1,200 weight per minute per IP. `WeightBucket` (`app/rate_li
 
 Cost per wallet follows from the weights: 2 for stage A, 20 more for stage B, 20 to 40 more for stage C. At a budget of B weight per minute the ceiling is B / 2 wallets per minute for stage A, B / 20 for stage B and about B / 30 for stage C.
 
-Measured on 29 Nov 2026 with `FASTSCAN_PER_MIN=250`, sharing the IP with two other scans (the first batch runs on the bucket's initial burst, hence the higher first figure):
+Measured on 29 Nov 2026 (10:32 to 11:03 AM IST) with `FASTSCAN_PER_MIN=950`, the census stopped so fastscan owns the budget:
 
-| Stage | Wallets per minute | Source |
-|---|---:|---|
-| A | 332 (first 200), 182 (first 400) | `/tmp/fastscan.log` |
-| B | see `data/universe/fastscan_stats.json`, key `rate_B_per_min` | table `meta` |
-| C | see `data/universe/fastscan_stats.json`, key `rate_C_per_min` | table `meta` |
+| Stage | Wallets per minute | Note |
+|---|---|---|
+| A (clearinghouse state) | about 525 sustained (about 2,000 for the first 600 wallets, which run on the bucket's initial burst) | 4,956 wallets in 9.4 min |
+| B (portfolio) | about 47 | 529 wallets in 11 min; 20 weight each, ceiling about 43 to 50 |
+| C (fills, scored model) | about 13 on wallets with no cache; far higher when fills are cached | 100 wallets in 8 min |
+
+Stage C is the bottleneck: a wallet's fill history costs about 20 weight plus 1 per 20 fills, and active traders have thousands. At 13 per minute the 4,595 wallets waiting at C need roughly 5.9 hours, so the queue is ordered by the cheap bulk priority (`research/bulkscan.py`, see `docs/bulkscan.md`) and the most promising wallets are checked first. Estimates are remaining wallets divided by the latest rate; they move as the rate does.
 
 The counters are rewritten on every batch, so the file holds the latest measured rate, not a projection. The estimated time for a full pass is the number of wallets still at a stage divided by that stage's rate.
 

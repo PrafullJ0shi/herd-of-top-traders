@@ -80,3 +80,7 @@ A harvested address goes through fastscan stages A, B and C like any other. Bein
 ## Ethics
 
 Public pages only, public handles only. The finder reads and never posts, follows, messages or contacts anyone. It stores a handle only where the owner published it next to the address (a wallet display name, a channel, a repository, a post), keeps the link to that source, and drops e-mail style names. The site shows such a trader only by that public handle with the source link. If someone asks to be removed, delete their rows from `social.json` and re-run the merge.
+
+## Per-source counts (29 Nov 2026, 11:03 AM IST)
+
+Wallets in the fastscan universe by source (a wallet can have several): leaderboard 46,956; vault leaders 6,846; GitHub 4,148; trade feed 3,400; leaderboard names 1,482; Telegram 1,239; Hypurrscan aliases 475; leaderboard all-windows 400; explorer feed 398; vaults 362; web (hypertide 180, underhyper 176, alphayou 100, github 31, wangr 20, hydromancer 10, reddit 5); public labels 27; X 3. Total distinct: 57,749. Measured finder rate: Telegram and GitHub pulls take seconds per source; the limit is the downstream stage A to C screen, not discovery.
