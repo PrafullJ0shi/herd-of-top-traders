@@ -337,15 +337,19 @@ function funnelBlock(d) {
     <figure><svg viewBox="0 0 520 ${H2}" width="100%" role="img" aria-label="Why wallets were dropped">${g2}</svg></figure>
     <p class="cap">Votes are weighted by trader quality (ROI consistency, win rate times payoff, drawdown control, number of good periods and the human screens), never by account or position size. A small floor only keeps out dust accounts. The filters are fixed; they are not loosened to make the number bigger. Not financial advice.</p></div>`;
 }
+const SRC_NAMES = {"leaderboard": "Hyperliquid leaderboard", "x": "X (Twitter) posts", "vault": "Vault leaders", "web:alphayou": "Web: AlphaYou list", "web:github": "Web: GitHub research list",
+  "web:hydromancer": "Web: Hydromancer top 10", "web:underhyper": "Web: Underhyper top 100", "web:reddit": "Web: Reddit posts", "web:hypertide": "Web: Hypertide directory", "web:wangr": "Web: Wangr wallets of interest", "lb:allwindows": "Leaderboard, week + all-time (month not green)"};
 function censusBlock(c) {
-  if (!c || !c.universe) return "";
-  const pct = Math.min(100, 100 * c.real_humans / (c.target || 100)), sp = Math.min(100, 100 * c.screened / c.universe);
-  const rows = (c.top || []).slice(0, 15).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.a)}</td><td class="num">${(100 * r.roi).toFixed(0)}%</td><td class="num">$${Math.round(r.pnl30d).toLocaleString()}</td><td class="num">${r.score.toFixed(2)}</td></tr>`).join("");
+  if (!c || !c.real_humans && c.real_humans !== 0) return "";
+  const pct = Math.min(100, 100 * c.real_humans / (c.target || 100)), lb = c.leaderboard || {};
+  const srcRows = Object.entries(c.per_source || {}).map(([k, v]) => `<tr><td>${esc(SRC_NAMES[k] || k)}</td><td class="num">${(v.found || 0).toLocaleString()}</td><td class="num">${(v.screened || 0).toLocaleString()}</td><td class="num">${v.passed || 0}</td></tr>`).join("");
+  const rows = (c.top || []).slice(0, 15).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.a)}</td><td class="num">${r.roi == null ? "n/a" : (100 * r.roi).toFixed(0) + "%"}</td><td class="num">$${Math.round(r.pnl30d).toLocaleString()}</td><td class="num">${r.score.toFixed(2)}</td><td>${esc(SRC_NAMES[r.source] || r.source)}</td></tr>`).join("");
   return `<div class="block census"><p class="kicker">The hunt for 100 real traders</p>
-    <h3 class="fh2">${c.real_humans} real traders found in ${c.screened.toLocaleString()} of ${c.universe.toLocaleString()} wallets checked${c.complete ? "" : " (still running)"}</h3>
+    <h3 class="fh2">${c.real_humans} real traders found so far (target ${c.target})</h3>
     <div class="bar" role="img" aria-label="${c.real_humans} of ${c.target} real traders"><span style="width:${pct.toFixed(1)}%"></span></div>
-    <p class="cap">${c.real_humans} of ${c.target} (target). Wallets are checked best one-month ROI % first, with the same fixed tests as the funnel above; nothing is loosened to hit ${c.target}. ${c.updated_unix ? istStamp(c.updated_unix) : ""}. The check covers ${sp.toFixed(0)}% of the pool so far.</p>
-    ${rows ? `<table class="rec"><thead><tr><th>#</th><th>Wallet</th><th class="num">Month ROI</th><th class="num">30d PnL</th><th class="num">Quality</th></tr></thead><tbody>${rows}</tbody></table><p class="cap">Ranked by ROI %, not by size. Shortened public addresses.</p>` : ""}</div>`;
+    <p class="cap">Every source goes through the same fixed tests as the funnel above; nothing is loosened to hit ${c.target}. A wallet found twice counts once. ${c.from_new_sources_only} of them were found only through the new sources below. The leaderboard check has covered ${(lb.screened || 0).toLocaleString()} of ${(lb.universe || 0).toLocaleString()} wallets${lb.complete ? "" : " and is still running"}. ${c.updated_unix ? istStamp(c.updated_unix) : ""}.</p>
+    <table class="rec"><thead><tr><th>Source</th><th class="num">Addresses found</th><th class="num">Screened</th><th class="num">Real traders</th></tr></thead><tbody>${srcRows}</tbody></table>
+    ${rows ? `<table class="rec"><thead><tr><th>#</th><th>Wallet</th><th class="num">Month ROI</th><th class="num">30d PnL</th><th class="num">Quality</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table><p class="cap">Ranked by month ROI % (month PnL over average account value), not by size. Shortened public addresses.</p>` : ""}</div>`;
 }
 async function renderLive(bt, edge, kit) {
   const root = $("#live");
@@ -357,7 +361,7 @@ async function renderLive(bt, edge, kit) {
   let html = "";
   if (age > 3) html += `<div class="err">${H("stale", "red", "This reading is old as hell")}<p class="cap">Built ${istStamp(d.built_at_unix)}. The sweep is meant to run every 30 minutes; if it keeps missing, check the Actions tab of the repo.</p></div>`;
   html += funnelBlock(d);
-  try { html += censusBlock(await getJSON("data/census.json")); } catch (e) { /* census not published yet */ }
+  try { html += censusBlock(await getJSON("data/census_all.json")); } catch (e) { /* census not published yet */ }
   const lq = d.cohort.quality;
   let coh = "clean";
   if (edge && kit) {

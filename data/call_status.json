@@ -1,10 +1,10 @@
 {
- "updated_ms": 1795902913928,
- "updated_ist": "29 Nov 2026, 03:25 IST",
+ "updated_ms": 1795923338269,
+ "updated_ist": "29 Nov 2026, 09:05 IST",
  "coins": {
   "HYPE": {
-   "call": "HYPE-20261128-1816",
-   "reason": "already called today: one call a day per coin per rule"
+   "call": null,
+   "reason": "funding is not at an extreme (it sits at the 18th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
   },
   "rules": {
    "BBC": {
@@ -30,7 +30,7 @@
   },
   "SOL": {
    "call": null,
-   "reason": "funding is extreme (longs pay) but the herd is on the other side (20% long), so the crowd is not stacked"
+   "reason": "funding is not at an extreme (it sits at the 21th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
   }
  },
  "spec": {
