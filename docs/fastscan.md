@@ -1,0 +1,126 @@
+# fastscan
+
+Resumable, rate-limit-aware scanner that turns a large list of Hyperliquid wallet addresses into a short list of verified real human traders. Public data only.
+
+Source: `research/fastscan.py`. Companion tools: `research/universe/collector.py` (address source), `research/social_finder.py` ([docs](social-finder.md)), `research/census_merge.py` (ranking).
+
+## Purpose
+
+The Hyperliquid leaderboard lists about 47,000 active accounts, and far more wallets have traded. Checking one wallet properly costs several API calls, so a naive loop over every address spends most of its budget on wallets that could never qualify. fastscan orders the checks by cost and discards a wallet at the cheapest stage that can reject it. The expensive call (the fill history behind the human checks) is made only for survivors.
+
+![Fastscan staged funnel](fastscan-stages.svg)
+
+| Stage | API call | Weight | Keeps a wallet if |
+|---|---|---:|---|
+| Ingest | none | 0 | the address is a valid 42-character hex string; duplicates are merged and every source is recorded |
+| Leaderboard shortcut | none (one file) | 0 | the leaderboard row already carries account value and month PnL, so those wallets are decided without a call: the ones that pass the basic screen form the census pool, the rest are marked `lb_basic_fail` |
+| A | `clearinghouseState` | 2 | account value is at least $2,000 (`config.REAL_MIN_EQUITY`, the same dust floor the census uses) |
+| B | `portfolio` | 20 | perp month PnL is above zero and net deposits or withdrawals are at most 50% of equity |
+| C | `userFillsByTime` plus `clearinghouseState` | about 20 to 40 | the wallet passes the human and quality checks below |
+
+Stage C reuses `app/sweep.py` (`refresh_quality`, `judge_wallets`) and `app/quality.py`, so a wallet is judged by exactly the code that judges the leaderboard census. Nothing is loosened for any source.
+
+## Install
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt     # httpx, numpy, websockets
+```
+
+Python 3.11 or newer. No API key, no wallet connection.
+
+## Run
+
+```bash
+# 1. fill the address table (leaderboard, trade-feed collector, web, vaults, social finds)
+.venv/bin/python -m research.fastscan ingest
+
+# 2. run the staged scan; it loops, re-ingests every 10 minutes and resumes after any stop
+FASTSCAN_PER_MIN=250 setsid nohup .venv/bin/python -m research.fastscan run >> /tmp/fastscan.log 2>&1 &
+
+# 3. read the counters at any time
+.venv/bin/python -m research.fastscan stats
+```
+
+Optional feeders, each its own process:
+
+```bash
+setsid nohup .venv/bin/python -m research.universe.collector >> /tmp/collector.log 2>&1 &   # wallets seen in public trades
+.venv/bin/python -m research.social_finder                                                    # wallets tied to public handles
+```
+
+## Command line
+
+| Argument or variable | Meaning | Default |
+|---|---|---|
+| `ingest` | build or extend the table from every source, then print counters | |
+| `run` | stages A, B, C in a loop, re-ingesting every 10 minutes | default command |
+| `stats` | print counters from the table | |
+| `FASTSCAN_PER_MIN` | share of the 1,200 weight per minute per IP that this process may spend | 300 |
+
+Chunk sizes are constants in the file: 200 wallets per batch for stages A and B, 50 for stage C.
+
+## Rate limits and throughput
+
+The info API allows 1,200 weight per minute per IP. `WeightBucket` (`app/rate_limit.py`) is a token bucket sized to the share given in `FASTSCAN_PER_MIN`, and `HyperliquidClient` backs off on 429 and 5xx responses. Because the limit is per IP, every other job on the same machine (the census, the live sweep) draws from the same 1,200.
+
+Cost per wallet follows from the weights: 2 for stage A, 20 more for stage B, 20 to 40 more for stage C. At a budget of B weight per minute the ceiling is B / 2 wallets per minute for stage A, B / 20 for stage B and about B / 30 for stage C.
+
+Measured on 29 Nov 2026 with `FASTSCAN_PER_MIN=250`, sharing the IP with two other scans (the first batch runs on the bucket's initial burst, hence the higher first figure):
+
+| Stage | Wallets per minute | Source |
+|---|---:|---|
+| A | 332 (first 200), 182 (first 400) | `/tmp/fastscan.log` |
+| B | see `data/universe/fastscan_stats.json`, key `rate_B_per_min` | table `meta` |
+| C | see `data/universe/fastscan_stats.json`, key `rate_C_per_min` | table `meta` |
+
+The counters are rewritten on every batch, so the file holds the latest measured rate, not a projection. The estimated time for a full pass is the number of wallets still at a stage divided by that stage's rate.
+
+## Checkpoint and resume
+
+State lives in `data/universe/fastscan.sqlite` (git-ignored), table `wallets`, one row per address. Every row carries a `stage` (0 new, 1 passed A, 2 passed B, 9 rejected, 10 judged) and the last update time. The scanner commits after each batch, and each stage selects only rows still at its input stage, so killing the process at any moment loses at most one batch. Stage C also keeps its fill-history cache in `data/universe/state/quality.json`, reused for 12 hours. `ingest` is idempotent: it inserts new addresses and appends a source tag to existing ones.
+
+## Output
+
+| Table or file | Content |
+|---|---|
+| `wallets` | `address`, `sources` (comma list), `stage`, `equity`, `pnl_month`, `flow`, `mean_av`, `roi`, `status`, `hok`, `hscore`, `hreason`, `pnl30d`, `updated` |
+| `meta` | latest measured rate per stage |
+| `data/universe/fastscan_stats.json` | totals, counts per status and per source, the rates; written after every full pass |
+
+`status` values: `census_pool`, `lb_basic_fail`, `A_tiny`, `A_pass`, `B_fail`, `B_pass`, `C_fail`, `real_human`. `roi` is month perp PnL divided by the mean account value over the month, the single basis used to rank every source in `research/census_merge.py`.
+
+## Definition of the checks
+
+Stage C applies the broad verdict plus the human test (`hok` in the code).
+
+| Check | Rejects a wallet when |
+|---|---|
+| wash | monthly volume is over 30 times equity while profit is under 1 basis point of volume |
+| market maker | more than 300 fills a day, or maker share above 70% |
+| hedger | opposite HYPE and SOL positions of similar size, or an all-coin net exposure under 15% of gross |
+| not profitable | mark-to-market gain over the 30-day window (realised plus open) is not positive |
+| too few trades | fewer than 12 hourly buckets with a result |
+| short record | fewer than 7 active days |
+| one hit | the best single hour is more than half of all gross profit |
+| cash flow | net deposits or withdrawals exceed 50% of average equity |
+| fill rate | more than 100 fills a day, which is not a person clicking |
+| maker share | more than 50% of fills are resting orders |
+| no sleep gap | no stretch of at least 4 quiet hours in the day (an hour is quiet below 2% of fills) |
+| regular timing | the gaps between trading moments have a coefficient of variation under 0.9, a metronome |
+| API-like sizes | more than 35% of fills share the identical coin and size |
+
+The timing tests need at least 40 fills to mean anything; a wallet with fewer fills is not rejected by them. The thresholds are the constants at the top of `app/quality.py`.
+
+## Limits and caveats
+
+- The verdict is statistical. It rejects bots and one-off winners; it cannot prove that one person runs a wallet, and one person can run several.
+- The window is the last 30 days and one page of fills (2,000). A very active wallet is judged on its oldest part of that page.
+- The account value floor of $2,000 is a dust filter. It is applied to every source alike and is never used to weight a trader.
+- Wallets with a bad month are rejected at stage B even if their all-time record is strong. Screening them separately (the `lb:allwindows` source of the census) is a different, explicit run.
+- Throughput is bounded by a per-IP limit that other jobs share, so the figures above change with load.
+- A real-trader verdict says nothing about future returns.
+
+## Ethics
+
+All inputs are public: the leaderboard file, the public trade feed, public vault listings and public web pages. No keys, no signing, no orders. Wallet addresses are public on-chain identifiers; the site shows them shortened and ranked by ROI, never by size.
