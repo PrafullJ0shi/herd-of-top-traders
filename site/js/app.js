@@ -365,7 +365,7 @@ function universeBlock(u) {
 function winnersBlock(w) {
   if (!w || !w.traits) return "";
   const t = w.traits, pc = (x) => Math.round(x * 100) + "%", usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString();
-  const rows = w.rules.map((r) => `<tr><td>${esc(r.cell.replace("|", " / ").replace(/_/g, " "))}</td><td class="num">${r.oos_fills}</td><td class="num">${pc(r.oos_win)}</td><td class="num ${r.oos_total_usd < 0 ? "neg" : "pos"}">${usd(r.oos_total_usd)}</td><td class="num">${r.oos_sharpe.toFixed(2)}</td></tr>`).join("");
+  const rows = w.rules.map((r) => `<tr><td>${esc(r.cell.replace("|", " / ").replace(/_/g, " "))}</td><td class="num">${r.oos_fills}</td><td class="num">${pc(r.oos_win)}</td><td class="num ${r.oos_total_usd < 0 ? "num-r" : "num-g"}">${usd(r.oos_total_usd)}</td><td class="num">${r.oos_sharpe.toFixed(2)}</td></tr>`).join("");
   return `<div class="block census"><p class="kicker">How the winners trade</p><h3 class="fh2">${t.traders} verified traders, ${t.episodes.toLocaleString()} round trips</h3>
     <p class="cap">Median hold ${Math.round(t.median_hold_h_median_trader)} hours; ${pc(t.hold_lt_1h)} of trades under an hour, ${pc(t.hold_ge_24h)} a day or more. Win rate ${pc(t.win_rate_pooled)}, average win ${t.avg_win_pct.toFixed(1)}% against average loss ${Math.abs(t.avg_loss_pct).toFixed(1)}%. They mostly take liquidity: the median trader opens ${pc(t.maker_entry_share_median_trader)} of volume with resting orders, and ${pc(t.scale_in_share)} of trades are built in several fills.</p>
     <figure><img src="winners-lift.svg" alt="Share of the winners' entries with each condition against all hours" style="width:100%;height:auto"></figure>

@@ -27,7 +27,7 @@ One trader enters 100% of its 381 round trips in the 00:00 UTC hour. That looks 
 
 ![Entry conditions of the winners against all hours](winners-lift.svg)
 
-Only four of thirteen conditions differ from the baseline, and the check is not corrected for thirteen looks, so treat them as hypotheses:
+Three of thirteen conditions have an interval that excludes zero, a fourth leans the same way, and the check is not corrected for thirteen looks, so treat them as hypotheses:
 
 * price more than 1 ATR from the 1h EMA20 (54% of entries against 41%; 9 of 10 traders above baseline)
 * after a 24h move of 2% or more against the trade (28% against 19%; 8 of 10)
