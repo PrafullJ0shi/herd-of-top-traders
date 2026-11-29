@@ -25,6 +25,11 @@ def jload(p: Path, default=None):
 
 async def main() -> None:
     L, E = jload(ROOT / "data/census.json"), jload(ROOT / "data/census_extra.json", {})
+    fix = (datetime.fromtimestamp(L["updated_unix"], timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%d %b %Y, %H:%M") + " IST"
+    if L.get("updated_ist") != fix:                      # the running census process may still carry an old label: derive it from the unix time (UTC + 5:30)
+        L["updated_ist"] = fix
+        for p in ("data/census.json", "site/data/census.json"):
+            (ROOT / p).write_text(json.dumps(L, separators=(",", ":")))
     async with HyperliquidClient() as client:
         client.bucket = WeightBucket(capacity=300, refill_per_minute=300)
         rows = await client.fetch_leaderboard()
