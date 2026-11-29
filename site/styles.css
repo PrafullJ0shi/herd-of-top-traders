@@ -244,3 +244,34 @@ table.rec.fin th, table.rec.fin td { padding: 6px 5px; font-size: 12px; } table.
 .census .fh2 { font: 700 clamp(18px, 3vw, 24px)/1.2 "IBM Plex Sans", sans-serif; margin: 4px 0 8px; color: var(--ink); }
 .census .bar { height: 14px; border: 1.5px solid var(--ink); max-width: 640px; } .census .bar span { display: block; height: 100%; background: var(--blue); }
 .census .tbl { max-width: 640px; } .census .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- glitch and responsive fixes (29 Nov 2026) ---- */
+html { overflow-x: hidden; }
+img.hand { height: auto; }
+.panel.loading { min-height: 2600px; }                       /* reserved, so the footer never jumps while the data loads */
+.skel i { display: block; background: var(--paper-2); height: 56px; margin: 0 0 24px; }
+.skel .s1 { width: 46%; height: 72px; } .skel .s2 { width: 100%; height: 220px; } .skel .s3 { width: 100%; height: 320px; } .skel .s4 { width: 70%; height: 160px; }
+table.tbl { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.tbl td, table.tbl th { white-space: normal; min-width: 72px; }
+.t-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+.wrap { padding-left: clamp(12px, 4vw, 24px); padding-right: clamp(12px, 4vw, 24px); }
+body { font-size: clamp(14px, 0.9rem + 0.1vw, 15px); overflow-wrap: break-word; }
+.pnum { font-size: clamp(36px, 8vw, 56px); }
+figure svg, figure img, .block img:not(.hand) { max-width: 100%; }
+@media (max-width: 640px) {
+  .mast { padding-top: 16px; }
+  .mast .wrap { align-items: flex-start; }
+  .mast .meta { text-align: left; }
+  .mast .title img { height: 40px; } .mast .tag img { height: 26px; }
+  .grid3, .minis { grid-template-columns: 1fr; }
+  h2.hh img { height: clamp(32px, 9vw, 56px); } h3.hh img { height: 28px; }
+  .verdict img, .verdict-big > img:first-child { height: 44px; }
+  nav.tabs .wrap { gap: 20px; scroll-snap-type: x proximity; }
+  nav.tabs button { flex: 0 0 auto; }
+  nav.tabs button img { height: 24px; }
+  .block { margin-bottom: 40px; }
+  .jlocknote { right: auto; left: 0; white-space: normal; max-width: 70vw; }
+  .stack { gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.census table { display: block; max-width: 100%; overflow-x: auto; }

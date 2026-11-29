@@ -13,29 +13,29 @@
 <header class="mast">
   <div class="wrap">
     <div>
-      <h1 class="title" style="margin:0;font-weight:400"><img class="hand" src="hand/masthead-ink.svg" alt="Herd of Top Traders"></h1>
-      <div class="tag"><img class="hand" src="hand/tag-ink.svg" alt="HYPE and SOL scalps, copying the whales' homework"></div>
+      <h1 class="title" style="margin:0;font-weight:400"><img width="1072" height="158" class="hand" src="hand/masthead-ink.svg" alt="Herd of Top Traders"></h1>
+      <div class="tag"><img width="1851" height="166" class="hand" src="hand/tag-ink.svg" alt="HYPE and SOL scalps, copying the whales' homework"></div>
     </div>
     <div class="meta">
       <div>Reading built <strong id="built">loading</strong></div>
       <div>Hyperliquid public data only. No keys, no orders.</div>
       <div><strong>Not financial advice.</strong></div>
-      <div class="jlockwrap"><button type="button" id="jlock" class="jlock" aria-expanded="false" aria-controls="jlocknote"><img class="hand" src="hand/h-jlock-ink.svg" alt="Journal unlocks at v2"> <span class="lockic" aria-hidden="true">🔒</span></button><div id="jlocknote" class="jlocknote" role="status" hidden>Locked until v2 launch.</div></div>
+      <div class="jlockwrap"><button type="button" id="jlock" class="jlock" aria-expanded="false" aria-controls="jlocknote"><img width="1071" height="161" class="hand" src="hand/h-jlock-ink.svg" alt="Journal unlocks at v2"> <span class="lockic" aria-hidden="true">🔒</span></button><div id="jlocknote" class="jlocknote" role="status" hidden>Locked until v2 launch.</div></div>
     </div>
   </div>
 </header>
 <nav class="tabs" aria-label="Sections">
   <div class="wrap" role="tablist">
-    <button role="tab" id="t-live" aria-controls="live" data-tab="live" aria-selected="true"><img class="hand off" src="hand/tab-live-ink.svg" alt="Live"><img class="hand on" src="hand/tab-live-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
-    <button role="tab" id="t-edge" aria-controls="edge" data-tab="edge" aria-selected="false"><img class="hand off" src="hand/tab-edge-ink.svg" alt="Edge maths"><img class="hand on" src="hand/tab-edge-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
-    <button role="tab" id="t-strategy" aria-controls="strategy" data-tab="strategy" aria-selected="false"><img class="hand off" src="hand/tab-strategy-ink.svg" alt="Strategy"><img class="hand on" src="hand/tab-strategy-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
-    <button role="tab" id="t-backtest" aria-controls="backtest" data-tab="backtest" aria-selected="false"><img class="hand off" src="hand/tab-backtest-ink.svg" alt="Backtest"><img class="hand on" src="hand/tab-backtest-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
-    <button role="tab" id="t-method" aria-controls="method" data-tab="method" aria-selected="false"><img class="hand off" src="hand/tab-method-ink.svg" alt="Method and limits"><img class="hand on" src="hand/tab-method-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
-    <button role="tab" id="t-track" aria-controls="track" data-tab="track" aria-selected="false"><img class="hand off" src="hand/tab-track-ink.svg" alt="Track record"><img class="hand on" src="hand/tab-track-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-live" aria-controls="live" data-tab="live" aria-selected="true"><img width="209" height="120" class="hand off" src="hand/tab-live-ink.svg" alt="Live"><img width="209" height="120" class="hand on" src="hand/tab-live-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-edge" aria-controls="edge" data-tab="edge" aria-selected="false"><img width="560" height="169" class="hand off" src="hand/tab-edge-ink.svg" alt="Edge maths"><img width="560" height="169" class="hand on" src="hand/tab-edge-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-strategy" aria-controls="strategy" data-tab="strategy" aria-selected="false"><img width="494" height="199" class="hand off" src="hand/tab-strategy-ink.svg" alt="Strategy"><img width="494" height="199" class="hand on" src="hand/tab-strategy-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-backtest" aria-controls="backtest" data-tab="backtest" aria-selected="false"><img width="435" height="134" class="hand off" src="hand/tab-backtest-ink.svg" alt="Backtest"><img width="435" height="134" class="hand on" src="hand/tab-backtest-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-method" aria-controls="method" data-tab="method" aria-selected="false"><img width="364" height="139" class="hand off" src="hand/tab-method-ink.svg" alt="Method and limits"><img width="364" height="139" class="hand on" src="hand/tab-method-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-track" aria-controls="track" data-tab="track" aria-selected="false"><img width="599" height="139" class="hand off" src="hand/tab-track-ink.svg" alt="Track record"><img width="599" height="139" class="hand on" src="hand/tab-track-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
   </div>
 </nav>
 <main class="wrap">
-  <section class="panel" id="live" role="tabpanel" aria-labelledby="t-live"><p class="cap">Loading the herd…</p></section>
+  <section class="panel loading" id="live" role="tabpanel" aria-labelledby="t-live" aria-busy="true"><div class="skel" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div><p class="cap">Loading the herd…</p></section>
   <section class="panel" id="edge" role="tabpanel" aria-labelledby="t-edge" hidden></section>
   <section class="panel" id="strategy" role="tabpanel" aria-labelledby="t-strategy" hidden></section>
   <section class="panel" id="backtest" role="tabpanel" aria-labelledby="t-backtest" hidden></section>
