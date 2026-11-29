@@ -77,6 +77,14 @@ async def main() -> None:
            "note": "Same fixed human and quality checks for every source; none loosened. A wallet found by several sources counts once."}
     for p in ("data/census_all.json", "site/data/census_all.json"):
         (ROOT / p).write_text(json.dumps(out, separators=(",", ":")))
+    fs, col, soc = jload(ROOT / "data/universe/fastscan_stats.json"), jload(ROOT / "data/universe/collector.json", {}), jload(ROOT / "data/universe/social_report.json", {})
+    if fs:
+        st = fs["by_status"]; n = lambda *k: sum(st.get(x, 0) for x in k)
+        uni = {"updated_unix": time.time(), "total": fs["total"], "by_source": fs["by_source"], "trade_feed_wallets": col.get("addresses"), "social": soc.get("unique_addresses_by_platform"),
+               "leaderboard_pool": n("census_pool"), "leaderboard_basic_fail": n("lb_basic_fail"), "stage_a_pass": n("A_pass", "B_pass", "B_fail", "C_fail", "real_human"), "stage_a_tiny": n("A_tiny"),
+               "stage_b_pass": n("B_pass", "C_fail", "real_human"), "stage_b_fail": n("B_fail"), "real_humans_fastscan": n("real_human"), "unscreened": n("new"), "rates_per_min": fs["meta"],
+               "real_humans_total": len(people)}
+        (ROOT / "site/data/universe.json").write_text(json.dumps(uni, separators=(",", ":")))
     print("merged:", out["real_humans"], "real humans;", out["from_new_sources_only"], "only via new sources")
 
 

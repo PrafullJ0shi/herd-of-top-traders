@@ -351,6 +351,17 @@ function censusBlock(c) {
     <table class="rec"><thead><tr><th>Source</th><th class="num">Addresses found</th><th class="num">Screened</th><th class="num">Real traders</th></tr></thead><tbody>${srcRows}</tbody></table>
     ${rows ? `<table class="rec"><thead><tr><th>#</th><th>Wallet</th><th class="num">Month ROI</th><th class="num">30d PnL</th><th class="num">Quality</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table><p class="cap">Ranked by month ROI % (month PnL over average account value), not by size. Shortened public addresses.</p>` : ""}</div>`;
 }
+function universeBlock(u) {
+  if (!u || !u.total) return "";
+  const stages = [[u.total, "addresses tracked", "leaderboard, public trades, vaults, web, social"], [u.leaderboard_pool + u.stage_b_pass, "clear the first screen", "account value and month profit"], [u.real_humans_total, "real human traders", "human and quality checks"]];
+  const lg = (v) => Math.log10(Math.max(v, 1)), mx = lg(u.total), BX = 240, BW = 300;
+  let g = ""; stages.forEach(([v, a, b], i) => { const y = 14 + i * 54, w = Math.max(6, BW * lg(v) / mx), last = i === stages.length - 1;
+    g += `<text x="8" y="${y + 14}" font-size="13" font-weight="600" fill="#23201B" font-family="IBM Plex Sans, sans-serif">${esc(a)}</text><text x="8" y="${y + 30}" font-size="11" fill="#7A7468" font-family="IBM Plex Sans, sans-serif">${esc(b)}</text><rect x="${BX}" y="${y}" width="${w}" height="30" fill="${last ? C.blue : "#23201B"}" ${last ? "" : 'opacity="0.82"'}/><text x="${BX + w + 8}" y="${y + 21}" font-size="20" font-weight="700" fill="${last ? C.blue : "#23201B"}" font-family="IBM Plex Mono, monospace">${v.toLocaleString()}</text>`; });
+  const r = u.rates_per_min || {};
+  return `<div class="block census"><p class="kicker">The whole universe</p><h3 class="fh2">${u.total.toLocaleString()} addresses tracked, ${u.real_humans_total} real traders so far</h3>
+    <figure><svg viewBox="0 0 640 ${14 + stages.length * 54}" width="100%" role="img" aria-label="Universe funnel"><title>Universe funnel</title>${g}</svg></figure>
+    <p class="cap">${u.unscreened.toLocaleString()} addresses are still waiting for the first screen. ${(u.trade_feed_wallets || 0).toLocaleString()} distinct wallets have been seen in public trades since the collector started. Scan speed, wallets per minute: first screen ${r.rate_A_per_min || "n/a"}, profit filter ${r.rate_B_per_min || "n/a"}, human checks ${r.rate_C_per_min || "n/a"}. ${u.updated_unix ? istStamp(u.updated_unix) : ""}. See <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/fastscan.md">how the scanner works</a>.</p></div>`;
+}
 async function renderLive(bt, edge, kit) {
   const root = $("#live");
   let d, hist = [];
@@ -361,6 +372,7 @@ async function renderLive(bt, edge, kit) {
   let html = "";
   if (age > 3) html += `<div class="err">${H("stale", "red", "This reading is old as hell")}<p class="cap">Built ${istStamp(d.built_at_unix)}. The sweep is meant to run every 30 minutes; if it keeps missing, check the Actions tab of the repo.</p></div>`;
   html += funnelBlock(d);
+  try { html += universeBlock(await getJSON("data/universe.json")); } catch (e) { /* universe stats not published yet */ }
   try { html += censusBlock(await getJSON("data/census_all.json")); } catch (e) { /* census not published yet */ }
   const lq = d.cohort.quality;
   let coh = "clean";
