@@ -101,8 +101,50 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 48,057 wallet addresses tracked** (leaderboard 46,956; trades 941; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20; web hydromancer 10; web reddit 5; x 3). Trade-feed collector: 1,323 distinct wallets seen in public trades. Fastscan so far: 261 cleared stage A (account value), 0 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 157.6, B n/a, C n/a.
+> **Universe: 48,057 wallet addresses tracked** (leaderboard 46,956; trades 941; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20; web hydromancer 10; web reddit 5; x 3). Trade-feed collector: 2,697 distinct wallets seen in public trades. Fastscan so far: 261 cleared stage A (account value), 0 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 157.6, B n/a, C n/a.
 <!--/UNIVERSE-->
+
+## Filter audit and public traders
+
+The first version of the human checks rejected most of the known human traders it was tested on, mainly because it read resting limit orders as market making. The audit measures every check on public wallets with a source link, and replaces the hard kill switches with a human probability and a separate profit-quality score. Write-up: [docs/filter-audit.md](docs/filter-audit.md).
+
+<!--AUDIT-->
+Ground truth: 9 publicly attributed discretionary traders and 7 known market-making or bot wallets, all with fills on record. Share rejected by each old check:
+
+| Old check | Humans | Bots |
+| --- | --- | --- |
+| Market maker (over 300 fills/day or maker share over 70%) | 56% | 71% |
+| Maker share over 50% | 78% | 57% |
+| Over 100 fills a day | 11% | 43% |
+| No 4-hour quiet stretch | 22% | 29% |
+| Fewer than 12 trading hours | 44% | 57% |
+| Fewer than 7 active days | 56% | 71% |
+| One hour holds over half the profit | 44% | 71% |
+| Not profitable in window | 78% | 43% |
+
+The old rules flagged 8 of 9 humans as non-human. The old market-maker rule hit 934 wallets; the median of them made 10 fills a day and 88% made 100 or fewer. The scored model flags 1 of 9 humans and 3 of 7 bots on behaviour alone, and passes 0 of 7 bots as real traders (AUC of human probability 0.80; small sample, so a sanity check, not a fit). Over the 2,598 wallets with fills on record: old rules 44 pass, new model 379 pass (337 new).
+<!--/AUDIT-->
+
+<!--PUBLIC-->
+**Public traders** (14 publicly attributed wallets; handles and sources are public, ownership is not verified by us; ROI is last-30-day perp PnL over mean account value)
+
+| Public handle | Month ROI | Old verdict | New verdict | Attribution |
+| --- | --- | --- | --- | --- |
+| JamesWynnReal | 66.8% | reject: no_sleep_gap | real trader | [attributed](https://optimistfi.com/perps/traders/james-wynn) |
+| MachiBigBrother | -854.9% | reject: one_hit | human-like, not profitable in window | [attributed](https://hyperwatcher.xyz/wallet/0x020ca66c30bec2c4fe3861a94e4db4a498a35872) |
+| AguilaTrades | 391.7% | reject: market_maker | unclear: low human probability | [attributed](https://www.panews.io/articles/ev0d83v5) |
+| ParallelAiRev | n/a | reject: market_maker | human-like, not profitable in window (window ended 256 days ago) | [attributed](https://optimistfi.com/perps/traders/airev) |
+| izebel_eth | n/a | reject: market_maker | human-like, not profitable in window (window ended 120 days ago) | [attributed](https://optimistfi.com/perps/traders/jez-izebel) |
+| Qwatio | n/a | reject: maker_share>0.5 | human-like, not profitable in window (window ended 478 days ago) | [attributed](https://hyperscan.online/traders/qwatio) |
+| Qwatio (second wallet) | n/a | reject: maker_share>0.5 | human-like, not profitable in window (window ended 423 days ago) | [attributed](https://perpex.co/copy-trading/0x9018960618eff55f5852e345b7cb5661fd2928e1) |
+| SilkBtc | 364.8% | reject: market_maker | unclear: low human probability | [self-labelled](https://hyperscan.online/traders/silk) |
+| loraclexyz | 223.2% | reject: market_maker | market-maker fill rate | [self-confirmed](https://hyperwatcher.xyz/wallet/0x8def9f50456c6c4e37fa5d3d57f108ed23992dae) |
+| pension-usdt.eth | 0.0% | reject: market_maker | human-like, not profitable in window (window ended 93 days ago) | [attributed](https://mrnasdog.com/top-portfolios/pension-usdt-eth) |
+| BobbyBigSize | 109.4% | reject: market_maker | market-maker fill rate | [self-labelled](https://in-crypto.app/famous/p/bobbybigsize) |
+| Anti-CZ Whale | -365.6% | reject: market_maker | real trader | [attributed](https://in-crypto.app/famous/p/anti-cz-whale) |
+| Andrew Kang (funded address) | n/a | reject: no_sleep_gap | human-like, not profitable in window (window ended 426 days ago) | [linked, unconfirmed](https://optimistfi.com/perps/traders/andrew-kang) |
+| Bitcoin OG | n/a | reject: market_maker | human-like, not profitable in window (window ended 301 days ago) | [disputed](https://cointelegraph.com/news/garrett-jin-whale-denies-allegations-shorting-bitcoin) |
+<!--/PUBLIC-->
 
 ## How the winners trade
 

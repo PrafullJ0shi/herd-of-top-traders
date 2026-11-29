@@ -50,6 +50,21 @@ if (ROOT / "data/census_all.json").exists():
     cen = (f"> **Census: {C['real_humans']} real human traders found so far (target 100)**, {C['from_new_sources_only']} of them only through the new sources. Leaderboard check: {lb['screened']:,} of {lb['universe']:,} wallets screened{'' if lb['complete'] else ' (still running)'}. "
            f"Per source: {srcs}. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated {C['updated_ist']}.")
     s = put(s, "CENSUS", cen)
+af = ROOT / "data/audit/audit.json"
+if af.exists():
+    A = J("data/audit/audit.json"); g = A["ground_truth"]; h, bo, bk = g["humans"], g["bots"], A["bulk"]; mm = bk["old_market_maker_rejects"]
+    checks = {"market_maker": "Market maker (over 300 fills/day or maker share over 70%)", "maker_share>0.5": "Maker share over 50%", "fill_rate>100": "Over 100 fills a day", "no_sleep_gap": "No 4-hour quiet stretch", "too_few_trades": "Fewer than 12 trading hours", "short_record": "Fewer than 7 active days", "one_hit": "One hour holds over half the profit", "not_profitable": "Not profitable in window"}
+    rows = "\n".join(f"| {v} | {h['per_check_rejection_rate'][k]*100:.0f}% | {bo['per_check_rejection_rate'][k]*100:.0f}% |" for k, v in checks.items())
+    txt = (f"Ground truth: {h['n']} publicly attributed discretionary traders and {bo['n']} known market-making or bot wallets, all with fills on record. Share rejected by each old check:\n\n| Old check | Humans | Bots |\n| --- | --- | --- |\n{rows}\n\n"
+           f"The old rules flagged {h['old_flagged_nonhuman']} of {h['n']} humans as non-human. The old market-maker rule hit {mm['n']:,} wallets; the median of them made {mm['median_fills_per_day']:.0f} fills a day and {mm['share_below_100_fills_per_day']*100:.0f}% made 100 or fewer. "
+           f"The scored model flags {h['new_flagged_nonhuman']} of {h['n']} humans and {bo['new_flagged_nonhuman']} of {bo['n']} bots on behaviour alone, and passes {bo['new_pass_real_trader']} of {bo['n']} bots as real traders (AUC of human probability {g['auc_new_human_prob']:.2f}; small sample, so a sanity check, not a fit). "
+           f"Over the {bk['wallets_with_cached_fills']:,} wallets with fills on record: old rules {bk['old_pass_approx']} pass, new model {bk['new_pass']} pass ({bk['new_only']} new).")
+    s = put(s, "AUDIT", txt)
+pf = ROOT / "data/public_traders.json"
+if pf.exists():
+    P = J("data/public_traders.json"); ppl = [r for r in P["rows"] if r["kind"] == "person"]
+    rows = "\n".join(f"| {r['handle']} | {'n/a' if r['roi_month_pct'] is None else str(r['roi_month_pct']) + '%'} | {r['old']} | {r['new']} | [{r['confidence']}]({r['source_url']}) |" for r in ppl)
+    s = put(s, "PUBLIC", f"**Public traders** ({len(ppl)} publicly attributed wallets; handles and sources are public, ownership is not verified by us; ROI is last-30-day perp PnL over mean account value)\n\n| Public handle | Month ROI | Old verdict | New verdict | Attribution |\n| --- | --- | --- | --- | --- |\n{rows}")
 uf = ROOT / "data/universe/fastscan_stats.json"
 if uf.exists():
     U = J("data/universe/fastscan_stats.json"); st = U["by_status"]; c = J("data/universe/collector.json") if (ROOT / "data/universe/collector.json").exists() else {}

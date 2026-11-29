@@ -13,17 +13,22 @@ from pathlib import Path
 from app import config, quality as Q, sweep as S
 from app.hl_client import HyperliquidClient
 from app.rate_limit import WeightBucket
+from research.audit import model as NM
 
 ROOT = config.ROOT; U = ROOT / "data/universe"; DB = U / "fastscan.sqlite"
 PER_MIN = int(__import__("os").environ.get("FASTSCAN_PER_MIN", "300")); CHUNK = 200
 log = logging.getLogger("fastscan")
 SCHEMA = """create table if not exists wallets(address text primary key, sources text, stage int default 0, equity real, pnl_month real, flow real, roi real, mean_av real,
-  status text, hok int, hscore real, hreason text, pnl30d real, updated real);
+  status text, hok int, hscore real, hreason text, pnl30d real, updated real, hp real, q real, nreason text);
 create table if not exists meta(k text primary key, v text);"""
 
 
 def db() -> sqlite3.Connection:
-    U.mkdir(parents=True, exist_ok=True); c = sqlite3.connect(DB); c.executescript(SCHEMA); return c
+    U.mkdir(parents=True, exist_ok=True); c = sqlite3.connect(DB); c.executescript(SCHEMA)
+    for col, typ in (("hp", "real"), ("q", "real"), ("nreason", "text")):
+        try: c.execute(f"alter table wallets add column {col} {typ}")
+        except sqlite3.OperationalError: pass
+    c.commit(); return c
 
 
 def add(c, addr: str, src: str) -> None:
@@ -106,7 +111,7 @@ async def stage_b(c, client) -> None:
         for a, pnl, flow, mean, ok in await asyncio.gather(*[one(a) for a in batch]):
             if not ok:
                 continue
-            good = pnl > config.MIN_MONTH_PNL and (flow is None or abs(flow) <= Q.FLOW_RATIO)
+            good = pnl > config.MIN_MONTH_PNL          # deposits and withdrawals are no longer a kill switch: the scored model discounts the quality instead
             c.execute("update wallets set stage=?, pnl_month=?, flow=?, mean_av=?, roi=?, status=?, updated=? where address=?",
                       (2 if good else 9, pnl, flow, mean, (pnl / mean) if mean > 0 else None, "B_pass" if good else "B_fail", time.time(), a))
         c.commit(); n += len(batch)
@@ -132,9 +137,12 @@ async def stage_c(c, client) -> None:
         obs = [o for o in await asyncio.gather(*[st(r) for r in batch]) if o["ok"]]
         qc = await S.refresh_quality(client, obs, now_ms); v = S.judge_wallets(obs, qc, marks)
         for o in obs:
-            a = o["address"]; x = v[a]
-            c.execute("update wallets set stage=10, hok=?, hscore=?, hreason=?, pnl30d=?, status=?, updated=? where address=?",
-                      (int(x["hok"]), x["hscore"], None if x["hok"] else x["hreason"], (qc.get(a) or {}).get("stats", {}).get("total"), "real_human" if x["hok"] else "C_fail", time.time(), a))
+            a = o["address"]; x = v[a]; q = qc.get(a) or {}
+            ex = {"hedged": Q.hedged_now({k: z["szi"] for k, z in o["pos"].items()}, marks) or Q.delta_neutral(o.get("ntls") or [])}
+            m = NM.judge(q["stats"], q.get("maker"), q.get("human"), o.get("flow_ratio"), ex, o.get("perp_month_pnl")) if q.get("stats") else {"ok": False, "reason": "unscreened", "human_prob": None, "quality": None}
+            status = "real_human" if x["hok"] else ("probable" if m["ok"] else "C_fail")
+            c.execute("update wallets set stage=10, hok=?, hscore=?, hreason=?, pnl30d=?, status=?, hp=?, q=?, nreason=?, updated=? where address=?",
+                      (int(x["hok"]), x["hscore"], None if x["hok"] else x["hreason"], q.get("stats", {}).get("total"), status, m["human_prob"], m["quality"], m["reason"], time.time(), a))
         c.commit(); n += len(batch)
         rate = n / max((time.time() - t0) / 60, 1e-9); meta_set(c, "rate_C_per_min", round(rate, 1)); log.info("C %d/%d  %.1f wallets/min", n, len(todo), rate)
 
@@ -142,7 +150,7 @@ async def stage_c(c, client) -> None:
 def stats(c) -> dict:
     q = lambda s: c.execute(s).fetchone()[0]
     out = {"total": q("select count(*) from wallets"), "by_status": dict(c.execute("select status,count(*) from wallets group by status").fetchall()),
-           "by_source": {}, "real_humans": q("select count(*) from wallets where status='real_human'"),
+           "by_source": {}, "real_humans": q("select count(*) from wallets where status in ('real_human','probable')"), "verified_strict": q("select count(*) from wallets where status='real_human'"),
            "meta": dict(c.execute("select k,v from meta").fetchall()), "updated_unix": time.time()}
     cnt: dict[str, int] = {}
     for (s,) in c.execute("select sources from wallets"):

@@ -373,6 +373,25 @@ function winnersBlock(w) {
     <table class="tbl"><thead><tr><th>Rule</th><th class="num">Fills</th><th class="num">Win</th><th class="num">Net</th><th class="num">Sharpe</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="cap">Reality-check p = ${w.reality_check_p.out_of_sample_pre_2026_08.toFixed(2)}, deflated Sharpe probability ${w.deflated_sharpe_prob.toFixed(2)}. ${w.passes ? "A rule passes." : "No rule passes, so none is frozen into the forward test and no edge is claimed."}</p></div>`;
 }
+function auditBlock(a) {
+  if (!a || !a.bulk) return "";
+  const b = a.bulk, h = a.humans, bo = a.bots, pc = (x) => Math.round(x * 100) + "%";
+  const names = {market_maker: "Market maker (fills/day over 300 or maker share over 70%)", "maker_share>0.5": "Maker share over 50%", "fill_rate>100": "More than 100 fills a day", no_sleep_gap: "No 4-hour quiet stretch", regular_timing: "Metronome timing", api_sizes: "Repeated order sizes", too_few_trades: "Fewer than 12 trading hours", short_record: "Fewer than 7 active days", one_hit: "One hour holds over half the profit", not_profitable: "Not profitable in the window", cash_flow: "Deposits or withdrawals over 50% of equity"};
+  const rows = Object.keys(names).map((k) => `<tr><td>${esc(names[k])}</td><td class="num">${pc(h.per_check_rejection_rate[k])}</td><td class="num">${pc(bo.per_check_rejection_rate[k])}</td></tr>`).join("");
+  return `<div class="block census"><p class="kicker">Filter audit</p><h3 class="fh2">The old checks rejected ${h.old_flagged_nonhuman} of ${h.n} known human traders</h3>
+    <p class="cap">Ground truth: ${h.n} publicly attributed discretionary traders with fills on record, and ${bo.n} known market-making or bot wallets. Share of each group that every old check rejects:</p>
+    <table class="tbl"><thead><tr><th>Old check</th><th class="num">Humans</th><th class="num">Bots</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="cap">Most of the damage came from the maker-share rules: a trader who rests limit orders is not a market maker. The old rule called ${b.old_market_maker_rejects.n.toLocaleString()} wallets market makers; the median made ${Math.round(b.old_market_maker_rejects.median_fills_per_day)} fills a day and ${pc(b.old_market_maker_rejects.share_below_100_fills_per_day)} made 100 or fewer. The new model keeps hard rejects only for clear signatures (over ${a.model.hard_fpd} fills a day, repeated API sizes, wash volume, hedged books) and scores the rest: human probability and profit quality are separate numbers. On the same ground truth it flags ${h.new_flagged_nonhuman} of ${h.n} humans and ${bo.new_flagged_nonhuman} of ${bo.n} bots as non-human on behaviour alone, and passes ${bo.new_pass_real_trader} of ${bo.n} bots as real traders (${h.new_pass_real_trader} of ${h.n} humans pass, the others lost money in the window). Separation of humans from bots by human probability alone: AUC ${a.auc.toFixed(2)} on this small set.</p>
+    <p class="cap"><b>Old rules:</b> ${b.old_pass_approx} of ${b.wallets_with_cached_fills.toLocaleString()} wallets with fills on record pass. <b>New model:</b> ${b.new_pass} pass (${b.new_only} of them new). The old census count is kept above for comparison.</p></div>`;
+}
+function publicBlock(p) {
+  if (!p || !p.rows) return "";
+  const people = p.rows.filter((r) => r.kind === "person");
+  const rows = people.map((r) => `<tr><td>${esc(r.handle)}</td><td class="num">${r.roi_month_pct == null ? "n/a" : r.roi_month_pct + "%"}</td><td>${esc(r.old)}</td><td>${esc(r.new)}</td><td><a href="${esc(r.source_url)}" rel="noopener">${esc(r.confidence)}</a></td></tr>`).join("");
+  return `<div class="block census"><p class="kicker">Public traders</p><h3 class="fh2">${people.length} publicly attributed wallets, screened</h3>
+    <table class="tbl"><thead><tr><th>Public handle</th><th class="num">Month ROI</th><th>Old verdict</th><th>New verdict</th><th>Attribution</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="cap">Public handles and public sources only; we do not verify who controls a wallet. ROI is the last 30 days of perp PnL over mean account value. Fills window: the 30 days ending at the wallet's last fill. Several of these traders lost money, which is why a human verdict and a profit verdict are separate.</p></div>`;
+}
 async function renderLive(bt, edge, kit) {
   const root = $("#live");
   let d, hist = [];
@@ -385,6 +404,8 @@ async function renderLive(bt, edge, kit) {
   html += funnelBlock(d);
   try { html += universeBlock(await getJSON("data/universe.json")); } catch (e) { /* universe stats not published yet */ }
   try { html += winnersBlock(await getJSON("data/winners.json")); } catch (e) { /* study not published yet */ }
+  try { html += publicBlock(await getJSON("data/public_traders.json")); } catch (e) { /* not published yet */ }
+  try { html += auditBlock(await getJSON("data/audit.json")); } catch (e) { /* not published yet */ }
   try { html += censusBlock(await getJSON("data/census_all.json")); } catch (e) { /* census not published yet */ }
   const lq = d.cohort.quality;
   let coh = "clean";
