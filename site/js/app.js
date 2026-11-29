@@ -415,18 +415,30 @@ document.addEventListener("click", (e) => {
 /* signals with a reason, what the verified and persistent traders hold, and the scored history (research/signals_now.py, refreshed every 12 minutes) */
 const SIG_TYPES = { live_call: "Live call", persistent_lean: "Persistent herd", verified_lean: "Verified herd", live_herd: "Live herd", live_rule: "Live call rule", fresh_entry: "Fresh entry", entry_copy: "Entry copy" };
 const sideCell = (x) => (x === "LONG" ? "<b>LONG</b>" : x === "SHORT" ? "<b>SHORT</b>" : "none");
+function thesisBlock(x) {
+  const t = x.thesis; if (!t) return "";
+  const L = t.levels, lv = L ? `<dt>Suggested levels</dt><dd>${esc(L.side)}: entry ${nf(L.entry, 4)}, stop ${nf(L.stop, 4)} (${nf(L.stop_pct, 2)}% away), targets ${nf(L.tp1, 4)} and ${nf(L.tp2, 4)}. ${esc(L.basis)}.</dd>` : `<dt>Suggested levels</dt><dd>${esc(t.levels_note || "none")}</dd>`;
+  return `<details class="thesis"><summary>Thesis and suggested levels</summary><dl><dt>Who is positioned</dt><dd>${esc(t.who)}</dd><dt>Size</dt><dd>${esc(t.size)}</dd><dt>Herd split</dt><dd>${esc(t.split)}</dd><dt>Average entry</dt><dd>${esc(t.avg_entry)}</dd><dt>Visible stops and targets</dt><dd>${esc(t.stops_tps)}</dd><dt>Funding</dt><dd>${esc(t.funding)}</dd><dt>Why</dt><dd>${esc(t.why)}</dd>${lv}</dl><p class="cap">Real numbers from the latest reading; paper and untested, not financial advice.</p></details>`;
+}
+function plScore(lg) {
+  const c = lg && lg.persistent_lean_scorecard; if (!c) return "";
+  const h = (x) => (x.scored ? `${x.right} of ${x.scored} right, mean ${x.mean_ret_pct > 0 ? "+" : ""}${nf(x.mean_ret_pct, 2)}%` : "none scored yet") + (x.pending ? `, ${x.pending} pending` : "");
+  const rows = c.rows.map((r) => { const o = (v) => (v ? `${v.ret_pct > 0 ? "+" : ""}${nf(v.ret_pct, 2)}% ${v.right ? "right" : "wrong"}` : "pending"); return `<tr><td data-l="Time IST">${esc(r.time_ist)}</td><td data-l="Coin">${esc(r.coin)}</td><td data-l="Side">${sideCell(r.side)}</td><td class="num" data-l="Mark then">${nf(r.mark_then, 4)}</td><td class="num" data-l="Mark now">${nf(r.mark_now, 4)}</td><td class="num" data-l="Move since">${r.move_now_pct > 0 ? "+" : ""}${nf(r.move_now_pct, 2)}%</td><td class="num" data-l="After 4h">${o(r.out_4h)}</td><td class="num" data-l="After 24h">${o(r.out_24h)}</td></tr>`; }).join("");
+  return `<h3 class="fh3">Persistent-lean scorecard</h3><p class="cap"><b>${c.logged}</b> persistent-lean signal${c.logged === 1 ? "" : "s"} logged. After 4 hours: ${h(c["4h"])}. After 24 hours: ${h(c["24h"])}. ${c.logged < 30 ? "Far too few to say anything about skill." : ""}</p>
+    <div class="t-wrap"><table class="sigtbl"><caption class="sr">Persistent-lean signals scored</caption><thead><tr><th>Time IST</th><th>Coin</th><th>Side</th><th class="num">Mark then</th><th class="num">Mark now</th><th class="num">Move since</th><th class="num">After 4h</th><th class="num">After 24h</th></tr></thead><tbody>${rows}</tbody></table></div><p class="cap">Table S3. ${esc(c.note)}</p>`;
+}
 function signalsInner(sg, lg) {
   if (!sg || !sg.coins) return `<p class="cap">No reading yet.</p>`;
   const nm = (n) => (n == null ? "–" : (n < 0 ? "-" : "") + "$" + Math.abs(n / 1e6).toFixed(2) + "M");
   const row = (lab, x) => `<tr><td>${lab}</td><td class="num">${x.long ?? "–"} / ${x.short ?? "–"}</td><td class="num">${x.p_long == null ? "–" : nf(100 * x.p_long, 0) + "% long"}</td><td class="num">${nm(x.net_usd)}</td></tr>`;
-  const sigs = (sg.signals || []).map((x) => `<tr><td data-l="Signal">${esc(SIG_TYPES[x.type] || x.type)}</td><td data-l="Coin">${esc(x.coin)}</td><td data-l="Side">${sideCell(x.side)}</td><td class="why" data-l="Reason"><span>${esc(x.text)} <span class="cap">${esc(x.label)}</span></span></td></tr>`).join("");
+  const sigs = (sg.signals || []).map((x) => `<tr><td data-l="Signal">${esc(SIG_TYPES[x.type] || x.type)}</td><td data-l="Coin">${esc(x.coin)}</td><td data-l="Side">${sideCell(x.side)}</td><td class="why" data-l="Reason"><span>${esc(x.text)} <span class="cap">${esc(x.label)}</span>${thesisBlock(x)}</span></td></tr>`).join("");
   const sigTable = sigs ? `<div class="t-wrap"><table class="sigtbl"><caption class="sr">Current signals with reasons</caption><thead><tr><th>Signal</th><th>Coin</th><th>Side</th><th>Reason</th></tr></thead><tbody>${sigs}</tbody></table></div>
     <p class="cap">Table S1. Each line is built from the counts in the latest reading (${esc(sg.built_at_ist)}). "Lean" needs at least 3 traders and 70% on one side; below that the line says no lean. Paper and untested, not financial advice.</p>` : `<p class="cap">No signal lines yet.</p>`;
   const coin = (c) => { const x = sg.coins[c]; const fe = x.fresh_entries_60m.length ? `<ul class="notes">${x.fresh_entries_60m.map((e) => `<li>${esc(e.who)} (${esc(e.tier)}) opened ${esc(e.side)} ${dol(e.usd, 0)} at ${esc(e.time_ist)}</li>`).join("")}</ul>` : `<p class="cap">No fresh entries in the last hour.</p>`;
     return `<div class="live-wide"><h3 class="fh3">${c} positions</h3><div class="t-wrap"><table><caption class="sr">${c} positions</caption><thead><tr><th>Group</th><th class="num">Long / short</th><th class="num">Lean</th><th class="num">Net position</th></tr></thead><tbody>
       ${row(`Live herd (v${x.live_herd.herd_version}, read ${x.live_herd.age_min} min ago)`, x.live_herd)}${row("Verified traders", x.verified)}${row("Persistent traders", x.persistent)}</tbody></table></div>${fe}</div>`; };
   return `<p class="lede">Read ${esc(sg.built_at_ist)}. ${sg.tracked_wallets} verified wallets that traded HYPE or SOL, ${sg.persistent_wallets} of them persistent (up over 18 to 23 Nov). Marks: HYPE ${nf(sg.marks.HYPE, 3)}, SOL ${nf(sg.marks.SOL, 3)}. <b>Every signal is paper and untested, not advice.</b></p>
-    <h3 class="fh3">Signals right now</h3>${sigTable}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
+    <h3 class="fh3">Signals right now</h3>${sigTable}${plScore(lg)}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
 }
 function logInner(lg) {
   if (!lg || !lg.rows) return "";
