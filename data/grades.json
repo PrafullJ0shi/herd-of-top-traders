@@ -14,14 +14,26 @@
    "note": "entry never filled inside the hour, call void"
   }
  },
- "open": {},
+ "open": {
+  "HYPE-20261129-0753": {
+   "id": "HYPE-20261129-0753",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "created_ms": 1795938795323,
+   "graded_ms": 1795938795323,
+   "status": "open",
+   "final": false,
+   "phase": "waiting",
+   "note": "waiting for the first candle after the call"
+  }
+ },
  "stats": {
   "rule": null,
-  "calls": 1,
+  "calls": 2,
   "graded": 1,
   "traded": 0,
   "no_fill": 1,
-  "open": 0,
+  "open": 1,
   "wins": 0,
   "losses": 0,
   "win_rate": null,
@@ -31,15 +43,15 @@
   "max_drawdown_pct": 0.0,
   "curve": []
  },
- "updated_ms": 1795935896685,
+ "updated_ms": 1795938795323,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
-   "calls": 1,
+   "calls": 2,
    "graded": 1,
    "traded": 0,
    "no_fill": 1,
-   "open": 0,
+   "open": 1,
    "wins": 0,
    "losses": 0,
    "win_rate": null,
