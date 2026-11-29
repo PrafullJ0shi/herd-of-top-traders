@@ -1,0 +1,192 @@
+{
+ "n_entries": 357,
+ "n_traders": 10,
+ "window_utc": [
+  1785607447779,
+  1795789983814
+ ],
+ "features": {
+  "with_4h_ema200": {
+   "observed": 0.5285285285285285,
+   "baseline": 0.5038397662160039,
+   "lift": 1.0490012181808217,
+   "diff_ci95": [
+    -0.06898269141953327,
+    0.15798888968367444
+   ],
+   "traders_above_baseline": 5,
+   "traders": 10,
+   "ret_with_pct": 0.7203315343245095,
+   "ret_without_pct": 0.4271501756116015,
+   "n_with": 191
+  },
+  "stack_aligned": {
+   "observed": 0.3213213213213213,
+   "baseline": 0.3591391957728591,
+   "lift": 0.8946985600662312,
+   "diff_ci95": [
+    -0.0895442382394755,
+    0.026014329634088566
+   ],
+   "traders_above_baseline": 2,
+   "traders": 10,
+   "ret_with_pct": 0.5672615241896095,
+   "ret_without_pct": 0.5922736081721056,
+   "n_with": 118
+  },
+  "pullback_to_ema20": {
+   "observed": 0.4864864864864865,
+   "baseline": 0.5005606738280005,
+   "lift": 0.9718831540762427,
+   "diff_ci95": [
+    -0.08918799281455699,
+    0.06425844864618308
+   ],
+   "traders_above_baseline": 5,
+   "traders": 10,
+   "ret_with_pct": 0.17021004020274585,
+   "ret_without_pct": 0.9954908662090414,
+   "n_with": 178
+  },
+  "stretched_1atr_from_ema20": {
+   "observed": 0.5375375375375375,
+   "baseline": 0.4066138274059067,
+   "lift": 1.321985385905076,
+   "diff_ci95": [
+    0.05150440437532274,
+    0.27963244866091996
+   ],
+   "traders_above_baseline": 9,
+   "traders": 10,
+   "ret_with_pct": 0.7072932610446077,
+   "ret_without_pct": 0.4356053475543745,
+   "n_with": 195
+  },
+  "buy_low_sell_high_in_prior_day_range": {
+   "observed": 0.3153153153153153,
+   "baseline": 0.2929287137207929,
+   "lift": 1.0764233772448146,
+   "diff_ci95": [
+    -0.04300727488643547,
+    0.10436995265309094
+   ],
+   "traders_above_baseline": 7,
+   "traders": 10,
+   "ret_with_pct": 0.5802704622826784,
+   "ret_without_pct": 0.5858044754469562,
+   "n_with": 116
+  },
+  "breakout_past_prior_day_extreme": {
+   "observed": 0.14714714714714713,
+   "baseline": 0.14089690822364093,
+   "lift": 1.0443603695943804,
+   "diff_ci95": [
+    -0.04820748086102898,
+    0.05440490102706138
+   ],
+   "traders_above_baseline": 5,
+   "traders": 10,
+   "ret_with_pct": 0.22573311072714963,
+   "ret_without_pct": 0.6450889522940831,
+   "n_with": 52
+  },
+  "receiving_funding": {
+   "observed": 0.48348348348348347,
+   "baseline": 0.49375825613449376,
+   "lift": 0.9791906818299124,
+   "diff_ci95": [
+    -0.04691498561620875,
+    0.03209449098248513
+   ],
+   "traders_above_baseline": 4,
+   "traders": 10,
+   "ret_with_pct": 0.8598884748108158,
+   "ret_without_pct": 0.3127221786999598,
+   "n_with": 177
+  },
+  "funding_z_against_side": {
+   "observed": 0.13813813813813813,
+   "baseline": 0.08578946697758578,
+   "lift": 1.6101992820893676,
+   "diff_ci95": [
+    0.006156307517753804,
+    0.15414340523338046
+   ],
+   "traders_above_baseline": 7,
+   "traders": 10,
+   "ret_with_pct": 0.08490975729145893,
+   "ret_without_pct": 0.6634080327929405,
+   "n_with": 49
+  },
+  "sweep_and_reclaim_12h": {
+   "observed": 0.3333333333333333,
+   "baseline": 0.31591421690431587,
+   "lift": 1.0551387544369153,
+   "diff_ci95": [
+    -0.06780182773712153,
+    0.0835641371446115
+   ],
+   "traders_above_baseline": 4,
+   "traders": 10,
+   "ret_with_pct": 0.4285358671526386,
+   "ret_without_pct": 0.6578868904336932,
+   "n_with": 115
+  },
+  "after_24h_move_against_side": {
+   "observed": 0.27927927927927926,
+   "baseline": 0.19404411483619408,
+   "lift": 1.4392566325190435,
+   "diff_ci95": [
+    0.03001573069477855,
+    0.1941010167694521
+   ],
+   "traders_above_baseline": 8,
+   "traders": 10,
+   "ret_with_pct": 0.6766234066575273,
+   "ret_without_pct": 0.5474659692777223,
+   "n_with": 101
+  },
+  "after_24h_move_with_side": {
+   "observed": 0.21921921921921922,
+   "baseline": 0.19434144186619431,
+   "lift": 1.1280106657341435,
+   "diff_ci95": [
+    -0.03259614791733095,
+    0.08568758614212761
+   ],
+   "traders_above_baseline": 5,
+   "traders": 10,
+   "ret_with_pct": 0.7753585881675151,
+   "ret_without_pct": 0.5313844318521732,
+   "n_with": 77
+  },
+  "us_session_13_21utc": {
+   "observed": 0.4594594594594595,
+   "baseline": 0.3323903818953324,
+   "lift": 1.382288671650374,
+   "diff_ci95": [
+    -0.06343847626919802,
+    0.2238182101602843
+   ],
+   "traders_above_baseline": 7,
+   "traders": 10,
+   "ret_with_pct": 0.5020690200376001,
+   "ret_without_pct": 0.6544211661526206,
+   "n_with": 165
+  },
+  "asia_session_00_08utc": {
+   "observed": 0.29429429429429427,
+   "baseline": 0.3338048090523338,
+   "lift": 0.8816358731612969,
+   "diff_ci95": [
+    -0.1813121404306329,
+    0.24955193252070001
+   ],
+   "traders_above_baseline": 3,
+   "traders": 10,
+   "ret_with_pct": 0.22745640609640755,
+   "ret_without_pct": 0.7266262697477396,
+   "n_with": 102
+  }
+ }
+}

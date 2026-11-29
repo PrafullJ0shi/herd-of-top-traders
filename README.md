@@ -72,7 +72,7 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census: 15 real human traders found so far (target 100)**, 0 of them only through the new sources. Leaderboard check: 1,250 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1250 screened, 15 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 09:50 IST.
+> **Census: 15 real human traders found so far (target 100)**, 0 of them only through the new sources. Leaderboard check: 1,250 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1250 screened, 15 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 09:51 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
@@ -101,8 +101,16 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 48,057 wallet addresses tracked** (leaderboard 46,956; trades 941; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20; web hydromancer 10; web reddit 5; x 3). Trade-feed collector: 1,295 distinct wallets seen in public trades. Fastscan so far: 261 cleared stage A (account value), 0 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 157.6, B n/a, C n/a.
+> **Universe: 48,057 wallet addresses tracked** (leaderboard 46,956; trades 941; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20; web hydromancer 10; web reddit 5; x 3). Trade-feed collector: 1,323 distinct wallets seen in public trades. Fastscan so far: 261 cleared stage A (account value), 0 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 157.6, B n/a, C n/a.
 <!--/UNIVERSE-->
+
+## How the winners trade
+
+![Entry conditions of the winners against all hours](docs/winners-lift.svg)
+
+<!--WINNERS-->
+Fills of 14 verified real traders (1,686 round trips, last 120 days). They hold a median of 30 hours; 24% of trades last under an hour, 40% a day or more. Pooled win rate 39% with an average win of 6.0% against an average loss of 4.2%. They are takers: the median trader opens 4% of volume with resting orders, and 49% of trades are built in several fills. Three conditions repeat across traders (stretched from the EMA20, after a 24h move against the trade, funding against the trade). Turned into three fixed rules and tested on 2 years of HYPE and SOL before the study window: 6 of 6 cells lose money, reality-check p = 0.98, deflated Sharpe probability 0.02. No rule passes, none is frozen. [Details](docs/winners.md).
+<!--/WINNERS-->
 
 ## How it is built
 
