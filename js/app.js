@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "cand_wf", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -415,18 +415,30 @@ document.addEventListener("click", (e) => {
 /* signals with a reason, what the verified and persistent traders hold, and the scored history (research/signals_now.py, refreshed every 12 minutes) */
 const SIG_TYPES = { live_call: "Live call", persistent_lean: "Persistent herd", verified_lean: "Verified herd", live_herd: "Live herd", live_rule: "Live call rule", fresh_entry: "Fresh entry", entry_copy: "Entry copy" };
 const sideCell = (x) => (x === "LONG" ? "<b>LONG</b>" : x === "SHORT" ? "<b>SHORT</b>" : "none");
+function thesisBlock(x) {
+  const t = x.thesis; if (!t) return "";
+  const L = t.levels, lv = L ? `<dt>Suggested levels</dt><dd>${esc(L.side)}: entry ${nf(L.entry, 4)}, stop ${nf(L.stop, 4)} (${nf(L.stop_pct, 2)}% away), targets ${nf(L.tp1, 4)} and ${nf(L.tp2, 4)}. ${esc(L.basis)}.</dd>` : `<dt>Suggested levels</dt><dd>${esc(t.levels_note || "none")}</dd>`;
+  return `<details class="thesis"><summary>Thesis and suggested levels</summary><dl><dt>Who is positioned</dt><dd>${esc(t.who)}</dd><dt>Size</dt><dd>${esc(t.size)}</dd><dt>Herd split</dt><dd>${esc(t.split)}</dd><dt>Average entry</dt><dd>${esc(t.avg_entry)}</dd><dt>Visible stops and targets</dt><dd>${esc(t.stops_tps)}</dd><dt>Funding</dt><dd>${esc(t.funding)}</dd><dt>Why</dt><dd>${esc(t.why)}</dd>${lv}</dl><p class="cap">Real numbers from the latest reading; paper and untested, not financial advice.</p></details>`;
+}
+function plScore(lg) {
+  const c = lg && lg.persistent_lean_scorecard; if (!c) return "";
+  const h = (x) => (x.scored ? `${x.right} of ${x.scored} right, mean ${x.mean_ret_pct > 0 ? "+" : ""}${nf(x.mean_ret_pct, 2)}%` : "none scored yet") + (x.pending ? `, ${x.pending} pending` : "");
+  const rows = c.rows.map((r) => { const o = (v) => (v ? `${v.ret_pct > 0 ? "+" : ""}${nf(v.ret_pct, 2)}% ${v.right ? "right" : "wrong"}` : "pending"); return `<tr><td data-l="Time IST">${esc(r.time_ist)}</td><td data-l="Coin">${esc(r.coin)}</td><td data-l="Side">${sideCell(r.side)}</td><td class="num" data-l="Mark then">${nf(r.mark_then, 4)}</td><td class="num" data-l="Mark now">${nf(r.mark_now, 4)}</td><td class="num" data-l="Move since">${r.move_now_pct > 0 ? "+" : ""}${nf(r.move_now_pct, 2)}%</td><td class="num" data-l="After 4h">${o(r.out_4h)}</td><td class="num" data-l="After 24h">${o(r.out_24h)}</td></tr>`; }).join("");
+  return `<h3 class="fh3">Persistent-lean scorecard</h3><p class="cap"><b>${c.logged}</b> persistent-lean signal${c.logged === 1 ? "" : "s"} logged. After 4 hours: ${h(c["4h"])}. After 24 hours: ${h(c["24h"])}. ${c.logged < 30 ? "Far too few to say anything about skill." : ""}</p>
+    <div class="t-wrap"><table class="sigtbl"><caption class="sr">Persistent-lean signals scored</caption><thead><tr><th>Time IST</th><th>Coin</th><th>Side</th><th class="num">Mark then</th><th class="num">Mark now</th><th class="num">Move since</th><th class="num">After 4h</th><th class="num">After 24h</th></tr></thead><tbody>${rows}</tbody></table></div><p class="cap">Table S3. ${esc(c.note)}</p>`;
+}
 function signalsInner(sg, lg) {
   if (!sg || !sg.coins) return `<p class="cap">No reading yet.</p>`;
   const nm = (n) => (n == null ? "–" : (n < 0 ? "-" : "") + "$" + Math.abs(n / 1e6).toFixed(2) + "M");
   const row = (lab, x) => `<tr><td>${lab}</td><td class="num">${x.long ?? "–"} / ${x.short ?? "–"}</td><td class="num">${x.p_long == null ? "–" : nf(100 * x.p_long, 0) + "% long"}</td><td class="num">${nm(x.net_usd)}</td></tr>`;
-  const sigs = (sg.signals || []).map((x) => `<tr><td data-l="Signal">${esc(SIG_TYPES[x.type] || x.type)}</td><td data-l="Coin">${esc(x.coin)}</td><td data-l="Side">${sideCell(x.side)}</td><td class="why" data-l="Reason"><span>${esc(x.text)} <span class="cap">${esc(x.label)}</span></span></td></tr>`).join("");
+  const sigs = (sg.signals || []).map((x) => `<tr><td data-l="Signal">${esc(SIG_TYPES[x.type] || x.type)}</td><td data-l="Coin">${esc(x.coin)}</td><td data-l="Side">${sideCell(x.side)}</td><td class="why" data-l="Reason"><span>${esc(x.text)} <span class="cap">${esc(x.label)}</span>${thesisBlock(x)}</span></td></tr>`).join("");
   const sigTable = sigs ? `<div class="t-wrap"><table class="sigtbl"><caption class="sr">Current signals with reasons</caption><thead><tr><th>Signal</th><th>Coin</th><th>Side</th><th>Reason</th></tr></thead><tbody>${sigs}</tbody></table></div>
     <p class="cap">Table S1. Each line is built from the counts in the latest reading (${esc(sg.built_at_ist)}). "Lean" needs at least 3 traders and 70% on one side; below that the line says no lean. Paper and untested, not financial advice.</p>` : `<p class="cap">No signal lines yet.</p>`;
   const coin = (c) => { const x = sg.coins[c]; const fe = x.fresh_entries_60m.length ? `<ul class="notes">${x.fresh_entries_60m.map((e) => `<li>${esc(e.who)} (${esc(e.tier)}) opened ${esc(e.side)} ${dol(e.usd, 0)} at ${esc(e.time_ist)}</li>`).join("")}</ul>` : `<p class="cap">No fresh entries in the last hour.</p>`;
     return `<div class="live-wide"><h3 class="fh3">${c} positions</h3><div class="t-wrap"><table><caption class="sr">${c} positions</caption><thead><tr><th>Group</th><th class="num">Long / short</th><th class="num">Lean</th><th class="num">Net position</th></tr></thead><tbody>
       ${row(`Live herd (v${x.live_herd.herd_version}, read ${x.live_herd.age_min} min ago)`, x.live_herd)}${row("Verified traders", x.verified)}${row("Persistent traders", x.persistent)}</tbody></table></div>${fe}</div>`; };
   return `<p class="lede">Read ${esc(sg.built_at_ist)}. ${sg.tracked_wallets} verified wallets that traded HYPE or SOL, ${sg.persistent_wallets} of them persistent (up over 18 to 23 Nov). Marks: HYPE ${nf(sg.marks.HYPE, 3)}, SOL ${nf(sg.marks.SOL, 3)}. <b>Every signal is paper and untested, not advice.</b></p>
-    <h3 class="fh3">Signals right now</h3>${sigTable}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
+    <h3 class="fh3">Signals right now</h3>${sigTable}${plScore(lg)}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
 }
 function logInner(lg) {
   if (!lg || !lg.rows) return "";
@@ -741,7 +753,15 @@ function featBlock(o) {
     <div class="t-wrap"><table class="sigtbl"><caption class="sr">Forward collection status</caption><thead><tr><th>Coin</th><th class="num">Minute snapshots</th><th class="num">Covered 15-minute flow buckets</th></tr></thead><tbody>${["HYPE", "SOL"].map((c) => `<tr><td data-l="Coin">${c}</td><td class="num" data-l="Snapshots">${(cv[c] || {}).snapshots ?? 0}</td><td class="num" data-l="Flow buckets">${(cv[c] || {}).covered_flow_buckets ?? 0} (about ${nf((cv[c] || {}).covered_days ?? 0, 1)} days)</td></tr>`).join("")}</tbody></table></div>
     <p class="cap">Table R7. Eight variants, one evaluation, a rule is added only if every preregistered condition is met. Paper and untested, not advice. No result is read before ${ev}.</p></div>`;
 }
-function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat) {
+function candBlock(c) {
+  if (!c || !c.candidates) return "";
+  const rows = Object.entries(c.candidates).map(([k, r]) => `<tr><td data-l="Candidate">${esc(k)}</td><td class="num" data-l="Trades">${r.trades}</td><td class="num" data-l="$100 becomes">${dol(r.final_usd)}</td><td class="num" data-l="Thirds">${r.thirds_return.map((x) => (x > 0 ? "+" : "") + nf(100 * x, 0) + "%").join(" / ")}</td><td class="num" data-l="Random-direction p">${nf(r.random_direction_p, 3)}</td><td data-l="Passes">${r.passed ? "yes" : "no"}</td></tr>`).join("");
+  return `<div class="block rule-top"><h2 class="fh2">Two best cells, tested again on 335 days</h2>
+    <p class="lede">The two cells above $100 (HYPE 1h, SOL 1d) were the only candidates, with the rule and the pass bar fixed in advance (p below 0.00625, which pays for picking the best two of eight). <b>${esc(c.verdict)}</b></p>
+    <div class="t-wrap"><table class="sigtbl"><caption class="sr">Candidates on the walk-forward</caption><thead><tr><th>Candidate</th><th class="num">Trades</th><th class="num">$100 becomes</th><th class="num">Thirds</th><th class="num">Random-direction p</th><th>Passes</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Table R8. ${c.days} days, ${esc(c.period.join(" to "))}, the Backtest engine unchanged on the point-in-time herd of the walk-forward (a cruder screen than the original herd). Compounding all-in at 10x for a year ruins almost any rule, so the comparison with random direction on the same bars is the test. Paper and untested, not advice.</p></div>`;
+}
+function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat, cand) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -754,6 +774,7 @@ function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat) {
       <p class="cap">Window: ${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC (${W.days.toFixed(1)} days). Pool: ${pl.wallets} wallets, of which about ${pl.avg_top_size.toFixed(0)} are in the herd at any time. Reading rule for the verdict is on the Method tab.</p></div>
     <div class="block rule-top">${heading(2, "h-results", "Does it print or get rekt?", "ink", 32)}
       ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}${mainTable(bt, c)}</div>`).join("")}
+      <p class="lede" id="btNote"><b>Read this before trusting any cell.</b> "Final $" is the balance a $100 account ends with, not profit, and $0 means a wiped account. These are eight cells with 5 to 23 trades each, so the two or three above $100 are the best of eight picked afterwards. Small samples and best-of-eight selection mean none of this is proven. ${cand ? `HYPE 1h and SOL 1d were fixed in advance and re-tested on 335 days of point-in-time data: <b>${esc(cand.verdict)}</b> (random-direction p ${Object.values(cand.candidates).map((c) => nf(c.random_direction_p, 2)).join(" and ")}).` : ""}</p>
       <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, maker fees on limit entries and targets, taker fees and slippage on stops, funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, which the one-a-day cap rarely allows, so it reads n/a. "Second half" is the out-of-sample half. "Flips beating it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
     <div class="block rule-top">${heading(2, "h-curves", "Equity curves", "ink", 33)}
       ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: a $100 account following the strategy at 10× (blue) against $100 just holding the coin at 1× (dashed), on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
@@ -768,6 +789,7 @@ function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat) {
     ${wfBlock(hf2, true)}
     ${ofxBlock(ofx)}
     ${featBlock(feat)}
+    ${candBlock(cand)}
     ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
@@ -919,7 +941,7 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null), await getJSON("data/ofx_forward.json").catch(() => null), await getJSON("data/feat_forward.json").catch(() => null));
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null), await getJSON("data/ofx_forward.json").catch(() => null), await getJSON("data/feat_forward.json").catch(() => null), await getJSON("data/cand_wf.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
   try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }

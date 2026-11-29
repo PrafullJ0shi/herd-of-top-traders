@@ -341,3 +341,8 @@ table.trd td:first-child { font-variant-numeric: tabular-nums; white-space: nowr
   .sigtbl td, .sigtbl td.num { display: flex; gap: 10px; padding: 2px 0; border: 0; text-align: left; white-space: normal; max-width: none; min-width: 0; }
   .sigtbl td::before { content: attr(data-l); flex: 0 0 82px; font-weight: 600; opacity: 0.75; }
 }
+
+.thesis { margin-top: 6px; } .thesis summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.thesis dl { margin: 6px 0; display: grid; grid-template-columns: 11rem 1fr; gap: 4px 12px; font-size: 14px; line-height: 1.45; }
+.thesis dt { font-weight: 600; } .thesis dd { margin: 0; }
+@media (max-width: 640px) { .thesis dl { grid-template-columns: 1fr; gap: 0; } .thesis dd { margin-bottom: 6px; } }
