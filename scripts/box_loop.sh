@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}; n=${N0:-0}
 FILES="data/calls.json data/grades.json data/call_status.json data/liquidity.json site/data/calls.json site/data/grades.json site/data/call_status.json site/data/liquidity.json"
-SWEEP="data/herd.json data/history.json data/cohort.json data/held.json data/portfolio.json data/quality.json site/data/herd.json site/data/history.json"
+SWEEP="data/herd_versions.json site/data/herd_versions.json data/herd.json data/history.json data/cohort.json data/held.json data/portfolio.json data/quality.json site/data/herd.json site/data/history.json"
 while true; do
   echo "== $(date -Is) round $n"
   git pull --rebase --autostash -q 2>&1 | tail -2

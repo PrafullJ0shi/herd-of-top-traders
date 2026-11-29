@@ -674,7 +674,7 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
     plan = build_plan(out_assets, candles, max_lev)
     built = now_utc()
     payload = {
-        "built_at_utc": iso_utc(built), "built_at_ist": format_ist(built), "built_at_unix": built.timestamp(),
+        "built_at_utc": iso_utc(built), "built_at_ist": format_ist(built), "built_at_unix": built.timestamp(), "herd_version": Q.HERD_VERSION,
         "cohort": {"built_at_utc": cohort["built_at_utc"], "size": len(pnl_traders), "roi_size": len(roi_traders), "real_universe": len(real_traders), "roi_stats": cohort.get("roi_stats"), "eligible": None, "candidates": None,
                    "state_ok": sum(1 for o in obs if o["ok"]), "fills_wallets": len(need),
                    "ranking": "perpMonth PnL from public portfolio endpoint", "roi_ranking": "1-month ROI on account value from the leaderboard, with a profitable week", "quality": quality},
@@ -683,11 +683,29 @@ async def run_sweep(force_cohort: bool = False) -> dict[str, Any]:
     return payload
 
 
+def _stamp_herd_version(payload: dict[str, Any]) -> None:
+    """data/herd_versions.json: which herd definition was live when. Version 2 gets its start time from the first sweep that publishes it."""
+    p = config.DATA_DIR / "herd_versions.json"
+    try:
+        d = json.loads(p.read_text())
+    except Exception:  # noqa: BLE001
+        d = {"versions": [{"v": 1, "name": "Maker-based filter", "traders": 44, "note": "Original herd: strict filter that also rejected wallets for a high maker (limit-order) share."}]}
+    v = int(payload.get("herd_version", 1))
+    if v > 1 and not any(x["v"] == v for x in d["versions"]):
+        ist = payload["built_at_ist"]
+        d["versions"].append({"v": v, "name": "Maker-neutral filter", "traders": 123, "since_unix": payload["built_at_unix"], "since_ist": ist,
+                              "note": f"Herd widened from 44 to 123 traders (maker-neutral filter) on 29 Nov 2026, {ist}. Calls made before this carry no herd_version (they are version 1); later calls carry herd_version {v}. Past calls are never edited."})
+    d["current"] = v
+    p.write_text(json.dumps(d, indent=1))
+    (config.SITE_DATA_DIR / "herd_versions.json").write_text(json.dumps(d, indent=1))
+
+
 def write_outputs(payload: dict[str, Any]) -> None:
     config.SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, separators=(",", ":"))
     config.SIGNAL_JSON.write_text(text)
     config.SITE_SIGNAL_JSON.write_text(text)
+    _stamp_herd_version(payload)
     hist: list[dict[str, Any]] = []
     if config.HISTORY_JSON.exists():
         try:

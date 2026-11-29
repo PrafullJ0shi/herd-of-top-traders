@@ -106,7 +106,7 @@ def decide(coin: str, herd: dict, fund: list, cs15: list, now_ms: int) -> tuple[
     fz = 1 if (cur >= hi and cur > 0) else (-1 if (cur <= lo and cur < 0) else 0)
     w = ((herd.get("assets") or {}).get(coin, {}).get("windows_real") or {}).get("now") or {}
     p, nv = w.get("p_long"), w.get("n_voters") or 0
-    base = {"funding_hourly": float(cur), "funding_pct": pct, "herd_p_long": p, "herd_voters": nv}
+    base = {"funding_hourly": float(cur), "funding_pct": pct, "herd_p_long": p, "herd_voters": nv, "herd_version": int(herd.get("herd_version", 1))}
     if fz == 0:
         return None, f"funding is not at an extreme (it sits at the {pct * 100:.0f}th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
     if p is None or nv < MIN_VOTERS:
@@ -134,7 +134,7 @@ def decide(coin: str, herd: dict, fund: list, cs15: list, now_ms: int) -> tuple[
     ev = evidence()
     call = {
         "id": f"{coin}-{datetime.fromtimestamp(now_ms / 1000, timezone.utc).strftime('%Y%m%d-%H%M')}",
-        "coin": coin, "created_ms": int(now_ms), "created_ist": ist_stamp(now_ms), "day_utc": int(now_ms // DAY),
+        "coin": coin, "herd_version": int(herd.get("herd_version", 1)), "created_ms": int(now_ms), "created_ist": ist_stamp(now_ms), "day_utc": int(now_ms // DAY),
         "side": "LONG" if d > 0 else "SHORT", "leverage": 10, "account_usd": 100.0,
         "ref": ref, "atr_1h": a, "entry": ref, "entry_zone": [ref, ref * (1 - d * 0.1 * a / ref)],
         "sl": sl, "tp1": tp1, "tp2": tp2, "split": [0.5, 0.5], "breakeven_after_tp1": True, "stop_pct": sd,

@@ -166,7 +166,7 @@ function calibTable(bt) {
 }
 
 let COHORT_CHOICE = null;
-const CALLS = { status: null, calls: null, grades: null, liq: null };
+const CALLS = { status: null, calls: null, grades: null, liq: null, hv: null };
 const usd2 = (v) => (v == null ? "–" : `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const px4 = (v) => (v == null ? "–" : v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(3) : v.toFixed(5));
 const LIVE = { px: {}, src: "", at: 0 };
@@ -718,7 +718,9 @@ function renderTrack(CL, tb) {
   const voidN = withG.filter((x) => x.g.status === "no_fill").length, openN = withG.filter((x) => !x.g.final).length;
   const chipFor = (c, g) => { const st = g.final ? g.status : (g.phase === "waiting" ? "waiting" : g.phase === "tp1_be" ? "tp1_be" : "open"); const m = { tp2: ["TP2", "c-strong"], target: ["TP", "c-strong"], tp1_then_breakeven: ["TP1+BE", "c-open"], expired_after_tp1: ["TP1, expired", "c-open"], sl: ["SL", "c-trap"], expired: ["Time exit", "c-wait"], no_fill: ["Void", "c-closed"], liquidated: ["Liquidated", "c-trap"], waiting: ["Open: waiting for fill", "c-wait"], open: ["Open", "c-wait"], tp1_be: ["Open: TP1 hit", "c-open"] }; const v = m[st] || [st, "c-closed"]; return `<span class="chip ${v[1]}">${v[0]}</span>`; };
   const rows = withG.slice().reverse().map(({ c, g }) => { const pct = g.final && g.ret != null ? g.ret * 100 : null; const R = g.final && g.roi_usd != null && g.status !== "no_fill" ? g.roi_usd / c.risk_usd : null;
-    return `<tr><td>${esc(c.created_ist)}</td><td><b>${c.coin}</b></td><td class="${c.side === "LONG" ? "num-g" : "num-r"}">${c.side}</td><td>${px4(c.entry)}</td><td>${px4(c.sl)}</td><td>${px4(c.tp1)}${c.tp2 ? ` / ${px4(c.tp2)}` : ""}</td><td>${chipFor(c, g)}</td><td class="${cls(pct)}">${pct == null ? "–" : `${pct >= 0 ? "+" : ""}${nf(pct, 2)}%`}</td><td class="${cls(g.roi_usd)}">${pct == null ? "–" : usd2(g.roi_usd)}</td><td class="${cls(R)}">${R == null ? "–" : `${R >= 0 ? "+" : ""}${nf(R, 2)}R`}</td><td>${c.rule === "BBC" ? "B" : "A"}</td></tr>`; }).join("");
+    return `<tr><td>${esc(c.created_ist)}</td><td><b>${c.coin}</b></td><td class="${c.side === "LONG" ? "num-g" : "num-r"}">${c.side}</td><td>${px4(c.entry)}</td><td>${px4(c.sl)}</td><td>${px4(c.tp1)}${c.tp2 ? ` / ${px4(c.tp2)}` : ""}</td><td>${chipFor(c, g)}</td><td class="${cls(pct)}">${pct == null ? "–" : `${pct >= 0 ? "+" : ""}${nf(pct, 2)}%`}</td><td class="${cls(g.roi_usd)}">${pct == null ? "–" : usd2(g.roi_usd)}</td><td class="${cls(R)}">${R == null ? "–" : `${R >= 0 ? "+" : ""}${nf(R, 2)}R`}</td><td>${c.rule === "BBC" ? "B" : c.rule === "FZE" ? "C" : `A <span class="cap">herd v${c.herd_version || 1}</span>`}</td></tr>`; }).join("");
+  const hv = CL.hv && CL.hv.versions ? CL.hv.versions.find((x) => x.v === 2) : null;
+  const hvNote = `<p class="cap herdnote"><b>Herd version.</b> ${hv ? esc(hv.note) : "Herd widened from 44 to 123 traders (maker-neutral filter) on 29 Nov 2026; effective from the next sweep, time recorded here when it publishes."} Rule A calls show the version they were made under: v1 is the original 44-trader herd, v2 the widened herd. Calls made before the change are never edited, so the two periods can be told apart.</p>`;
   const btn = (k, v, t) => `<button class="tf ${F[k] === v ? "on" : ""}" data-k="${k}" data-v="${v}">${t}</button>`;
   const strip = `<div class="strip"><div><span class="k">Calls</span><b>${keep.length}</b><i>${closed.length} closed, ${voidN} void, ${openN} open</i></div>
     <div><span class="k">Win rate</span><b>${closed.length ? pct0(wins / closed.length, 0) : "–"}</b><i>${wins} of ${closed.length} closed</i></div>
@@ -731,7 +733,7 @@ function renderTrack(CL, tb) {
     <p class="cap">Three rules are frozen and forward-tested, each with its own record. Parameters fixed on ${esc(FROZEN.frozen_ist || "28 Nov 2026")} and never changed; a different variant would be a new rule starting from zero.</p>
     ${Object.values(gr && gr.by_rule ? gr.by_rule : {}).map((r) => `<div class="rulecard"><p class="lede"><b>Rule ${r.rule === "FZE" ? "C" : r.rule === "BBC" ? "B" : "A"}: ${esc(r.name)}.</b> ${r.calls} calls: ${r.traded} filled, ${r.no_fill} void, ${r.open} open.</p><p class="cap"><b>Frozen params:</b> ${esc(r.frozen)}</p></div>`).join("")}
     <div class="filters"><span class="k">Coin</span>${btn("coin", "ALL", "All")}${btn("coin", "HYPE", "HYPE")}${btn("coin", "SOL", "SOL")}<span class="k sp">Rule</span>${btn("rule", "ALL", "All")}${btn("rule", "FHF", "A: funding fade")}${btn("rule", "BBC", "B: big bar")}${btn("rule", "FZE", "C: funding + EMA")}</div>
-    ${strip}${eqChart}
+    ${hvNote}${strip}${eqChart}
     ${calls.length ? `<div class="t-wrap"><table class="rec"><caption class="sr">Live calls</caption><thead><tr><th>Called (IST)</th><th>Coin</th><th>Side</th><th>Entry</th><th>SL</th><th>TP1 / TP2</th><th>Result</th><th>ROI %</th><th>ROI on $100</th><th>R</th><th>Rule</th></tr></thead><tbody>${rows || '<tr><td colspan="11">No calls match this filter.</td></tr>'}</tbody></table></div>` : `<p class="lede"><b>No live calls yet.</b> At most one call a day per coin, and only when a rule fires; most days there is none.</p>`}</div>`;
   let bt = "";
   if (tb) {
@@ -801,7 +803,7 @@ async function boot() {
   renderMethod(bt);
   renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
-  try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
+  try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }
   let tb = null; try { tb = await getJSON("data/track_backtest.json"); } catch (e) { /* optional */ }
   renderTrack(CALLS, tb);

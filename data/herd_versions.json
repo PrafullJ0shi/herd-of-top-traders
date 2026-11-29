@@ -1,0 +1,12 @@
+{
+ "versions": [
+  {
+   "v": 1,
+   "name": "Maker-based filter",
+   "traders": 44,
+   "note": "Original herd: strict filter that also rejected wallets for a high maker (limit-order) share."
+  }
+ ],
+ "pending_v2": "Herd widened from 44 to 123 traders (maker-neutral filter); start time is stamped by the first sweep that publishes it.",
+ "current": 1
+}

@@ -20,6 +20,7 @@ WINDOW = 7 * DAY
 
 # ---- thresholds (pre-registered) -----------------------------------------------------------
 MM_FILLS_PER_DAY = 1000.0      # market-maker or HLP-like: more fills than this per day
+HERD_VERSION = 2                # 1 = original maker-based filter (44 strict traders); 2 = maker-neutral filter (123), live from the sweep of 29 Nov 2026
 MAKER_AS_REJECT = False       # limit-order use is never a reject (it is good practice); kept as a switch only so the old behaviour can be reproduced in an audit
 MM_MAKER_SHARE = 0.70          # when the maker flag is known: mostly resting orders
 MM_MEDIAN_HOLD_MIN = 10.0      # when round trips are known: median hold under this many minutes
