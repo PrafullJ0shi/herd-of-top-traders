@@ -1,0 +1,96 @@
+{
+ "label": "paper / untested, not advice",
+ "prereg": "docs/backtest-candidates-prereg.md",
+ "period": [
+  "2025-12-18",
+  "2026-11-17"
+ ],
+ "days": 335,
+ "random_runs": 2000,
+ "alpha": 0.00625,
+ "candidates": {
+  "HYPE 1h": {
+   "trades": 155,
+   "win_rate": 0.3870967741935484,
+   "payoff": 1.1785466268778668,
+   "total_return": -1.0,
+   "final_usd": 0.0,
+   "max_dd": -1.0,
+   "liquidations": 1,
+   "thirds_return": [
+    -1.0,
+    -0.9317211212011632,
+    -0.8273261087051447
+   ],
+   "random_median_return": -0.992201032935413,
+   "random_p95_return": -0.5618432473423779,
+   "random_direction_p": 1.0,
+   "decisions": 8040,
+   "decisions_with_signal": 3099,
+   "baselines": {
+    "fade": {
+     "trades": 155,
+     "total_return": -0.9374560716685445
+    },
+    "always_long": {
+     "trades": 335,
+     "total_return": -1.0
+    },
+    "always_short": {
+     "trades": 335,
+     "total_return": -0.9999780743447357
+    }
+   },
+   "criteria": {
+    "trades_ge_30": true,
+    "return_positive": false,
+    "latest_third_positive": false,
+    "random_direction_p_lt_0.00625": false
+   },
+   "passed": false
+  },
+  "SOL 1d": {
+   "trades": 28,
+   "win_rate": 0.2857142857142857,
+   "payoff": 1.4172525208156141,
+   "total_return": -0.9996543437546918,
+   "final_usd": 0.03456562453082457,
+   "max_dd": -0.9997559263674398,
+   "liquidations": 0,
+   "thirds_return": [
+    0.0,
+    -0.751953387119916,
+    -0.9986064867353162
+   ],
+   "random_median_return": -0.9818294180970242,
+   "random_p95_return": 0.16945044712371887,
+   "random_direction_p": 0.9420289855072463,
+   "decisions": 335,
+   "decisions_with_signal": 78,
+   "baselines": {
+    "fade": {
+     "trades": 18,
+     "total_return": 1.3870816011825875
+    },
+    "always_long": {
+     "trades": 114,
+     "total_return": -1.0
+    },
+    "always_short": {
+     "trades": 97,
+     "total_return": -0.9998757685888314
+    }
+   },
+   "criteria": {
+    "trades_ge_30": false,
+    "return_positive": false,
+    "latest_third_positive": false,
+    "random_direction_p_lt_0.00625": false
+   },
+   "passed": false
+  }
+ },
+ "verdict": "Neither candidate passes the preregistered walk-forward rule.",
+ "seconds": 90.8,
+ "built_at_unix": 1795943070.8041403
+}

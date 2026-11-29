@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "cand_wf", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -741,7 +741,15 @@ function featBlock(o) {
     <div class="t-wrap"><table class="sigtbl"><caption class="sr">Forward collection status</caption><thead><tr><th>Coin</th><th class="num">Minute snapshots</th><th class="num">Covered 15-minute flow buckets</th></tr></thead><tbody>${["HYPE", "SOL"].map((c) => `<tr><td data-l="Coin">${c}</td><td class="num" data-l="Snapshots">${(cv[c] || {}).snapshots ?? 0}</td><td class="num" data-l="Flow buckets">${(cv[c] || {}).covered_flow_buckets ?? 0} (about ${nf((cv[c] || {}).covered_days ?? 0, 1)} days)</td></tr>`).join("")}</tbody></table></div>
     <p class="cap">Table R7. Eight variants, one evaluation, a rule is added only if every preregistered condition is met. Paper and untested, not advice. No result is read before ${ev}.</p></div>`;
 }
-function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat) {
+function candBlock(c) {
+  if (!c || !c.candidates) return "";
+  const rows = Object.entries(c.candidates).map(([k, r]) => `<tr><td data-l="Candidate">${esc(k)}</td><td class="num" data-l="Trades">${r.trades}</td><td class="num" data-l="$100 becomes">${dol(r.final_usd)}</td><td class="num" data-l="Thirds">${r.thirds_return.map((x) => (x > 0 ? "+" : "") + nf(100 * x, 0) + "%").join(" / ")}</td><td class="num" data-l="Random-direction p">${nf(r.random_direction_p, 3)}</td><td data-l="Passes">${r.passed ? "yes" : "no"}</td></tr>`).join("");
+  return `<div class="block rule-top"><h2 class="fh2">Two best cells, tested again on 335 days</h2>
+    <p class="lede">The two cells above $100 (HYPE 1h, SOL 1d) were the only candidates, with the rule and the pass bar fixed in advance (p below 0.00625, which pays for picking the best two of eight). <b>${esc(c.verdict)}</b></p>
+    <div class="t-wrap"><table class="sigtbl"><caption class="sr">Candidates on the walk-forward</caption><thead><tr><th>Candidate</th><th class="num">Trades</th><th class="num">$100 becomes</th><th class="num">Thirds</th><th class="num">Random-direction p</th><th>Passes</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Table R8. ${c.days} days, ${esc(c.period.join(" to "))}, the Backtest engine unchanged on the point-in-time herd of the walk-forward (a cruder screen than the original herd). Compounding all-in at 10x for a year ruins almost any rule, so the comparison with random direction on the same bars is the test. Paper and untested, not advice.</p></div>`;
+}
+function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat, cand) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -754,6 +762,7 @@ function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat) {
       <p class="cap">Window: ${dayStamp(W.from_ms)} to ${dayStamp(W.to_ms)} UTC (${W.days.toFixed(1)} days). Pool: ${pl.wallets} wallets, of which about ${pl.avg_top_size.toFixed(0)} are in the herd at any time. Reading rule for the verdict is on the Method tab.</p></div>
     <div class="block rule-top">${heading(2, "h-results", "Does it print or get rekt?", "ink", 32)}
       ${COINS.map((c, i) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}${mainTable(bt, c)}</div>`).join("")}
+      <p class="lede" id="btNote"><b>Read this before trusting any cell.</b> "Final $" is the balance a $100 account ends with, not profit, and $0 means a wiped account. These are eight cells with 5 to 23 trades each, so the two or three above $100 are the best of eight picked afterwards. Small samples and best-of-eight selection mean none of this is proven. ${cand ? `HYPE 1h and SOL 1d were fixed in advance and re-tested on 335 days of point-in-time data: <b>${esc(cand.verdict)}</b> (random-direction p ${Object.values(cand.candidates).map((c) => nf(c.random_direction_p, 2)).join(" and ")}).` : ""}</p>
       <p class="cap">Table R. Every row starts from a $100 account. Exit model: ${winLab}. 10× leverage, maker fees on limit entries and targets, taker fees and slippage on stops, funding charged. Max drawdown is measured on closed-trade equity, so an intra-trade swing is not in it; the liquidation column counts the worst case. Sharpe is shown only with 30 or more trades, which the one-a-day cap rarely allows, so it reads n/a. "Second half" is the out-of-sample half. "Flips beating it" is the share of ${bt.params.random_runs} coin-flip runs that returned at least as much as the herd.</p></div>
     <div class="block rule-top">${heading(2, "h-curves", "Equity curves", "ink", 33)}
       ${COINS.map((c) => `<div style="margin-top:24px">${H(`coin-${c.toLowerCase()}`, "blue", c, "coinbt")}<figure>${curves(bt, c)}<figcaption>Fig. B${c === "HYPE" ? "1" : "2"}. ${c}: a $100 account following the strategy at 10× (blue) against $100 just holding the coin at 1× (dashed), on a log scale. Each panel is one timeframe.</figcaption></figure></div>`).join("")}</div>
@@ -768,6 +777,7 @@ function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat) {
     ${wfBlock(hf2, true)}
     ${ofxBlock(ofx)}
     ${featBlock(feat)}
+    ${candBlock(cand)}
     ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
@@ -919,7 +929,7 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null), await getJSON("data/ofx_forward.json").catch(() => null), await getJSON("data/feat_forward.json").catch(() => null));
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null), await getJSON("data/ofx_forward.json").catch(() => null), await getJSON("data/feat_forward.json").catch(() => null), await getJSON("data/cand_wf.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
   try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }

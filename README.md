@@ -41,6 +41,8 @@ On 450 randomly drawn active wallets, 37.8 days of public fills (latest data), f
 | SOL | 4h | 18 | 0.48 | 44% | 1.24 | $51.07 |
 | SOL | 1d | 5 | 0.13 | 60% | 1.45 | $135.71 |
 
+**How to read this table:** the last column is the final balance of a $100 account, not profit ($0.00 is a wiped account). Each row is one of eight cells and the ones above $100 are the best of eight, picked after the fact, on 5 to 23 trades, so small samples and best-of-eight selection mean none of this is proven. Preregistered re-test of HYPE 1h and SOL 1d on 335 days: neither candidate passes the preregistered walk-forward rule (random-direction p 1.00 and 0.94) ([details](docs/backtest-candidates.md)).
+
 Exit model picked on the first half only. Full tables, equity curves, baselines, worked trades and bias tests are on the Backtest tab.
 <!--/BT-->
 
@@ -113,7 +115,7 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 315,247 wallet addresses tracked** (hf:reservoir 239,495; leaderboard 47,008; hf:account_values 42,397; trades 19,259; vault_leader 6,846; social:github 4,148; explorer 2,098; social:leaderboard-name 1,482; social:telegram 1,239; hypurrscan 475; lb:allwindows 400; vault 362). Trade-feed collector: 19,458 distinct wallets seen in public trades; explorer feed: 2,122 more. Scored model: 952 of 5,680 wallets with fills on record pass (strict checks: 189). Fastscan so far: 5,330 cleared stage A (account value), 4,555 cleared stage B (month profit), 323 real human traders from this scan; rates per minute A 1928.8, B 1404.5, C 283.7.
+> **Universe: 315,360 wallet addresses tracked** (hf:reservoir 239,495; leaderboard 47,008; hf:account_values 42,397; trades 19,726; vault_leader 6,846; social:github 4,148; explorer 2,149; social:leaderboard-name 1,482; social:telegram 1,239; hypurrscan 475; lb:allwindows 400; vault 362). Trade-feed collector: 19,798 distinct wallets seen in public trades; explorer feed: 2,151 more. Scored model: 952 of 5,680 wallets with fills on record pass (strict checks: 189). Fastscan so far: 5,333 cleared stage A (account value), 4,556 cleared stage B (month profit), 323 real human traders from this scan; rates per minute A 1917.5, B 562.6, C 147.3.
 <!--/UNIVERSE-->
 
 ## Filter audit and public traders
