@@ -101,6 +101,7 @@ Votes come only from wallets that pass the human and quality checks, so the size
 - **social finder** ([docs/social-finder.md](docs/social-finder.md)): full addresses that traders publish next to a public handle (leaderboard display names, public Telegram channels, GitHub files, X posts). Public handles only; it never posts or contacts anyone.
 
 - **bulkscan** ([docs/bulkscan.md](docs/bulkscan.md)): scores all ~47,000 leaderboard wallets in one vectorised pass (under 2 seconds, no API calls) and orders the fill-level queue. Hyperliquid's fill archives are Requester Pays, so fills for everyone at once are not available without credentials.
+- **hf bulk scan** ([docs/related-work.md](docs/related-work.md), `research/bulkscan_hf.py`): the free public daily fill files on Hugging Face (Hydromancer Reservoir, CC BY 4.0, wallet addresses included) replace the paid S3 archives. 30 days, 257,982 wallets and 183 million fills scored in 12.5 s with no API calls; the 2,493 wallets that pass the bulk checks go to the top of the fastscan queue, and `research/hf_seed.py` fills stage C from the same files. Limit orders are never a reject. Persistence test: wallets picked on the first 15 days were green again on the next 15 for 41% against 26% for anyone, but still lost money on median, so the screen finds something but no copyable edge yet. A zero-shot Chronos-2 forecast of HYPE and SOL under the live-call rules lost money out of sample (p = 0.99 on the reality check).
 
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
