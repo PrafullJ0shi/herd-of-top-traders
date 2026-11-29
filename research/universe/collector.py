@@ -1,0 +1,44 @@
+"""Background collector: every wallet that appears in a public Hyperliquid trade (websocket `trades`, which carries both users).
+Append-only file data/universe/trades_addrs.txt (one new address per line, reloaded on start, so it resumes). Counts in data/universe/collector.json.
+Run: setsid nohup .venv/bin/python -m research.universe.collector >> /tmp/collector.log 2>&1 &"""
+import asyncio, json, time
+from pathlib import Path
+import httpx, websockets
+
+ROOT = Path(__file__).resolve().parents[2]; U = ROOT / "data/universe"
+OUT = U / "trades_addrs.txt"; META = U / "collector.json"; WS = "wss://api.hyperliquid.xyz/ws"
+
+
+async def coins():
+    async with httpx.AsyncClient(timeout=30) as c:
+        return [a["name"] for a in (await c.post("https://api.hyperliquid.xyz/info", json={"type": "meta"})).json()["universe"] if not a.get("isDelisted")]
+
+
+async def run():
+    U.mkdir(parents=True, exist_ok=True)
+    seen = set(OUT.read_text().split()) if OUT.exists() else set()
+    started = time.time(); first_count = len(seen); trades = 0; last_flush = 0.0
+    f = OUT.open("a")
+    while True:
+        try:
+            cl = await coins()
+            async with websockets.connect(WS, ping_interval=20, max_size=2**24) as ws:
+                for c in cl:
+                    await ws.send(json.dumps({"method": "subscribe", "subscription": {"type": "trades", "coin": c}}))
+                async for raw in ws:
+                    m = json.loads(raw)
+                    if m.get("channel") != "trades":
+                        continue
+                    for t in m["data"]:
+                        trades += 1
+                        for u in t.get("users") or []:
+                            u = u.lower()
+                            if u not in seen:
+                                seen.add(u); f.write(u + "\n")
+                    if time.time() - last_flush > 30:
+                        f.flush(); last_flush = time.time()
+                        META.write_text(json.dumps({"updated_unix": time.time(), "addresses": len(seen), "new_this_run": len(seen) - first_count, "trades_seen_this_run": trades, "run_started_unix": started, "coins": len(cl)}))
+        except Exception as exc:  # noqa: BLE001
+            print("reconnect:", repr(exc)[:150], flush=True); await asyncio.sleep(5)
+
+asyncio.run(run())
