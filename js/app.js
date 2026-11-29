@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "flags"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -395,6 +395,23 @@ function publicBlock(p) {
     <table class="tbl"><thead><tr><th>Public handle</th><th class="num">Month ROI</th><th>Old verdict</th><th>New verdict</th><th>Attribution</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="cap">Public handles and public sources only; we do not verify who controls a wallet. ROI is the last 30 days of perp PnL over mean account value. Fills window: the 30 days ending at the wallet's last fill. Several of these traders lost money, which is why a human verdict and a profit verdict are separate.</p></div>`;
 }
+const TR_STATE = { shown: 25 };
+function tradersBlock(v) {
+  if (!v || !v.nodes || !v.nodes.length) return "";
+  const m = v.meta || {}, ns = v.nodes, nv = ns.filter((n) => n.t === "V").length;
+  const row = (n) => `<tr><td>${esc(n.a)}</td><td>${n.t === "V" ? "verified" : "probable"}</td><td class="num">${dol(n.eq, 0)}</td><td class="num ${cls(n.pnl)}">${dol(n.pnl, 0)}</td><td class="num">${nf(n.roi * 100, 0)}%</td><td class="num">${n.hp == null ? "–" : nf(n.hp, 2)}</td><td class="num">${n.q == null ? "–" : nf(n.q, 2)}</td></tr>`;
+  return `<div class="block rule-top" id="tradersBlock"><h2 class="fh2">The traders we found</h2>
+    <p class="lede">${ns.length} wallets pass the checks so far: ${nv} verified and ${ns.length - nv} probable, found among ${m.universe ? m.universe.toLocaleString("en-US") : "many"} public wallets. Sorted by 30-day ROI.</p>
+    <p class="cap herdnote">This display list is larger than the live herd. Live calls (rule A) keep voting with the frozen herd version 2 (123 traders, maker-neutral filter, see the Track Record tab); these extra wallets are shown, tracked and re-checked, but they do not vote.</p>
+    <div class="t-wrap"><table class="rec trd"><caption class="sr">Verified and probable traders</caption><thead><tr><th>Wallet</th><th>Tier</th><th class="num">Account</th><th class="num">30d PnL</th><th class="num">30d ROI</th><th class="num">Human p</th><th class="num">Quality</th></tr></thead><tbody id="trdBody">${ns.slice(0, TR_STATE.shown).map(row).join("")}</tbody></table></div>
+    <p class="cap"><button type="button" class="tf" id="trdMore">Show 25 more</button> <span id="trdCount">Showing ${Math.min(TR_STATE.shown, ns.length)} of ${ns.length}</span>. Verified = passes the strict checks; probable = passes the scored model. Short addresses only; a tier is a screen on public fills, not proof of skill.</p></div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("#trdMore"); if (!b) return;
+  getJSON("data/viz.json").then((v) => { TR_STATE.shown = Math.min(TR_STATE.shown + 25, v.nodes.length);
+    const rows = v.nodes.slice(0, TR_STATE.shown).map((n) => `<tr><td>${esc(n.a)}</td><td>${n.t === "V" ? "verified" : "probable"}</td><td class="num">${dol(n.eq, 0)}</td><td class="num ${cls(n.pnl)}">${dol(n.pnl, 0)}</td><td class="num">${nf(n.roi * 100, 0)}%</td><td class="num">${n.hp == null ? "–" : nf(n.hp, 2)}</td><td class="num">${n.q == null ? "–" : nf(n.q, 2)}</td></tr>`).join("");
+    $("#trdBody").innerHTML = rows; $("#trdCount").textContent = `Showing ${TR_STATE.shown} of ${v.nodes.length}`; if (TR_STATE.shown >= v.nodes.length) b.hidden = true; });
+});
 async function renderLive(bt, edge, kit) {
   const root = $("#live");
   let d, hist = [];
@@ -410,6 +427,7 @@ async function renderLive(bt, edge, kit) {
   try { html += publicBlock(await getJSON("data/public_traders.json")); } catch (e) { /* not published yet */ }
   try { html += auditBlock(await getJSON("data/audit.json")); } catch (e) { /* not published yet */ }
   try { html += censusBlock(await getJSON("data/census_all.json")); } catch (e) { /* census not published yet */ }
+  try { html += tradersBlock(await getJSON("data/viz.json")); } catch (e) { /* not published yet */ }
   const lq = d.cohort.quality;
   let coh = "clean";
   if (edge && kit) {

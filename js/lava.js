@@ -1,6 +1,6 @@
-/* Molten-lava SOL and HYPE logos: a raw WebGL fragment shader (no library). The logo shape is drawn on a 2D canvas, used as a mask,
+/* Molten-lava SOL and HYPE logos: a small fragment shader (no library). The logo shape is drawn on a 2D canvas, used as a mask,
    and filled with flowing noise in a red-to-yellow lava ramp; a blurred copy of the mask is the soft aura.
-   Reduced motion, phones and low-end devices get one still frame (or the static SVG poster when WebGL is missing). */
+   Reduced motion, phones and low-end devices get one still frame (or the static SVG poster when the shader cannot run). */
 const LOGOS = {
   hype: { vb: 144, fill: ["M144 71.6991C144 119.306 114.866 134.582 99.5156 120.98C86.8804 109.889 83.1211 86.4521 64.116 84.0456C39.9942 81.0113 37.9057 113.133 22.0334 113.133C3.5504 113.133 0 86.2428 0 72.4315C0 58.3063 3.96809 39.0542 19.736 39.0542C38.1146 39.0542 39.1588 66.5722 62.132 65.1073C85.0007 63.5379 85.4184 34.8689 100.247 22.6271C113.195 12.0593 144 23.4641 144 71.6991Z"] },
   sol: { vb: 148, fill: ["M44.8098 91.1367C45.3227 90.6208 46.0279 90.3199 46.7759 90.3199H114.607C115.846 90.3199 116.466 91.8245 115.59 92.7058L102.19 106.183C101.677 106.699 100.972 107 100.224 107H32.3934C31.1539 107 30.5342 105.495 31.4104 104.614L44.8098 91.1367Z",
