@@ -55,10 +55,25 @@ def ingest(c) -> None:
         else:
             eq = S._f(r.get("accountValue")); m = S._f(dict(r.get("windowPerformances") or []).get("month", {}).get("pnl"))
             c.execute("update wallets set stage=9, status=?, equity=?, pnl_month=? where address=? and stage=0", ("lb_basic_fail", eq, m, a))
-    f = U / "trades_addrs.txt"
-    if f.exists():
-        for a in f.read_text().split():
-            add(c, a, "trades")
+    for fn, tag in (("trades_addrs.txt", "trades"), ("explorer_addrs.txt", "explorer")):
+        f = U / fn
+        if f.exists():
+            for a in f.read_text().split():
+                add(c, a, tag)
+    try:                                               # every vault leader in the public vault file (a leader is a trader with a public record)
+        for v in httpx.get("https://stats-data.hyperliquid.xyz/Mainnet/vaults", timeout=90).json():
+            add(c, v["summary"]["leader"], "vault_leader")
+    except Exception as exc:  # noqa: BLE001
+        log.warning("vault file: %s", exc)
+    try:                                               # Hypurrscan public aliases (deployers, protocol and market-maker wallets, exchanges)
+        for a in httpx.get("https://api.hypurrscan.io/globalAliases", timeout=60).json():
+            add(c, a, "hypurrscan")
+    except Exception as exc:  # noqa: BLE001
+        log.warning("hypurrscan aliases: %s", exc)
+    kf = ROOT / "data/kols.json"
+    if kf.exists():
+        for e in json.loads(kf.read_text())["entries"]:
+            add(c, e["address"], "public_label")
     cand = ROOT / "data/census_src/candidates.json"
     if cand.exists():
         for tag, d in json.loads(cand.read_text()).items():
@@ -135,7 +150,7 @@ async def stage_c(c, client, limit: int = 400) -> None:
     for d in ("census_work", "census_work_extra"):
         f = ROOT / f"data/{d}/portfolio.json"
         if f.exists(): pfl.update(json.loads(f.read_text()))
-    todo = [(a, eq, pnl, flow if flow is not None else (pfl.get(a) or {}).get("flow")) for a, eq, pnl, flow in c.execute("select address,equity,pnl_month,flow from wallets where stage=2 order by roi desc, pnl_month desc limit ?", (limit,))]
+    todo = [(a, eq, pnl, flow if flow is not None else (pfl.get(a) or {}).get("flow")) for a, eq, pnl, flow in c.execute("select address,equity,pnl_month,flow from wallets where stage=2 order by coalesce(prio, 0) desc, roi desc limit ?", (limit,))]
     ctxs = await client.meta_and_asset_ctxs()
     uni = [a["name"] for a in ctxs[0]["universe"]]
     marks = {k: S._f(ctxs[1][uni.index(k)].get("markPx")) for k in config.ASSETS}
@@ -180,6 +195,11 @@ async def run() -> None:
     async with HyperliquidClient() as client:
         client.bucket = WeightBucket(capacity=PER_MIN, refill_per_minute=PER_MIN)
         while True:
+            try:
+                proc = await asyncio.create_subprocess_exec(sys.executable, "-m", "research.bulkscan", "--write-db", cwd=str(ROOT), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+                await proc.wait()                                                       # bulk pass over the leaderboard file: refreshes the queue priority, no API calls
+            except Exception as exc:  # noqa: BLE001
+                log.warning("bulkscan: %s", exc)
             await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 400)
             (U / "fastscan_stats.json").write_text(json.dumps(stats(c), indent=1))
             if c.execute("select count(*) from wallets where stage in (0,1,2)").fetchone()[0] == 0:

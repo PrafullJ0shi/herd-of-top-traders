@@ -87,7 +87,7 @@ async def main() -> None:
     fs, col, soc = jload(ROOT / "data/universe/fastscan_stats.json"), jload(ROOT / "data/universe/collector.json", {}), jload(ROOT / "data/universe/social_report.json", {})
     if fs:
         st = fs["by_status"]; n = lambda *k: sum(st.get(x, 0) for x in k)
-        uni = {"updated_unix": time.time(), "total": fs["total"], "by_source": fs["by_source"], "trade_feed_wallets": col.get("addresses"), "social": soc.get("unique_addresses_by_platform"),
+        uni = {"updated_unix": time.time(), "total": fs["total"], "by_source": fs["by_source"], "trade_feed_wallets": col.get("addresses"), "explorer_wallets": (jload(ROOT / "data/universe/explorer.json", {}) or {}).get("addresses"), "bulkscan": jload(ROOT / "data/universe/bulkscan.json", {}), "social": soc.get("unique_addresses_by_platform"),
                "leaderboard_pool": n("census_pool"), "leaderboard_basic_fail": n("lb_basic_fail"), "stage_a_pass": n("A_pass", "B_pass", "B_fail", "C_fail", "real_human"), "stage_a_tiny": n("A_tiny"),
                "stage_b_pass": n("B_pass", "C_fail", "real_human"), "stage_b_fail": n("B_fail"), "real_humans_fastscan": n("real_human"), "unscreened": n("new"), "rates_per_min": fs["meta"],
                "real_humans_total": len(people)}

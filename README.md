@@ -98,6 +98,8 @@ Votes come only from wallets that pass the human and quality checks, so the size
 - **fastscan** ([docs/fastscan.md](docs/fastscan.md)): resumable staged scanner. Cheap screens first (account value, month profit), the expensive fill-history and human checks only for survivors. SQLite checkpoints, rate-limited to the public API's weight budget.
 - **social finder** ([docs/social-finder.md](docs/social-finder.md)): full addresses that traders publish next to a public handle (leaderboard display names, public Telegram channels, GitHub files, X posts). Public handles only; it never posts or contacts anyone.
 
+- **bulkscan** ([docs/bulkscan.md](docs/bulkscan.md)): scores all ~47,000 leaderboard wallets in one vectorised pass (under 2 seconds, no API calls) and orders the fill-level queue. Hyperliquid's fill archives are Requester Pays, so fills for everyone at once are not available without credentials.
+
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
