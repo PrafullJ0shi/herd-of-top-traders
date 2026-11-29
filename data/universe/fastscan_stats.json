@@ -1,15 +1,20 @@
 {
- "total": 48057,
+ "total": 51226,
  "by_status": {
-  "A_pass": 261,
-  "A_tiny": 339,
+  "A_pass": 349,
+  "A_tiny": 1352,
+  "B_fail": 64,
+  "B_pass": 136,
   "census_pool": 4215,
   "lb_basic_fail": 42741,
-  "new": 501
+  "new": 2369
  },
  "by_source": {
   "leaderboard": 46956,
-  "trades": 941,
+  "social:github": 4148,
+  "trades": 2528,
+  "social:leaderboard-name": 1482,
+  "social:telegram": 1239,
   "lb:allwindows": 400,
   "vault": 362,
   "web:hypertide": 180,
@@ -19,11 +24,14 @@
   "web:wangr": 20,
   "web:hydromancer": 10,
   "web:reddit": 5,
-  "x": 3
+  "x": 3,
+  "social:x": 3
  },
  "real_humans": 0,
+ "verified_strict": 0,
  "meta": {
-  "rate_A_per_min": "157.6"
+  "rate_B_per_min": "12.5",
+  "rate_A_per_min": "184.5"
  },
- "updated_unix": 1795926075.062654
+ "updated_unix": 1795927723.764526
 }
