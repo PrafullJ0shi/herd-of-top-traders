@@ -427,6 +427,17 @@ function plScore(lg) {
   return `<h3 class="fh3">Persistent-lean scorecard</h3><p class="cap"><b>${c.logged}</b> persistent-lean signal${c.logged === 1 ? "" : "s"} logged. After 4 hours: ${h(c["4h"])}. After 24 hours: ${h(c["24h"])}. ${c.logged < 30 ? "Far too few to say anything about skill." : ""}</p>
     <div class="t-wrap"><table class="sigtbl"><caption class="sr">Persistent-lean signals scored</caption><thead><tr><th>Time IST</th><th>Coin</th><th>Side</th><th class="num">Mark then</th><th class="num">Mark now</th><th class="num">Move since</th><th class="num">After 4h</th><th class="num">After 24h</th></tr></thead><tbody>${rows}</tbody></table></div><p class="cap">Table S3. ${esc(c.note)}</p>`;
 }
+function setupsBlock(sg) {
+  if (!sg || !sg.setups_status) return "";
+  const st = Object.entries(sg.setups_status).map(([c, t]) => `<li><b>${esc(c)}</b>: ${esc(t)}</li>`).join("");
+  const rows = (sg.setups || []).map((x) => `<tr><td data-l="Coin">${esc(x.coin)}</td><td data-l="Side">${sideCell(x.side)}</td><td data-l="Setup">${esc(x.variant)}<br><span class="cap">${esc(x.status)}${x.trigger_time_ist ? ", " + esc(x.trigger_time_ist) : ""}</span></td><td class="num" data-l="Entry zone">${nf(x.entry_zone[0], 3)} to ${nf(x.entry_zone[1], 3)}<br><span class="cap">limit ${nf(x.entry, 3)}</span></td><td class="num" data-l="Stop">${nf(x.stop, 3)}<br><span class="cap">${nf(x.stop_pct, 2)}% away</span></td><td class="num" data-l="TP1">${nf(x.tp1, 3)}<br><span class="cap">${nf(x.tp1_r, 1)}R, half off</span></td><td class="why" data-l="Plan"><span>${esc(x.reason)}<br><span class="cap">TP2: ${esc(x.tp2_rule)}. ${esc(x.time_stop)}. ${x.valid_until_ist ? "Limit valid until " + esc(x.valid_until_ist) + ". " : ""}${esc(x.paper_size)}. ${esc(x.label)}</span>${thesisBlock(x)}</span></td></tr>`).join("");
+  const sc = sg.scalp_scorecard, bt = sg.scalp_backtest;
+  const bts = bt ? Object.entries(bt.variants).map(([v, r]) => `${esc(v)}: ${r.filled} trades, ${r.total_usd < 0 ? "-" : "+"}$${nf(Math.abs(r.total_usd), 2)}`).join("; ") : "";
+  return `<h3 class="fh3">Herd scalp setups (paper)</h3><p class="cap">When the persistent herd is at least 70% one side on a coin, a 15 minute trigger in that direction gives a setup with an entry zone, stop, TP1 (half off, stop to entry) and a trailing TP2. Funding at an extreme on the bias side skips it. Max 2 per coin per day.</p><ul class="notes">${st}</ul>
+    ${rows ? `<div class="t-wrap"><table class="sigtbl"><caption class="sr">Herd scalp setups</caption><thead><tr><th>Coin</th><th>Side</th><th>Setup</th><th class="num">Entry zone</th><th class="num">Stop</th><th class="num">TP1</th><th>Plan</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="cap">No setup right now.</p>`}
+    ${bt ? `<p class="cap"><b>Backtest, not proven.</b> ${bt.days} days (${esc(bt.period[0])} to ${esc(bt.period[1])}), after fees, slippage and funding: ${bts}. Reality-check p = ${nf(bt.reality_check_p, 3)}. ${esc(bt.verdict)} The history's persistent-herd bias was almost always long (HYPE ${nf(100 * bt.bias.HYPE.long_bias_share, 0)}% of bars long, ${nf(100 * bt.bias.HYPE.short_bias_share, 1)}% short; SOL ${nf(100 * bt.bias.SOL.long_bias_share, 0)}% long, ${nf(100 * bt.bias.SOL.short_bias_share, 1)}% short), so the short side such as today's SOL lean is barely tested.</p>` : ""}
+    ${sc ? `<p class="cap"><b>Forward paper log:</b> ${sc.logged} setups logged, ${sc.resolved} resolved, ${sc.filled} filled, ${sc.wins} winners, ${sc.total_usd < 0 ? "-" : "+"}$${nf(Math.abs(sc.total_usd), 2)} net. Nothing here says anything about skill until about 60 filled trades. Paper and untested, not financial advice.</p>` : ""}`;
+}
 function signalsInner(sg, lg) {
   if (!sg || !sg.coins) return `<p class="cap">No reading yet.</p>`;
   const nm = (n) => (n == null ? "–" : (n < 0 ? "-" : "") + "$" + Math.abs(n / 1e6).toFixed(2) + "M");
@@ -438,7 +449,7 @@ function signalsInner(sg, lg) {
     return `<div class="live-wide"><h3 class="fh3">${c} positions</h3><div class="t-wrap"><table><caption class="sr">${c} positions</caption><thead><tr><th>Group</th><th class="num">Long / short</th><th class="num">Lean</th><th class="num">Net position</th></tr></thead><tbody>
       ${row(`Live herd (v${x.live_herd.herd_version}, read ${x.live_herd.age_min} min ago)`, x.live_herd)}${row("Verified traders", x.verified)}${row("Persistent traders", x.persistent)}</tbody></table></div>${fe}</div>`; };
   return `<p class="lede">Read ${esc(sg.built_at_ist)}. ${sg.tracked_wallets} verified wallets that traded HYPE or SOL, ${sg.persistent_wallets} of them persistent (up over 18 to 23 Nov). Marks: HYPE ${nf(sg.marks.HYPE, 3)}, SOL ${nf(sg.marks.SOL, 3)}. <b>Every signal is paper and untested, not advice.</b></p>
-    <h3 class="fh3">Signals right now</h3>${sigTable}${plScore(lg)}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
+    ${setupsBlock(sg)}<h3 class="fh3">Signals right now</h3>${sigTable}${plScore(lg)}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
 }
 function logInner(lg) {
   if (!lg || !lg.rows) return "";

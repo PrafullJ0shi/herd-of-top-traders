@@ -319,6 +319,15 @@ def main() -> None:
             out["alerts"].append({"kind": "live_call", "coin": k["coin"], "side": k["side"], "text": f"Live call created: {k['side']} {k['coin']} at {k['entry']:.4g}, stop {k['sl']:.4g} (herd v{k.get('herd_version', 1)})", "label": "live paper call, not advice"})
     out["funding_hourly"] = funding; out["atr_1h"] = atr1h
     out["signals"] = build_signals(out, herd, calls, ver, pers, now, det, pos_all)
+    try:
+        import research.scalp as SC
+        th = {x["coin"]: x["thesis"] for x in out["signals"] if x["type"] == "persistent_lean" and x.get("thesis")}
+        out["setups"], out["setups_status"] = SC.live_setups(out, now, th); out["scalp_scorecard"] = SC.update_log(out["setups"], now)
+        bt = json.loads((ROOT / "data/scalp_wf.json").read_text())
+        out["scalp_backtest"] = {"verdict": bt["verdict"], "period": bt["period"], "days": bt["days"], "best_variant": bt["pass_rule"]["best_variant"], "reality_check_p": bt["reality_check"]["p"], "bias": bt["bias"],
+                                 "variants": {v: {k: r["summary"][k] for k in ("filled", "win_rate", "mean_usd", "total_usd")} | {"thirds_usd": r["thirds_usd"]} for v, r in bt["variants"].items()}, "prereg": "docs/herd-scalp-prereg.md"}
+    except Exception as e:  # noqa: BLE001
+        out.setdefault("setups", []); out["setups_error"] = f"{type(e).__name__}: {e}"
     log_signals(out, calls, now, st)
     CACHE.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps({"pos": pos_all, "events": events, "t": now, "active": st.get("active", {})}, separators=(",", ":")))
     for p in (ROOT / "data/signals_now.json", ROOT / "site/data/signals_now.json"):
