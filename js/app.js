@@ -49,11 +49,14 @@ const WORD = { cooked: ["w-cooked", "red", "cooked"], rekt: ["w-rekt", "red", "r
 const H = (id, col, alt, c = "") => hand(id, col, alt, c);
 const heading = (lvl, id, alt, col = "ink", seed = 1) => `<h${lvl} class="hh">${H(id, col, alt)}${underline(300, 12, C.blue, seed)}</h${lvl}>`;
 
-async function getJSON(path) {
-  const r = await fetch(path, { cache: "no-cache" });
-  if (!r.ok) throw new Error(`${path} ${r.status}`);
-  return r.json();
+const JSON_CACHE = new Map();
+function getJSON(path) {                           // memoised: every file is fetched once, and boot starts them all in parallel
+  if (!JSON_CACHE.has(path)) {
+    JSON_CACHE.set(path, fetch(path, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`${path} ${r.status}`); return r.json(); }));
+  }
+  return JSON_CACHE.get(path);
 }
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "flags"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -812,6 +815,6 @@ async function boot() {
   const el = $("#edge");
   if (edge) el.innerHTML = kit.renderEdge(edge, live, bt);
   else el.innerHTML = errorBlock(`Could not load <code>data/edge.json</code>: ${edgeErr ? edgeErr.message : "unknown"}`);
-  await renderLive(bt, edge, kit);
+  try { await renderLive(bt, edge, kit); } finally { const lv = $("#live"); lv.classList.remove("loading"); lv.removeAttribute("aria-busy"); }
 }
 boot();

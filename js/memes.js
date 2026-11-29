@@ -56,8 +56,12 @@ function show() {
   document.addEventListener("pointerdown", onOutside, true);
 }
 
-let scrollArmed = true;
+let scrollArmed = true, scrollTick = 0;
 function onScroll() {
+  if (scrollTick) return;                                     // at most one check per animation frame
+  scrollTick = requestAnimationFrame(() => { scrollTick = 0; checkScroll(); });
+}
+function checkScroll() {
   const h = document.documentElement.scrollHeight - innerHeight;
   if (h <= 200) return;
   const f = scrollY / h;
@@ -71,7 +75,8 @@ export async function initMemes() {
     if (!r.ok) return;
     cards = await r.json();
   } catch { return; }
-  document.addEventListener("herd:tab", () => setTimeout(show, 600));
+  let tabTimer = 0;                                          // debounced: rapid tab clicks give one pop-up, not a stack of timers
+  document.addEventListener("herd:tab", () => { clearTimeout(tabTimer); tabTimer = setTimeout(show, 900); });
   addEventListener("scroll", onScroll, { passive: true });
   // a small switch in the footer to turn them back on
   const foot = document.querySelector("footer");
