@@ -1,5 +1,5 @@
 {
- "ts": 1795930484.6321964,
+ "ts": 1795931300.4661338,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,67 +355,68 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 2687,
-  "old_pass_approx": 58,
-  "new_pass": 407,
+  "wallets_with_cached_fills": 2823,
+  "old_pass_approx": 78,
+  "new_pass": 468,
   "old_first_reason": {
-   "maker_share>0.5": 204,
-   "market_maker": 972,
-   "too_few_trades": 896,
-   "api_sizes": 48,
-   "pass": 58,
-   "no_sleep_gap": 106,
-   "cash_flow": 136,
-   "fill_rate>100": 75,
-   "one_hit": 99,
-   "not_profitable": 66,
-   "short_record": 23,
-   "regular_timing": 4
+   "maker_share>0.5": 216,
+   "market_maker": 1025,
+   "too_few_trades": 903,
+   "pass": 78,
+   "api_sizes": 49,
+   "no_sleep_gap": 119,
+   "cash_flow": 137,
+   "fill_rate>100": 84,
+   "one_hit": 108,
+   "not_profitable": 72,
+   "short_record": 27,
+   "regular_timing": 5
   },
   "new_reason": {
-   "low_quality": 924,
-   "pass": 407,
-   "not_profitable": 1233,
-   "low_human_prob": 69,
-   "mm_fill_rate": 12,
-   "mm_tiny_edge": 13,
-   "bot_sizes": 4,
-   "scheduled_bot": 25
+   "low_quality": 965,
+   "pass": 468,
+   "not_profitable": 1261,
+   "low_human_prob": 71,
+   "mm_fill_rate": 11,
+   "mm_tiny_edge": 15,
+   "bot_sizes": 5,
+   "scheduled_bot": 25,
+   "mm_two_sided": 2
   },
   "old_failing_any_check": {
-   "maker_share>0.5": 1151,
-   "cash_flow": 1566,
-   "market_maker": 972,
-   "fill_rate>100": 207,
-   "too_few_trades": 1286,
-   "short_record": 1406,
-   "not_profitable": 1210,
-   "one_hit": 794,
-   "no_sleep_gap": 269,
-   "api_sizes": 85,
-   "regular_timing": 6
+   "maker_share>0.5": 1212,
+   "cash_flow": 1579,
+   "market_maker": 1025,
+   "fill_rate>100": 224,
+   "too_few_trades": 1307,
+   "short_record": 1433,
+   "not_profitable": 1241,
+   "one_hit": 830,
+   "no_sleep_gap": 294,
+   "api_sizes": 90,
+   "regular_timing": 9
   },
-  "old_pass_also_new_pass": 48,
-  "new_only": 359,
-  "old_only": 10,
+  "old_pass_also_new_pass": 64,
+  "new_only": 404,
+  "old_only": 14,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 972,
-   "median_fills_per_day": 10.3,
-   "share_below_300_fills_per_day": 0.9876543209876543,
-   "share_below_100_fills_per_day": 0.8734567901234568
+   "n": 1025,
+   "median_fills_per_day": 10.833333333333334,
+   "share_below_300_fills_per_day": 0.9892682926829268,
+   "share_below_100_fills_per_day": 0.8721951219512195
   },
-  "strict_checks_with_maker_neutral": 150,
+  "strict_checks_with_maker_neutral": 191,
   "per_source_screened_new_old": {
    "leaderboard": {
-    "screened": 2607,
-    "new_pass": 370,
-    "old_pass": 47
+    "screened": 2743,
+    "new_pass": 431,
+    "old_pass": 67
    },
    "social:github": {
-    "screened": 2019,
-    "new_pass": 306,
-    "old_pass": 42
+    "screened": 2031,
+    "new_pass": 311,
+    "old_pass": 46
    },
    "lb:allwindows": {
     "screened": 400,
@@ -423,9 +424,14 @@
     "old_pass": 1
    },
    "vault_leader": {
-    "screened": 155,
-    "new_pass": 17,
-    "old_pass": 1
+    "screened": 164,
+    "new_pass": 18,
+    "old_pass": 2
+   },
+   "trades": {
+    "screened": 146,
+    "new_pass": 43,
+    "old_pass": 7
    },
    "vault": {
     "screened": 129,
@@ -434,18 +440,13 @@
    },
    "web:hypertide": {
     "screened": 119,
-    "new_pass": 46,
+    "new_pass": 45,
     "old_pass": 4
    },
-   "trades": {
-    "screened": 103,
-    "new_pass": 28,
-    "old_pass": 2
-   },
    "social:leaderboard-name": {
-    "screened": 97,
-    "new_pass": 11,
-    "old_pass": 2
+    "screened": 103,
+    "new_pass": 14,
+    "old_pass": 5
    },
    "web:alphayou": {
     "screened": 92,
@@ -458,13 +459,13 @@
     "old_pass": 0
    },
    "social:telegram": {
-    "screened": 55,
-    "new_pass": 8,
+    "screened": 57,
+    "new_pass": 9,
     "old_pass": 0
    },
    "explorer": {
-    "screened": 16,
-    "new_pass": 2,
+    "screened": 49,
+    "new_pass": 12,
     "old_pass": 0
    },
    "web:github": {
