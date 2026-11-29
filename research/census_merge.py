@@ -62,7 +62,7 @@ async def main() -> None:
     per_src = {"leaderboard": {"found": L["universe"], "screened": L["screened"], "passed": L["real_humans"], "new_passed": L["real_humans"]}}
     new_union = {a for a, p in people.items() if p["sources"] and "leaderboard" not in p["sources"]}
     for t, s in (E.get("per_source") or {}).items():
-        per_src[t] = {"found": s["found"], "off_leaderboard": s["off_leaderboard"], "in_pool": s["in_pool"], "screened": s["screened"], "passed": s["passed"], "new_passed": s["passed_new"],
+        per_src[t] = {"found": s["found"], "off_leaderboard": s["off_leaderboard"] + s.get("lb_window", 0), "in_pool": s["in_pool"], "screened": s["screened"], "passed": s["passed"], "new_passed": s["passed_new"],
                       "already_rejected_by_basic_screen": s["lb_rejected"] + s["basic_fail"]}
     out = {"updated_unix": time.time(), "updated_ist": ist.strftime("%d %b %Y, %H:%M") + " IST", "target": 100,
            "real_humans": len(people), "from_leaderboard_only": sum(1 for p in people.values() if p["sources"] == ["leaderboard"]), "from_new_sources_only": len(new_union),

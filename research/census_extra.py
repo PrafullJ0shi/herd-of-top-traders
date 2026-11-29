@@ -15,7 +15,7 @@ from app.rate_limit import WeightBucket
 ROOT = config.ROOT
 WORK = ROOT / "data/census_work_extra"
 OUT = ROOT / "data/census_extra.json"
-PER_MIN = 400
+PER_MIN = 450
 log = logging.getLogger("census_extra")
 
 
@@ -49,11 +49,13 @@ async def main() -> None:
         ctxs = await client.meta_and_asset_ctxs()
         uni = [a["name"] for a in ctxs[0]["universe"]]
         marks = {c: S._f(ctxs[1][uni.index(c)].get("markPx")) for c in config.ASSETS}
-        stats = {t: {"found": len(set(d["addresses"])), "in_pool": 0, "lb_rejected": 0, "off_leaderboard": 0, "basic_fail": 0, "screened": 0, "passed": 0, "passed_new": 0} for t, d in cands.items()}
+        stats = {t: {"found": len(set(d["addresses"])), "in_pool": 0, "lb_rejected": 0, "lb_window": 0, "off_leaderboard": 0, "basic_fail": 0, "screened": 0, "passed": 0, "passed_new": 0} for t, d in cands.items()}
         todo, dropped = [], {"lb_rejected": 0}
         for a, ts in tags.items():
             if a in pool:
                 kind = "in_pool"; todo.append({**pool[a], "kind": kind})
+            elif a in lb_all and "lb:allwindows" in ts:
+                kind = "lb_window"; todo.append({"address": a, "equity": S._f(lb_all[a].get("accountValue")), "roi": 0.0, "kind": kind})
             elif a in lb_all:
                 kind = "lb_rejected"; dropped["lb_rejected"] += 1
             else:
@@ -101,7 +103,7 @@ async def main() -> None:
             for t in tags[a]:
                 stats[t]["screened"] += 1
                 if x["hok"]:
-                    stats[t]["passed"] += 1; stats[t]["passed_new"] += (o["kind"] == "off_leaderboard")
+                    stats[t]["passed"] += 1; stats[t]["passed_new"] += (o["kind"] != "in_pool")
             if not x["hok"]:
                 reasons[x["hreason"]] = reasons.get(x["hreason"], 0) + 1
             else:
@@ -111,7 +113,7 @@ async def main() -> None:
                    "per_source": stats, "reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])), "passers": res,
                    "roi_basis": "month perp PnL divided by mean account value over the month (Hyperliquid portfolio perpMonth)"}
         OUT.write_text(json.dumps(payload, separators=(",", ":")))
-        log.info("done: %d screened, %d real humans (%d off the leaderboard)", len(keep), len(res), sum(1 for r in res if r["kind"] == "off_leaderboard"))
+        log.info("done: %d screened, %d real humans (%d off the leaderboard)", len(keep), len(res), sum(1 for r in res if r["kind"] != "in_pool"))
 
 
 if __name__ == "__main__":

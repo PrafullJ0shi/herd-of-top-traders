@@ -45,7 +45,7 @@ fun = (f"> **{H['leaderboard_rows']:,} wallets scanned → {H['universe']:,} pas
 s = put(s, "FUNNEL", fun)
 if (ROOT / "data/census_all.json").exists():
     C = J("data/census_all.json"); lb = C["leaderboard"]
-    names = {"leaderboard": "leaderboard", "x": "X posts", "vault": "vault leaders"}
+    names = {"leaderboard": "leaderboard", "x": "X posts", "vault": "vault leaders", "lb:allwindows": "leaderboard week+all-time"}
     srcs = "; ".join(f"{names.get(k, k.replace('web:', 'web: '))} {v['found']} found, {v['screened']} screened, {v['passed']} real" for k, v in C["per_source"].items())
     cen = (f"> **Census: {C['real_humans']} real human traders found so far (target 100)**, {C['from_new_sources_only']} of them only through the new sources. Leaderboard check: {lb['screened']:,} of {lb['universe']:,} wallets screened{'' if lb['complete'] else ' (still running)'}. "
            f"Per source: {srcs}. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated {C['updated_ist']}.")

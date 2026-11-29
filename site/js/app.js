@@ -338,7 +338,7 @@ function funnelBlock(d) {
     <p class="cap">Votes are weighted by trader quality (ROI consistency, win rate times payoff, drawdown control, number of good periods and the human screens), never by account or position size. A small floor only keeps out dust accounts. The filters are fixed; they are not loosened to make the number bigger. Not financial advice.</p></div>`;
 }
 const SRC_NAMES = {"leaderboard": "Hyperliquid leaderboard", "x": "X (Twitter) posts", "vault": "Vault leaders", "web:alphayou": "Web: AlphaYou list", "web:github": "Web: GitHub research list",
-  "web:hydromancer": "Web: Hydromancer top 10", "web:underhyper": "Web: Underhyper top 100", "web:reddit": "Web: Reddit posts"};
+  "web:hydromancer": "Web: Hydromancer top 10", "web:underhyper": "Web: Underhyper top 100", "web:reddit": "Web: Reddit posts", "web:hypertide": "Web: Hypertide directory", "web:wangr": "Web: Wangr wallets of interest", "lb:allwindows": "Leaderboard, week + all-time (month not green)"};
 function censusBlock(c) {
   if (!c || !c.real_humans && c.real_humans !== 0) return "";
   const pct = Math.min(100, 100 * c.real_humans / (c.target || 100)), lb = c.leaderboard || {};
