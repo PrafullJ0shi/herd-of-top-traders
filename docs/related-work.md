@@ -59,3 +59,7 @@ The direction was right 43% of the time over 328 forecasts, below a coin flip. R
 | Top 300 by t-stat | 300 | 44% | $-227 | $-2,388 |
 
 The rank correlation of the t-statistic between the halves is 0.28. **Honest reading:** past green wallets are more likely to be green again (41% against 26% for anyone, and a random pick of the same size gave 23 to 28%), so the screen does find something. But the picked group still loses money in the next half on median and on average, so this is not yet an edge you can copy. Only wallets with at least $50k of volume and 300 or fewer fills a day in both halves are counted, which drops 88% of the wallets.
+
+## 5. Daily account values (`ProbioticFarmer/hyperliquid-augmented-copytrading`, MIT)
+
+Tested 29 Nov 2026. The repo holds 391 daily files of account value per wallet and dex (18 GB) plus much more (candles, order books, funding; 249 GB in total). The newest account-value day is **13 Oct 2026**, 47 days behind the Hugging Face fill files, so it cannot give today's equity, month PnL or deposits, and it did not replace the stage B portfolio call. What it did give: 1,614,420 accounts on that day, 42,397 with at least $1,000; 29,592 were already in the universe and 12,805 were new. Those were added as `av_dormant` (no perp fills in the 19 Oct to 17 Nov window, so no current trading, no API calls). Net effect: universe coverage, not new verified traders. Code: `research/av_ingest.py`. The same dataset's fills and candle tables might be worth testing for the forward period if its fill files catch up.

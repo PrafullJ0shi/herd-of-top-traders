@@ -73,10 +73,21 @@ Measured on 29 Nov 2026 (10:32 to 11:03 AM IST) with `FASTSCAN_PER_MIN=950`, the
 | A (clearinghouse state) | about 525 sustained (about 2,000 for the first 600 wallets, which run on the bucket's initial burst) | 4,956 wallets in 9.4 min |
 | B (portfolio) | about 47 | 529 wallets in 11 min; 20 weight each, ceiling about 43 to 50 |
 | C (fills, scored model) | about 13 on wallets with no cache; far higher when fills are cached | 100 wallets in 8 min |
+| C after `hf_seed` (29 Nov, 11:40 AM to 12:30 PM IST) | 475 to 1,240 on wallets seeded from the public fill files; about 58 to 170 on wallets that still need the fills API; 78 over the whole backlog | the 4,345 waiting wallets cleared in about 55 min, against 5.9 h before |
 
 Stage C is the bottleneck: a wallet's fill history costs about 20 weight plus 1 per 20 fills, and active traders have thousands. At 13 per minute the 4,595 wallets waiting at C need roughly 5.9 hours, so the queue is ordered by the cheap bulk priority (`research/bulkscan.py`, see `docs/bulkscan.md`) and the most promising wallets are checked first. Estimates are remaining wallets divided by the latest rate; they move as the rate does.
 
 The counters are rewritten on every batch, so the file holds the latest measured rate, not a projection. The estimated time for a full pass is the number of wallets still at a stage divided by that stage's rate.
+
+### Stage C from the public fill files (measured 29 Nov 2026)
+
+`research/hf_seed.py` fills the stage C cache from the Hugging Face fill files (the same 30-day window the leaderboard month covers), so a wallet costs 2 weight (its clearinghouse state) instead of 20 to 40 or more. Before: 13 to 18 wallets a minute. After: 475 to 1,240 a minute on seeded wallets, and the stage orders cached wallets first (`stage_c` sorts the batch by cache hit) so the slow, API-only wallets do not block them. The whole B_pass backlog of 4,345 wallets cleared in about 55 minutes, an average of about 78 a minute including the API-only tail (that tail ran at 58 to 170 a minute). Result: verified plus probable went from 155 to 944 (321 verified, 623 probable) of 312,082 wallets. A wallet with no fills in the public window cannot be seeded; it waits for the API path.
+
+Stage B is no longer a bottleneck: leaderboard wallets skip it (the file gives equity and month PnL), and nothing was waiting at stage A or B after the backlog cleared. The daily account values of `ProbioticFarmer/hyperliquid-augmented-copytrading` (MIT) could not replace the portfolio call: the newest day-file is 13 Oct 2026, 47 days behind the fills, so it carries no current equity or flows. It is used for coverage only (`research/av_ingest.py`, see `docs/related-work.md`).
+
+### Forward check of the picked wallets (`research/recheck.py`)
+
+The wallets were picked on 19 Oct to 17 Nov. For 18 Nov to now, `recheck.py` reads each wallet's `portfolio` PnL history (one 20-weight call, account PnL including funding, deposits excluded) and divides the change by the account value at 18 Nov. Result for 731 picked wallets (255 verified, 476 probable that were picked when it ran): 76% positive, median +12.1% (verified) and +12.9% (probable). A control of 250 random wallets that had a positive 30-day result but were rejected by the model: 78% positive, median +29.3%. A permutation test says the picked group is **not** better than the control (p = 0.9996 for "picked is better"). So the screen finds wallets that kept making money, but not better ones than the rejected profitable ones, and it is not evidence of copyable edge.
 
 ## Checkpoint and resume
 

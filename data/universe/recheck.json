@@ -1,0 +1,42 @@
+{
+ "window": "18 Nov 2026 00:00 UTC to run time",
+ "groups": {
+  "real_human": {
+   "wallets": 255,
+   "traded": 255,
+   "positive": 193,
+   "share_positive": 0.757,
+   "median_return_on_equity": 0.1205,
+   "mean_return_on_equity_trim5": 0.3093,
+   "total_net_usd": 4011495,
+   "truncated": 0
+  },
+  "probable": {
+   "wallets": 476,
+   "traded": 476,
+   "positive": 364,
+   "share_positive": 0.765,
+   "median_return_on_equity": 0.1294,
+   "mean_return_on_equity_trim5": 0.2568,
+   "total_net_usd": 15339459,
+   "truncated": 0
+  },
+  "control": {
+   "wallets": 250,
+   "traded": 250,
+   "positive": 196,
+   "share_positive": 0.784,
+   "median_return_on_equity": 0.2933,
+   "mean_return_on_equity_trim5": 0.5064,
+   "total_net_usd": 32402043,
+   "truncated": 0
+  }
+ },
+ "picked_vs_control": {
+  "median_diff": -0.1666,
+  "permutation_p": 0.9996,
+  "n_picked": 611,
+  "n_control": 184
+ },
+ "updated_unix": 1795935779.2578113
+}
