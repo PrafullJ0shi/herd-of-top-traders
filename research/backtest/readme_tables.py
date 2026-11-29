@@ -43,9 +43,11 @@ grp = {"market-making bots": ["market_maker", "maker share", "fill rate"], "othe
 dr = sorted(((n, sum(hr.get(k, 0) for k in ks)) for n, ks in grp.items()), key=lambda x: -x[1])
 fun = (f"> **{H['leaderboard_rows']:,} wallets scanned → {H['universe']:,} pass the basic screen → {H['holding']} hold HYPE or SOL now → only {H['human_passed']} real traders.**\n>\n> Dropped among the {H['holding']} holders: " + ", ".join(f"{n} {v}" for n, v in dr if v) + ". Degen caption: the leaderboard is mostly bots farming rebates; copy the few humans.")
 s = put(s, "FUNNEL", fun)
-if (ROOT / "data/census.json").exists():
-    C = J("data/census.json")
-    cen = (f"> **Census of the whole pool: {C['real_humans']} real human traders found in {C['screened']:,} of {C['universe']:,} wallets checked so far{'' if C['complete'] else ' (still running)'}; target 100.** "
-           f"Same fixed tests, ranked by month ROI %, size gives no weight. Updated {__import__('datetime').datetime.fromtimestamp(C['updated_unix'], __import__('datetime').timezone(__import__('datetime').timedelta(hours=5, minutes=30))).strftime('%d %b %Y, %H:%M')} IST.")
+if (ROOT / "data/census_all.json").exists():
+    C = J("data/census_all.json"); lb = C["leaderboard"]
+    names = {"leaderboard": "leaderboard", "x": "X posts", "vault": "vault leaders"}
+    srcs = "; ".join(f"{names.get(k, k.replace('web:', 'web: '))} {v['found']} found, {v['screened']} screened, {v['passed']} real" for k, v in C["per_source"].items())
+    cen = (f"> **Census: {C['real_humans']} real human traders found so far (target 100)**, {C['from_new_sources_only']} of them only through the new sources. Leaderboard check: {lb['screened']:,} of {lb['universe']:,} wallets screened{'' if lb['complete'] else ' (still running)'}. "
+           f"Per source: {srcs}. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated {C['updated_ist']}.")
     s = put(s, "CENSUS", cen)
 (ROOT / "README.md").write_text(s); print("README updated")

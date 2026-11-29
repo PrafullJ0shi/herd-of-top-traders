@@ -5,8 +5,9 @@ cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
 while true; do
   if [ -f data/census.json ]; then
+    $PY -m research.census_merge >/dev/null 2>&1
     $PY research/backtest/readme_tables.py >/dev/null 2>&1
-    git add data/census.json site/data/census.json README.md 2>/dev/null
+    git add data/census.json site/data/census.json data/census_all.json site/data/census_all.json data/census_extra.json data/census_src README.md 2>/dev/null
     if ! git diff --staged --quiet; then
       git -c user.name="Prafull Joshi" -c user.email="prafulljoshi92@gmail.com" commit -q -m "Census update"
       git pull --rebase --autostash -q 2>&1 | tail -1; git push -q 2>&1 | tail -1

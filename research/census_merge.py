@@ -1,0 +1,79 @@
+"""Merge the leaderboard census (data/census.json, written by research.census) with the new-source census
+(data/census_extra.json, research.census_extra) into data/census_all.json and site/data/census_all.json.
+One address counts once. Ranking: month ROI % on one basis for everyone (month perp PnL / mean account value, Hyperliquid portfolio perpMonth).
+Run: .venv/bin/python -m research.census_merge"""
+from __future__ import annotations
+import asyncio, json, time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from app import config
+from app.hl_client import HyperliquidClient
+from app.rate_limit import WeightBucket
+
+ROOT = config.ROOT
+CACHE = ROOT / "data/census_work_extra/roi.json"
+
+
+def jload(p: Path, default=None):
+    for _ in range(3):
+        try:
+            return json.loads(p.read_text())
+        except (OSError, json.JSONDecodeError):
+            time.sleep(1)
+    return default
+
+
+async def main() -> None:
+    L, E = jload(ROOT / "data/census.json"), jload(ROOT / "data/census_extra.json", {})
+    async with HyperliquidClient() as client:
+        client.bucket = WeightBucket(capacity=300, refill_per_minute=300)
+        rows = await client.fetch_leaderboard()
+        by_short: dict[str, list[str]] = {}
+        for r in rows:
+            a = r["ethAddress"].lower(); by_short.setdefault(a[:6] + "…" + a[-4:], []).append(a)
+        people: dict[str, dict] = {}
+        for r in L["top"]:
+            full = by_short.get(r["a"], [None])
+            if len(full) != 1 or full[0] is None:
+                continue
+            people[full[0]] = {"address": full[0], "a": r["a"], "sources": ["leaderboard"], "score": r["score"], "pnl30d": r["pnl30d"], "roi_hl": r["roi"]}
+        for r in E.get("passers", []):
+            p = people.setdefault(r["address"], {"address": r["address"], "a": r["a"], "sources": [], "score": r["score"], "pnl30d": r["pnl30d"], "roi_hl": r.get("roi_hl")})
+            on_lb = r["kind"] == "in_pool"
+            for s in (["leaderboard"] if on_lb else []) + r["tags"]:
+                if s not in p["sources"]:
+                    p["sources"].append(s)
+        cache = jload(CACHE, {}) or {}
+        async def pf(a):
+            if a in cache:
+                return
+            try:
+                body = next((i[1] for i in await client.portfolio(a) if i[0] == "perpMonth"), {})
+                av = [float(x[1]) for x in body.get("accountValueHistory") or []]; ph = body.get("pnlHistory") or []
+                cache[a] = (float(ph[-1][1]) / (sum(av) / len(av))) if av and ph and sum(av) > 0 else None
+            except Exception:  # noqa: BLE001
+                pass
+        await asyncio.gather(*[pf(a) for a in people])
+        CACHE.write_text(json.dumps(cache))
+    for a, p in people.items():
+        p["roi_month"] = cache.get(a)
+    ranked = sorted(people.values(), key=lambda p: -(p["roi_month"] if p["roi_month"] is not None else -9))
+    ist = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+    per_src = {"leaderboard": {"found": L["universe"], "screened": L["screened"], "passed": L["real_humans"], "new_passed": L["real_humans"]}}
+    new_union = {a for a, p in people.items() if p["sources"] and "leaderboard" not in p["sources"]}
+    for t, s in (E.get("per_source") or {}).items():
+        per_src[t] = {"found": s["found"], "off_leaderboard": s["off_leaderboard"], "in_pool": s["in_pool"], "screened": s["screened"], "passed": s["passed"], "new_passed": s["passed_new"],
+                      "already_rejected_by_basic_screen": s["lb_rejected"] + s["basic_fail"]}
+    out = {"updated_unix": time.time(), "updated_ist": ist.strftime("%d %b %Y, %H:%M") + " IST", "target": 100,
+           "real_humans": len(people), "from_leaderboard_only": sum(1 for p in people.values() if p["sources"] == ["leaderboard"]), "from_new_sources_only": len(new_union),
+           "leaderboard": {"universe": L["universe"], "screened": L["screened"], "passed": L["real_humans"], "complete": L["complete"]},
+           "per_source": per_src, "reasons_new_sources": E.get("reasons"), "roi_basis": "month perp PnL divided by mean account value over the month",
+           "top": [{"a": p["a"], "roi": p["roi_month"], "pnl30d": p["pnl30d"], "score": p["score"], "source": p["sources"][0] if len(p["sources"]) == 1 else "+".join(p["sources"])} for p in ranked[:100]],
+           "note": "Same fixed human and quality checks for every source; none loosened. A wallet found by several sources counts once."}
+    for p in ("data/census_all.json", "site/data/census_all.json"):
+        (ROOT / p).write_text(json.dumps(out, separators=(",", ":")))
+    print("merged:", out["real_humans"], "real humans;", out["from_new_sources_only"], "only via new sources")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
