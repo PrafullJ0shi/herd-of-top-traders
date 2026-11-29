@@ -353,12 +353,12 @@ function censusBlock(c) {
 }
 function universeBlock(u) {
   if (!u || !u.total) return "";
-  const stages = [[u.total, "addresses tracked", "leaderboard, public trades, vaults, web, social"], [u.leaderboard_pool + u.stage_b_pass, "clear the first screen", "account value and month profit"], [u.real_humans_total, "real human traders", "human and quality checks"]];
+  const stages = [[u.total, "addresses tracked", "leaderboard, public trades, vaults, web, social"], [u.leaderboard_pool + u.stage_b_pass, "clear the first screen", "account value and month profit"], [u.scored_pass || 0, "real traders, scored model", "human probability and profit quality, on " + (u.scored_screened || 0).toLocaleString() + " wallets with fills"], [u.real_humans_total, "verified, strict old checks", "the original hard checks (kept for comparison)"]];
   const lg = (v) => Math.log10(Math.max(v, 1)), mx = lg(u.total), BX = 240, BW = 300;
   let g = ""; stages.forEach(([v, a, b], i) => { const y = 14 + i * 54, w = Math.max(6, BW * lg(v) / mx), last = i === stages.length - 1;
     g += `<text x="8" y="${y + 14}" font-size="13" font-weight="600" fill="#23201B" font-family="IBM Plex Sans, sans-serif">${esc(a)}</text><text x="8" y="${y + 30}" font-size="11" fill="#7A7468" font-family="IBM Plex Sans, sans-serif">${esc(b)}</text><rect x="${BX}" y="${y}" width="${w}" height="30" fill="${last ? C.blue : "#23201B"}" ${last ? "" : 'opacity="0.82"'}/><text x="${BX + w + 8}" y="${y + 21}" font-size="20" font-weight="700" fill="${last ? C.blue : "#23201B"}" font-family="IBM Plex Mono, monospace">${v.toLocaleString()}</text>`; });
   const r = u.rates_per_min || {};
-  return `<div class="block census"><p class="kicker">The whole universe</p><h3 class="fh2">${u.total.toLocaleString()} addresses tracked, ${u.real_humans_total} real traders so far</h3>
+  return `<div class="block census"><p class="kicker">The whole universe</p><h3 class="fh2">${u.total.toLocaleString()} addresses tracked, ${u.scored_pass || 0} real traders under the scored model, ${u.real_humans_total} under the strict checks</h3>
     <figure><svg viewBox="0 0 640 ${14 + stages.length * 54}" width="100%" role="img" aria-label="Universe funnel"><title>Universe funnel</title>${g}</svg></figure>
     <p class="cap">${u.unscreened.toLocaleString()} addresses are still waiting for the first screen. ${(u.trade_feed_wallets || 0).toLocaleString()} distinct wallets have been seen in public trades since the collector started. Scan speed, wallets per minute: first screen ${r.rate_A_per_min || "n/a"}, profit filter ${r.rate_B_per_min || "n/a"}, human checks ${r.rate_C_per_min || "n/a"}. ${u.updated_unix ? istStamp(u.updated_unix) : ""}. See <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/fastscan.md">how the scanner works</a>.</p></div>`;
 }

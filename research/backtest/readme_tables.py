@@ -71,6 +71,7 @@ if uf.exists():
     tot = U["total"]; passed_a = sum(st.get(k, 0) for k in ("A_pass", "B_pass", "B_fail", "C_fail", "real_human")); passed_b = sum(st.get(k, 0) for k in ("B_pass", "C_fail", "real_human"))
     srcs = "; ".join(f"{k.replace('web:', 'web ')} {v:,}" for k, v in list(U["by_source"].items())[:12])
     uni = (f"> **Universe: {tot:,} wallet addresses tracked** ({srcs}). Trade-feed collector: {c.get('addresses', 0):,} distinct wallets seen in public trades. "
+           f"Scored model: {A['bulk']['new_pass']:,} of {A['bulk']['wallets_with_cached_fills']:,} wallets with fills on record pass (strict checks: {A['bulk']['old_pass_approx']}). "
            f"Fastscan so far: {passed_a:,} cleared stage A (account value), {passed_b:,} cleared stage B (month profit), {st.get('real_human', 0)} real human traders from this scan; rates per minute A {U['meta'].get('rate_A_per_min', 'n/a')}, B {U['meta'].get('rate_B_per_min', 'n/a')}, C {U['meta'].get('rate_C_per_min', 'n/a')}.")
     s = put(s, "UNIVERSE", uni)
 (ROOT / "README.md").write_text(s); print("README updated")

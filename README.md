@@ -72,7 +72,7 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census: 32 real human traders found so far (target 100)**, 10 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:18 IST.
+> **Census: 32 real human traders found so far (target 100)**, 10 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:19 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
@@ -101,7 +101,7 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 51,226 wallet addresses tracked** (leaderboard 46,956; social:github 4,148; trades 2,528; social:leaderboard-name 1,482; social:telegram 1,239; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20). Trade-feed collector: 2,711 distinct wallets seen in public trades. Fastscan so far: 549 cleared stage A (account value), 136 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 184.5, B 12.5, C n/a.
+> **Universe: 51,226 wallet addresses tracked** (leaderboard 46,956; social:github 4,148; trades 2,528; social:leaderboard-name 1,482; social:telegram 1,239; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20). Trade-feed collector: 2,724 distinct wallets seen in public trades. Scored model: 359 of 2,598 wallets with fills on record pass (strict checks: 44). Fastscan so far: 549 cleared stage A (account value), 136 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 184.5, B 12.5, C n/a.
 <!--/UNIVERSE-->
 
 ## Filter audit and public traders
@@ -132,7 +132,7 @@ The old rules flagged 8 of 9 humans as non-human. The old market-maker rule hit 
 | --- | --- | --- | --- | --- |
 | JamesWynnReal | 66.8% | reject: no_sleep_gap | real trader | [attributed](https://optimistfi.com/perps/traders/james-wynn) |
 | MachiBigBrother | -854.9% | reject: one_hit | human-like, not profitable in window | [attributed](https://hyperwatcher.xyz/wallet/0x020ca66c30bec2c4fe3861a94e4db4a498a35872) |
-| AguilaTrades | 391.7% | reject: market_maker | unclear: low human probability | [attributed](https://www.panews.io/articles/ev0d83v5) |
+| AguilaTrades | 391.1% | reject: market_maker | unclear: low human probability | [attributed](https://www.panews.io/articles/ev0d83v5) |
 | ParallelAiRev | n/a | reject: market_maker | human-like, not profitable in window (window ended 256 days ago) | [attributed](https://optimistfi.com/perps/traders/airev) |
 | izebel_eth | n/a | reject: market_maker | human-like, not profitable in window (window ended 120 days ago) | [attributed](https://optimistfi.com/perps/traders/jez-izebel) |
 | Qwatio | n/a | reject: maker_share>0.5 | human-like, not profitable in window (window ended 478 days ago) | [attributed](https://hyperscan.online/traders/qwatio) |
@@ -140,8 +140,8 @@ The old rules flagged 8 of 9 humans as non-human. The old market-maker rule hit 
 | SilkBtc | 364.8% | reject: market_maker | unclear: low human probability | [self-labelled](https://hyperscan.online/traders/silk) |
 | loraclexyz | 223.2% | reject: market_maker | market-maker fill rate | [self-confirmed](https://hyperwatcher.xyz/wallet/0x8def9f50456c6c4e37fa5d3d57f108ed23992dae) |
 | pension-usdt.eth | 0.0% | reject: market_maker | human-like, not profitable in window (window ended 93 days ago) | [attributed](https://mrnasdog.com/top-portfolios/pension-usdt-eth) |
-| BobbyBigSize | 109.4% | reject: market_maker | market-maker fill rate | [self-labelled](https://in-crypto.app/famous/p/bobbybigsize) |
-| Anti-CZ Whale | -365.6% | reject: market_maker | real trader | [attributed](https://in-crypto.app/famous/p/anti-cz-whale) |
+| BobbyBigSize | 109.3% | reject: market_maker | market-maker fill rate | [self-labelled](https://in-crypto.app/famous/p/bobbybigsize) |
+| Anti-CZ Whale | -365.3% | reject: market_maker | human-like, not profitable in window | [attributed](https://in-crypto.app/famous/p/anti-cz-whale) |
 | Andrew Kang (funded address) | n/a | reject: no_sleep_gap | human-like, not profitable in window (window ended 426 days ago) | [linked, unconfirmed](https://optimistfi.com/perps/traders/andrew-kang) |
 | Bitcoin OG | n/a | reject: market_maker | human-like, not profitable in window (window ended 301 days ago) | [disputed](https://cointelegraph.com/news/garrett-jin-whale-denies-allegations-shorting-bitcoin) |
 <!--/PUBLIC-->

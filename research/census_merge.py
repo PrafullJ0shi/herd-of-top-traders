@@ -84,6 +84,8 @@ async def main() -> None:
                "leaderboard_pool": n("census_pool"), "leaderboard_basic_fail": n("lb_basic_fail"), "stage_a_pass": n("A_pass", "B_pass", "B_fail", "C_fail", "real_human"), "stage_a_tiny": n("A_tiny"),
                "stage_b_pass": n("B_pass", "C_fail", "real_human"), "stage_b_fail": n("B_fail"), "real_humans_fastscan": n("real_human"), "unscreened": n("new"), "rates_per_min": fs["meta"],
                "real_humans_total": len(people)}
+        au = jload(ROOT / "data/audit/audit.json", {}).get("bulk", {})
+        uni.update({"scored_pass": au.get("new_pass"), "scored_screened": au.get("wallets_with_cached_fills"), "strict_pass_screened": au.get("old_pass_approx")})
         (ROOT / "site/data/universe.json").write_text(json.dumps(uni, separators=(",", ":")))
     print("merged:", out["real_humans"], "real humans;", out["from_new_sources_only"], "only via new sources")
 
