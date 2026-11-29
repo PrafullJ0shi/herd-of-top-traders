@@ -49,3 +49,37 @@ If no variant passes: no new rule is added. FHF, BBC and FZE stay frozen either 
 ## Known limits, stated up front
 
 The test window is about six days, so at most about 12 calls per variant: the reality check has very little power and a pass is unlikely even for a real edge. Failing to pass is not evidence that an idea is wrong; it is evidence that it is not shown.
+
+## Addendum 1 (12:45 PM IST, still before any of these variants was run)
+
+Added at Prafull's request: not trading, trading less, or just picking the right side also counts as useful. The 15 variants above stay; three selective variants are added, which makes **18** in every reality check. Nothing was looked at on data between the first preregistration and this addendum.
+
+### (a) Selective variants (trade only on strong conviction, otherwise no trade)
+
+| Tag | Rule |
+|---|---|
+| H7 | verified herd (the same wallets as E2): at least 5 voters holding the coin and P(long) at least 0.70 (long) or at most 0.30 (short); copy that side. From 24 Nov for the test, shown from 18 Nov as description |
+| H7X | the opposite side of H7 (a control; it is in the reality check too) |
+| H7P | persistent set only: at least 3 voters and P(long) at least 0.70 or at most 0.30; copy that side; from 24 Nov |
+
+E3 (three or more openers in the same direction) and E3F were already selective by construction.
+
+### (b) Direction accuracy
+
+For every variant, each signal (the first qualifying decision of the day per coin; fill is not needed for this metric) is scored as a hit if the coin's close at decision time plus 1 hour, 4 hours and 24 hours is on the called side of the decision close. Signals whose horizon is not yet in the candle data are left out of that horizon. Reported pooled over HYPE and SOL, in the test window:
+
+- hit rate against 50%, and against the constant-long and constant-short hit rates at the very same decision times (the larger of the two is the baseline to beat);
+- p-values: exact one-sided binomial against 50%, and a permutation p (5,000 random side assignments on the same decision times) against the same-time constant baselines' null;
+- family-wise correction: Bonferroni over 18 variants x 3 horizons = 54 tests.
+
+A variant counts as "right side shown" only if the corrected permutation p is below 0.05 and its hit rate beats both constant-side hit rates at the same times.
+
+### (c) Losses avoided and drawdown
+
+For each variant: total net dollars, maximum drawdown of the cumulative daily result in dollars, and, against the "trade every day" baselines CL and CS: the dollars lost by CL and CS on the days the variant stayed out (losses avoided), the dollars they would have won on those days (wins missed), and the net difference to the baseline. Days without a call are zero.
+
+**"Decent" rule (capital preservation, labelled as such and never as an edge):** total net after costs at least $0 in the test window, maximum drawdown smaller than both CL and CS, and at least 5 filled calls (so that doing nothing does not count). Meeting it adds no paper rule on its own; only the original pass rule (reality check p below 0.05 over all 18, positive mean after costs, at least 10 filled calls, beats both baselines) can do that.
+
+### Wiring fastscan into fastbt
+
+`research.fastbt` already reads the herds from `data/universe/fastscan.sqlite` on every run, so a wallet that fastscan verifies enters v2 and the expanded herd at the next run: its positions are rebuilt from the public fill files and, for the clean window, its API fills are fetched (resumable). The run records which members are new since the previous run. `fastscan run` starts a background fastbt refresh when 25 or more verified wallets have been added since the last one. A new member joins the *future* runs of every variant; the persistence ranking of 18 to 23 Nov is computed for it at that time from its own history, never from the test window.
