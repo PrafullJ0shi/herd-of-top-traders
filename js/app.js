@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -733,7 +733,15 @@ function ofxBlock(o) {
       <tr><td>Test A, candle proxy, 18 to 28 Nov</td><td class="why">${a ? `${a.summary.filled} filled calls, ${sdol(a.summary.total_usd)}, right side after 4h ${nf(100 * a.hit_4h.hit_rate, 0)}% of ${a.hit_4h.n}. ${esc(a.reading)}` : "–"}</td></tr></tbody></table></div>
     <p class="cap">Table R6. Paper and untested, not advice. Test A has about eleven days and a proxy that failed its gate, so it is not evidence either way. A rule is added only if Test B meets every preregistered condition.</p></div>`;
 }
-function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx) {
+function featBlock(o) {
+  if (!o) return "";
+  const cv = o.coverage || {}, ev = new Date(o.evaluate_at_unix * 1000).toISOString().slice(0, 10), r = o.result || {};
+  return `<div class="block rule-top"><h2 class="fh2">New signal sources: forward test</h2>
+    <p class="lede">Order-book imbalance, open-interest build and the flow of verified wallets have no free history, so they are collected live and tested once under a rule fixed in advance. <b>${r.verdict ? esc(r.verdict) : `Not shown yet: collecting; evaluated once, on ${ev} UTC.`}</b></p>
+    <div class="t-wrap"><table class="sigtbl"><caption class="sr">Forward collection status</caption><thead><tr><th>Coin</th><th class="num">Minute snapshots</th><th class="num">Covered 15-minute flow buckets</th></tr></thead><tbody>${["HYPE", "SOL"].map((c) => `<tr><td data-l="Coin">${c}</td><td class="num" data-l="Snapshots">${(cv[c] || {}).snapshots ?? 0}</td><td class="num" data-l="Flow buckets">${(cv[c] || {}).covered_flow_buckets ?? 0} (about ${nf((cv[c] || {}).covered_days ?? 0, 1)} days)</td></tr>`).join("")}</tbody></table></div>
+    <p class="cap">Table R7. Eight variants, one evaluation, a rule is added only if every preregistered condition is met. Paper and untested, not advice. No result is read before ${ev}.</p></div>`;
+}
+function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx, feat) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -759,6 +767,7 @@ function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx) {
     ${wfBlock(wf)}
     ${wfBlock(hf2, true)}
     ${ofxBlock(ofx)}
+    ${featBlock(feat)}
     ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
@@ -910,7 +919,7 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null), await getJSON("data/ofx_forward.json").catch(() => null));
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null), await getJSON("data/ofx_forward.json").catch(() => null), await getJSON("data/feat_forward.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
   try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }
