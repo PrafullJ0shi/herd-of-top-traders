@@ -11,6 +11,8 @@ from app import quality as Q
 HARD_FPD = 1000.0            # fills per day: a market maker or HFT bot runs in the thousands; swing and size traders with split limit orders do not
 HARD_REPEAT_FPD = 100.0      # identical (coin, size) on over half the fills together with this many fills a day = API loop
 HARD_REPEAT = 0.50
+TINY_EDGE_FPD, TINY_EDGE_USD = 300.0, 1.0
+TWO_SIDED_FPD = 300.0
 SCHED_ENTROPY = 0.15          # hour-of-day entropy at or below this (0 = every fill in one hour) over several days is a scheduler, not a person
 SCHED_TOP_HOUR = 0.70
 SCHED_MIN_DAYS = 5
@@ -33,6 +35,11 @@ def hard_reject(s: dict, maker: Optional[float], human: Optional[dict], ex: dict
     h = human or {}
     if h.get("enough") and s.get("active_days", 0) >= SCHED_MIN_DAYS and (h.get("hour_entropy", 1.0) <= SCHED_ENTROPY or h.get("top_hour_share", 0.0) > SCHED_TOP_HOUR):
         return "scheduled_bot"
+    n = max(s.get("n_fills", 0), 1)
+    if s["fills_per_day"] > TINY_EDGE_FPD and abs(s.get("total", 0.0)) / n < TINY_EDGE_USD:
+        return "mm_tiny_edge"                                                                      # market-maker economics: hundreds of fills a day, cents per fill
+    if h.get("enough") and s["fills_per_day"] > TWO_SIDED_FPD and h.get("buy_share") is not None and abs(h["buy_share"] - 0.5) <= 0.05:
+        return "mm_two_sided"                                                                      # fills split evenly between buys and sells at a high rate
     if h.get("enough") and h.get("size_repeat", 0) > HARD_REPEAT and s["fills_per_day"] > HARD_REPEAT_FPD:
         return "bot_sizes"
     return None
@@ -42,7 +49,7 @@ def human_prob(s: dict, maker: Optional[float], human: Optional[dict]) -> tuple[
     """Log-odds, prior 0 (50%).  Terms are small so that no single trait decides."""
     fpd = s["fills_per_day"]; h = human or {}; t = {}
     t["fills_per_day"] = 1.0 if fpd <= 20 else 0.4 if fpd <= 60 else -0.3 if fpd <= 150 else -0.9 if fpd <= 400 else -1.6
-    t["maker_with_rate"] = -0.8 if (maker is not None and maker > 0.9 and fpd > 150) else 0.0     # resting orders alone say nothing; resting orders at a high rate do
+    t["limit_orders"] = 0.2 if (maker is not None and maker >= 0.5) else 0.0                      # resting orders are good practice: never a penalty, a mild plus
     if h.get("enough"):
         sl = h.get("sleep_run_h", 0)
         t["sleep"] = 0.8 if sl >= 4 else (0.0 if sl >= 2 else -0.5)                                # several time zones or a desk also give short gaps: soft

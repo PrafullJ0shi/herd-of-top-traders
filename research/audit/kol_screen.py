@@ -23,7 +23,7 @@ async def main():
             t = np.array([int(f["time"]) for f in fills]); v = np.array([float(f["closedPnl"]) - float(f["fee"]) for f in fills]); end = int(t[-1]); span = min(30 * DAY, max(end - int(t[0]), 3_600_000))
             st = Q.window_stats(t, v, end, span); crossed = [f["crossed"] for f in fills if f.get("crossed") is not None]
             maker = 1 - sum(1 for x in crossed if x) / len(crossed) if crossed else None
-            out[a] = {"handle": k["handle"], "kind": k["kind"], "stats": st, "maker": maker, "n": len(fills), "human": Q.human_stats(t, [str(f["sz"]) for f in fills], [str(f["coin"]) for f in fills]),
+            out[a] = {"handle": k["handle"], "kind": k["kind"], "stats": st, "maker": maker, "n": len(fills), "human": Q.human_stats(t, [str(f["sz"]) for f in fills], [str(f["coin"]) for f in fills], [str(f["side"]) for f in fills]),
                       "last_fill_unix": end // 1000, "span_days": span / DAY, "truncated_2000": len(fills) >= 2000}
             print(k["handle"], len(fills), round(st["fills_per_day"], 1), "maker", None if maker is None else round(maker, 2), "gain", round(st["total"]))
             await asyncio.sleep(3)

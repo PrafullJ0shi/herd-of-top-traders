@@ -322,7 +322,7 @@ async def refresh_quality(client: HyperliquidClient, obs: list[dict[str, Any]], 
         stats = Q.window_stats(t, v, now_eff, span)
         crossed = [f.get("crossed") for f in fills if f.get("crossed") is not None]
         maker = (1.0 - sum(1 for c in crossed if c) / len(crossed)) if crossed else None
-        human = Q.human_stats(t, [str(f.get("sz")) for f in fills], [str(f.get("coin")) for f in fills])
+        human = Q.human_stats(t, [str(f.get("sz")) for f in fills], [str(f.get("coin")) for f in fills], [str(f.get("side")) for f in fills])
         cache[a] = {"t": now_ms, "stats": stats, "maker": maker, "truncated": bool(trunc), "n": len(fills), "w": config.QUALITY_WINDOW_DAYS,
                     "human": human, "h": 1}
 

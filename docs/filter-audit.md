@@ -13,6 +13,14 @@ Excluded on purpose: wallets whose behaviour is publicly described as high-frequ
 
 Attribution is public and unverified: a label from Lookonchain, Arkham, Ember, Hypurrscan or the owner's own leaderboard name. The table on the site and in the README links each one.
 
+## Policy: limit orders are never a reject
+
+Resting limit orders are good practice, so maker share or limit-order use is never a reject and never a negative input anywhere (`research/audit/model.py`, `app/quality.py`, fastscan, the census paths). In the scored model it is a mild plus (+0.2 log-odds at a maker share of 50% or more). `app/quality.py` keeps a switch, `MAKER_AS_REJECT = False`, only so the original behaviour can be reproduced in an audit.
+
+Market makers are caught by their economics instead: over 1,000 fills a day; hundreds of fills a day at cents per fill (`mm_tiny_edge`); fills split evenly between buys and sells at a high rate (`mm_two_sided`, from the buy share of new fetches); hedged or near-zero net books (checked live). The original market-maker rule (over 300 fills a day or maker share over 70%) is now 1,000 fills a day alone.
+
+Effect of removing the maker rules, same cached wallets: the strict checks pass 44 with the old maker rules and 123 without them; the scored model goes from 347 to 356 passes and flags 0 of 9 known humans as non-human on behaviour (AguilaTrades rises from 0.55 to 0.77). The live herd uses the strict checks, so its voter pool widens at the next sweep.
+
 ## What the old checks did
 
 Share of each set rejected by each old check (fill window: the 30 days ending at the wallet's last fill, latest 2,000 fills):

@@ -19,7 +19,8 @@ DAY = 24 * HOUR
 WINDOW = 7 * DAY
 
 # ---- thresholds (pre-registered) -----------------------------------------------------------
-MM_FILLS_PER_DAY = 300.0       # market-maker or HLP-like: more fills than this per day
+MM_FILLS_PER_DAY = 1000.0      # market-maker or HLP-like: more fills than this per day
+MAKER_AS_REJECT = False       # limit-order use is never a reject (it is good practice); kept as a switch only so the old behaviour can be reproduced in an audit
 MM_MAKER_SHARE = 0.70          # when the maker flag is known: mostly resting orders
 MM_MEDIAN_HOLD_MIN = 10.0      # when round trips are known: median hold under this many minutes
 ONE_HIT_SHARE = 0.50           # best single hour of PnL is more than half of all gross profit
@@ -63,13 +64,15 @@ HUMAN_MIN_GAP_CV = 0.9         # coefficient of variation of the gaps between tr
 HUMAN_MAX_SIZE_REPEAT = 0.35   # share of fills with the identical (coin, size): API-like order sizes
 
 
-def human_stats(t: np.ndarray, sz: Sequence[str], coins: Sequence[str]) -> dict:
+def human_stats(t: np.ndarray, sz: Sequence[str], coins: Sequence[str], sides: Optional[Sequence[str]] = None) -> dict:
     n = int(len(t))
     out: dict = {"n": n}
     if n < HUMAN_MIN_FILLS:
         out["enough"] = False
         return out
     out["enough"] = True
+    if sides is not None and len(sides):
+        out["buy_share"] = float(sum(1 for x in sides if x == "B") / len(sides))      # fills split evenly between buys and sells at a high rate = two-sided quoting
     hist = np.bincount(((t // HOUR) % 24).astype(int), minlength=24).astype(float)
     p = hist / hist.sum()
     nz = p[p > 0]
@@ -94,7 +97,7 @@ def human_reason(h: Optional[dict], maker: Optional[float], fills_per_day: float
     """None when the wallet looks like a person; otherwise the first bot-like trait found."""
     if fills_per_day > HUMAN_MAX_FPD:
         return "fill rate"
-    if maker is not None and maker > HUMAN_MAX_MAKER:
+    if MAKER_AS_REJECT and maker is not None and maker > HUMAN_MAX_MAKER:
         return "maker share"
     if not h or not h.get("enough"):
         return None
@@ -183,7 +186,7 @@ def judge(s: dict, maker_share: Optional[float] = None, median_hold_min: Optiona
     if ex.get("wash"):
         return Verdict(False, "wash", 0.0, s["total"], s)
     fpd = s["fills_per_day"]
-    if fpd > MM_FILLS_PER_DAY or (maker_share is not None and maker_share > MM_MAKER_SHARE) or \
+    if fpd > MM_FILLS_PER_DAY or (MAKER_AS_REJECT and maker_share is not None and maker_share > MM_MAKER_SHARE) or \
             (median_hold_min is not None and n_trips >= 10 and median_hold_min < MM_MEDIAN_HOLD_MIN):
         return Verdict(False, "market_maker", 0.0, s["total"], s)
     if ex.get("hedged") or ex.get("linked"):

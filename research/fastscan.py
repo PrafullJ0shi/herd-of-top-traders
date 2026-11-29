@@ -16,7 +16,7 @@ from app.rate_limit import WeightBucket
 from research.audit import model as NM
 
 ROOT = config.ROOT; U = ROOT / "data/universe"; DB = U / "fastscan.sqlite"
-PER_MIN = int(__import__("os").environ.get("FASTSCAN_PER_MIN", "300")); CHUNK = 200
+PER_MIN = int(__import__("os").environ.get("FASTSCAN_PER_MIN", "950")); CHUNK = 200
 log = logging.getLogger("fastscan")
 SCHEMA = """create table if not exists wallets(address text primary key, sources text, stage int default 0, equity real, pnl_month real, flow real, roi real, mean_av real,
   status text, hok int, hscore real, hreason text, pnl30d real, updated real, hp real, q real, nreason text);
@@ -48,8 +48,10 @@ def ingest(c) -> None:
     pool = {r["address"] for r in S.filter_leaderboard(rows, config.REAL_MIN_EQUITY)}
     for r in rows:
         a = r["ethAddress"].lower(); add(c, a, "leaderboard")
-        if a in pool:
-            c.execute("update wallets set stage=9, status='census_pool' where address=? and stage=0", (a,))
+        if a in pool:        # the leaderboard file already gives equity and month PnL (the basic screen), so these go straight to the fill-level checks, best month ROI first
+            mo = dict(r.get("windowPerformances") or []).get("month", {})
+            c.execute("update wallets set stage=2, status='B_pass', equity=?, pnl_month=?, roi=? where address=? and status in ('new', 'census_pool') and stage in (0, 9)",
+                      (S._f(r.get("accountValue")), S._f(mo.get("pnl")), S._f(mo.get("roi")), a))
         else:
             eq = S._f(r.get("accountValue")); m = S._f(dict(r.get("windowPerformances") or []).get("month", {}).get("pnl"))
             c.execute("update wallets set stage=9, status=?, equity=?, pnl_month=? where address=? and stage=0", ("lb_basic_fail", eq, m, a))
@@ -74,7 +76,7 @@ def meta_set(c, k, v): c.execute("insert or replace into meta values(?,?)", (k, 
 
 
 async def stage_a(c, client) -> None:
-    todo = [r[0] for r in c.execute("select address from wallets where stage=0")]
+    todo = [r[0] for r in c.execute("select address from wallets where stage=0 order by length(sources)-length(replace(sources,',','')) desc")]
     t0 = time.time(); n = 0
     for i in range(0, len(todo), CHUNK):
         batch = todo[i:i + CHUNK]
@@ -95,7 +97,7 @@ async def stage_a(c, client) -> None:
 
 
 async def stage_b(c, client) -> None:
-    todo = [r[0] for r in c.execute("select address from wallets where stage=1")]
+    todo = [r[0] for r in c.execute("select address from wallets where stage=1 order by length(sources)-length(replace(sources,',','')) desc, equity desc")]
     t0 = time.time(); n = 0
     for i in range(0, len(todo), CHUNK):
         batch = todo[i:i + CHUNK]
@@ -118,10 +120,22 @@ async def stage_b(c, client) -> None:
         rate = n / max((time.time() - t0) / 60, 1e-9); meta_set(c, "rate_B_per_min", round(rate, 1)); log.info("B %d/%d  %.0f wallets/min", n, len(todo), rate)
 
 
-async def stage_c(c, client) -> None:
+async def stage_c(c, client, limit: int = 400) -> None:
     config.DATA_DIR = U / "state"; config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     config.QUALITY_JSON = config.DATA_DIR / "quality.json"; config.QUALITY_MAX_REFRESH = 10**9
-    todo = [r for r in c.execute("select address,equity,pnl_month,flow from wallets where stage=2")]
+    qj = config.QUALITY_JSON                      # seed with fill statistics the census already fetched (same 30-day window); fresh entries are not fetched again
+    cur = json.loads(qj.read_text()) if qj.exists() else {}
+    for d in ("census_work", "census_work_extra"):
+        f = ROOT / f"data/{d}/quality.json"
+        if f.exists():
+            for a, v in json.loads(f.read_text()).items():
+                if a not in cur: cur[a] = v
+    qj.write_text(json.dumps(cur, separators=(",", ":")))
+    pfl = {}
+    for d in ("census_work", "census_work_extra"):
+        f = ROOT / f"data/{d}/portfolio.json"
+        if f.exists(): pfl.update(json.loads(f.read_text()))
+    todo = [(a, eq, pnl, flow if flow is not None else (pfl.get(a) or {}).get("flow")) for a, eq, pnl, flow in c.execute("select address,equity,pnl_month,flow from wallets where stage=2 order by roi desc, pnl_month desc limit ?", (limit,))]
     ctxs = await client.meta_and_asset_ctxs()
     uni = [a["name"] for a in ctxs[0]["universe"]]
     marks = {k: S._f(ctxs[1][uni.index(k)].get("markPx")) for k in config.ASSETS}
@@ -166,9 +180,11 @@ async def run() -> None:
     async with HyperliquidClient() as client:
         client.bucket = WeightBucket(capacity=PER_MIN, refill_per_minute=PER_MIN)
         while True:
-            await stage_a(c, client); await stage_b(c, client); await stage_c(c, client)
+            await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 400)
             (U / "fastscan_stats.json").write_text(json.dumps(stats(c), indent=1))
-            await asyncio.sleep(600); ingest(c)         # pick up new trade-feed addresses and social finds, then go again
+            if c.execute("select count(*) from wallets where stage in (0,1,2)").fetchone()[0] == 0:
+                await asyncio.sleep(600)
+            ingest(c)         # pick up new trade-feed addresses and social finds, then go again
 
 
 if __name__ == "__main__":

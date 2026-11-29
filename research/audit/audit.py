@@ -13,8 +13,8 @@ OLD_CHECKS = ["market_maker", "maker_share>0.5", "fill_rate>100", "no_sleep_gap"
 
 def old_failures(s, maker, human, flow):
     f = []; fpd = s["fills_per_day"]; h = human or {}
-    if fpd > Q.MM_FILLS_PER_DAY or (maker is not None and maker > Q.MM_MAKER_SHARE): f.append("market_maker")
-    if maker is not None and maker > Q.HUMAN_MAX_MAKER: f.append("maker_share>0.5")
+    if fpd > 300.0 or (maker is not None and maker > 0.70): f.append("market_maker")            # the original rule, kept as it was so the audit can measure it
+    if maker is not None and maker > 0.50: f.append("maker_share>0.5")
     if fpd > Q.HUMAN_MAX_FPD: f.append("fill_rate>100")
     if h.get("enough"):
         if h["sleep_run_h"] < Q.HUMAN_MIN_SLEEP_H: f.append("no_sleep_gap")
@@ -86,6 +86,13 @@ def main():
     mmf = [qc[a]["stats"]["fills_per_day"] for a in qc if "market_maker" in old_failures(qc[a]["stats"], qc[a].get("maker"), qc[a].get("human"), None)]
     mmo = [a for a in qc if "market_maker" in old_failures(qc[a]["stats"], qc[a].get("maker"), qc[a].get("human"), None)]
     out["bulk"]["old_market_maker_rejects"] = {"n": len(mmf), "median_fills_per_day": float(np.median(mmf)) if mmf else None, "share_below_300_fills_per_day": float(np.mean([x <= Q.MM_FILLS_PER_DAY for x in mmf])) if mmf else None, "share_below_100_fills_per_day": float(np.mean([x <= 100 for x in mmf])) if mmf else None}
+    saved = (Q.MAKER_AS_REJECT, Q.MM_FILLS_PER_DAY); Q.MAKER_AS_REJECT, Q.MM_FILLS_PER_DAY = False, 1000.0; n_neutral = 0
+    for a, c in qc.items():
+        s_ = c["stats"]; ex_ = {"flow_ratio": (pc.get(a) or {}).get("flow"), "mtm": s_["total"]}
+        vb = Q.judge(s_, c.get("maker"), None, 0, ex_, broad=True, min_trades=Q.LONG_MIN_TRADES, min_days=Q.LONG_MIN_ACTIVE_DAYS)
+        n_neutral += bool(vb.ok and Q.human_reason(c.get("human"), c.get("maker"), s_["fills_per_day"]) is None)
+    Q.MAKER_AS_REJECT, Q.MM_FILLS_PER_DAY = saved
+    out["bulk"]["strict_checks_with_maker_neutral"] = n_neutral
     per_src = collections.defaultdict(lambda: [0, 0, 0])
     for a in qc:
         for t in set(srcs.get(a, ["unknown"])):

@@ -72,7 +72,7 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census: 32 real human traders found so far (target 100)**, 10 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:19 IST.
+> **Census: 29 real human traders found so far (target 100)**, 8 of them only through the new sources. Leaderboard check: 1,500 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1500 screened, 19 real; X posts 3 found, 1 screened, 0 real; web: alphayou 100 found, 91 screened, 3 real; web: github 31 found, 13 screened, 0 real; web: hydromancer 10 found, 2 screened, 0 real; web: underhyper 176 found, 84 screened, 0 real; web: reddit 5 found, 0 screened, 0 real; vault leaders 362 found, 129 screened, 10 real; web: hypertide 180 found, 116 screened, 2 real; web: wangr 20 found, 0 screened, 0 real; leaderboard week+all-time 400 found, 400 screened, 1 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 10:21 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
@@ -101,19 +101,19 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 51,226 wallet addresses tracked** (leaderboard 46,956; social:github 4,148; trades 2,528; social:leaderboard-name 1,482; social:telegram 1,239; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20). Trade-feed collector: 2,724 distinct wallets seen in public trades. Scored model: 359 of 2,598 wallets with fills on record pass (strict checks: 44). Fastscan so far: 549 cleared stage A (account value), 136 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 184.5, B 12.5, C n/a.
+> **Universe: 51,226 wallet addresses tracked** (leaderboard 46,956; social:github 4,148; trades 2,528; social:leaderboard-name 1,482; social:telegram 1,239; lb:allwindows 400; vault 362; web hypertide 180; web underhyper 176; web alphayou 100; web github 31; web wangr 20). Trade-feed collector: 3,062 distinct wallets seen in public trades. Scored model: 356 of 2,598 wallets with fills on record pass (strict checks: 44). Fastscan so far: 549 cleared stage A (account value), 136 cleared stage B (month profit), 0 real human traders from this scan; rates per minute A 184.5, B 12.5, C n/a.
 <!--/UNIVERSE-->
 
 ## Filter audit and public traders
 
-The first version of the human checks rejected most of the known human traders it was tested on, mainly because it read resting limit orders as market making. The audit measures every check on public wallets with a source link, and replaces the hard kill switches with a human probability and a separate profit-quality score. Write-up: [docs/filter-audit.md](docs/filter-audit.md).
+The first version of the human checks rejected most of the known human traders it was tested on, mainly because it read resting limit orders as market making. Limit orders are never a reject: resting orders are good practice, so maker share is neutral or a mild plus everywhere. Market makers are caught by fill rate over 1,000 a day, cents per fill, evenly split buys and sells, or a hedged book. The audit measures every check on public wallets with a source link, and replaces the hard kill switches with a human probability and a separate profit-quality score. Write-up: [docs/filter-audit.md](docs/filter-audit.md).
 
 <!--AUDIT-->
 Ground truth: 9 publicly attributed discretionary traders and 7 known market-making or bot wallets, all with fills on record. Share rejected by each old check:
 
 | Old check | Humans | Bots |
 | --- | --- | --- |
-| Market maker (over 300 fills/day or maker share over 70%) | 56% | 71% |
+| Old market-maker rule (over 300 fills/day or maker share over 70%) | 56% | 71% |
 | Maker share over 50% | 78% | 57% |
 | Over 100 fills a day | 11% | 43% |
 | No 4-hour quiet stretch | 22% | 29% |
@@ -122,7 +122,7 @@ Ground truth: 9 publicly attributed discretionary traders and 7 known market-mak
 | One hour holds over half the profit | 44% | 71% |
 | Not profitable in window | 78% | 43% |
 
-The old rules flagged 8 of 9 humans as non-human. The old market-maker rule hit 934 wallets; the median of them made 10 fills a day and 88% made 100 or fewer. The scored model flags 1 of 9 humans and 3 of 7 bots on behaviour alone, and passes 0 of 7 bots as real traders (AUC of human probability 0.80; small sample, so a sanity check, not a fit). Over the 2,598 wallets with fills on record: old rules 44 pass, new model 359 pass (318 new).
+The old rules flagged 8 of 9 humans as non-human. The old market-maker rule hit 934 wallets; the median of them made 10 fills a day and 88% made 100 or fewer. The scored model flags 0 of 9 humans and 3 of 7 bots on behaviour alone, and passes 0 of 7 bots as real traders (AUC of human probability 0.83; small sample, so a sanity check, not a fit). Over the 2,598 wallets with fills on record: old rules 44 pass, new model 356 pass (320 new).
 <!--/AUDIT-->
 
 <!--PUBLIC-->
