@@ -694,7 +694,7 @@ def _stamp_herd_version(payload: dict[str, Any]) -> None:
     if v > 1 and not any(x["v"] == v for x in d["versions"]):
         ist = payload["built_at_ist"]
         d["versions"].append({"v": v, "name": "Maker-neutral filter", "traders": 123, "since_unix": payload["built_at_unix"], "since_ist": ist,
-                              "note": f"Herd widened from 44 to 123 traders (maker-neutral filter) on 29 Nov 2026, {ist}. Calls made before this carry no herd_version (they are version 1); later calls carry herd_version {v}. Past calls are never edited."})
+                              "note": f"Herd widened from 44 to 123 traders (maker-neutral filter) on {ist}. Calls made before this carry no herd_version (they are version 1); later calls carry herd_version {v}. Past calls are never edited."})
     d["current"] = v
     p.write_text(json.dumps(d, indent=1))
     (config.SITE_DATA_DIR / "herd_versions.json").write_text(json.dumps(d, indent=1))

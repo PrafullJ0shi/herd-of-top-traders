@@ -158,7 +158,7 @@ async def stage_b(c, client) -> None:
         rate = n / max((time.time() - t0) / 60, 1e-9); meta_set(c, "rate_B_per_min", round(rate, 1)); log.info("B %d/%d  %.0f wallets/min", n, len(todo), rate)
 
 
-async def stage_c(c, client, limit: int = 400) -> None:
+async def stage_c(c, client, limit: int = 3000) -> None:
     config.DATA_DIR = U / "state"; config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     config.QUALITY_JSON = config.DATA_DIR / "quality.json"; config.QUALITY_MAX_REFRESH = 10**9
     qj = config.QUALITY_JSON                      # seed with fill statistics the census already fetched (same 30-day window); fresh entries are not fetched again
@@ -174,6 +174,7 @@ async def stage_c(c, client, limit: int = 400) -> None:
         f = ROOT / f"data/{d}/portfolio.json"
         if f.exists(): pfl.update(json.loads(f.read_text()))
     todo = [(a, eq, pnl, flow if flow is not None else (pfl.get(a) or {}).get("flow")) for a, eq, pnl, flow in c.execute("select address,equity,pnl_month,flow from wallets where stage=2 order by coalesce(prio, 0) desc, roi desc limit ?", (limit,))]
+    todo.sort(key=lambda r: r[0] not in cur)            # wallets whose fill statistics are cached (census or public fill files) first: 2 weight each; the rest need the fills API and go last
     ctxs = await client.meta_and_asset_ctxs()
     uni = [a["name"] for a in ctxs[0]["universe"]]
     marks = {k: S._f(ctxs[1][uni.index(k)].get("markPx")) for k in config.ASSETS}
@@ -229,7 +230,7 @@ async def run() -> None:
                 await p3.wait()                                                         # stage C fill statistics for the waiting wallets from the public fill files (no API weight)
             except Exception as exc:  # noqa: BLE001
                 log.warning("bulkscan: %s", exc)
-            await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 400)
+            await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 1500)
             (U / "fastscan_stats.json").write_text(json.dumps(stats(c), indent=1))
             if c.execute("select count(*) from wallets where stage in (0,1,2)").fetchone()[0] == 0:
                 await asyncio.sleep(600)
