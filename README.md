@@ -72,7 +72,7 @@ Walk-forward: picked on the first half, **Final + pool limit + EMA 200 gate**; s
 <!--/FUNNEL-->
 
 <!--CENSUS-->
-> **Census of the whole pool: 5 real human traders found in 250 of 4,262 wallets checked so far (still running); target 100.** Same fixed tests, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 03:26 IST.
+> **Census: 15 real human traders found so far (target 100)**, 0 of them only through the new sources. Leaderboard check: 1,250 of 4,262 wallets screened (still running). Per source: leaderboard 4262 found, 1250 screened, 15 real. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated 29 Nov 2026, 09:41 IST.
 <!--/CENSUS-->
 
 ![Funnel](docs/funnel.svg)
