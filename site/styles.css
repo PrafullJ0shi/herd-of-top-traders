@@ -329,3 +329,7 @@ a { color: var(--blue); } a:hover { color: var(--rose); }
 table.trd td:first-child { font-variant-numeric: tabular-nums; white-space: nowrap; } .live-wide { overflow-x: auto; }
 
 .census table.rec { display: block; max-width: 100%; overflow-x: auto; }
+
+/* hero is just the two lava logos now */
+.hero { display: flex; justify-content: center; align-items: center; gap: clamp(32px, 12vw, 160px); min-height: 160px; grid-template-columns: none; }
+@media (max-width: 640px) { .hero { min-height: 96px; gap: 40px; } }
