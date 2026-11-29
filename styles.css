@@ -275,3 +275,53 @@ figure svg, figure img, .block img:not(.hand) { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 .census table { display: block; max-width: 100%; overflow-x: auto; }
+
+/* ---- palette widened 29 Nov 2026: crayon colours with jobs (see DESIGN.md) ---- */
+:root { --lava: #E8590C; --rose: #C2185B; --teal: #0E7C86; --violet: #6B3FA0; --fur-w: clamp(10px, 2.2vw, 28px); }
+.chip { border-color: var(--teal); color: var(--teal); }              /* HYPE */
+.chip-sol { border-color: var(--violet); color: var(--violet); }       /* SOL */
+thead th { background: color-mix(in srgb, var(--paper-2) 82%, var(--lava) 18%); }
+.cohbtn[aria-pressed="true"] { background: rgba(232, 89, 12, 0.12); border-color: var(--lava); color: #A33D05; }
+tr.win td { background: rgba(194, 24, 91, 0.08); }
+.stat .v, .strip b { color: var(--ink); }
+.callcard .livep { border-left-color: var(--lava); }
+.herdnote { border: 2px dashed var(--rose); padding: 8px 12px; background: rgba(194, 24, 91, 0.05); max-width: none; }
+a { color: var(--blue); } a:hover { color: var(--rose); }
+.kiss { width: 22px; height: 18px; color: var(--rose); vertical-align: -3px; transform: rotate(-12deg); }
+.kiss.k2 { transform: rotate(10deg) scaleX(-1); }
+.kiss.kw { margin-left: 6px; }
+
+/* fur frame: light hair strands around the viewport edge, never over the content */
+.fur { position: fixed; z-index: 30; pointer-events: none; background-repeat: repeat; display: block; }
+.fur.l, .fur.r { top: 0; bottom: 0; width: var(--fur-w); background-size: 100% auto; background-repeat: repeat-y; }
+.fur.t, .fur.b { left: 0; right: 0; height: calc(var(--fur-w) * 0.7); background-size: auto 100%; background-repeat: repeat-x; }
+.fur.l { left: 0; background-image: url(img/fur-l.svg); } .fur.r { right: 0; background-image: url(img/fur-r.svg); }
+.fur.t { top: 0; background-image: url(img/fur-t.svg); } .fur.b { bottom: 0; background-image: url(img/fur-b.svg); }
+@media print { .fur { display: none; } }
+
+/* hero band: lava logos and the 3D charts. Every box has a fixed size before anything loads, so nothing moves */
+.fxband[hidden] { display: none; }
+.fxband { padding: 24px 0 8px; border-bottom: 1px solid var(--hair); }
+.hero { display: grid; grid-template-columns: 160px 1fr 160px; align-items: center; gap: 16px; min-height: 160px; }
+.lavabox { position: relative; width: 160px; height: 160px; }
+.lavabox img, .lavabox .lavacv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lavabox.live img { visibility: hidden; }
+.herotxt { margin: 0; text-align: center; font-size: clamp(16px, 2.4vw, 20px); font-weight: 500; line-height: 1.4; }
+.herotxt .cap { display: block; margin: 8px auto 0; font-weight: 400; max-width: 54ch; }
+.fx3d { margin: 16px 0 0; position: relative; }
+.fxbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; min-height: 36px; }
+.fxbar .fxt { font-weight: 600; margin-right: 8px; }
+.fxbar button { font: inherit; font-size: 13px; padding: 4px 12px; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; border-radius: 3px; }
+.fxbar button[aria-pressed="true"] { border-color: var(--lava); background: rgba(232, 89, 12, 0.12); color: #A33D05; font-weight: 600; }
+.fx3d .stage { position: relative; width: 100%; aspect-ratio: 8 / 3; min-height: 240px; max-height: 420px; background: var(--paper-2); overflow: hidden; touch-action: pan-y; }
+.fx3d .stage .poster, .fx3d .cv3d { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fx3d.live .poster { visibility: hidden; }
+.fx3d .cv3d { cursor: grab; } .fx3d .cv3d:active { cursor: grabbing; }
+.tip3d { position: absolute; left: 8px; bottom: 44px; margin: 0; background: var(--paper); border: 2px solid var(--ink); padding: 4px 8px; font-size: 12px; max-width: calc(100% - 16px); pointer-events: none; }
+.axes3d { min-height: 3em; }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 96px 1fr 96px; gap: 8px; min-height: 96px; }
+  .lavabox { width: 96px; height: 96px; }
+  .fx3d .stage { aspect-ratio: 4 / 3; min-height: 220px; }
+}
+@media (max-width: 420px) { .hero { grid-template-columns: 1fr 1fr; } .herotxt { grid-column: 1 / -1; grid-row: 2; } }
