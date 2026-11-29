@@ -1,0 +1,49 @@
+{
+ "model": "amazon/chronos-2 (Apache-2.0)",
+ "zero_shot": true,
+ "context_hours": 1024,
+ "horizon_hours": 24,
+ "test_days": 164,
+ "first_day_utc": "2026-06-17",
+ "last_day_utc": "2026-11-27",
+ "calls_per_coin": {
+  "HYPE": 164,
+  "SOL": 164
+ },
+ "direction_accuracy": 0.4298780487804878,
+ "direction_accuracy_confident": 0.48,
+ "confident_share": 0.07621951219512195,
+ "variants": {
+  "C": {
+   "mean_daily_pct_of_account": -0.8878910306617912,
+   "total_pct": -145.61412902853377,
+   "t": -3.783699798371992,
+   "green_days": 0.3475609756097561,
+   "trades": 162
+  },
+  "CF": {
+   "mean_daily_pct_of_account": -0.08089184124819265,
+   "total_pct": -13.266261964703595,
+   "t": -1.3766875818850337,
+   "green_days": 0.036585365853658534,
+   "trades": 20
+  },
+  "M": {
+   "mean_daily_pct_of_account": -0.14916377636295858,
+   "total_pct": -24.462859323525205,
+   "t": -0.5723587676647353,
+   "green_days": 0.47560975609756095,
+   "trades": 163
+  },
+  "L": {
+   "mean_daily_pct_of_account": -0.3549617377705001,
+   "total_pct": -58.21372499436202,
+   "t": -1.2527943848355991,
+   "green_days": 0.4024390243902439,
+   "trades": 164
+  }
+ },
+ "reality_check_p_max_t": 0.991,
+ "variants_counted": 4,
+ "seconds": 15
+}

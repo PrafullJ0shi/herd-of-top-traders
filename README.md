@@ -105,7 +105,7 @@ Votes come only from wallets that pass the human and quality checks, so the size
 ![Fastscan staged funnel](docs/fastscan-stages.svg)
 
 <!--UNIVERSE-->
-> **Universe: 298,550 wallet addresses tracked** (hf:reservoir 239,495; leaderboard 46,959; vault_leader 6,846; trades 5,675; social:github 4,148; social:leaderboard-name 1,482; social:telegram 1,239; explorer 1,164; hypurrscan 475; lb:allwindows 400; vault 362; web hypertide 180). Trade-feed collector: 6,008 distinct wallets seen in public trades; explorer feed: 1,214 more. Scored model: 468 of 2,823 wallets with fills on record pass (strict checks: 78). Fastscan so far: 5,731 cleared stage A (account value), 4,668 cleared stage B (month profit), 78 real human traders from this scan; rates per minute A 630.6, B 47.5, C 18.1.
+> **Universe: 298,550 wallet addresses tracked** (hf:reservoir 239,495; leaderboard 46,959; vault_leader 6,846; trades 5,675; social:github 4,148; social:leaderboard-name 1,482; social:telegram 1,239; explorer 1,164; hypurrscan 475; lb:allwindows 400; vault 362; web hypertide 180). Trade-feed collector: 6,646 distinct wallets seen in public trades; explorer feed: 1,291 more. Scored model: 468 of 2,823 wallets with fills on record pass (strict checks: 78). Fastscan so far: 5,731 cleared stage A (account value), 4,668 cleared stage B (month profit), 78 real human traders from this scan; rates per minute A 630.6, B 47.5, C 18.1.
 <!--/UNIVERSE-->
 
 ## Filter audit and public traders

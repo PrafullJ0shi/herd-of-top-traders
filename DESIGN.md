@@ -93,22 +93,21 @@ Degen, and says so. The headings, signal labels, empty and error states, the str
 
 Body text at least 4.5:1 on paper. Handwritten images are decorative duplicates of their `alt` text, which carries the sentence. Tabs are real buttons with `role="tab"`; focus ring is a 2px blue outline. No motion. Greyscale-safe (see colour).
 
-## Update, 29 Nov 2026: more colour, lava logos, 3D, fur frame
+## Update, 29 Nov 2026: more colour, lava logos, flat charts, fur frame, kiss stamps
 
-The owner asked for more colour and some spectacle. This overrides the no-glow and single-accent rules for the elements listed here only. Everything else (flat paper, ruled layout, tables in Plex, no gradients on content) is unchanged.
+The owner asked for more colour and some play. This overrides the no-glow and single-accent rules for the elements listed here only. Everything else (flat paper, ruled layout, tables in Plex, no gradients on content) is unchanged.
 
 | Crayon | Value | Job |
 | --- | --- | --- |
-| Lava | `#E8590C` | Accent: active filters and the 3D mode buttons, the lava logos |
-| Rose | `#C2185B` | Kiss marks (winning calls, the hero), the herd-version note, link hover |
+| Lava | `#E8590C` | Accent: active filters, the lava logos |
+| Rose | `#C2185B` | Kiss stamps (winning calls, the hero), the herd-version note, link hover |
 | Teal | `#0E7C86` | HYPE labels |
 | Violet | `#6B3FA0` | SOL labels |
 
 Green is still long, a profit and verified; red is still short, a loss and cooked; blue is still the call, links and structure.
 
-- **Lava logos**: HYPE and SOL as molten lava with a soft aura, drawn by a WebGL fragment shader (`site/js/lava.js`, no library) from the coins' own icon paths as served by Hyperliquid. A reserved 160 px box holds a static SVG poster until the shader is ready, so nothing moves.
-- **3D charts**: `site/js/herd3d.js`, three.js (a trimmed build, about 126 KB gzipped, `site/vendor/`). The herd cloud puts each verified (green) or probable (blue) trader in space (x equity, y 30-day ROI, z human probability, size by ROI). The bar chart shows out-of-sample return per variant and cell. Loaded only when the band nears the viewport; drag to rotate; paused when off screen or the tab is hidden; a fixed-aspect box with a PNG poster reserves the space.
-- **Low-end devices**: reduced motion, 4 or fewer cores, 2 GB or less memory, or a coarse pointer under 700 px get the still poster and a "load 3D" button instead of the animation. Lava shows one still frame.
-- **Kiss marks**: a drawn lip stamp (`#kiss` symbol), on the hero and next to each winning live call. Decorative, with a text alternative.
-- **Fur frame**: four fixed strips of hair strands along the viewport edge (`site/img/fur-*.svg`), `pointer-events: none`, narrower than the content padding so they never cover text; hidden in print.
-- **Copy**: a few light cheeky lines only (the hero line, the size-matters caption). Suggestive humour at most, never explicit; no toggle.
+- **Lava logos**: HYPE and SOL as molten lava with a soft aura, drawn by a small fragment shader (`site/js/lava.js`, no library) from the coins' own icon paths as served by Hyperliquid. A reserved 160 px box holds a static SVG poster until the shader is ready, so nothing moves. Reduced motion, 4 or fewer cores, 2 GB or less memory, or a coarse pointer under 700 px get one still frame.
+- **Charts are flat**: two SVG charts in the top band (`site/js/viz.js`), drawn at the container's own size and redrawn on resize. A scatter of verified (green) and probable (blue) wallets by account size (log) and 30-day ROI, labelled directly with no legend; and a heat table of out-of-sample return per backtest variant and cell with the value printed in each cell. Fixed heights, so nothing moves while they fill in.
+- **Kiss stamps**: a drawn lip stamp (`#kiss` symbol), on the hero and next to each winning live call. Decorative, with a text alternative.
+- **Fur frame**: fixed strips of wavy and curly hair strands along the viewport edge, with fuzz in the corners (`site/img/fur-*.svg`), `pointer-events: none`, narrower than the content padding so it never covers text; hidden in print.
+- **Copy**: neutral. One playful hero line and nothing else beyond the existing voice.

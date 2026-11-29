@@ -42,6 +42,28 @@ def add(c, addr: str, src: str) -> None:
         c.execute("update wallets set sources=? where address=?", (r[0] + "," + src, a))
 
 
+def ingest_hf(c) -> None:
+    """Every wallet in the public Hugging Face fill files (research/bulkscan_hf.py). Those that already fail the bulk checks are decided there
+    (stage 9, 'hf_screened', no API calls); the candidates that pass them enter the normal funnel with top priority."""
+    allf, cf = U / "hf_addrs.txt", U / "hf_candidates.csv"
+    if not allf.exists():
+        return
+    cands = {}
+    if cf.exists():
+        for ln in cf.read_text().splitlines()[1:]:
+            p = ln.split(",")
+            cands[p[0].lower()] = float(p[6])
+    known = {r[0] for r in c.execute("select address from wallets")}
+    now = time.time()
+    new = [(a.lower(), "hf:reservoir", 0 if a.lower() in cands else 9, "new" if a.lower() in cands else "hf_screened", now) for a in allf.read_text().split() if a.lower() not in known and a.startswith("0x") and len(a) == 42]
+    c.executemany("insert into wallets(address,sources,stage,status,updated) values(?,?,?,?,?)", new)
+    for a, ts in cands.items():
+        c.execute("update wallets set prio=max(coalesce(prio,0), ?), sources=case when instr(sources,'hf:reservoir')>0 then sources else sources||',hf:reservoir' end where address=?", (1e6 + ts * 1000, a))
+        c.execute("update wallets set stage=0, status='new' where address=? and status='hf_screened'", (a,))
+    c.commit()
+    log.info("hf ingest: %d new wallets, %d candidates", len(new), len(cands))
+
+
 def ingest(c) -> None:
     import httpx
     rows = httpx.get(config.LEADERBOARD_URL, timeout=90).json()["leaderboardRows"]
@@ -74,6 +96,7 @@ def ingest(c) -> None:
     if kf.exists():
         for e in json.loads(kf.read_text())["entries"]:
             add(c, e["address"], "public_label")
+    ingest_hf(c)
     cand = ROOT / "data/census_src/candidates.json"
     if cand.exists():
         for tag, d in json.loads(cand.read_text()).items():
@@ -91,7 +114,7 @@ def meta_set(c, k, v): c.execute("insert or replace into meta values(?,?)", (k, 
 
 
 async def stage_a(c, client) -> None:
-    todo = [r[0] for r in c.execute("select address from wallets where stage=0 order by length(sources)-length(replace(sources,',','')) desc")]
+    todo = [r[0] for r in c.execute("select address from wallets where stage=0 order by coalesce(prio,0) desc, length(sources)-length(replace(sources,',','')) desc")]
     t0 = time.time(); n = 0
     for i in range(0, len(todo), CHUNK):
         batch = todo[i:i + CHUNK]
@@ -112,7 +135,7 @@ async def stage_a(c, client) -> None:
 
 
 async def stage_b(c, client) -> None:
-    todo = [r[0] for r in c.execute("select address from wallets where stage=1 order by length(sources)-length(replace(sources,',','')) desc, equity desc")]
+    todo = [r[0] for r in c.execute("select address from wallets where stage=1 order by coalesce(prio,0) desc, length(sources)-length(replace(sources,',','')) desc, equity desc")]
     t0 = time.time(); n = 0
     for i in range(0, len(todo), CHUNK):
         batch = todo[i:i + CHUNK]
@@ -198,6 +221,12 @@ async def run() -> None:
             try:
                 proc = await asyncio.create_subprocess_exec(sys.executable, "-m", "research.bulkscan", "--write-db", cwd=str(ROOT), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
                 await proc.wait()                                                       # bulk pass over the leaderboard file: refreshes the queue priority, no API calls
+                if time.time() - float(dict(c.execute("select k,v from meta").fetchall()).get("hf_last", 0)) > 86400:       # once a day: newest public fill files, 30-day window
+                    p2 = await asyncio.create_subprocess_exec(sys.executable, "-m", "research.bulkscan_hf", "--days", "30", cwd=str(ROOT), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+                    await p2.wait(); meta_set(c, "hf_last", time.time())
+                ingest_hf(c)                                                            # re-assert the Hugging Face candidates' priority after the leaderboard pass
+                p3 = await asyncio.create_subprocess_exec(sys.executable, "-m", "research.hf_seed", cwd=str(ROOT), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+                await p3.wait()                                                         # stage C fill statistics for the waiting wallets from the public fill files (no API weight)
             except Exception as exc:  # noqa: BLE001
                 log.warning("bulkscan: %s", exc)
             await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 400)

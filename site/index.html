@@ -11,7 +11,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="kiss" viewBox="0 0 32 26"><path d="M2 13C6 5 10 7 16 9C22 7 26 5 30 13C26 23 20 25 16 25C12 25 6 23 2 13Z" fill="currentColor"/><path d="M3 13C10 15 22 15 29 13" fill="none" stroke="#F7F2E7" stroke-width="1.4" stroke-linecap="round" opacity=".8"/><path d="M12 11C14 9.5 15 10 16 11C17 10 18 9.5 20 11" fill="none" stroke="#F7F2E7" stroke-width="1" stroke-linecap="round" opacity=".6"/></symbol></svg>
-<i class="fur t" aria-hidden="true"></i><i class="fur b" aria-hidden="true"></i><i class="fur l" aria-hidden="true"></i><i class="fur r" aria-hidden="true"></i>
+<i class="fur t" aria-hidden="true"></i><i class="fur b" aria-hidden="true"></i><i class="fur l" aria-hidden="true"></i><i class="fur r" aria-hidden="true"></i><i class="fur c tl" aria-hidden="true"></i><i class="fur c tr" aria-hidden="true"></i><i class="fur c bl" aria-hidden="true"></i><i class="fur c br" aria-hidden="true"></i>
 <header class="mast">
   <div class="wrap">
     <div>
@@ -40,18 +40,15 @@
   <div class="wrap">
     <div class="hero">
       <div class="lavabox" data-logo="hype"><img src="img/lava-hype.svg" width="160" height="160" alt="HYPE logo as molten lava"></div>
-      <p class="herotxt"><svg class="kiss" aria-hidden="true"><use href="#kiss"/></svg> Two coins, one herd, zero shame. <svg class="kiss k2" aria-hidden="true"><use href="#kiss"/></svg><br><span class="cap">The whales are hot. Your stop-loss should be too. Not financial advice, and not a pickup line.</span></p>
+      <p class="herotxt"><svg class="kiss" aria-hidden="true"><use href="#kiss"/></svg> Two coins, one herd, zero shame. <svg class="kiss k2" aria-hidden="true"><use href="#kiss"/></svg><br><span class="cap">The whales trade, the herd follows, and the numbers are measured. Not financial advice.</span></p>
       <div class="lavabox" data-logo="sol"><img src="img/lava-sol.svg" width="160" height="160" alt="SOL logo as molten lava"></div>
     </div>
-    <figure class="fx3d" id="fx3d" data-state="idle">
-      <div class="fxbar"><span class="fxt">3D view</span>
-        <button type="button" data-mode="cloud" aria-pressed="true">Herd cloud</button>
-        <button type="button" data-mode="bars" aria-pressed="false">Backtest bars</button>
-        <button type="button" data-spin aria-pressed="false">spin it</button></div>
-      <div class="stage"><img class="poster" src="img/herd3d-cloud.png" width="1120" height="420" alt="3D cloud of verified and probable traders, sized by 30-day ROI"></div>
-      <p class="tip3d" hidden></p>
-      <figcaption class="cap axes3d">x: equity (log), y: 30-day ROI, z: human probability. Bigger node, bigger ROI. Yes, size matters.</figcaption>
-    </figure>
+    <div class="vizgrid">
+      <figure class="vizfig"><div class="vizbox" id="vizScatter" role="presentation"></div>
+        <figcaption class="cap"><b>Who is in the herd.</b> <span id="vizCap">Verified and probable wallets by account size and 30-day ROI.</span></figcaption></figure>
+      <figure class="vizfig"><div class="vizbox heat" id="vizHeat" role="presentation"></div>
+        <figcaption class="cap"><b>Backtest, out of sample.</b> Return per variant and cell, in percent of a $100 account. Each cell is only a handful of trades, so read the colours as noise until the reality check says otherwise.</figcaption></figure>
+    </div>
   </div>
 </section>
 <main class="wrap">

@@ -95,10 +95,10 @@ async def main() -> None:
         uni.update({"scored_pass": au.get("new_pass"), "scored_screened": au.get("wallets_with_cached_fills"), "strict_pass_screened": au.get("old_pass_approx")})
         (ROOT / "site/data/universe.json").write_text(json.dumps(uni, separators=(",", ":")))
     try:
-        from research.universe import herd3d
-        herd3d.main()                                  # nodes for the 3D cloud on the site
+        from research.universe import vizdata
+        vizdata.main()                                 # data for the scatter chart and the trader table on the site
     except Exception as exc:  # noqa: BLE001
-        print("herd3d skipped:", exc)
+        print("vizdata skipped:", exc)
     print("merged:", out["real_humans"], "real humans;", out["from_new_sources_only"], "only via new sources")
 
 
