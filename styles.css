@@ -330,3 +330,4 @@ table.trd td:first-child { font-variant-numeric: tabular-nums; white-space: nowr
 /* hero is just the two lava logos now */
 .hero { display: flex; justify-content: center; align-items: center; gap: clamp(32px, 12vw, 160px); min-height: 160px; grid-template-columns: none; }
 @media (max-width: 640px) { .hero { min-height: 96px; gap: 40px; } }
+.fh3 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; }

@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "signals_now"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "signals_now"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -693,7 +693,20 @@ function ideasBlock(id) {
     <div class="t-wrap"><table><caption class="sr">Preregistered variants on the clean window</caption><thead><tr><th>Variant</th><th class="num">Filled / signals</th><th class="num">Total</th><th class="num">Per call</th><th class="num">Max drawdown</th><th class="num">Right side at 4h</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="cap">Table R3. ${esc((id.windows || {}).test ? id.windows.test.join(" to ") : "")} UTC, HYPE and SOL pooled, $100 account, live call spec, after fees, slippage and funding. Reality check over all ${rc.variants} variants: p = ${nf(rc.p, 2)} (best: ${esc(rc.best_variant || "")}, ${rc.n_days} days). About six days gives at most a dozen calls per variant, so no result here is strong evidence either way. "Decent" only means no loss, a smaller drawdown than both baselines and at least 5 calls; it is not an edge. Final holdout: calls made from ${esc(id.holdout_from || "")} UTC.</p></div>`;
 }
-function renderBacktest(bt, err, old, fin, fb, ideas) {
+/* point-in-time walk-forward, 335 days (research/wf_run.py, docs/fastbt-walkforward-prereg.md) */
+function wfBlock(w) {
+  if (!w || !w.variants) return "";
+  const rc = w.reality_check || {}, pr = w.pass_rule || {}, hh = w.herd || {};
+  const rows = Object.entries(w.variants).map(([v, r]) => {
+    const t = r.summary, a = r.accuracy && r.accuracy["4h"], th = r.thirds_usd || [0, 0, 0];
+    return `<tr><td>${esc(v)}</td><td class="num">${t.filled}/${t.signals}</td><td class="num ${t.total_usd >= 0 ? "num-g" : "num-r"}">${sdol(t.total_usd)}</td><td class="num">${t.mean_usd == null ? "–" : sdol(t.mean_usd)}</td><td class="num">${dol(r.max_drawdown_usd)}</td><td class="num">${th.map((x) => sdol(x)).join(" / ")}</td><td class="num">${a && a.n ? nf(100 * a.hit_rate, 0) + "% of " + a.n : "–"}</td></tr>`;
+  }).join("");
+  return `<div class="block rule-top"><h2 class="fh2">A year of public fills, rolled forward day by day</h2>
+    <p class="lede">The herd is rebuilt every day from the 30 days before it (nothing later), and the same twelve variants fixed in advance are replayed on ${w.days} trading days (${esc((w.period || []).join(" to "))}). <b>${esc(w.verdict || "")}</b></p>
+    <div class="t-wrap"><table><caption class="sr">Walk-forward on a point-in-time herd</caption><thead><tr><th>Variant</th><th class="num">Filled / signals</th><th class="num">Total</th><th class="num">Per call</th><th class="num">Max drawdown</th><th class="num">Thirds</th><th class="num">Right side at 4h</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Table R4. HYPE and SOL pooled, $100 account, live call spec, after fees, slippage and funding. The herd is a cruder screen than the live one (${nf(hh.avg_members, 0)} wallets a day chosen on past PnL only; no equity). White's reality check over all ${rc.variants} variants: p = ${nf(rc.p, 2)} (best: ${esc(rc.best_variant || "")}, ${rc.n_days} days). Pass rule: p below 0.05, positive per call, at least 30 calls, positive in the latest third: ${pr.passed ? "met" : "not met"}. Paper only, not advice.</p></div>`;
+}
+function renderBacktest(bt, err, old, fin, fb, ideas, wf) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -716,6 +729,7 @@ function renderBacktest(bt, err, old, fin, fb, ideas) {
     ${bt.extra && bt.extra.conviction_bar ? `<div class="block rule-top"><p class="lede"><b>Does the conviction bar matter?</b> The same one-trade-a-day cap with other bars. Reported for information; the ${nf(bt.params.p_long, 2)} bar was fixed first and is the one used above.</p>${barTable(bt)}</div>` : ""}
     ${fastbtBlock(fb)}
     ${ideasBlock(ideas)}
+    ${wfBlock(wf)}
     ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
@@ -867,7 +881,7 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null));
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
   try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }
