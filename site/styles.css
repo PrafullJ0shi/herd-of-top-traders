@@ -334,4 +334,10 @@ table.trd td:first-child { font-variant-numeric: tabular-nums; white-space: nowr
 .sigtbl th, .sigtbl td { text-align: left; vertical-align: top; }
 .sigtbl th.num, .sigtbl td.num { text-align: right; white-space: nowrap; }
 .sigtbl td.why { white-space: normal; min-width: 240px; max-width: 520px; }
-@media (max-width: 640px) { .sigtbl td.why { min-width: 220px; } }
+@media (max-width: 640px) {
+  .sigtbl thead { position: absolute; left: -9999px; }
+  .sigtbl, .sigtbl tbody { display: block; }
+  .sigtbl tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--rule, #b9ad94); }
+  .sigtbl td, .sigtbl td.num { display: flex; gap: 10px; padding: 2px 0; border: 0; text-align: left; white-space: normal; max-width: none; min-width: 0; }
+  .sigtbl td::before { content: attr(data-l); flex: 0 0 82px; font-weight: 600; opacity: 0.75; }
+}

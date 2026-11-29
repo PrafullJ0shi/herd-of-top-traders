@@ -1,0 +1,92 @@
+{
+ "label": "paper / untested, not advice",
+ "gate": {
+  "HYPE": {
+   "n": 816,
+   "spearman": 0.526
+  },
+  "SOL": {
+   "n": 816,
+   "spearman": 0.311
+  },
+  "pooled": {
+   "n": 1632,
+   "spearman": 0.414
+  },
+  "gate_min": 0.5,
+  "passed": false
+ },
+ "window": [
+  "2026-11-18",
+  "2026-11-28"
+ ],
+ "decisions": {
+  "HYPE": 7,
+  "SOL": 8
+ },
+ "hit_4h": {
+  "n": 15,
+  "hit_rate": 0.8,
+  "const_long": 0.467,
+  "const_short": 0.533,
+  "p_binomial_one_sided": 0.0176
+ },
+ "summary": {
+  "signals": 14,
+  "filled": 14,
+  "void": 0,
+  "void_rate": 0.0,
+  "mean_usd": 1.361,
+  "total_usd": 19.06,
+  "win_rate": 0.643,
+  "pf": 3.56,
+  "max_dd_usd": 2.06,
+  "t": 1.9,
+  "tp2": 1,
+  "stop": 3,
+  "breakeven": 1,
+  "time": 9,
+  "open": 1
+ },
+ "by_coin": {
+  "HYPE": {
+   "signals": 7,
+   "filled": 7,
+   "void": 0,
+   "void_rate": 0.0,
+   "mean_usd": 2.243,
+   "total_usd": 15.7,
+   "win_rate": 0.714,
+   "pf": 4.81,
+   "max_dd_usd": 2.06,
+   "t": 1.78,
+   "tp2": 1,
+   "stop": 2,
+   "breakeven": 0,
+   "time": 4,
+   "open": 0
+  },
+  "SOL": {
+   "signals": 7,
+   "filled": 7,
+   "void": 0,
+   "void_rate": 0.0,
+   "mean_usd": 0.479,
+   "total_usd": 3.35,
+   "win_rate": 0.571,
+   "pf": 2.01,
+   "max_dd_usd": 2.06,
+   "t": 0.78,
+   "tp2": 0,
+   "stop": 1,
+   "breakeven": 1,
+   "time": 5,
+   "open": 1
+  }
+ },
+ "max_drawdown_usd": 2.06,
+ "bootstrap_p_mean_daily_positive": 0.0008,
+ "days": 11,
+ "built_at_unix": 1795938792.2493486,
+ "reading": "The candle proxy does not track taker flow (gate not met); these trades are not evidence about OFX."
+}

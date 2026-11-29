@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# What the herd is doing now: refresh data/signals_now.json every 12 minutes and publish the site (research/signals_now.py). Started by scripts/box_loop.sh.
-# The data file is committed with the box_loop commits, not here, to keep the history small.
+# What the herd is doing now: refresh data/signals_now.json every 12 minutes, score the signal log (4h and 24h outcomes), publish the site (research/signals_now.py).
+# Also keeps the OFX forward collector running (research/ofx_collector.py) and refreshes its coverage status. Started by scripts/box_loop.sh.
+# The data files are committed with the box_loop commits, not here, to keep the history small.
 cd "$(dirname "$0")/.."
 PY=${PY:-.venv/bin/python}
 while true; do
+  pgrep -f "research.ofx_collector" >/dev/null || (nohup $PY -m research.ofx_collector >> /tmp/ofx_collector.log 2>&1 &)
   timeout 300 $PY -m research.signals_now 2>&1 | tail -1
+  timeout 120 $PY -m research.ofx_forward --coverage 2>&1 | tail -1
   bash scripts/publish_pages.sh 2>&1 | tail -1
   sleep 720
 done

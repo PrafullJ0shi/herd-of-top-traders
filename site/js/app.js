@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -419,7 +419,7 @@ function signalsInner(sg, lg) {
   if (!sg || !sg.coins) return `<p class="cap">No reading yet.</p>`;
   const nm = (n) => (n == null ? "–" : (n < 0 ? "-" : "") + "$" + Math.abs(n / 1e6).toFixed(2) + "M");
   const row = (lab, x) => `<tr><td>${lab}</td><td class="num">${x.long ?? "–"} / ${x.short ?? "–"}</td><td class="num">${x.p_long == null ? "–" : nf(100 * x.p_long, 0) + "% long"}</td><td class="num">${nm(x.net_usd)}</td></tr>`;
-  const sigs = (sg.signals || []).map((x) => `<tr><td>${esc(SIG_TYPES[x.type] || x.type)}</td><td>${esc(x.coin)}</td><td>${sideCell(x.side)}</td><td class="why">${esc(x.text)} <span class="cap">${esc(x.label)}</span></td></tr>`).join("");
+  const sigs = (sg.signals || []).map((x) => `<tr><td data-l="Signal">${esc(SIG_TYPES[x.type] || x.type)}</td><td data-l="Coin">${esc(x.coin)}</td><td data-l="Side">${sideCell(x.side)}</td><td class="why" data-l="Reason"><span>${esc(x.text)} <span class="cap">${esc(x.label)}</span></span></td></tr>`).join("");
   const sigTable = sigs ? `<div class="t-wrap"><table class="sigtbl"><caption class="sr">Current signals with reasons</caption><thead><tr><th>Signal</th><th>Coin</th><th>Side</th><th>Reason</th></tr></thead><tbody>${sigs}</tbody></table></div>
     <p class="cap">Table S1. Each line is built from the counts in the latest reading (${esc(sg.built_at_ist)}). "Lean" needs at least 3 traders and 70% on one side; below that the line says no lean. Paper and untested, not financial advice.</p>` : `<p class="cap">No signal lines yet.</p>`;
   const coin = (c) => { const x = sg.coins[c]; const fe = x.fresh_entries_60m.length ? `<ul class="notes">${x.fresh_entries_60m.map((e) => `<li>${esc(e.who)} (${esc(e.tier)}) opened ${esc(e.side)} ${dol(e.usd, 0)} at ${esc(e.time_ist)}</li>`).join("")}</ul>` : `<p class="cap">No fresh entries in the last hour.</p>`;
@@ -431,7 +431,7 @@ function signalsInner(sg, lg) {
 function logInner(lg) {
   if (!lg || !lg.rows) return "";
   const out = (o) => (o ? `${o.ret_pct > 0 ? "+" : ""}${nf(o.ret_pct, 2)}% ${o.right ? "right" : "wrong"}` : "pending");
-  const body = lg.rows.slice().reverse().slice(0, 40).map((r) => `<tr><td>${esc(r.time_ist)}</td><td>${esc(r.coin)}</td><td>${sideCell(r.side)}</td><td>${esc(SIG_TYPES[r.type] || r.type)}</td><td class="why">${esc(r.reason)} <span class="cap">${esc(r.label)}</span></td><td class="num">${nf(r.mark, 3)}</td><td class="num">${out(r.out_4h)}</td><td class="num">${out(r.out_24h)}</td></tr>`).join("");
+  const body = lg.rows.slice().reverse().slice(0, 40).map((r) => `<tr><td data-l="Time IST">${esc(r.time_ist)}</td><td data-l="Coin">${esc(r.coin)}</td><td data-l="Side">${sideCell(r.side)}</td><td data-l="Signal">${esc(SIG_TYPES[r.type] || r.type)}</td><td class="why" data-l="Reason"><span>${esc(r.reason)} <span class="cap">${esc(r.label)}</span></span></td><td class="num" data-l="Mark then">${nf(r.mark, 3)}</td><td class="num" data-l="After 4h">${out(r.out_4h)}</td><td class="num" data-l="After 24h">${out(r.out_24h)}</td></tr>`).join("");
   const sc = Object.entries(lg.scorecard || {}).map(([t, h]) => Object.entries(h).map(([k, x]) => `${esc(SIG_TYPES[t] || t)} at ${k}: ${x.right} of ${x.n} right`).join(", ")).join("; ");
   return `<h3 class="fh3">Signal history</h3><p class="cap">${lg.rows.length} logged, newest first (latest 40 shown). ${sc ? "Scored so far: " + sc + ". " : "Nothing is scored yet. "}Small counts say nothing about skill.</p>
     <div class="t-wrap"><table class="sigtbl"><caption class="sr">Signal history with 4 hour and 24 hour outcomes</caption><thead><tr><th>Time IST</th><th>Coin</th><th>Side</th><th>Signal</th><th>Reason</th><th class="num">Mark then</th><th class="num">After 4h</th><th class="num">After 24h</th></tr></thead><tbody>${body}</tbody></table></div>
@@ -720,7 +720,20 @@ function wfBlock(w, hf2) {
     <div class="t-wrap"><table><caption class="sr">Walk-forward on a point-in-time herd</caption><thead><tr><th>Variant</th><th class="num">Filled / signals</th><th class="num">Total</th><th class="num">Per call</th><th class="num">Max drawdown</th><th class="num">Thirds</th><th class="num">Right side at 4h</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="cap">Table ${hf2 ? "R5" : "R4"}. HYPE and SOL pooled, $100 account, live call spec, after fees, slippage and funding. ${hf2 ? "Decisions at each full hour." : `The herd is a cruder screen than the live one (${nf(hh.avg_members, 0)} wallets a day chosen on past PnL only; no equity).`} White's reality check over all ${rc.variants} variants: p = ${nf(rc.p, 2)} (best: ${esc(rc.best_variant || "")}, ${rc.n_days} days). Pass rule: p below 0.05, positive per call, at least 30 calls, positive in the latest third: ${pr.passed ? "met" : "not met"}. Paper only, not advice.</p></div>`;
 }
-function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2) {
+/* OFX forward test status (research/ofx_forward.py, docs/ofx-forward-prereg.md) */
+function ofxBlock(o) {
+  if (!o) return "";
+  const g = o.gate || {}, a = o.test_a, cv = o.coverage || {}, ev = new Date(o.evaluate_at_unix * 1000).toISOString().slice(0, 10);
+  const b = o.test_b || {}; const done = b.verdict;
+  return `<div class="block rule-top"><h2 class="fh2">Fading taker flow: forward test</h2>
+    <p class="lede">The one lead from the second pass (fading a burst of taker flow was called the right way after 4 hours more often than not, and still lost money after costs) is being tested on new data under a rule fixed in advance. <b>${done ? esc(b.verdict) : `Not shown yet: real taker flow is being collected and is evaluated once, on ${ev} UTC.`}</b></p>
+    <div class="t-wrap"><table class="sigtbl"><caption class="sr">OFX forward test status</caption><thead><tr><th>Part</th><th>State</th></tr></thead><tbody>
+      <tr><td>Test B, real taker flow</td><td class="why">${done ? `${b.summary.filled} filled calls, ${dol(b.summary.total_usd)} total, right side after 4h ${b.hit_4h && b.hit_4h.n ? nf(100 * b.hit_4h.hit_rate, 1) + "% of " + b.hit_4h.n : "–"}. Passed: ${b.passed ? "yes" : "no"}.` : `Collecting. Covered 15-minute buckets so far: HYPE ${(cv.HYPE || {}).covered_buckets ?? 0}, SOL ${(cv.SOL || {}).covered_buckets ?? 0} (about ${nf((cv.HYPE || {}).covered_days ?? 0, 1)} days). No result is read before ${ev}.`}</td></tr>
+      <tr><td>Proxy gate</td><td class="why">${g.pooled ? `Spearman of a candle-based proxy against true taker flow, 15 Oct to 17 Nov: ${nf(g.pooled.spearman, 2)} (bar 0.50): ${g.passed ? "met" : "not met"}.` : "–"}</td></tr>
+      <tr><td>Test A, candle proxy, 18 to 28 Nov</td><td class="why">${a ? `${a.summary.filled} filled calls, ${sdol(a.summary.total_usd)}, right side after 4h ${nf(100 * a.hit_4h.hit_rate, 0)}% of ${a.hit_4h.n}. ${esc(a.reading)}` : "–"}</td></tr></tbody></table></div>
+    <p class="cap">Table R6. Paper and untested, not advice. Test A has about eleven days and a proxy that failed its gate, so it is not evidence either way. A rule is added only if Test B meets every preregistered condition.</p></div>`;
+}
+function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2, ofx) {
   const root = $("#backtest");
   if (err) { root.innerHTML = errorBlock(`Could not load <code>data/backtest.json</code>: ${err.message}`); return; }
   const v = bt.verdict, bv = BT_VERDICT[v.key], W = bt.window, pl = bt.pool;
@@ -745,6 +758,7 @@ function renderBacktest(bt, err, old, fin, fb, ideas, wf, hf2) {
     ${ideasBlock(ideas)}
     ${wfBlock(wf)}
     ${wfBlock(hf2, true)}
+    ${ofxBlock(ofx)}
     ${finalBlock(fin)}
     ${archiveBlock(old)}
     ${nfaBlock()}`;
@@ -896,7 +910,7 @@ async function boot() {
   const kit = makeKit({ H, nf, pct, pct0, dol, sdol, cls, heading, nfaBlock });
   renderStrategy(bt);
   renderMethod(bt);
-  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null));
+  renderBacktest(bt, btErr, await getJSON("data/backtest_uncapped.json").catch(() => null), await getJSON("data/final_backtest.json").catch(() => null), await getJSON("data/fastbt.json").catch(() => null), await getJSON("data/fastbt_ideas.json").catch(() => null), await getJSON("data/wf_results.json").catch(() => null), await getJSON("data/wf_hf2.json").catch(() => null), await getJSON("data/ofx_forward.json").catch(() => null));
   if (JOURNAL_ON) { try { renderJournal(await getJSON("data/journal.json")); } catch (e) { renderJournal(null); } }
   try { CALLS.liq = await getJSON("data/liquidity.json").catch(() => null); CALLS.hv = await getJSON("data/herd_versions.json").catch(() => null); CALLS.status = await getJSON("data/call_status.json"); CALLS.calls = await getJSON("data/calls.json"); CALLS.grades = await getJSON("data/grades.json"); } catch (e) { /* no calls logged yet */ }
   try { Object.assign(FROZEN, await getJSON("data/frozen_rules.json")); } catch (e) { /* optional */ }
