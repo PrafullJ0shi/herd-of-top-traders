@@ -118,6 +118,11 @@ def ingest(c) -> None:
     if sa.exists():
         for a in sa.read_text().split():
             add(c, a, "social:harvest")
+    for tok in ("HYPE", "UBTC", "UETH", "USOL"):          # spot holders worth >= $2k (research/holders_source.py)
+        f = U / f"holders_{tok}.txt"
+        if f.exists():
+            for a in f.read_text().split():
+                add(c, a, "holders:" + tok)
     for fn, tag in (("large_trades.txt", "large_trades"), ("intake_addrs.txt", "intake")):
         f = U / fn
         if f.exists():
@@ -150,6 +155,21 @@ def ingest(c) -> None:
             log.info("prio: scored %s, promoted %s hf_screened into the official funnel", info.get("scored"), info.get("promoted_from_hf_screened"))
     except Exception as exc:  # noqa: BLE001
         log.warning("prio_active: %s", exc)
+
+
+def requeue_stale(c, hours: float = 24.0) -> dict:
+    """Send stale decisions back through the unchanged funnel. Rules are the same; only the data is refreshed.
+      B_fail older than `hours`                                  -> stage 1 (portfolio read again)
+      C_fail / probable / real_human older than `hours`, with a
+        positive official month PnL or a verified label           -> stage 2 (fills and human checks again)
+      A_tiny older than `hours` from a trade, leaderboard or holder source -> stage 0 (account value read again)
+    A wallet that was verified keeps its label until the new C decision replaces it."""
+    cut = time.time() - hours * 3600; out = {}
+    out["B_fail"] = c.execute("update wallets set stage=1, status='A_pass' where status='B_fail' and updated<?", (cut,)).rowcount
+    out["C_recheck"] = c.execute("update wallets set stage=2 where stage=10 and updated<? and (status in ('real_human','probable') or (status='C_fail' and coalesce(pnl_month,0)>0))", (cut,)).rowcount
+    out["A_tiny"] = c.execute("""update wallets set stage=0, status='new' where status='A_tiny' and updated<? and
+        (instr(sources,'trades')>0 or instr(sources,'leaderboard')>0 or instr(sources,'lb:')>0 or instr(sources,'holders:')>0 or instr(sources,'explorer')>0)""", (cut,)).rowcount
+    c.commit(); meta_set(c, "requeue_last", time.time()); meta_set(c, "requeue_counts", json.dumps(out)); return out
 
 
 def meta_set(c, k, v): c.execute("insert or replace into meta values(?,?)", (k, str(v))); c.commit()
@@ -322,5 +342,6 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
     if cmd == "run": asyncio.run(run())
     elif cmd == "ingest": c = db(); ingest(c); print(json.dumps(stats(c), indent=1))
+    elif cmd == "requeue": c = db(); print(json.dumps(requeue_stale(c, float(sys.argv[2]) if len(sys.argv) > 2 else 24.0)))
     else:
         s = stats(db()); (U / "fastscan_stats.json").write_text(json.dumps(s, indent=1)); print(json.dumps(s, indent=1))
