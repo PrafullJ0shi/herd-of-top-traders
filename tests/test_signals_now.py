@@ -62,3 +62,46 @@ def test_holders_lean_names_the_short_side_when_it_wins():
     side, text, trig = group_reason("HYPE", st, "persistent traders", [])
     assert side == "SHORT" and trig is True
     assert text.startswith("HYPE short lean: 3 short / 1 long / 1 flat of 5; 75% short of the 4 that hold HYPE")
+
+
+def test_side_stats_cached_pending_is_not_flat():
+    from research.signals_now import side_stats_cached
+    members = {"a", "b", "c", "d", "e"}
+    pos = {"a": {"HYPE": 200.0, "SOL": 0.0}, "b": {"HYPE": -500.0, "SOL": 0.0}}
+    fetched = {"a", "b", "c"}  # c has no row: flat; d and e not read: pending
+    st = side_stats_cached(pos, members, "HYPE", fetched)
+    assert st["long"] == 1 and st["short"] == 1
+    assert st["flat"] == 1
+    assert st["pending"] == 2
+    assert st["cached"] == 3
+    assert st["tier_total"] == 5
+    assert st["label"] == "all verified holders"
+    assert st["long_usd"] == 200 and st["short_usd"] == 500
+
+
+def test_plan_fetch_prefers_unseen_then_oldest():
+    from research.signals_now import FRESH_MS, STALE_MS, plan_fetch
+    now = 1_000_000_000_000
+    ver = ["v1"]
+    all_v = ["v1", "n1", "h1", "o1"]
+    pos = {"h1": {"HYPE": 500.0, "SOL": 0.0}, "o1": {"HYPE": 0.0, "SOL": 0.0}, "v1": {"HYPE": 0.0, "SOL": 0.0}}
+    fetched_at = {
+        "v1": now - (FRESH_MS + 1),
+        "h1": now - (STALE_MS + 1),
+        "o1": now - (STALE_MS + 50_000),
+        # n1 never fetched
+    }
+    got = plan_fetch(ver, all_v, pos, fetched_at, now, max_n=10)
+    assert got[0] == "v1"
+    assert got[1] == "n1"
+    assert "h1" in got and got.index("h1") < got.index("o1")
+
+
+def test_plan_fetch_skips_fresh_tracked_wallets():
+    from research.signals_now import FRESH_MS, plan_fetch
+    now = 1_000_000_000_000
+    ver = ["v1"]
+    all_v = ["v1"]
+    pos = {"v1": {"HYPE": 0.0, "SOL": 0.0}}
+    fetched_at = {"v1": now - 60_000}  # 1 minute ago, still fresh
+    assert plan_fetch(ver, all_v, pos, fetched_at, now, max_n=10) == []

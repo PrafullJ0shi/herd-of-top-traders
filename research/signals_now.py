@@ -9,6 +9,10 @@ Alerts, all labelled paper / untested:
   entry_copy       two or more verified or persistent wallets opened the same side within 60 minutes and none the other (the E2 / PV trigger)
   persistent_herd  at least 3 persistent voters and 70% or more on one side
 Entry times are the time this job noticed the position, so up to one run late.
+
+A separate count, labelled "all verified holders", covers every fastscan real_human and probable wallet (and new passes), not only the
+preregistered HYPE/SOL real_human set used by the meter. Those positions are cached and rotated so the job stays inside a 300/min slice of
+the public info API budget and the 10 to 15 minute refresh still runs. The preregistered meter inputs are unchanged.
 """
 from __future__ import annotations
 import asyncio, json, sqlite3, sys, time
@@ -20,9 +24,15 @@ from app.rate_limit import WeightBucket
 from app import sweep as S
 
 CACHE = ROOT / "data/fastbt_cache"; STATE = CACHE / "signals_state.json"
+AV_JSON = ROOT / "data/all_verified_holders.json"
 COINS = ("HYPE", "SOL"); DUST = 100.0; HOUR = 3_600_000
 IST = timezone(timedelta(hours=5, minutes=30))
 LABEL = "paper / untested, not advice"
+FRESH_MS = 12 * 60 * 1000  # refresh the preregistered tracked set at least this often
+STALE_MS = 15 * 60 * 1000  # rotate the rest of the all-verified cache on this cycle
+SNAP_PER_MIN = 300  # leave the rest of the 1,200/min public budget for fastscan and the herd sweep
+SNAP_DEADLINE_SEC = 240  # stay inside the signals_loop timeout
+MAX_FETCH = 800
 
 
 def short(a: str) -> str:
@@ -96,15 +106,19 @@ def tracked() -> tuple[list[str], set[str]]:
     return ver, pers
 
 
-async def snapshot(addrs: list[str]) -> tuple[dict, dict, dict, dict, dict]:
+async def snapshot(addrs: list[str], per_min: int = SNAP_PER_MIN, deadline: float | None = None) -> tuple[dict, dict, dict, dict, dict]:
+    """Marks, funding, ATR, and clearinghouseState of addrs (weight 2 each). Stops at deadline so a run cannot eat the next refresh."""
     import numpy as np
     from app.bars import atr as atr_fn, tf_bars
     async with HyperliquidClient() as cl:
-        cl.bucket = WeightBucket(capacity=300, refill_per_minute=300)
+        cap = max(40, int(per_min))
+        cl.bucket = WeightBucket(capacity=cap, refill_per_minute=cap)
         ctx = await cl.meta_and_asset_ctxs(); uni = [a["name"] for a in ctx[0]["universe"]]
         marks = {k: float(ctx[1][uni.index(k)].get("markPx")) for k in COINS}; funding = {k: float(ctx[1][uni.index(k)].get("funding")) for k in COINS}
         out: dict[str, dict] = {}; det: dict[str, dict] = {}
         for i in range(0, len(addrs), 40):
+            if deadline is not None and time.monotonic() >= deadline:
+                break
             async def one(a):
                 try:
                     return a, S.extract(await cl.clearinghouse_state(a))["pos"]
@@ -152,6 +166,118 @@ def side_stats(pos: dict, members: set[str], coin: str) -> dict:
     tot = len(members)
     return {"long": nl, "short": ns, "net_usd": round(sum(v)), "long_usd": round(sum(x for x in v if x > 0)), "short_usd": round(-sum(x for x in v if x < 0)),
             "p_long": round(nl / (nl + ns), 3) if nl + ns else None, "voters": nl + ns, "flat": tot - nl - ns, "tier_total": tot}
+
+
+def all_verified() -> tuple[list[str], dict[str, int]]:
+    """Every official verified wallet: fastscan real_human (strict) plus probable, including new C passes."""
+    c = sqlite3.connect(ROOT / "data/universe/fastscan.sqlite")
+    try:
+        rows = list(c.execute("select address, status from wallets where status in ('real_human','probable')"))
+    finally:
+        c.close()
+    counts = {"real_human": 0, "probable": 0}
+    addrs: list[str] = []
+    for a, s in rows:
+        counts[s] = counts.get(s, 0) + 1
+        addrs.append(a)
+    addrs.sort()
+    return addrs, counts
+
+
+def plan_fetch(ver: list[str], all_v: list[str], pos: dict, fetched_at: dict, now: int, max_n: int = MAX_FETCH) -> list[str]:
+    """Refresh the preregistered set first, then wallets never read, then known holders, then the oldest cache."""
+    def age(a: str) -> int:
+        t = fetched_at.get(a)
+        return 10**18 if t is None else now - int(t)
+
+    holders = [a for a in all_v if a in pos and any(abs(pos[a].get(c, 0.0)) >= DUST for c in COINS)]
+    ordered: list[str] = []
+    seen: set[str] = set()
+
+    def add(addrs: list[str], pred) -> None:
+        for a in addrs:
+            if a in seen or not pred(a):
+                continue
+            seen.add(a)
+            ordered.append(a)
+
+    add(list(ver), lambda a: age(a) >= FRESH_MS)
+    add(list(all_v), lambda a: a not in fetched_at)
+    add(holders, lambda a: age(a) >= STALE_MS)
+    add(sorted(all_v, key=lambda a: (int(fetched_at.get(a, 0)), a)), lambda a: age(a) >= STALE_MS)
+    return ordered[:max_n]
+
+
+def side_stats_cached(pos: dict, members: set[str], coin: str, fetched: set[str]) -> dict:
+    """Like side_stats, but wallets with no cached read are pending, not flat."""
+    known = members & fetched
+    st = side_stats(pos, known, coin)
+    st["pending"] = len(members) - len(known)
+    st["cached"] = len(known)
+    st["tier_total"] = len(members)
+    st["label"] = "all verified holders"
+    return st
+
+
+def fetched_times(st: dict, prev: dict) -> dict[str, int]:
+    out = {a: int(t) for a, t in (st.get("fetched_at") or {}).items()}
+    t0 = st.get("t")
+    if t0:
+        for a in prev:
+            out.setdefault(a, int(t0))
+    return out
+
+
+def build_all_verified(all_v: list[str], counts: dict[str, int], pos_all: dict, fetched_at: dict, now: int, fetched_n: int, marks: dict) -> dict:
+    got = {a for a in all_v if a in fetched_at and a in pos_all}
+    ages = [fetched_at[a] for a in got]
+    av = {
+        "label": "all verified holders",
+        "note": "Every fastscan real_human and probable wallet, including new passes, not only the preregistered wallets that traded HYPE or SOL. Positions are cached and rotated (clearinghouseState, weight 2) inside a 300/min slice of the public API budget so the 10 to 15 minute herd refresh still runs. Wallets not yet read are pending, not flat. This count is not a meter input.",
+        "wallets": len(all_v),
+        "strict": int(counts.get("real_human") or 0),
+        "probable": int(counts.get("probable") or 0),
+        "cached": len(got),
+        "pending": len(all_v) - len(got),
+        "fetched_this_run": int(fetched_n),
+        "oldest_cache_ist": ist(min(ages)) if ages else None,
+        "updated_ist": ist(now),
+        "updated_unix": now / 1000,
+        "marks": marks,
+    }
+    for c in COINS:
+        av[c] = side_stats_cached(pos_all, set(all_v), c, got)
+    return av
+
+
+def publish_all_verified(av: dict) -> None:
+    """Write the labelled count to its own file and attach it to herd.json without changing plan or asset windows."""
+    text = json.dumps(av, separators=(",", ":"), ensure_ascii=False)
+    for p in (AV_JSON, ROOT / "site/data/all_verified_holders.json"):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    for p in (ROOT / "data/herd.json", ROOT / "site/data/herd.json"):
+        if not p.exists():
+            continue
+        try:
+            h = json.loads(p.read_text())
+            h["all_verified_holders"] = av
+            p.write_text(json.dumps(h, separators=(",", ":"), ensure_ascii=False))
+        except Exception:  # noqa: BLE001
+            pass
+    for p in (ROOT / "data/signals_now.json", ROOT / "site/data/signals_now.json"):
+        if not p.exists():
+            continue
+        try:
+            out = json.loads(p.read_text())
+            out["all_verified_wallets"] = av["wallets"]
+            out["all_verified_holders"] = av
+            for c in COINS:
+                if c in (out.get("coins") or {}):
+                    out["coins"][c]["all_verified_holders"] = av[c]
+            p.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
+        except Exception:  # noqa: BLE001
+            pass
 
 
 LOG = ROOT / "data/signal_log.json"; HZ = {"4h": 4 * HOUR, "24h": 24 * HOUR}
@@ -309,16 +435,31 @@ def log_signals(out: dict, calls: list, now: int, st: dict) -> None:
     for p in (LOG, ROOT / "site/data/signal_log.json"): p.write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False))
 
 
-def main() -> None:
+def main(fill_only: bool = False, per_min: int = SNAP_PER_MIN, deadline_sec: float = SNAP_DEADLINE_SEC) -> None:
     now = int(time.time() * 1000); ver, pers = tracked()
+    all_v, av_counts = all_verified()
     st = json.loads(STATE.read_text()) if STATE.exists() else {"pos": {}, "events": []}
-    pos, marks, det, funding, atr1h = asyncio.run(snapshot(ver)); prev = st.get("pos", {})
+    prev = st.get("pos", {})
+    fetched_at = fetched_times(st, prev)
+    want = plan_fetch(ver, all_v, prev, fetched_at, now, max_n=len(all_v) if fill_only else MAX_FETCH)
+    pos, marks, det, funding, atr1h = asyncio.run(snapshot(want, per_min=per_min, deadline=time.monotonic() + deadline_sec))
     events = [e for e in st.get("events", []) if now - e["t"] <= 6 * HOUR]
     for a, p in pos.items():
         for c in COINS:
             if a in prev and abs(prev[a].get(c, 0.0)) < DUST <= abs(p[c]):
                 events.append({"t": now, "a": a, "coin": c, "side": "LONG" if p[c] > 0 else "SHORT", "usd": round(abs(p[c]))})
     pos_all = {a: (pos[a] if a in pos else prev.get(a, {c: 0.0 for c in COINS})) for a in set(pos) | set(prev)}
+    for a in pos:
+        fetched_at[a] = now
+    av = build_all_verified(all_v, av_counts, pos_all, fetched_at, now, len(pos), marks)
+    publish_all_verified(av)
+    if fill_only:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps({"pos": pos_all, "events": st.get("events", []), "t": now, "active": st.get("active", {}), "fetched_at": fetched_at}, separators=(",", ":")))
+        print(json.dumps({"all_verified": av["wallets"], "cached": av["cached"], "pending": av["pending"], "fetched_this_run": av["fetched_this_run"],
+                          "HYPE": {k: av["HYPE"][k] for k in ("long", "short", "flat", "pending", "long_usd", "short_usd", "net_usd", "voters")},
+                          "SOL": {k: av["SOL"][k] for k in ("long", "short", "flat", "pending", "long_usd", "short_usd", "net_usd", "voters")}}))
+        return
     herd = json.loads((ROOT / "data/herd.json").read_text()); calls = json.loads((ROOT / "data/calls.json").read_text()).get("calls", [])
     note = ""
     try:
@@ -327,7 +468,8 @@ def main() -> None:
         pass
     live_total = ((herd.get("cohort") or {}).get("quality") or {}).get("by_set", {}).get("real")
     out = {"built_at_unix": now / 1000, "built_at_ist": ist(now), "label": LABEL, "tracked_wallets": len(ver), "persistent_wallets": len(pers), "live_herd_wallets": live_total, "marks": marks,
-           "note": "Positions of the verified wallets that traded HYPE or SOL, read every 10 to 15 minutes. Entry times are when this job noticed the position. For each group the counts are short, long and flat (no position, or under $100) of the whole group; the lean is only among those who hold the coin. " + note, "coins": {}, "alerts": []}
+           "all_verified_wallets": av["wallets"], "all_verified_holders": av,
+           "note": "Positions of the verified wallets that traded HYPE or SOL, read every 10 to 15 minutes. Entry times are when this job noticed the position. For each group the counts are short, long and flat (no position, or under $100) of the whole group; the lean is only among those who hold the coin. A separate count, labelled all verified holders, covers every real_human and probable wallet and is not a meter input. " + note, "coins": {}, "alerts": []}
     for c in COINS:
         w = ((herd.get("assets") or {}).get(c, {}).get("windows_real") or {}).get("now") or {}
         recent = [e for e in events if e["coin"] == c and now - e["t"] <= HOUR and (e["a"] in pers or e["a"] in set(ver))]
@@ -338,7 +480,8 @@ def main() -> None:
               "age_min": round((now / 1000 - herd.get("built_at_unix", now / 1000)) / 60), "herd_version": herd.get("herd_version", 1)}
         if live_total is not None:
             lh["tier_total"] = live_total; lh["flat"] = live_total - nl - ns
-        out["coins"][c] = {"live_herd": lh, "verified": side_stats(pos_all, set(ver), c), "persistent": side_stats(pos_all, pers, c), "fresh_entries_60m": ent}
+        out["coins"][c] = {"live_herd": lh, "verified": side_stats(pos_all, set(ver), c), "persistent": side_stats(pos_all, pers, c),
+                           "all_verified_holders": av[c], "fresh_entries_60m": ent}
         for side in ("LONG", "SHORT"):
             same = {e["a"] for e in recent if e["side"] == side}; opp = {e["a"] for e in recent if e["side"] != side}
             if len(same) >= 2 and not opp:
@@ -367,11 +510,18 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001
         out.setdefault("setups", []); out["setups_error"] = f"{type(e).__name__}: {e}"
     log_signals(out, calls, now, st)
-    CACHE.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps({"pos": pos_all, "events": events, "t": now, "active": st.get("active", {})}, separators=(",", ":")))
+    CACHE.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps({"pos": pos_all, "events": events, "t": now, "active": st.get("active", {}), "fetched_at": fetched_at}, separators=(",", ":")))
     for p in (ROOT / "data/signals_now.json", ROOT / "site/data/signals_now.json"):
         p.write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
-    print(json.dumps({"tracked": len(ver), "persistent": len(pers), "alerts": [a["text"] for a in out["alerts"]], "events_60m": sum(len(c["fresh_entries_60m"]) for c in out["coins"].values())}))
+    print(json.dumps({"tracked": len(ver), "persistent": len(pers), "all_verified": av["wallets"], "cached": av["cached"], "pending": av["pending"], "fetched_this_run": av["fetched_this_run"],
+                      "alerts": [a["text"] for a in out["alerts"]], "events_60m": sum(len(c["fresh_entries_60m"]) for c in out["coins"].values())}))
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fill-cache", action="store_true", help="rotate or fill the all-verified position cache and write the labelled count, without rebuilding signals")
+    ap.add_argument("--per-min", type=int, default=SNAP_PER_MIN)
+    ap.add_argument("--deadline-sec", type=float, default=SNAP_DEADLINE_SEC)
+    args = ap.parse_args()
+    main(fill_only=args.fill_cache, per_min=args.per_min, deadline_sec=args.deadline_sec)

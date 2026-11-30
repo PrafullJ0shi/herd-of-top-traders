@@ -702,6 +702,12 @@ def _stamp_herd_version(payload: dict[str, Any]) -> None:
 
 def write_outputs(payload: dict[str, Any]) -> None:
     config.SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    av = config.DATA_DIR / "all_verified_holders.json"
+    if av.exists() and "all_verified_holders" not in payload:
+        try:
+            payload["all_verified_holders"] = json.loads(av.read_text())
+        except Exception:  # noqa: BLE001
+            pass
     text = json.dumps(payload, separators=(",", ":"))
     config.SIGNAL_JSON.write_text(text)
     config.SITE_SIGNAL_JSON.write_text(text)
