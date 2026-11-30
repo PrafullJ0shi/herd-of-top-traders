@@ -23,18 +23,18 @@ It reads public data only. No keys, no wallet connection, no orders.
 ## Live numbers
 
 <!--STATS-->
-Updated 30 Nov, 17:41 IST. Refreshed from `site/data/` on every publish.
+Updated 30 Nov, 18:04 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,846,504 |
-| Screened so far | 349,944 (1,496,560 still in the queue) |
-| Real traders (strict + probable) | **1,396** (601 strict, 795 probable), 0.08% of all addresses |
+| Addresses collected | 1,846,810 |
+| Screened so far | 350,893 (1,495,917 still in the queue) |
+| Real traders (strict + probable) | **1,438** (623 strict, 815 probable), 0.08% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
 | Same window, all published venues (perps, spot, HIP-4) | 376,951 with ≥1 fill, 255,520 with ≥5 fills |
-| Live tiers | 354 tracked, 105 persistent, 27 on the current live-herd sweep |
-| HYPE, persistent traders | no lean: 16 long / 14 short of 30 holders (53% long) |
+| Live tiers | 354 tracked, 105 persistent, 29 on the current live-herd sweep |
+| HYPE, persistent traders | no lean: 18 long / 14 short of 32 holders (56% long) |
 | SOL, persistent traders | short lean: 1 long / 14 short of 15 holders (7% long) |
 | Copying them | No test has shown an edge (latest copy test: permutation p 0.9441, passed: no) |
 <!--/STATS-->
@@ -44,22 +44,25 @@ Updated 30 Nov, 17:41 IST. Refreshed from `site/data/` on every publish.
 One reading per coin, BUY, SELL or NEUTRAL, built from every input the project has: the three trader tiers by count and by size, fresh and $100k+ entries, where the herd entered against the mark, their stop clusters, funding, open interest, liquidations, the 1h and 4h trend, and the named public wallets. Each input is scaled from -1 (short) to +1 (long) and the inputs are averaged with equal weights, fixed in [docs/meter-prereg.md](docs/meter-prereg.md) before any test. BUY at +30 or more, SELL at -30 or less. When it is not neutral, it prints a plan: stop 3 × the 1-hour ATR, TP1 at 2R (take half, stop to entry), TP2 at 4R. Results: [docs/meter.md](docs/meter.md).
 
 <!--METER-->
-Built 30 Nov, 17:48 IST. Label: **paper / untested, not advice**.
+Built 30 Nov, 18:06 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | -18.3 | 13 of 16 | Entries of $100k+, last 60 min: short $100k by a verified wallet at 30 Nov, 17:23 IST (points short, -6) | none (neutral band) |
-| SOL | **SELL** | -45.7 | 14 of 16 | Persistent traders, size: $521k net short ($234 long vs $521k short) (points short, -7) | short at 71.03, stop 73.24, TP1 66.61, TP2 62.19 |
+| HYPE | **NEUTRAL** | -12.5 | 13 of 16 | Entries of $100k+, last 60 min: short $100k by a verified wallet at 30 Nov, 17:23 IST (points short, -6) | none (neutral band) |
+| SOL | **SELL** | -43.0 | 14 of 16 | Persistent traders, size: $523k net short ($235 long vs $523k short) (points short, -7) | short at 71.22, stop 73.43, TP1 66.80, TP2 62.38 |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 1 calls logged, 0 resolved.
 <!--/METER-->
 
 ## How to use it
 
-1. **Read the lean.** Open section 1 of the page. A lean needs at least 70% of the persistent traders who hold the coin on one side. Below that, there is nothing to do.
-2. **Write the plan before you enter.** Entry as a limit order. Stop at 3 × the 1-hour ATR from entry; that distance is 1R. TP1 at 2R, TP2 at 4R. The page prints the current ATR.
-3. **Size from the stop.** Risk a small fixed amount per trade and keep liquidation well beyond the stop.
-4. **Manage it.** At TP1 take half off and move the stop to entry. Let the rest run to TP2 or the stop. Close if the herd flips.
+The first screen of the page answers one question: what to do with HYPE and SOL right now. Each coin gets one card that says **BUY**, **SELL** or **WAIT**, one plain line on why, and, when it is not WAIT, the entry, stop, TP1 and TP2 drawn on a 3-day price chart.
+
+1. **Check the card.** If it says WAIT, do nothing.
+2. **Place the trade on Hyperliquid** with all three prices at once: entry, stop and take-profit. Risk a small fixed amount and keep liquidation well beyond the stop.
+3. **At TP1, take half off** and move the stop to your entry price. Let the rest run to TP2 or the stop.
+
+The stop sits 3 × the 1-hour ATR from entry (that distance is 1R); TP1 is at 2R and TP2 at 4R. Every term on the card has a short tooltip, and the page has a small glossary.
 
 <p align="center"><img src="docs/trade-plan.svg" alt="Trade plan: stop at minus 1R, entry, TP1 at plus 2R where half is taken and the stop moves to entry, TP2 at plus 4R" width="520"></p>
 
@@ -137,6 +140,15 @@ bash scripts/publish_pages.sh                 # publish site/ to GitHub Pages
 | Herd positions and signals | `research/signals_now.py`, `app/` |
 | Tests | `research/fastbt*.py`, `research/profitability_study.py`, `research/backtest/` |
 | README numbers | `scripts/readme_stats.py` |
+
+### Built with
+
+| Library | Used for | Licence |
+|---|---|---|
+| [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) 5.3 | The price chart on each coin card, with entry, stop and targets as price lines | Apache-2.0 (vendored in `site/vendor/` with its licence) |
+| [three.js](https://github.com/mrdoob/three.js) r160 | The 3D herd: one dot per real trader | MIT |
+
+Layout ideas came from open-source Hyperliquid and trading dashboards: [drkxbt/whales](https://github.com/drkxbt/whales) (long against short counts per coin as one bar), [matthewrahm/hyper-track](https://github.com/matthewrahm/hyper-track) (an inline definition on every metric label, a plain leaderboard), and [FreqUI](https://github.com/freqtrade/frequi) with [frequi-dashboard](https://github.com/hddm-github/frequi-dashboard) (the trade drawn on the candle chart as entry, stop and take-profit lines). No code was copied from them.
 
 ## Not financial advice
 

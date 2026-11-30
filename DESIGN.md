@@ -1,17 +1,30 @@
 # Design
 
-Herd of Top Traders shows what the real traders on Hyperliquid hold in HYPE and SOL right now, how they were found, and every test of whether copying them pays. This file describes the version that ships: a dark stage with a live 3D herd at the top and paper sheets that float in depth below it. It replaces the flat report layout and brings back the research notebook (handwriting, lava logos, memes, tabs) as one section of the page.
+Herd of Top Traders tells a beginner what to do with HYPE and SOL right now, and lets anyone who wants more dig into how that call is made. This file describes the version that ships: a first screen that answers the question in plain words, a live 3D herd under it, a leaderboard, and everything else folded away under "More detail".
 
 ## Direction
 
-A night stage, a herd you can see. The first screen is a three.js field with one dot per real trader. Pick HYPE or SOL and the wallets that hold it leave the globe: shorts gather on the left, longs on the right. Everything below sits on cream paper sheets lifted off the dark ground with depth and a slight pointer tilt, so the numbers stay as easy to read as print.
+**Clarity first, depth second.** The test for the first screen: a first-time trader understands what to do within 10 seconds. So it holds only:
 
-Every number is read from a data file at load time. Nothing is typed into the HTML or the README by hand.
+1. A title that is the question: "HYPE and SOL: what to do right now".
+2. One card per coin: BUY, SELL or WAIT in large type, a few plain words ("bet the price goes down"), one line on why, and for BUY or SELL the entry, stop, TP1 and TP2, plus "Take half at TP1, then move your stop to your entry price." A 3-day hourly price chart shows those prices as lines. A thin bar shows how many of the most reliable traders holding the coin bet up and down.
+3. A three-step "How to use this" strip.
+4. A small but visible "Paper / untested, not advice" tag, which also says the past tests found no proven edge.
+5. Tooltips on every term (long, short, entry, stop, TP, funding, herd) and a "Words used here" glossary.
+
+On phones a row of two chips ("HYPE WAIT", "SOL SELL") sits under the title so the answer shows before any scrolling.
+
+Below that: the 3D herd (one dot per real trader, split into betting-down and betting-up clusters for the chosen coin), the leaderboard, and "More detail", where every research section is a closed fold.
+
+Patterns borrowed from open-source dashboards: one long-against-short bar per coin (drkxbt/whales), an inline definition on every term and a plain leaderboard (matthewrahm/hyper-track), and the trade drawn on the candle chart as entry, stop and take-profit lines (FreqUI and frequi-dashboard).
+
+Every number is read from a data file or Hyperliquid's public API at load time. Nothing is typed into the HTML or the README by hand.
 
 ## Avoid
 
 - More than one accent colour. No rainbow or multi-hue gradients, no neon, no glass effects.
-- Motion that does not show something: no looping pulses, no autoplaying carousels, no parallax on text.
+- Motion that does not show something: no looping pulses, no autoplaying carousels, no parallax on text. Nothing moves on the answer cards except a slight tilt under a mouse.
+- Jargon on the first screen: no R multiples, ATR, tiers or scores there; those live in the folds.
 - Unmeasured giant numbers. Every counter counts up to a value from a data file.
 - Claims of an edge. The page says plainly that no test has shown one; the $100 trade box is labelled paper / untested, not advice.
 - Swearing and slang, in text, alt text or the handwritten images.
@@ -39,7 +52,7 @@ The notebook keeps its handwritten headings (SVGs rendered from `scripts/phrases
 | `--text-d` / `--muted-d` | `#EFEAE0` / `#A9A398` | Text on the stage |
 | `--paper` / `--paper-2` | `#F6F2EA` / `#EDE7DA` | Sheets, table header band |
 | `--ink` / `--muted` / `--rule` | `#1B1A18` / `#5D5A53` / `#D2CBBC` | Text and lines on paper |
-| `--accent` | `#A3123A` | The one accent on paper: links, focal marks, short side, kiss stamps |
+| `--accent` | `#A3123A` | The one accent on paper: BUY and SELL words, the stop, links, the short side, kiss stamps |
 | `--accent-l` | `#E2486E` | The same accent lifted for the dark stage |
 
 In the 3D herd, shorts are the accent, longs are cream and wallets not holding the coin are grey. On paper, long and short are also told apart by the word, the sign and the side (long right of the midline, short left), so every figure reads in greyscale.
@@ -47,24 +60,22 @@ In the 3D herd, shorts are the accent, longs are cream and wallets not holding t
 ## Layout
 
 - Page measure 1160 px with padding that clears the fur frame. Sheets have a 14 px radius and the `--depth` shadow.
-- A sticky dock under the hero links to each numbered section and marks the one in view.
-- Breakpoints at 900, 560 and 480 px. Under 900 px the herd takes the top half of the first screen and the words sit under it; grids go to one column; tables scroll sideways inside their own wrapper.
+- A sticky dock under the first screen with four links.
+- Breakpoints at 900, 560 and 480 px. Under 900 px the cards stack, the verdict chips appear and the how-to strip moves under the cards; under 560 px the WAIT card drops its chart and the plan becomes a 2 × 2 grid. In the herd section the globe takes the top half and the words sit under it. Tables scroll sideways inside their own wrapper.
 
-## Sections
+## Page order
 
-1. **Herd now**: one sheet per coin with a semicircle gauge (share of persistent holders long, ticks at 30% and 70%), the lean sentence and the three-tier table.
-2. **Meter**: filled by `site/js/meter.js` from `data/meter.json` (its own module, rules in `docs/meter-prereg.md`). The page shows the section and its dock link only once the module has rendered, sets its number to 02 and puts its body on a paper sheet. The meter itself is flat: no motion inside it.
-3. **How to use it**: four steps, the trade-plan figure and the video.
-4. **The traders**: hero counters, screening funnel bars, 30-day PnL against every active wallet, top ten.
-5. **Public wallets**: cards for named traders and firms from `data/public_wallets.json` (slimmed into `site/data/` by `scripts/site_extras.py`), with live HYPE and SOL positions and a filter by kind. Attributions are public claims and are labelled as such.
-6. **Does copying them work?**: one row per test with its verdict from the result file.
-7. **Research notebook**: the old tabbed notebook on one paper sheet: call of the day, pick your herd, Tables L and F, calibration and backtest heat tables with their captions, edge maths, strategy, backtests, track record, the paper $100 trade and the Journal tab (marked coming soon). Panels open folded to about one and a half screens with an "Unfold the whole panel" button.
-8. **Where the data comes from**: sources with counts and links to the raw files.
+1. **Now** (`#top`): the answer cards from `data/meter.json` (labels BUY, SELL, NEUTRAL shown as BUY, SELL, WAIT), the why line from `data/signals_now.json` (persistent tier), the charts from Hyperliquid's `candleSnapshot`, the how-to strip, the paper tag and the glossary. Built by `site/js/answer.js`.
+2. **The herd** (`#hero`): the three.js field, coin switch with the lava logos, counters (addresses checked, looked at closely, real traders found) and a plain text key.
+3. **Leaderboard** (`#x-board`): the ten tracked traders with the most 30-day profit after fees. Plain column names; phones drop two columns.
+4. **More detail** (`#more`), each a closed `<details>` fold with a plain one-line summary: where the top traders stand (gauges and tier tables), how the call is made (the meter section from `site/js/meter.js`, its own heading hidden in favour of the fold's), how the trade plan works (figure and video), how we pick the traders, known public wallets, does copying them work, the research notebook (old tabs, handwriting, memes, calibration and backtest tables, the paper $100 trade, Journal marked coming soon; panels open folded), and where the data comes from.
+
+The dock has four links: Now, The herd, Leaderboard, More detail. Any link to a folded section opens the fold.
 
 ## Motion and 3D
 
 - **Herd** (`site/js/hero3d.js`, three.js r160 vendored under `site/vendor/` with its MIT licence): one `Points` draw call, one dot per real trader, a custom shader for the soft round dots and the globe-to-cluster blend. Holders move in a staggered ease when the coin changes; dots that change side fly back to the globe first. The camera drifts with the pointer and eases back as the page scrolls.
-- **Sheets**: scroll reveal (fade and a 48 px rise), pointer tilt up to a few degrees on fine pointers only, counters that ease up to their value, gauge needles and arcs that swing in, funnel bars that grow with a stagger.
+- **Cards and sheets**: scroll reveal (fade and a 48 px rise), pointer tilt up to a few degrees on fine pointers only, counters that ease up to their value, gauge needles and arcs that swing in, funnel bars that grow with a stagger.
 - **Lava logos** on the coin buttons run their own small WebGL shader and fall back to the poster image.
 - **Budget**: device pixel ratio capped at 2 (1.5 on touch), the render loop stops when the hero is off screen or the tab is hidden, only transform and opacity are animated, no layout work in the loop.
 - **Reduced motion**: the herd draws one still frame with the holders already in place, reveals show at once, counters print their final value, tilt is off, smooth scrolling is off.
@@ -82,4 +93,4 @@ Plain and exact. Numbers first, short sentences, no slang and no swearing. Each 
 
 ## Accessibility
 
-Text at least 4.5:1 on its ground. Headings in order. Focus ring 2 px accent. The herd canvas is `aria-hidden`; its text key (`#herdkey`, `aria-live="polite"`) gives the same counts in words. Coin buttons use `aria-pressed`, notebook tabs use `role="tab"`. Tables have captions. The page reads without JavaScript through the links to the raw data files.
+Text at least 4.5:1 on its ground. Glossary terms are focusable and show their tooltip on focus, hover or tap; Escape closes it. Headings in order. Focus ring 2 px accent. The herd canvas is `aria-hidden`; its text key (`#herdkey`, `aria-live="polite"`) gives the same counts in words. Coin buttons use `aria-pressed`, notebook tabs use `role="tab"`. Tables have captions. The page reads without JavaScript through the links to the raw data files.

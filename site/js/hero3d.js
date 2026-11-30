@@ -21,9 +21,8 @@ async function main() {
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, powerPreference: "high-performance" }); } catch { cv.remove(); }
   const coins = sn.coins || {};
   const describe = (coin) => {
-    const v = coins[coin]?.verified || {}, p = coins[coin]?.persistent || {};
-    const lean = !p.voters ? "no holders" : p.p_long >= 0.7 ? `long lean (${Math.round(p.p_long * 100)}% long)` : p.p_long <= 0.3 ? `short lean (${Math.round((1 - p.p_long) * 100)}% short)` : `no lean (${Math.round(p.p_long * 100)}% long)`;
-    return `${coin}: ${v.short ?? 0} short and ${v.long ?? 0} long among ${fmt(v.tier_total ?? 0)} tracked real traders. Persistent traders: ${lean}. Read ${sn.built_at_ist}.`;
+    const v = coins[coin]?.verified || {};
+    return `${coin}, across all ${fmt(v.tier_total ?? 0)} traders we track: ${v.short ?? 0} betting it goes down, ${v.long ?? 0} betting it goes up, the rest do not hold it. The cards above count only the most reliable of them. Read ${sn.built_at_ist}.`;
   };
   let coin = "HYPE";
   key.textContent = describe(coin);
@@ -130,7 +129,7 @@ async function main() {
     }
     geo.attributes.aMix.needsUpdate = true;
     px += (mx - px) * 0.04; py += (my - py) * 0.04;
-    const sc = Math.min(1, scrollY / innerHeight);
+    const rt = hero.getBoundingClientRect().top, sc = Math.max(0, Math.min(1, -rt / innerHeight));
     cam.position.set(px * 1.6, 0.4 - py * 1.0 + sc * 1.5, z0 + sc * 2); cam.lookAt(0, sc * 0.8, 0);
     pts.rotation.z = px * 0.05;
     renderer.render(scene, cam);

@@ -277,6 +277,7 @@ const FX = (() => {
   };
   return { watch, count, reduce };
 })();
+window.FX = FX;
 
 function dockSpy() {
   const links = [...document.querySelectorAll(".dock a")];
@@ -284,13 +285,12 @@ function dockSpy() {
   document.querySelectorAll("main .sec").forEach((s) => io.observe(s));
   // the Meter section is filled by its own script; show its link once it has content
   const m = $("meter"), ml = document.querySelector(".meterlink");
-  // it renders onto the dark stage, so its body goes on a paper sheet and it takes number 02 in this layout
+  // it renders onto the dark stage, so its body goes on a paper sheet; its own heading gives way to the fold's summary
   const check = () => {
     const on = m && m.children.length > 0; if (m) m.hidden = !on; if (ml) ml.hidden = !on;
     if (!on) return;
     const head = m.querySelector(":scope > .sec-head"), n = head && head.querySelector(".sec-n");
-    if (n && n.textContent !== "02") n.textContent = "02";
-    if (head) head.classList.add("reveal", "in");
+    if (head) head.hidden = true;   // the fold's summary carries the heading
     const loose = [...m.children].filter((c) => c !== head && !c.classList.contains("mt-sheet"));
     if (!loose.length) return;
     let sheet = m.querySelector(":scope > .mt-sheet");
@@ -309,5 +309,13 @@ function notebookFold() {
   });
 }
 
-FX.watch(); notebookFold();
+// links to a folded section open it first
+function openFolds() {
+  const open = (id) => { const el = id && document.getElementById(id); const d = el && (el.matches("details") ? el : el.querySelector(":scope > details.fold") || el.closest("details.fold")); if (d && !d.open) d.open = true; };
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (a) open(a.getAttribute("href").slice(1)); });
+  addEventListener("hashchange", () => open(location.hash.slice(1)));
+  if (location.hash) open(location.hash.slice(1));
+}
+
+FX.watch(); notebookFold(); openFolds();
 renderNow(); renderUse(); renderTraders(); renderPublic(); renderTests(); renderMethod(); dockSpy();
