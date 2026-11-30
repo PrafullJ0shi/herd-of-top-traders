@@ -197,7 +197,7 @@ def main():
             c = [(n_, r) for n_, r in res.items() if n_.startswith(H) and r["trades"] >= 30 and (r["mean_R"] or -1) > 0 and r["p"] < 0.10]
             if c: picks[H] = max(c, key=lambda z: z[1]["mean_R"])[0]
         for v in res.values(): v.pop("_daily", None)
-        out = {"built": time.strftime("%Y-%m-%d %H:%M IST"), "n_trials": m, "var_sr_dev": var_sr, "picks": picks, "dev": res, "event_study_dev": event_study(e, DEV)}
+        out = {"built": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "n_trials": m, "var_sr_dev": var_sr, "picks": picks, "dev": res, "event_study_dev": event_study(e, DEV)}
         (ROOT / "data/edge_v3_picks.json").write_text(json.dumps(out, indent=1, default=float)); print("PICKS", picks, "var_sr", var_sr)
     if a.holdout:
         P = json.loads((ROOT / "data/edge_v3_picks.json").read_text()); picks = P["picks"]; k = max(1, len(picks)); res = {}
@@ -211,7 +211,7 @@ def main():
             halves_ok = r.get("half_total_R") is not None and all(h > 0 for h in r["half_total_R"])
             r["pass"] = bool(r["trades"] >= 20 and (r["mean_R"] or -1) > 0 and halves_ok and r["p"] < 0.05 / k and r["dsr"] >= 0.95)
             res[name] = r; print(name, r, flush=True)
-        P["holdout"] = res; P["event_study_holdout"] = event_study(e, HOLD); P["holdout_run"] = time.strftime("%Y-%m-%d %H:%M IST")
+        P["holdout"] = res; P["event_study_holdout"] = event_study(e, HOLD); P["holdout_run"] = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
         (ROOT / "data/edge_v3.json").write_text(json.dumps(P, indent=1, default=float))
 
 

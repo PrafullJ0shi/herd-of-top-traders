@@ -1,0 +1,361 @@
+{
+ "built_at_ist": "30 Nov 2026, 18:56 IST",
+ "method": "Our own calls, graded (docs/edge-v3-prereg.md, \"Our own calls\"). Reads data/signal_manual.json (chat signals) and data/signal_record.json\n(built by scripts/signal_record.py; read only, never written here). Grades each signal from public Hyperliquid 5-minute candles with the\nrules recorded in the signal, before costs (as the site does) and after costs (taker 0.045% per side, slippage HYPE 0.03% / SOL 0.02%,\nreal hourly funding). Chat trades without a recorded stop get their actual fill-to-fill result plus a clearly marked PX counterfactual\n(stop 1.5 x ATR(14) of 1h candles at the signal time, TP1 2R half off, stop to entry, TP2 4R, 48h).  Writes data/own_calls_grade.json.",
+ "totals": {
+  "verdict": "track record only; no verdict before 30 graded calls",
+  "call": {
+   "signals": 2,
+   "void": 2,
+   "open": 0,
+   "graded_with_R": 0,
+   "wins": 0,
+   "net_R_sum": 0,
+   "gross_R_sum": 0,
+   "actual_trades": 0,
+   "actual_gross_pct_sum": 0,
+   "actual_net_pct_est_sum": 0,
+   "px_counterfactual_net_R": []
+  },
+  "chat": {
+   "signals": 3,
+   "void": 0,
+   "open": 1,
+   "graded_with_R": 0,
+   "wins": 0,
+   "net_R_sum": 0,
+   "gross_R_sum": 0,
+   "actual_trades": 2,
+   "actual_gross_pct_sum": 4.768,
+   "actual_net_pct_est_sum": 4.489,
+   "px_counterfactual_net_R": [
+    0.872,
+    1.397
+   ]
+  },
+  "scalp": {
+   "signals": 6,
+   "void": 0,
+   "open": 0,
+   "graded_with_R": 6,
+   "wins": 0,
+   "net_R_sum": -7.486,
+   "gross_R_sum": -6.0,
+   "actual_trades": 0,
+   "actual_gross_pct_sum": 0,
+   "actual_net_pct_est_sum": 0,
+   "px_counterfactual_net_R": []
+  }
+ },
+ "rows": [
+  {
+   "id": "HYPE-20261128-1816",
+   "group": "call",
+   "time_ist": "28 Nov 2026, 23:46 IST",
+   "coin": "HYPE",
+   "side": "LONG",
+   "entry": 62.022,
+   "stop": 60.161339999999996,
+   "tp1": 65.74332,
+   "tp2": 69.46464,
+   "source": "live call (1-hour limit order)",
+   "result": {
+    "status": "void",
+    "why": "The limit price was not reached within the hour, so no trade (void, not a win or a loss)."
+   }
+  },
+  {
+   "id": "chat-SOL-SHORT-20261129",
+   "group": "chat",
+   "time_ist": "29 Nov 2026, 13:08 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 70.959,
+   "stop": null,
+   "tp1": null,
+   "tp2": null,
+   "source": "chat: persistent-herd short (13 of 15 persistent traders short)",
+   "actual": {
+    "exit": 69.976,
+    "exit_time_ist": "29 Nov 2026, 14:21 IST",
+    "gross_pct": 1.385,
+    "net_pct_est": 1.256,
+    "note": "actual fills; net assumes taker both sides"
+   },
+   "px_counterfactual": {
+    "label": "COUNTERFACTUAL, not what was traded",
+    "atr_1h": 0.43974,
+    "stop": 71.61861,
+    "tp1": 69.63977,
+    "tp2": 68.32055,
+    "status": "TP1 then breakeven",
+    "exit_time_ist": "29 Nov 2026, 18:50 IST",
+    "gross_pct": 0.93,
+    "net_pct": 0.811,
+    "gross_R": 1.0,
+    "net_R": 0.872,
+    "funding_pct": -0.0013,
+    "legs": [
+     {
+      "part": 0.5,
+      "px": 69.63977,
+      "why": "tp1"
+     },
+     {
+      "part": 0.5,
+      "px": 70.959,
+      "why": "breakeven"
+     }
+    ],
+    "open_part": 0
+   }
+  },
+  {
+   "id": "HYPE-20261129-0753",
+   "group": "call",
+   "time_ist": "29 Nov 2026, 13:23 IST",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "entry": 63.053,
+   "stop": 64.75185714285713,
+   "tp1": 59.655285714285704,
+   "tp2": 56.257571428571424,
+   "source": "live call (1-hour limit order)",
+   "result": {
+    "status": "void",
+    "why": "The limit price was not reached within the hour, so no trade (void, not a win or a loss)."
+   }
+  },
+  {
+   "id": "scalp-SOL-SP-C-1795955400000",
+   "group": "scalp",
+   "time_ist": "29 Nov 2026, 18:15 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 70.444,
+   "stop": 70.715371,
+   "tp1": 70.036943,
+   "tp2": null,
+   "source": "automatic scalp setup SP-C",
+   "result": {
+    "status": "stopped",
+    "exit_time_ist": "29 Nov 2026, 18:30 IST",
+    "gross_pct": -0.385,
+    "net_pct": -0.515,
+    "gross_R": -1.0,
+    "net_R": -1.336,
+    "funding_pct": -0.0004,
+    "legs": [
+     {
+      "part": 1.0,
+      "px": 70.71537,
+      "why": "stop"
+     }
+    ],
+    "open_part": 0
+   }
+  },
+  {
+   "id": "scalp-SOL-SP-C-1795957200000",
+   "group": "scalp",
+   "time_ist": "29 Nov 2026, 18:45 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 70.557,
+   "stop": 70.833571,
+   "tp1": 70.142143,
+   "tp2": null,
+   "source": "automatic scalp setup SP-C",
+   "result": {
+    "status": "stopped",
+    "exit_time_ist": "29 Nov 2026, 18:50 IST",
+    "gross_pct": -0.392,
+    "net_pct": -0.522,
+    "gross_R": -1.0,
+    "net_R": -1.332,
+    "funding_pct": 0.0,
+    "legs": [
+     {
+      "part": 1.0,
+      "px": 70.83357,
+      "why": "stop"
+     }
+    ],
+    "open_part": 0
+   }
+  },
+  {
+   "id": "scalp-SOL-SP-C-1796001300000",
+   "group": "scalp",
+   "time_ist": "30 Nov 2026, 07:00 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 71.28,
+   "stop": 72.0087,
+   "tp1": 70.18695,
+   "tp2": null,
+   "source": "automatic scalp setup SP-C",
+   "result": {
+    "status": "stopped",
+    "exit_time_ist": "30 Nov 2026, 08:20 IST",
+    "gross_pct": -1.022,
+    "net_pct": -1.152,
+    "gross_R": -1.0,
+    "net_R": -1.127,
+    "funding_pct": 0.0,
+    "legs": [
+     {
+      "part": 1.0,
+      "px": 72.0087,
+      "why": "stop"
+     }
+    ],
+    "open_part": 0
+   }
+  },
+  {
+   "id": "scalp-SOL-SP-A-1796002200000",
+   "group": "scalp",
+   "time_ist": "30 Nov 2026, 07:15 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 71.162,
+   "stop": 71.733429,
+   "tp1": 70.304857,
+   "tp2": null,
+   "source": "automatic scalp setup SP-A",
+   "result": {
+    "status": "stopped",
+    "exit_time_ist": "30 Nov 2026, 08:00 IST",
+    "gross_pct": -0.803,
+    "net_pct": -0.933,
+    "gross_R": -1.0,
+    "net_R": -1.162,
+    "funding_pct": 0.0,
+    "legs": [
+     {
+      "part": 1.0,
+      "px": 71.73343,
+      "why": "stop"
+     }
+    ],
+    "open_part": 0
+   }
+  },
+  {
+   "id": "asym-SOL-AS-1-1796003100000",
+   "group": "scalp",
+   "time_ist": "30 Nov 2026, 07:15 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 71.162,
+   "stop": 71.504857,
+   "tp1": 70.133429,
+   "tp2": null,
+   "source": "automatic scalp setup AS-1",
+   "result": {
+    "status": "stopped",
+    "exit_time_ist": "30 Nov 2026, 07:15 IST",
+    "gross_pct": -0.482,
+    "net_pct": -0.612,
+    "gross_R": -1.0,
+    "net_R": -1.27,
+    "funding_pct": 0.0,
+    "legs": [
+     {
+      "part": 1.0,
+      "px": 71.50486,
+      "why": "stop"
+     }
+    ],
+    "open_part": 0
+   }
+  },
+  {
+   "id": "asym-SOL-AS-1-1796004900000",
+   "group": "scalp",
+   "time_ist": "30 Nov 2026, 07:45 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 71.21,
+   "stop": 71.56775,
+   "tp1": 70.13675,
+   "tp2": null,
+   "source": "automatic scalp setup AS-1",
+   "result": {
+    "status": "stopped",
+    "exit_time_ist": "30 Nov 2026, 08:00 IST",
+    "gross_pct": -0.502,
+    "net_pct": -0.632,
+    "gross_R": -1.0,
+    "net_R": -1.259,
+    "funding_pct": 0.0,
+    "legs": [
+     {
+      "part": 1.0,
+      "px": 71.56775,
+      "why": "stop"
+     }
+    ],
+    "open_part": 0
+   }
+  },
+  {
+   "id": "chat-HYPE-SHORT-20261130",
+   "group": "chat",
+   "time_ist": "30 Nov 2026, 09:16 IST",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "entry": 67.654,
+   "stop": null,
+   "tp1": null,
+   "tp2": null,
+   "source": "chat: HYPE short, held and closed on 30 Nov",
+   "actual": {
+    "exit": 65.365,
+    "exit_time_ist": "30 Nov 2026, 17:58 IST",
+    "gross_pct": 3.383,
+    "net_pct_est": 3.233,
+    "note": "actual fills; net assumes taker both sides"
+   },
+   "px_counterfactual": {
+    "label": "COUNTERFACTUAL, not what was traded",
+    "atr_1h": 1.17667,
+    "stop": 69.419,
+    "tp1": 64.124,
+    "tp2": 60.594,
+    "status": "open",
+    "exit_time_ist": null,
+    "gross_pct": 3.719,
+    "net_pct": 3.644,
+    "gross_R": 1.425,
+    "net_R": 1.397,
+    "funding_pct": 0.0,
+    "legs": [],
+    "open_part": 1.0
+   }
+  },
+  {
+   "id": "chat-SOL-SELL-20261130",
+   "group": "chat",
+   "time_ist": "30 Nov 2026, 18:20 IST",
+   "coin": "SOL",
+   "side": "SHORT",
+   "entry": 71.259,
+   "stop": 73.4691,
+   "tp1": 66.8387,
+   "tp2": 62.4184,
+   "source": "chat: meter SELL (score -43.8, 18:20 IST reading)",
+   "result": {
+    "status": "open",
+    "exit_time_ist": null,
+    "gross_pct": -0.055,
+    "net_pct": -0.12,
+    "gross_R": -0.018,
+    "net_R": -0.039,
+    "funding_pct": 0.0,
+    "legs": [],
+    "open_part": 1.0
+   }
+  }
+ ]
+}
