@@ -16,7 +16,7 @@ from app.rate_limit import WeightBucket
 from research.audit import model as NM
 
 ROOT = config.ROOT; U = ROOT / "data/universe"; DB = U / "fastscan.sqlite"
-PER_MIN = int(__import__("os").environ.get("FASTSCAN_PER_MIN", "950")); CHUNK = 200
+PER_MIN = int(__import__("os").environ.get("FASTSCAN_PER_MIN", "950")); CONC = int(__import__("os").environ.get("FASTSCAN_CONC", "16")); CHUNK = 200
 log = logging.getLogger("fastscan")
 SCHEMA = """create table if not exists wallets(address text primary key, sources text, stage int default 0, equity real, pnl_month real, flow real, roi real, mean_av real,
   status text, hok int, hscore real, hreason text, pnl30d real, updated real, hp real, q real, nreason text);
@@ -134,7 +134,7 @@ def ingest(c) -> None:
 def meta_set(c, k, v): c.execute("insert or replace into meta values(?,?)", (k, str(v))); c.commit()
 
 
-async def stage_a(c, client, limit: int = 8000) -> None:
+async def stage_a(c, client, limit: int = 12000) -> None:
     todo = [r[0] for r in c.execute("select address from wallets where stage=0 order by coalesce(prio,0) desc, length(sources)-length(replace(sources,',','')) desc limit ?", (limit,))]
     t0 = time.time(); n = 0
     for i in range(0, len(todo), CHUNK):
@@ -239,6 +239,7 @@ async def run() -> None:
     c = db(); ingest(c); log.info("ingested: %s", stats(c)["total"])
     async with HyperliquidClient() as client:
         client.bucket = WeightBucket(capacity=PER_MIN, refill_per_minute=PER_MIN)
+        client._sem = asyncio.Semaphore(CONC)  # cap remains the 950/min weight budget; 6 in-flight was leaving that budget idle on cheap stage A
         while True:
             try:
                 proc = await asyncio.create_subprocess_exec(sys.executable, "-m", "research.bulkscan", "--write-db", cwd=str(ROOT), stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
@@ -251,7 +252,7 @@ async def run() -> None:
                 await p3.wait()                                                         # stage C fill statistics for the waiting wallets from the public fill files (no API weight)
             except Exception as exc:  # noqa: BLE001
                 log.warning("bulkscan: %s", exc)
-            await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 1500)
+            await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 2500)
             (U / "fastscan_stats.json").write_text(json.dumps(stats(c), indent=1))
             n_ver = c.execute("select count(*) from wallets where status='real_human'").fetchone()[0]       # new verified wallets go straight into the backtest herds (research/fastbt.py reads this table)
             if n_ver - int(float(dict(c.execute("select k,v from meta").fetchall()).get("fastbt_n", 0))) >= 25 and not (U / ".fastbt.lock").exists():

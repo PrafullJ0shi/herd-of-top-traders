@@ -74,11 +74,19 @@ def group_reason(coin: str, st: dict, who: str, ent: list[dict], extra: str = ""
     return "NONE", f"{coin} no lean: {who}{extra} are {counts} ({hold}), {net_s}, below the 70% bar; {fresh_clause(ent)}.", False
 
 
+def _hypesol_traders() -> set[str]:
+    p = ROOT / "data/universe/hypesol_30d.txt"
+    if p.exists():
+        return {ln.strip() for ln in p.read_text().split() if ln.startswith("0x")}
+    return set()
+
+
 def tracked() -> tuple[list[str], set[str]]:
     c = sqlite3.connect(ROOT / "data/universe/fastscan.sqlite")
     v2 = {r[0] for r in c.execute("select address from wallets where status='real_human'")}
     fresh = json.loads((CACHE / "fresh.json").read_text()) if (CACHE / "fresh.json").exists() else {}
-    ver = sorted(a for a in v2 if a in fresh)
+    hs = _hypesol_traders()
+    ver = sorted(a for a in v2 if a in fresh or a in hs)
     pers: set[str] = set()
     try:
         from research.fastbt_ideas import persistent

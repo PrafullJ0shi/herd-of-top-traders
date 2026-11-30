@@ -52,10 +52,27 @@ def block():
             med = statistics.median(w["pnl_30d_after_fees"] for w in ws)
             roi = [w["roi_30d_lb"] for w in ws if w.get("roi_30d_lb") is not None]
             rows.append(f"| Real traders with 30-day fill data | {n(len(ws))}: {pct(pos)} in profit after fees, median {usd(med)}" + (f", median 30-day ROI {pct(statistics.median(roi))}" if roi else "") + " |")
-    if ab:
+    a30 = load("hl_active_30d")
+    if a30 and a30.get("hyperliquid_perps"):
+        hp, wide = a30["hyperliquid_perps"], a30.get("all_venues_including_hip4") or {}
+        w = a30.get("window") or {}
+        win = f"{w.get('start_utc')} to {w.get('end_utc')}"
+        rows.append(
+            f"| Every wallet with a Hyperliquid perp fill ({win}) | "
+            f"{n(hp.get('wallets_ge1'))} with ≥1 fill, {hp.get('pct_profitable_after_fees_ge1')}% profitable after fees; "
+            f"{n(hp.get('wallets_ge5'))} with ≥5 fills, {hp.get('pct_profitable_after_fees_ge5')}% profitable after fees "
+            f"(see docs/hl-active-30d.md) |"
+        )
+        if wide.get("wallets_ge5"):
+            rows.append(
+                f"| Same window, all published venues (perps, spot, HIP-4) | "
+                f"{n(wide.get('wallets_ge1'))} with ≥1 fill, {n(wide.get('wallets_ge5'))} with ≥5 fills |"
+            )
+    elif ab:
         a = ab["all"]
         rows.append(f"| Every wallet with a fill ({ab['window_fills']}) | {n(a['n'])}: {pct(a['share_positive'])} in profit after fees, median {usd(a['median_net_usd'])} |")
     if sn:
+        rows.append(f"| Live tiers | {n(sn.get('tracked_wallets'))} tracked, {n(sn.get('persistent_wallets'))} persistent, {n(sn.get('live_herd_wallets'))} on the current live-herd sweep |")
         for coin, c in sn["coins"].items():
             rows.append(f"| {coin}, persistent traders | {lean(c.get('persistent'))} |")
     oos = ps.get("oos_copy_test")
@@ -85,7 +102,11 @@ def tests_block():
     oc = ps.get("oos_copy_test_costed")
     if oc and oc.get("results"):
         r = oc["results"].get("OOS") or {}
-        add("Same wallets, with fees and slippage", f"{r.get('filled', 0)} trades, total {usd(r.get('total_usd'))}, reality-check p {(oc.get('reality_check') or {}).get('OOS', {}).get('p')}", oc.get("passed"), "docs/profitability-study.md")
+        fr = oc["results"].get("FRESH") or {}
+        rp = (oc.get("reality_check") or {}).get("FRESH") or {}
+        add("Same wallets, with fees and slippage",
+            f"OOS {r.get('filled', 0)} fills, total {usd(r.get('total_usd'))}; FRESH {fr.get('filled', 0)} fills, total {usd(fr.get('total_usd'))}, reality-check p {rp.get('p')}",
+            oc.get("passed"), "docs/profitability-study.md")
     pc = ((ps.get("persistence") or {}).get("recheck_18_nov_onward") or {}).get("picked_vs_control")
     if pc:
         add("Picked traders against rejected profitable ones, from 18 Nov", f"median difference {pct(pc['median_diff'])}, p {pc['permutation_p']} for picked being better", pc["permutation_p"] < 0.05 and pc["median_diff"] > 0, "docs/fastscan.md")

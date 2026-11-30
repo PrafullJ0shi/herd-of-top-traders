@@ -23,17 +23,19 @@ It reads public data only. No keys, no wallet connection, no orders.
 ## Live numbers
 
 <!--STATS-->
-Updated 30 Nov, 17:23 IST. Refreshed from `site/data/` on every publish.
+Updated 30 Nov, 17:41 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
 | Addresses collected | 1,846,504 |
-| Screened so far | 347,192 (1,499,312 still in the queue) |
-| Real traders (strict + probable) | **1,204** (465 strict, 739 probable), 0.07% of all addresses |
-| Real traders with 30-day fill data | 942: 91.8% in profit after fees, median +$3,628, median 30-day ROI 21.1% |
-| Every wallet with a fill (2026-10-19 to 2026-11-17) | 257,982: 24.5% in profit after fees, median −$4 |
+| Screened so far | 349,844 (1,496,660 still in the queue) |
+| Real traders (strict + probable) | **1,362** (578 strict, 784 probable), 0.07% of all addresses |
+| Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
+| Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
+| Same window, all published venues (perps, spot, HIP-4) | 376,951 with ≥1 fill, 255,520 with ≥5 fills |
+| Live tiers | 354 tracked, 105 persistent, 27 on the current live-herd sweep |
 | HYPE, persistent traders | no lean: 16 long / 14 short of 30 holders (53% long) |
-| SOL, persistent traders | short lean: 1 long / 13 short of 14 holders (7% long) |
+| SOL, persistent traders | short lean: 1 long / 14 short of 15 holders (7% long) |
 | Copying them | No test has shown an edge (latest copy test: permutation p 0.9441, passed: no) |
 <!--/STATS-->
 
@@ -72,11 +74,11 @@ Copying them has not worked. Each row is one test with its pass rule fixed in ad
 | Test | Result | Verdict | |
 |---|---|---|---|
 | Copy the most consistent traders (picked 19 Oct to 2 Nov, tested 3 to 17 Nov) | green hours 46.4%, permutation p 0.9441 | no edge | [write-up](docs/profitability-study.md) |
-| Same wallets, with fees and slippage | 15 trades, total +$5, reality-check p 0.1624 | no edge | [write-up](docs/profitability-study.md) |
+| Same wallets, with fees and slippage | OOS 24 fills, total −$24; FRESH 12 fills, total −$5, reality-check p 0.7984 | no edge | [write-up](docs/profitability-study.md) |
 | Picked traders against rejected profitable ones, from 18 Nov | median difference -16.7%, p 0.9996 for picked being better | no edge | [write-up](docs/fastscan.md) |
 | Follow the herd lean (450 wallets, 38 days, 8 cells) | 0 of 8 cells pass | no edge | [write-up](docs/backtest-candidates.md) |
 | Re-test the two best cells on 335 days | HYPE 1h: 155 trades, $100 to $0.00; SOL 1d: 28 trades, $100 to $0.03 | no edge | [write-up](docs/backtest-candidates.md) |
-| Replay of the live call | fresh-data reality-check p 1.0 | no edge | [write-up](docs/fastbt.md) |
+| Replay of the live call | fresh-data reality-check p 0.8566 | no edge | [write-up](docs/fastbt.md) |
 | A year of public fills, walked forward | No variant passes the preregistered walk-forward rule | no edge | [write-up](docs/fastbt-walkforward.md) |
 | Order flow and liquidations | No variant passes the preregistered rule | no edge | [write-up](docs/fastbt-hf2.md) |
 | Ideas on the clean window | No variant passes the preregistered rule | no edge | [write-up](docs/fastbt-ideas.md) |

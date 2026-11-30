@@ -459,6 +459,7 @@ def main():
 
     # OOS directional copy of top-consistency candidates picked on half A
     oos = consistency_oos(real, pnl)
+    oos_costed = consistency_oos_costed(real, pnl)
     persist_halves = {
         "n_with_both_halves": sum(1 for a in real if pnl.get(a) and pnl[a]["half_a"]["days"] and pnl[a]["half_b"]["days"]),
         "n_green_A": sum(1 for a in real if (pnl.get(a) or {}).get("half_a", {}).get("net") and pnl[a]["half_a"]["net"] > 0),
@@ -492,6 +493,7 @@ def main():
         },
         "top_consistency_candidates": n_top_cand,
         "oos_copy_test": oos,
+        "oos_copy_test_costed": oos_costed,
         "counts_filtered": {"verified": len(real), "probable": len(prob)},
     }
     slim_wallets = [{k: v for k, v in r.items() if k != "address"} for r in rows_out]
@@ -502,7 +504,7 @@ def main():
     for name in ("profitability_study.json", "trader_pnl.json"):
         (ROOT / "site/data" / name).write_text((ROOT / "data" / name).read_text())
     write_doc(out, pnl_out)
-    print("wrote study", "top_cand", n_top_cand, "early", n_early, "oos", oos.get("passed") if oos else None, flush=True)
+    print("wrote study", "top_cand", n_top_cand, "early", n_early, "oos", oos.get("passed") if oos else None, "costed", (oos_costed or {}).get("verdict"), flush=True)
 
 
 def consistency_oos(real, pnl):
@@ -590,6 +592,109 @@ def consistency_oos(real, pnl):
             "permutation_p": round(p, 4), "passed": passed,
             "rule": "Pass only if OOS green-hour share > 0.52, at least 80 hours, mean return > 0, and permutation p < 0.05. Costs not charged. Not a paper rule if it fails.",
             "window": "pick 19 Oct–2 Nov 2026; test 3–17 Nov 2026, HYPE and SOL 1h close-to-close, equal-weight vote of picked wallets with a position (min 3)."}
+
+
+
+def consistency_oos_costed(real, pnl):
+    """Follow-up required by the prereg: same A-window pick set, live-call execution and costs, one call per coin per UTC day.
+
+    This does not replace the directional test. A paper rule still needs the directional test to pass first.
+    """
+    try:
+        from research.fastbt import (
+            CACHE, COINS, DAY, M15, build_positions, daily_series, hf_days, iso,
+            load_market, position_matrix, reality_check, simulate, summarize, ts,
+        )
+        import numpy as np
+        import pandas as pd
+    except Exception as e:
+        return {"skipped": f"fastbt import failed: {e}", "passed": False}
+    picked = [a for a in real
+              if pnl.get(a) and (pnl[a]["half_a"].get("net") or 0) > 0
+              and (pnl[a]["half_a"].get("green") or 0) >= 0.55
+              and pnl[a]["half_a"].get("days", 0) >= 5]
+    if not picked:
+        return {"picked_on_A": 0, "skipped": "no wallets met the A-window rule", "passed": False}
+    days = hf_days()
+    if not days:
+        return {"picked_on_A": len(picked), "skipped": "no public fill days", "passed": False}
+    M = load_market()
+    hf_end = ts(days[-1]) + DAY
+    hf_start = ts(days[0])
+    pos = build_positions(sorted(picked))
+    fresh = json.loads((CACHE / "fresh.json").read_text()) if (CACHE / "fresh.json").exists() else {}
+    t_all = {c: np.array([x["t"] for x in M[c]["c15"]], np.int64) for c in COINS}
+    end_ms = min(int(t[-1]) for t in t_all.values()) + M15
+    GRID = np.arange(hf_start, end_ms + M15, M15, dtype=np.int64)
+    segs = {
+        "OOS": (ts("2026-11-03"), min(hf_end, end_ms + M15)),
+        "FRESH": (max(hf_end, ts("2026-11-03")), end_ms + M15),
+    }
+    results, trades = {}, {}
+    for c in COINS:
+        T = t_all[c] + M15
+        px = np.interp(GRID, T, np.array([x["c"] for x in M[c]["c15"]]))
+        mat = position_matrix(sorted(picked), c, GRID, pos, fresh, hf_end, px)
+        idx = np.searchsorted(GRID, T)
+        ok = (idx < len(GRID)) & (GRID[np.minimum(idx, len(GRID) - 1)] == T)
+        mT = np.full((mat.shape[0], len(T)), np.nan)
+        mT[:, ok] = mat[:, idx[ok]]
+        nv = ((mT != 0) & ~np.isnan(mT)).sum(0)
+        nl = (mT > 0).sum(0)
+        p = np.where(nv > 0, nl / np.maximum(nv, 1), np.nan)
+        hs = np.where(p >= 0.7, 1, np.where(p <= 0.3, -1, 0))
+        for sname, (a0, a1) in segs.items():
+            if a1 <= a0:
+                continue
+            d = np.where((T >= a0) & (T < a1) & (nv >= 3) & (hs != 0), hs, 0)
+            cand = np.nonzero(d != 0)[0]
+            if len(cand):
+                order = np.argsort(cand)
+                cand = cand[order]
+                keep = np.unique(T[cand] // DAY, return_index=True)[1]
+                sg = pd.DataFrame({"i": cand[keep], "d": d[cand[keep]].astype(float), "p": p[cand[keep]], "nv": nv[cand[keep]]})
+            else:
+                sg = pd.DataFrame(columns=["i", "d", "p", "nv"])
+            tr = simulate(c, M, sg, costs=True)
+            trades[c, sname] = tr
+            results.setdefault(sname, []).append(summarize(tr))
+    out_res, daily = {}, {}
+    rc = {}
+    for sname, (a0, a1) in segs.items():
+        if a1 <= a0:
+            continue
+        parts = [trades[c, sname] for c in COINS if (c, sname) in trades]
+        tr = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+        summ = summarize(tr)
+        out_res[sname] = summ
+        d0, d1 = a0 // DAY, (a1 - 1) // DAY
+        dd = np.arange(d0, d1 + 1)
+        daily[sname] = daily_series(tr, dd)
+    for sname, series in daily.items():
+        S = series.reshape(-1, 1)
+        r = reality_check(S)
+        r.pop("best", None)
+        rc[sname] = r
+    # follow-up cannot pass if FRESH has <15 fills or mean <= 0 or RC p >= 0.05
+    fr = out_res.get("FRESH") or {}
+    passed = bool((fr.get("filled") or 0) >= 15 and (fr.get("mean_usd") or 0) > 0 and (rc.get("FRESH") or {}).get("p") is not None and rc["FRESH"]["p"] < 0.05)
+    def _row(s):
+        r = out_res.get(s) or {}
+        return f"{s} {r.get('filled') or 0} fills, mean ${r.get('mean_usd')} total ${r.get('total_usd')}"
+    summary = (
+        f"Costed follow-up (same pick set, live-call costs): {', '.join(_row(s) for s in out_res)}. "
+        f"FRESH reality-check p = {(rc.get('FRESH') or {}).get('p')}. "
+        + ("This follow-up does not pass, so no paper rule is added." if not passed else "This follow-up would pass on FRESH; the directional test must also pass and the sample is still small.")
+    )
+    return {
+        "picked_on_A": len(picked),
+        "results": out_res,
+        "reality_check": rc,
+        "passed": passed,
+        "verdict": "passed follow-up" if passed else "failed follow-up",
+        "summary": summary,
+        "note": "Same wallets as the directional test. Execution matches research/fastbt.py (costs on). Not a substitute for the preregistered directional pass rule.",
+    }
 
 
 def fmt_pct(x, nd=1):
@@ -716,6 +821,12 @@ def write_doc(out, pnl_out):
             f" Result: **{'passed' if oos.get('passed') else 'failed'}**. Picked {oos.get('picked_on_A')} wallets, {oos.get('used_with_positions')} with a position in the cache, "
             f"{oos.get('oos_hours')} hours, green-hour share {fmt_pct(oos.get('green_hour_share'))}, mean hour return {oos.get('mean_hour_return')}, permutation p = {oos.get('permutation_p')}. "
             + ("No paper rule is added." if not oos.get("passed") else "See the pass rule; costs were not charged, so this would still need a costed replay before any live use.")
+        )
+    costed = out.get("oos_copy_test_costed") or {}
+    if costed:
+        lines.append(
+            " The preregistration also requires a follow-up with the live-call cost model (one limit entry per coin per UTC day, fees, slippage and funding) before any paper rule. "
+            + (costed.get("summary") or json.dumps({k: costed.get(k) for k in ("verdict","note") if k in costed}))
         )
     lines += ["", "## Top wallets by consistency score", "",
               "Addresses are shortened. The score is descriptive (green-day share, both halves green, the early-right tag, all-time board PnL positive). It is not used to size live votes.",

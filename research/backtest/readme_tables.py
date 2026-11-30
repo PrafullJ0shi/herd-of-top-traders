@@ -53,8 +53,19 @@ if (ROOT / "data/census_all.json").exists():
     C = J("data/census_all.json"); lb = C["leaderboard"]
     names = {"leaderboard": "leaderboard", "x": "X posts", "vault": "vault leaders", "lb:allwindows": "leaderboard week+all-time"}
     srcs = "; ".join(f"{names.get(k, k.replace('web:', 'web: '))} {v['found']} found, {v['screened']} screened, {v['passed']} real" for k, v in C["per_source"].items())
-    cen = (f"> **Census: {C['real_humans']} real human traders found so far (target 100)**, {C['from_new_sources_only']} of them only through the new sources. Leaderboard check: {lb['screened']:,} of {lb['universe']:,} wallets screened{'' if lb['complete'] else ' (still running)'}. "
+    cen = (f"> **Census: {C['real_humans']} real human traders found so far in the original source-by-source pass (early target 100)**, {C['from_new_sources_only']} of them only through the new sources. Leaderboard check: {lb['screened']:,} of {lb['universe']:,} wallets screened{'' if lb['complete'] else ' (still running)'}. "
            f"Per source: {srcs}. Same fixed tests for every source, ranked by month ROI %, size gives no weight. Updated {C['updated_ist']}.")
+    # do not leave 29 as if it were the current total — fastscan on the wider universe is the live count
+    try:
+        import sqlite3
+        dbp = ROOT / "data/universe/fastscan.sqlite"
+        if dbp.exists():
+            cx = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+            rh = cx.execute("select count(*) from wallets where status='real_human'").fetchone()[0]
+            pr = cx.execute("select count(*) from wallets where status='probable'").fetchone()[0]
+            cen += f" The current fastscan of the wider universe stands at {rh} verified (strict) and {pr} probable; those figures are the ones in the Universe and Herd now blocks."
+    except Exception:
+        pass
     s = put(s, "CENSUS", cen)
 af = ROOT / "data/audit/audit.json"
 if af.exists():
@@ -94,6 +105,16 @@ if tot:
     if (ROOT / "data/universe/hf_hub_stats.json").exists():
         H = J("data/universe/hf_hub_stats.json")
         extra += f" Other Hugging Face Hub address lists: {H.get('unique_wallets', 0):,} unique, {H.get('new_vs_fastscan', 0):,} new to the table at ingest (see docs/hf-sources.md)."
+    if (ROOT / "data/hl_active_30d.json").exists():
+        A30 = J("data/hl_active_30d.json")
+        hp = A30.get("hyperliquid_perps") or {}
+        wide = A30.get("all_venues_including_hip4") or {}
+        w = A30.get("window") or {}
+        extra += (f" Latest published 30-day fill window ({w.get('start_utc')} to {w.get('end_utc')} UTC): "
+                  f"{hp.get('wallets_ge5', 0):,} wallets with at least 5 Hyperliquid perp fills, "
+                  f"{hp.get('pct_profitable_after_fees_ge5')}% of them profitable after fees; "
+                  f"{wide.get('wallets_ge5', 0):,} with at least 5 fills across all published venues including spot and HIP-4 "
+                  f"(see docs/hl-active-30d.md).")
     uni = (f"> **Universe: {tot:,} wallet addresses tracked** ({srcs}). Trade-feed collector: {c.get('addresses', 0):,} distinct wallets seen in public trades; explorer feed: {(J('data/universe/explorer.json')['addresses'] if (ROOT / 'data/universe/explorer.json').exists() else 0):,} more. "
            f"Fastscan counted {st.get('real_human', 0)} verified (strict) and {st.get('probable', 0)} probable, {st.get('real_human', 0) + st.get('probable', 0)} in all. "
            f"Fastscan so far: {passed_a:,} cleared stage A (account value), {passed_b:,} cleared stage B (month profit), {st.get('real_human', 0)} verified (strict) and {st.get('probable', 0)} probable from this scan; rates per minute A {(U.get('meta') or {}).get('rate_A_per_min', 'n/a')}, B {(U.get('meta') or {}).get('rate_B_per_min', 'n/a')}, C {(U.get('meta') or {}).get('rate_C_per_min', 'n/a')}.{extra}")
@@ -126,7 +147,7 @@ now = (f"> **Herd now ({ist or 'time n/a'}).** Universe: {tot:,} addresses. Fast
        f"Live tiers: {sn.get('tracked_wallets', 'n/a')} verified wallets with a HYPE or SOL record, {sn.get('persistent_wallets', 'n/a')} persistent, {sn.get('live_herd_wallets', 'n/a')} on the current live-herd sweep. "
        f"HYPE — verified: {split_line('HYPE','verified')}; persistent: {split_line('HYPE','persistent')}; live herd: {split_line('HYPE','live_herd')}. "
        f"SOL — verified: {split_line('SOL','verified')}; persistent: {split_line('SOL','persistent')}; live herd: {split_line('SOL','live_herd')}. "
-       f"{track} Backtest status: no proven edge (0 of 8 quality-weighted cells pass the published bar; walk-forward, the reality check, the profitability-idea copy tests, and the Hugging Face TimesFM/Chronos-2 tests do not pass). Paper only, not advice.")
+       f"{track} Backtest status: no proven edge (0 of 8 quality-weighted cells pass the published bar; walk-forward, the reality check, the herd-lean replay on the larger verified set, the top-consistency copy test, the profitability-idea tests, and the Hugging Face TimesFM/Chronos-2 tests do not pass). Paper only, not advice.")
 if "<!--NOW-->" not in s:
     s = s.replace("<!--/UNIVERSE-->", "<!--/UNIVERSE-->\n\n<!--NOW-->\n\n<!--/NOW-->", 1)
 s = put(s, "NOW", now)
