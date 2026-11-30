@@ -99,7 +99,7 @@ Copying them has not worked. Each row is one test with its pass rule fixed in ad
 | Public posts and tracker sites | Addresses that their owners published next to a handle | Public pages |
 | [TimesFM 2.5](https://huggingface.co/google/timesfm-2.5-200m-pytorch), [Chronos-2](https://huggingface.co/amazon/chronos-2) | Zero-shot price forecasts for one of the tests | Model licences |
 
-A wallet is named only when its owner linked it publicly, and ownership is not verified here. Full addresses stay in the data files; the page shows them shortened.
+A wallet is named only when its owner linked it publicly, and ownership is not verified here. Named wallets, with live PnL and an evidence URL for each name, are listed in [docs/public-wallets.md](docs/public-wallets.md). Full addresses stay in the data files; the page shows them shortened.
 
 ## Run it
 

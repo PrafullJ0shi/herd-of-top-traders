@@ -111,6 +111,10 @@ def ingest(c) -> None:
     if soc.exists():
         for e in json.loads(soc.read_text()):
             add(c, e["address"], "social:" + e["platform"])
+    sa = U / "social_addrs.txt"
+    if sa.exists():
+        for a in sa.read_text().split():
+            add(c, a, "social:harvest")
     c.commit()
     # week / all-time profitable wallets (equity already >= the census floor in the list files) still get a fill-level check even if the month window was red
     for fn in ("extra_week.txt", "extra_alltime.txt"):

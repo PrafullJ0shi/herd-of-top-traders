@@ -1,0 +1,536 @@
+{
+ "updated_ist": "30 Nov 2026, 17:28 IST (UTC+5:30)",
+ "per_source": {
+  "x": {
+   "files": 19,
+   "posts": 219,
+   "hits": 13,
+   "unique": 10,
+   "new_to_universe": 4
+  },
+  "reddit": {
+   "official_json": {
+    "r/hyperliquid": {
+     "status": 403,
+     "ok": false
+    },
+    "r/CryptoCurrency": {
+     "status": 403,
+     "ok": false
+    }
+   },
+   "pullpush": {
+    "https://api.pullpush.io/reddit/search/submission/?subreddit=hyperliquid&q=0x&size=100": {
+     "status": 200,
+     "ok": true,
+     "items": 0,
+     "hits": 0
+    },
+    "https://api.pullpush.io/reddit/search/comment/?subreddit=hyperliquid&q=0x&size=100": {
+     "status": 200,
+     "ok": true,
+     "items": 0,
+     "hits": 0
+    },
+    "https://api.pullpush.io/reddit/search/submission/?subreddit=CryptoCurrency&q=hyperliquid%200x&size=100": {
+     "status": 200,
+     "ok": true,
+     "items": 0,
+     "hits": 0
+    },
+    "https://api.pullpush.io/reddit/search/submission/?q=hyperliquid%20wallet%200x&size=100": {
+     "status": 200,
+     "ok": true,
+     "items": 16,
+     "hits": 5
+    }
+   },
+   "hits": 0,
+   "unique": 0,
+   "new_to_universe": 0,
+   "note": "Official JSON was blocked. Pullpush returned one off-topic r/polygonnetwork thread whose addresses were dropped (they are Polygon contracts, not Hyperliquid wallets)."
+  },
+  "web": {
+   "pages": {
+    "https://cryexc.josedonato.com/hl-addresses": {
+     "status": 200,
+     "ok": true,
+     "unique": 664,
+     "bytes": 1013629
+    },
+    "https://hyperscan.online/traders": {
+     "status": 200,
+     "ok": true,
+     "unique": 0,
+     "bytes": 79154
+    },
+    "https://hyperscan.online/traders/aguilatrades": {
+     "status": 200,
+     "ok": true,
+     "unique": 1,
+     "bytes": 197320
+    },
+    "https://hyperscan.online/traders/silk": {
+     "status": 200,
+     "ok": true,
+     "unique": 1,
+     "bytes": 168114
+    },
+    "https://joinem.xyz/whale/james-wynn": {
+     "status": 200,
+     "ok": true,
+     "unique": 1,
+     "bytes": 80122
+    },
+    "https://joinem.xyz/whale/machi-big-brother": {
+     "status": 200,
+     "ok": true,
+     "unique": 1,
+     "bytes": 80941
+    },
+    "https://joinem.xyz/whale/auros": {
+     "status": 200,
+     "ok": true,
+     "unique": 1,
+     "bytes": 157545
+    },
+    "https://hyperdash.info": {
+     "status": 200,
+     "ok": true,
+     "unique": 0,
+     "bytes": 447149
+    },
+    "https://hyperdash.com": {
+     "status": 200,
+     "ok": true,
+     "unique": 0,
+     "bytes": 447149
+    },
+    "arkham": {
+     "status": 403,
+     "ok": false
+    }
+   },
+   "hits": 669,
+   "unique": 665,
+   "new_to_universe": 39
+  },
+  "leaderboard-name": {
+   "leaderboard_rows": 47177,
+   "named": 1485,
+   "kept": 1484,
+   "unique": 1484,
+   "hits": 1484,
+   "new_to_universe": 0
+  },
+  "hypurrscan": {
+   "ok": true,
+   "aliases": 475,
+   "kept": 471,
+   "unique": 471,
+   "hits": 471,
+   "new_to_universe": 0
+  }
+ },
+ "totals": {
+  "hits": 2637,
+  "unique": 2141,
+  "new_to_universe": 43,
+  "universe_known_before": 1846567
+ },
+ "intake": {
+  "social_json_total": 8133,
+  "social_json_added": 1149,
+  "social_addrs_appended": 2141,
+  "reddit_false_positives_removed": 5
+ },
+ "new_addresses": [
+  "0x05dc811ddcd793cc5204ba3fc4ae665768938657",
+  "0x0a319407fdbe2776400abfcf17eaa706051bb0ad",
+  "0x0cda7d72834bb6662ffa77cf8adf99eaea239302",
+  "0x0e3fda5f5742098024fb4eb36e0b94844bc27dcb",
+  "0x0ed92cffa284388ef38f97f56e6b2ceb6e9c14f8",
+  "0x120ebd61a6cda38818d4c3a25e7d83dcb6912d5d",
+  "0x1592f68a5f481f2456f5811f8102bad4f3b8d3fd",
+  "0x15d0e0c55a3e7ee67152ad7e89acf164253ff68d",
+  "0x16f6d15381bee4a25b25f0d1c4161b78f7f21fde",
+  "0x17f231e2fb8209fcaaebe44753a6abb0c996c984",
+  "0x1cba79cf8dd10d0d6cd6f098b34dfc3499377829",
+  "0x1f68cb6b0385844178dd3865e7dc6320c2a88053",
+  "0x2e42e686c6444781e110775f2623e895e900acbf",
+  "0x39a3bbe71987f32e115dc807c1138b9a84f32795",
+  "0x407ed5d253a595ea8a4d8b2e2f8e9d079f51ca93",
+  "0x4df717fb4f6b04b50a0179c704dcfcd925b01027",
+  "0x555102344c2ae206d95ad15dea55ebd786f9c32a",
+  "0x59fed45b9505bf96c0a02630decd45cc5542275d",
+  "0x5cef1ba44d97bae8296288d41206fdf6951a2ab8",
+  "0x6b40d2fc89c9672efd71b5b6b11bcd5f3673afe7",
+  "0x6ef1eda0e85281b0c69ca49b1e3876e99a513ad9",
+  "0x70e1929eec76555e99dbc75cbad1c2ac7e7e7bf6",
+  "0x718d8fd9e566b802399ceafb19741c57d4244e8a",
+  "0x72b23aebbd4abfc1cea755686710e74c93696fae",
+  "0x75c1e71165f7a0be552cb38bdca42a07f6ee85a6",
+  "0x81501f4da49c18bb3f69e4abfeb4d2346ac5fce8",
+  "0x873fd7ab30c9507fb0e57c1f2b0c651b0fd13bb9",
+  "0x8b30c22c6610be016d13c4a6cfc23986e911d914",
+  "0x911c75c7b9c5f1e3e04c4b1118c90c68cba51c50",
+  "0x9703a5fbbeb3ff5f779f953ddd5a6206fa39e05d",
+  "0x9f61eab0c9a3c326e6bf19de9050f5eec6af8441",
+  "0xb1c3f6f0c1aefb25ec825ac8e0ba517a976285e3",
+  "0xc20699185c15d0a2fd65779bb5d69f5b0b113c00",
+  "0xc32235231d29831a2cb2a11e3f9c7f38160fc1dd",
+  "0xc6694748b323ca21817c1c86fcc99956c9ce92d3",
+  "0xd4d56a30a4a745f8ba732e8b453b7066260fbc10",
+  "0xd7a567c1de248eaedba610361d9bdbe9f7541c93",
+  "0xe0fde89a3f91daa735db0a0c54a385914ca7c1fc",
+  "0xeaa38328a708306549b85636a651ec32f00bcd84",
+  "0xeb2993a4e44291da4020102f6d2ed8d14b1cca4c",
+  "0xeebe909cffbdef9983d805ea5c33b747b3ea533a",
+  "0xf458582777ab157c595078e4b989a609c0990576",
+  "0xf555a2643164e518ba4c1f4a5b8ad63c0d6a858d"
+ ],
+ "blocked_sources": [
+  {
+   "source": "reddit official JSON (r/hyperliquid)",
+   "url": "https://www.reddit.com/r/hyperliquid/search.json?q=0x&restrict_sr=1&limit=100&sort=new",
+   "reason": "HTTP 403, not public JSON"
+  },
+  {
+   "source": "reddit official JSON (r/CryptoCurrency)",
+   "url": "https://www.reddit.com/r/CryptoCurrency/search.json?q=hyperliquid%200x&restrict_sr=1&limit=100&sort=new",
+   "reason": "HTTP 403, not public JSON"
+  },
+  {
+   "source": "hyperdash public site",
+   "url": "https://hyperdash.info",
+   "reason": "page loaded, but no 0x addresses in the HTML (app is rendered in the browser; no public address API used)"
+  },
+  {
+   "source": "hyperdash public site",
+   "url": "https://hyperdash.com",
+   "reason": "page loaded, but no 0x addresses in the HTML (app is rendered in the browser; no public address API used)"
+  },
+  {
+   "source": "arkham public explorer",
+   "url": "https://platform.arkhamintelligence.com/explorer/address/0x5078c2fbea2b2ad61bc840bc023e35fce56bedb6",
+   "reason": "HTTP 403 (no login used)"
+  }
+ ],
+ "new_address_sources": [
+  {
+   "address": "0x15d0e0c55a3e7ee67152ad7e89acf164253ff68d",
+   "source": "x",
+   "url": "https://x.com/HypedLaunches/status/2121679560878289011",
+   "found_at": "2026-11-14T19:00:00.000Z",
+   "context": "\u2026inues to see growth in the number of addresses holding base:0x15d0e0c55a3e7ee67152ad7e89acf164253ff68d, even as the token faces significant selling pressure. According to the latest Hypurrscan\u2026"
+  },
+  {
+   "address": "0xf458582777ab157c595078e4b989a609c0990576",
+   "source": "x",
+   "url": "https://x.com/mr_hoki_/status/2125977835961798977",
+   "found_at": "2026-11-26T15:39:49.000Z",
+   "context": "@PerpetualCow This is my Hyperliquid address: 0xF458582777ab157C595078e4B989A609C0990576"
+  },
+  {
+   "address": "0xf458582777ab157c595078e4b989a609c0990576",
+   "source": "x",
+   "url": "https://x.com/mr_hoki_/status/2125204589393961292",
+   "found_at": "2026-11-24T12:27:13.000Z",
+   "context": "@PerpetualCow This is my Hyperliquid address: 0xF458582777ab157C595078e4B989A609C0990576"
+  },
+  {
+   "address": "0x0e3fda5f5742098024fb4eb36e0b94844bc27dcb",
+   "source": "x",
+   "url": "https://x.com/teerakwinsz/status/2127018593946898552",
+   "found_at": "2026-11-29T12:35:25.000Z",
+   "context": "\u2026weeted \u2705 thanks @HyperPulseHQ Here's my hyperliquid wallet: 0x0E3FDa5f5742098024FB4Eb36E0b94844bC27dCB https://t.co/zuuquvWTtC"
+  },
+  {
+   "address": "0x4df717fb4f6b04b50a0179c704dcfcd925b01027",
+   "source": "x",
+   "url": "https://x.com/mostafashourov6/status/2126703645907677232",
+   "found_at": "2026-11-28T15:43:56.000Z",
+   "context": "\u2026I can be one of the 5 lucky winners! My Hyperliquid wallet: 0x4dF717Fb4f6B04b50A0179c704dcFcD925b01027"
+  },
+  {
+   "address": "0xf458582777ab157c595078e4b989a609c0990576",
+   "source": "x",
+   "url": "https://x.com/edosneaksdua/status/2127191593828704556",
+   "found_at": "2026-11-30T00:02:51.000Z",
+   "context": "@PerpetualCow This is my Hyperliquid address: 0xF458582777ab157C595078e4B989A609C0990576"
+  },
+  {
+   "address": "0x6b40d2fc89c9672efd71b5b6b11bcd5f3673afe7",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x6b40d2fc89c9672efd71b5b6b11bcd5f3673afe7\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x1cba79cf8dd10d0d6cd6f098b34dfc3499377829",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x1cba79cf8dd10d0d6cd6f098b34dfc3499377829\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x75c1e71165f7a0be552cb38bdca42a07f6ee85a6",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x75c1e71165f7a0be552cb38bdca42a07f6ee85a6\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x70e1929eec76555e99dbc75cbad1c2ac7e7e7bf6",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x70e1929eec76555e99dbc75cbad1c2ac7e7e7bf6\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x9703a5fbbeb3ff5f779f953ddd5a6206fa39e05d",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x9703a5fbbeb3ff5f779f953ddd5a6206fa39e05d\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xc20699185c15d0a2fd65779bb5d69f5b0b113c00",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xc20699185c15d0a2fd65779bb5d69f5b0b113c00\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x873fd7ab30c9507fb0e57c1f2b0c651b0fd13bb9",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x873fd7ab30c9507fb0e57c1f2b0c651b0fd13bb9\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x72b23aebbd4abfc1cea755686710e74c93696fae",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x72b23aebbd4abfc1cea755686710e74c93696fae\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x9f61eab0c9a3c326e6bf19de9050f5eec6af8441",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x9f61eab0c9a3c326e6bf19de9050f5eec6af8441\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x17f231e2fb8209fcaaebe44753a6abb0c996c984",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x17f231e2fb8209fcaaebe44753a6abb0c996c984\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x407ed5d253a595ea8a4d8b2e2f8e9d079f51ca93",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x407ed5d253a595ea8a4d8b2e2f8e9d079f51ca93\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x81501f4da49c18bb3f69e4abfeb4d2346ac5fce8",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x81501f4da49c18bb3f69e4abfeb4d2346ac5fce8\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x6ef1eda0e85281b0c69ca49b1e3876e99a513ad9",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x6ef1eda0e85281b0c69ca49b1e3876e99a513ad9\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x1592f68a5f481f2456f5811f8102bad4f3b8d3fd",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x1592f68a5f481f2456f5811f8102bad4f3b8d3fd\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x718d8fd9e566b802399ceafb19741c57d4244e8a",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x718d8fd9e566b802399ceafb19741c57d4244e8a\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x39a3bbe71987f32e115dc807c1138b9a84f32795",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x39a3bbe71987f32e115dc807c1138b9a84f32795\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x0cda7d72834bb6662ffa77cf8adf99eaea239302",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x0cda7d72834bb6662ffa77cf8adf99eaea239302\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x120ebd61a6cda38818d4c3a25e7d83dcb6912d5d",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x120ebd61a6cda38818d4c3a25e7d83dcb6912d5d\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xd7a567c1de248eaedba610361d9bdbe9f7541c93",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xd7a567c1de248eaedba610361d9bdbe9f7541c93\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xb1c3f6f0c1aefb25ec825ac8e0ba517a976285e3",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xb1c3f6f0c1aefb25ec825ac8e0ba517a976285e3\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x0ed92cffa284388ef38f97f56e6b2ceb6e9c14f8",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x0ed92cffa284388ef38f97f56e6b2ceb6e9c14f8\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xd4d56a30a4a745f8ba732e8b453b7066260fbc10",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xd4d56a30a4a745f8ba732e8b453b7066260fbc10\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x0a319407fdbe2776400abfcf17eaa706051bb0ad",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x0a319407fdbe2776400abfcf17eaa706051bb0ad\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x16f6d15381bee4a25b25f0d1c4161b78f7f21fde",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x16f6d15381bee4a25b25f0d1c4161b78f7f21fde\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x8b30c22c6610be016d13c4a6cfc23986e911d914",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x8b30c22c6610be016d13c4a6cfc23986e911d914\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xeebe909cffbdef9983d805ea5c33b747b3ea533a",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xeebe909cffbdef9983d805ea5c33b747b3ea533a\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x911c75c7b9c5f1e3e04c4b1118c90c68cba51c50",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x911c75c7b9c5f1e3e04c4b1118c90c68cba51c50\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x05dc811ddcd793cc5204ba3fc4ae665768938657",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x05dc811ddcd793cc5204ba3fc4ae665768938657\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x555102344c2ae206d95ad15dea55ebd786f9c32a",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x555102344c2ae206d95ad15dea55ebd786f9c32a\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x1f68cb6b0385844178dd3865e7dc6320c2a88053",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x1f68cb6b0385844178dd3865e7dc6320c2a88053\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xeb2993a4e44291da4020102f6d2ed8d14b1cca4c",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xeb2993a4e44291da4020102f6d2ed8d14b1cca4c\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x59fed45b9505bf96c0a02630decd45cc5542275d",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x59fed45b9505bf96c0a02630decd45cc5542275d\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xc6694748b323ca21817c1c86fcc99956c9ce92d3",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xc6694748b323ca21817c1c86fcc99956c9ce92d3\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xf555a2643164e518ba4c1f4a5b8ad63c0d6a858d",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xf555a2643164e518ba4c1f4a5b8ad63c0d6a858d\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x5cef1ba44d97bae8296288d41206fdf6951a2ab8",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x5cef1ba44d97bae8296288d41206fdf6951a2ab8\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xc32235231d29831a2cb2a11e3f9c7f38160fc1dd",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xc32235231d29831a2cb2a11e3f9c7f38160fc1dd\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0x2e42e686c6444781e110775f2623e895e900acbf",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0x2e42e686c6444781e110775f2623e895e900acbf\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xeaa38328a708306549b85636a651ec32f00bcd84",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xeaa38328a708306549b85636a651ec32f00bcd84\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  },
+  {
+   "address": "0xe0fde89a3f91daa735db0a0c54a385914ca7c1fc",
+   "source": "web",
+   "url": "https://cryexc.josedonato.com/hl-addresses",
+   "found_at": "2026-11-30T17:27:47.670400+05:30",
+   "context": "\u2026x min-w-0 flex-1 items-center gap-2\"><a href=\"/hl-addresses/0xe0fde89a3f91daa735db0a0c54a385914ca7c1fc\" class=\"truncate rounded text-sm font-medium underline-offset-2 hover:text-cta hover:unde\u2026"
+  }
+ ]
+}
