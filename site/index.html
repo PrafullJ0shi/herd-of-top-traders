@@ -56,7 +56,7 @@
   <section id="meter" class="sec slot" hidden aria-label="Meter"></section>
 
   <section id="x-use" class="sec" aria-labelledby="h-use">
-    <div class="sec-head reveal"><span class="sec-n">02</span><h2 id="h-use">How to use it</h2><p>Small stop, bigger targets: take half at TP1, move the stop to entry, let the rest run.</p></div>
+    <div class="sec-head reveal"><span class="sec-n">03</span><h2 id="h-use">How to use it</h2><p>Small stop, bigger targets: take half at TP1, move the stop to entry, let the rest run.</p></div>
     <div class="grid2">
       <div class="sheet tilt reveal">
         <ol class="steps">
@@ -76,22 +76,22 @@
   </section>
 
   <section id="x-traders" class="sec" aria-labelledby="h-traders">
-    <div class="sec-head reveal"><span class="sec-n">03</span><h2 id="h-traders">The traders</h2><p>From every address that has traded on Hyperliquid down to the few that trade like real, consistent people.</p></div>
+    <div class="sec-head reveal"><span class="sec-n">04</span><h2 id="h-traders">The traders</h2><p>From every address that has traded on Hyperliquid down to the few that trade like real, consistent people.</p></div>
     <div id="traders-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </section>
 
   <section id="x-public" class="sec" aria-labelledby="h-public">
-    <div class="sec-head reveal"><span class="sec-n">04</span><h2 id="h-public">Public wallets</h2><p>Named traders and firms whose addresses are publicly linked to them, with their live HYPE and SOL positions. Ownership is not verified here.</p></div>
+    <div class="sec-head reveal"><span class="sec-n">05</span><h2 id="h-public">Public wallets</h2><p>Named traders and firms whose addresses are publicly linked to them, with their live HYPE and SOL positions. Ownership is not verified here.</p></div>
     <div id="public-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </section>
 
   <section id="x-tests" class="sec" aria-labelledby="h-tests">
-    <div class="sec-head reveal"><span class="sec-n">05</span><h2 id="h-tests">Does copying them work?</h2><p>Every test fixes its pass rule before it sees the test data.</p></div>
+    <div class="sec-head reveal"><span class="sec-n">06</span><h2 id="h-tests">Does copying them work?</h2><p>Every test fixes its pass rule before it sees the test data.</p></div>
     <div id="tests-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </section>
 
   <section id="notebook" class="sec" aria-labelledby="h-nb">
-    <div class="sec-head reveal"><span class="sec-n">06</span><h2 id="h-nb">Research notebook</h2><p>The full working: call of the day, the edge meter, pick your herd, Tables L and F, calibration, edge maths, the strategy, every backtest and the track record.</p></div>
+    <div class="sec-head reveal"><span class="sec-n">07</span><h2 id="h-nb">Research notebook</h2><p>The full working: call of the day, the edge meter, pick your herd, Tables L and F, calibration, edge maths, the strategy, every backtest and the track record.</p></div>
     <div class="nb sheet reveal">
       <div class="nb-top">
         <div>Herd sweep built <strong id="built">loading</strong> · Hyperliquid public data only · <strong>Not financial advice.</strong></div>
@@ -115,7 +115,7 @@
     <button role="tab" id="t-track" aria-controls="track" data-tab="track" aria-selected="false"><img width="599" height="139" class="hand off" src="hand/tab-track-ink.svg" alt="Track record"><img width="599" height="139" class="hand on" src="hand/tab-track-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
         </div>
       </nav>
-      <div class="nb-panels wrap">
+      <div class="nb-panels wrap clip" id="nbp">
         <section class="panel loading" id="live" role="tabpanel" aria-labelledby="t-live" aria-busy="true"><p class="cap">Loading the herd…</p></section>
         <section class="panel" id="edge" role="tabpanel" aria-labelledby="t-edge" hidden></section>
         <section class="panel" id="strategy" role="tabpanel" aria-labelledby="t-strategy" hidden></section>
@@ -123,11 +123,12 @@
         <section class="panel" id="method" role="tabpanel" aria-labelledby="t-method" hidden></section>
         <section class="panel" id="track" role="tabpanel" aria-labelledby="t-track" hidden></section>
       </div>
+      <p class="nb-more"><button type="button" id="nb-open" aria-expanded="false" aria-controls="nbp">Unfold the whole panel</button></p>
     </div>
   </section>
 
   <section id="x-data" class="sec" aria-labelledby="h-data">
-    <div class="sec-head reveal"><span class="sec-n">07</span><h2 id="h-data">Where the data comes from</h2></div>
+    <div class="sec-head reveal"><span class="sec-n">08</span><h2 id="h-data">Where the data comes from</h2></div>
     <div id="method-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </section>
 </main>

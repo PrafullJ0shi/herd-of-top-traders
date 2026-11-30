@@ -284,9 +284,30 @@ function dockSpy() {
   document.querySelectorAll("main .sec").forEach((s) => io.observe(s));
   // the Meter section is filled by its own script; show its link once it has content
   const m = $("meter"), ml = document.querySelector(".meterlink");
-  const check = () => { const on = m && m.children.length > 0; if (m) m.hidden = !on; if (ml) ml.hidden = !on; };
+  // it renders onto the dark stage, so its body goes on a paper sheet and it takes number 02 in this layout
+  const check = () => {
+    const on = m && m.children.length > 0; if (m) m.hidden = !on; if (ml) ml.hidden = !on;
+    if (!on) return;
+    const head = m.querySelector(":scope > .sec-head"), n = head && head.querySelector(".sec-n");
+    if (n && n.textContent !== "02") n.textContent = "02";
+    if (head) head.classList.add("reveal", "in");
+    const loose = [...m.children].filter((c) => c !== head && !c.classList.contains("mt-sheet"));
+    if (!loose.length) return;
+    let sheet = m.querySelector(":scope > .mt-sheet");
+    if (!sheet) { sheet = document.createElement("div"); sheet.className = "sheet mt-sheet"; m.appendChild(sheet); }
+    loose.forEach((c) => sheet.appendChild(c));
+  };
   if (m) { check(); new MutationObserver(check).observe(m, { childList: true }); }
 }
 
-FX.watch();
+function notebookFold() {
+  const p = $("nbp"), b = $("nb-open"); if (!p || !b) return;
+  b.addEventListener("click", () => {
+    const open = p.classList.toggle("clip") === false;
+    b.setAttribute("aria-expanded", String(open)); b.textContent = open ? "Fold the panel back" : "Unfold the whole panel";
+    if (!open) p.closest(".sheet").scrollIntoView({ behavior: FX.reduce ? "auto" : "smooth", block: "start" });
+  });
+}
+
+FX.watch(); notebookFold();
 renderNow(); renderUse(); renderTraders(); renderPublic(); renderTests(); renderMethod(); dockSpy();
