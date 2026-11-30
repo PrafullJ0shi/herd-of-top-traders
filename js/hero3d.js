@@ -49,31 +49,31 @@ async function main() {
   geo.setAttribute("aMix", new THREE.BufferAttribute(mix, 1));
   geo.setAttribute("aRole", new THREE.BufferAttribute(role, 1));
   geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-  const uni = { uTime: { value: 0 }, uSize: { value: 5.0 * dpr }, uSpread: { value: 1.0 } };
+  const uni = { uTime: { value: 0 }, uSize: { value: 5.0 * dpr }, uR: { value: 1.0 }, uSide: { value: 4.6 }, uC: { value: 1.0 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: uni, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
     vertexShader: `attribute vec3 aOff; attribute float aMix; attribute float aRole; attribute float aSeed;
-      uniform float uTime; uniform float uSize; varying float vMix; varying float vRole; varying float vDepth;
+      uniform float uTime; uniform float uSize; uniform float uR; uniform float uSide; uniform float uC; varying float vMix; varying float vRole; varying float vDepth;
       vec3 rotY(vec3 p, float a){ float c=cos(a), s=sin(a); return vec3(c*p.x+s*p.z, p.y, -s*p.x+c*p.z); }
       void main(){
-        vec3 g = rotY(position, uTime*0.06);
+        vec3 g = rotY(position*uR, uTime*0.06);
         float side = aRole > 1.5 ? 1.0 : -1.0;                       // role 2 = long (right), role 1 = short (left)
-        vec3 c = vec3(side*4.6, 0.0, 0.6) + rotY(aOff*1.05, uTime*0.25 + aSeed*6.28) ;
+        vec3 c = vec3(side*uSide, 0.0, 0.6) + rotY(aOff*uC, uTime*0.25 + aSeed*6.28) ;
         c.y += sin(uTime*0.9 + aSeed*12.0)*0.12;
         vec3 p = mix(g, c, smoothstep(0.0, 1.0, aMix));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         vMix = aMix; vRole = aRole; vDepth = clamp((-mv.z - 6.0)/9.0, 0.0, 1.0);
-        gl_PointSize = uSize * mix(0.55, 1.25, aMix) * (10.0 / -mv.z);
+        gl_PointSize = uSize * mix(0.7, 1.35, aMix) * (10.0 / -mv.z);
       }`,
     fragmentShader: `varying float vMix; varying float vRole; varying float vDepth;
       void main(){
         vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard;
         float a = smoothstep(0.5, 0.18, d);
-        vec3 neutral = vec3(0.42, 0.40, 0.45);
+        vec3 neutral = vec3(0.55, 0.52, 0.58);
         vec3 col = vRole > 1.5 ? vec3(0.953, 0.933, 0.894) : vec3(0.886, 0.282, 0.431);
         vec3 c = mix(neutral, col, vMix);
-        float alpha = a * mix(mix(0.85, 0.35, vDepth), 1.0, vMix);
+        float alpha = a * mix(mix(0.95, 0.4, vDepth), 1.0, vMix);
         gl_FragColor = vec4(c, alpha);
       }`,
   });
@@ -99,7 +99,15 @@ async function main() {
   };
   let pending = null;
 
-  const size = () => { const w = hero.clientWidth, h = hero.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w < 700 ? 15 : 11; cam.updateProjectionMatrix(); };
+  let cx = 0, cy = 0, z0 = 11;
+  const size = () => {
+    const w = hero.clientWidth, h = hero.clientHeight, wide = w > 900;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    // wide screens: the herd sits right of the headline; narrow screens: it fills the top, behind the title
+    z0 = wide ? 11 : 13; cx = wide ? 2.7 : 0; cy = wide ? 0.9 : 2.6;
+    uni.uR.value = wide ? 0.66 : 0.36; uni.uSide.value = wide ? 2.95 : 1.5; uni.uC.value = wide ? 0.9 : 0.42;
+    pts.position.set(cx, cy, 0); ring.position.set(cx, cy, 0); ring.scale.setScalar(uni.uR.value);
+  };
   size(); addEventListener("resize", size);
 
   let mx = 0, my = 0, px = 0, py = 0, visible = true, t0 = performance.now(), last = t0, since = 0;
@@ -123,7 +131,7 @@ async function main() {
     geo.attributes.aMix.needsUpdate = true;
     px += (mx - px) * 0.04; py += (my - py) * 0.04;
     const sc = Math.min(1, scrollY / innerHeight);
-    cam.position.x = px * 1.6; cam.position.y = 0.4 - py * 1.0 + sc * 1.5; cam.lookAt(0, sc * 0.8, 0);
+    cam.position.set(px * 1.6, 0.4 - py * 1.0 + sc * 1.5, z0 + sc * 2); cam.lookAt(0, sc * 0.8, 0);
     pts.rotation.z = px * 0.05;
     renderer.render(scene, cam);
     if (visible && !reduce && !document.hidden) requestAnimationFrame(frame);

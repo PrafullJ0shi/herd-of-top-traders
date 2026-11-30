@@ -202,3 +202,11 @@ a.nw { white-space: nowrap; }
   .scrollcue::after { animation: none; }
 }
 @media print { .fur, .dock, .video, #herd3d { display: none; } body, html { background: #fff; color: #000; } }
+
+/* hero on narrow screens: the herd gets the top half, the words sit under it */
+@media (max-width: 900px) {
+  .hero3d { align-items: flex-end; }
+  .hero-in { padding-top: 48svh; }
+  .hero-side { justify-self: start; text-align: left; }
+  .coinswitch { justify-content: flex-start; }
+}
