@@ -1,5 +1,5 @@
 /* Meme pop-up: a small, non-blocking card that shows up now and then while browsing.
-   When: on a tab switch, or after the page is scrolled about 60%. At most one every 2 minutes and 3 per browser session.
+   When: on a notebook tab switch, or after the page is scrolled about 60% with the notebook open. At most one every 2 minutes and 3 per browser session.
    Order: random, with no repeat until every card has been shown (state in localStorage). Close: X, Esc or a click outside.
    "No more memes" switches it off for good (until turned back on in the footer). Nothing here talks to a server. */
 const KEY = "hott.memes.v1";          // { seen: [ids], off: bool, last: ms }
@@ -77,7 +77,8 @@ export async function initMemes() {
   } catch { return; }
   let tabTimer = 0;                                          // debounced: rapid tab clicks give one pop-up, not a stack of timers
   document.addEventListener("herd:tab", () => { clearTimeout(tabTimer); tabTimer = setTimeout(show, 900); });
-  addEventListener("scroll", onScroll, { passive: true });
+  // only while the research notebook is open: the first screens stay free of pop-ups
+  addEventListener("scroll", () => { if (document.querySelector("#notebook details[open]")) onScroll(); }, { passive: true });
   // a small switch in the footer to turn them back on
   const foot = document.querySelector("footer");
   if (foot) {
