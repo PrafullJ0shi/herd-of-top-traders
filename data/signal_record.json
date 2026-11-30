@@ -1,20 +1,20 @@
 {
- "built_at_ist": "30 Nov 2026, 21:06 IST",
+ "built_at_ist": "30 Nov 2026, 21:21 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 6,
   "void": 2,
-  "open": 1,
-  "closed": 3,
-  "wins": 3,
+  "open": 0,
+  "closed": 4,
+  "wins": 4,
   "losses": 0,
-  "net_r": 0.33,
-  "r_counted": 1,
-  "net_pct": 5.78,
+  "net_r": 0.55,
+  "r_counted": 2,
+  "net_pct": 6.48,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 5.5,
-  "wins_after_costs": 3
+  "net_pct_after_costs": 6.2,
+  "wins_after_costs": 4
  },
  "totals_scalp": {
   "signals": 6,
@@ -263,13 +263,14 @@
    "stop": 72.9051,
    "tp1": 66.2477,
    "tp2": 61.8094,
-   "exit": null,
-   "note": "New SELL after the 18:20 signal was stood aside at 19:34 IST. Levels from the 20:53 IST meter reading.",
+   "exit": 70.19,
+   "note": "New SELL after the 18:20 signal was stood aside at 19:34 IST. Levels from the 20:53 IST meter reading. Stood aside when the meter moved to NEUTRAL at 21:06 IST; exit is that meter mark.",
    "time_ist": "30 Nov 2026, 20:53 IST",
    "t_ms": 1796052208977,
-   "status": "open",
-   "result_r": null,
-   "result_pct": null
+   "exit_time_ist": "30 Nov 2026, 21:06 IST",
+   "status": "closed",
+   "result_r": 0.22,
+   "result_pct": 0.7
   }
  ]
 }
