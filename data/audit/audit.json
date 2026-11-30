@@ -1,5 +1,5 @@
 {
- "ts": 1796037626.8306804,
+ "ts": 1796039441.9848297,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,106 +355,106 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 10626,
-  "old_pass_approx": 424,
-  "new_pass": 1610,
+  "wallets_with_cached_fills": 10867,
+  "old_pass_approx": 435,
+  "new_pass": 1646,
   "old_first_reason": {
-   "fill_rate>100": 616,
-   "market_maker": 2833,
-   "too_few_trades": 3467,
-   "maker_share>0.5": 819,
-   "pass": 424,
-   "api_sizes": 139,
-   "not_profitable": 641,
-   "short_record": 241,
-   "no_sleep_gap": 491,
-   "one_hit": 701,
-   "cash_flow": 237,
-   "regular_timing": 17
+   "fill_rate>100": 628,
+   "market_maker": 2920,
+   "too_few_trades": 3563,
+   "maker_share>0.5": 828,
+   "pass": 435,
+   "api_sizes": 145,
+   "not_profitable": 643,
+   "short_record": 248,
+   "no_sleep_gap": 495,
+   "one_hit": 706,
+   "cash_flow": 238,
+   "regular_timing": 18
   },
   "new_reason": {
-   "low_quality": 2322,
-   "pass": 1610,
-   "not_profitable": 5547,
-   "scheduled_bot": 101,
+   "low_quality": 2366,
+   "pass": 1646,
+   "not_profitable": 5698,
+   "scheduled_bot": 102,
    "mm_fill_rate": 383,
-   "low_human_prob": 352,
-   "mm_two_sided": 154,
-   "mm_tiny_edge": 146,
-   "bot_sizes": 11
+   "low_human_prob": 357,
+   "mm_two_sided": 156,
+   "mm_tiny_edge": 147,
+   "bot_sizes": 12
   },
   "old_failing_any_check": {
-   "fill_rate>100": 1699,
-   "cash_flow": 2356,
-   "market_maker": 2833,
-   "maker_share>0.5": 3117,
-   "too_few_trades": 4765,
-   "short_record": 5339,
-   "not_profitable": 5976,
-   "one_hit": 3558,
-   "no_sleep_gap": 1534,
-   "api_sizes": 260,
-   "regular_timing": 36
+   "fill_rate>100": 1727,
+   "cash_flow": 2367,
+   "market_maker": 2920,
+   "maker_share>0.5": 3209,
+   "too_few_trades": 4921,
+   "short_record": 5525,
+   "not_profitable": 6134,
+   "one_hit": 3629,
+   "no_sleep_gap": 1546,
+   "api_sizes": 269,
+   "regular_timing": 37
   },
-  "old_pass_also_new_pass": 360,
-  "new_only": 1250,
+  "old_pass_also_new_pass": 371,
+  "new_only": 1275,
   "old_only": 64,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 2833,
-   "median_fills_per_day": 23.033333333333335,
-   "share_below_300_fills_per_day": 0.8648076244264031,
-   "share_below_100_fills_per_day": 0.6410165901870808
+   "n": 2920,
+   "median_fills_per_day": 22.45,
+   "share_below_300_fills_per_day": 0.8688356164383562,
+   "share_below_100_fills_per_day": 0.6469178082191781
   },
-  "strict_checks_with_maker_neutral": 665,
+  "strict_checks_with_maker_neutral": 680,
   "per_source_screened_new_old": {
    "hf:hub": {
-    "screened": 9590,
-    "new_pass": 1439,
-    "old_pass": 394
+    "screened": 9775,
+    "new_pass": 1463,
+    "old_pass": 403
    },
    "leaderboard": {
-    "screened": 9470,
-    "new_pass": 1291,
-    "old_pass": 374
+    "screened": 9699,
+    "new_pass": 1326,
+    "old_pass": 385
    },
    "hf:reservoir": {
-    "screened": 9442,
-    "new_pass": 1483,
-    "old_pass": 409
+    "screened": 9575,
+    "new_pass": 1496,
+    "old_pass": 412
    },
    "lb:week": {
-    "screened": 7442,
-    "new_pass": 959,
-    "old_pass": 289
+    "screened": 7636,
+    "new_pass": 989,
+    "old_pass": 299
    },
    "lb:alltime": {
-    "screened": 6604,
-    "new_pass": 981,
-    "old_pass": 269
+    "screened": 6788,
+    "new_pass": 1011,
+    "old_pass": 279
    },
    "hf:account_values": {
-    "screened": 5759,
-    "new_pass": 961,
-    "old_pass": 242
+    "screened": 5833,
+    "new_pass": 975,
+    "old_pass": 249
    },
    "trades": {
-    "screened": 3497,
-    "new_pass": 747,
-    "old_pass": 197
+    "screened": 3539,
+    "new_pass": 756,
+    "old_pass": 201
    },
    "social:github": {
-    "screened": 2411,
-    "new_pass": 321,
-    "old_pass": 70
+    "screened": 2437,
+    "new_pass": 323,
+    "old_pass": 71
    },
    "explorer": {
-    "screened": 988,
-    "new_pass": 194,
-    "old_pass": 22
+    "screened": 1033,
+    "new_pass": 202,
+    "old_pass": 24
    },
    "vault_leader": {
-    "screened": 448,
+    "screened": 451,
     "new_pass": 48,
     "old_pass": 10
    },
@@ -464,38 +464,38 @@
     "old_pass": 1
    },
    "social:leaderboard-name": {
-    "screened": 369,
-    "new_pass": 37,
+    "screened": 375,
+    "new_pass": 38,
     "old_pass": 13
    },
    "social:telegram": {
-    "screened": 247,
-    "new_pass": 20,
-    "old_pass": 5
+    "screened": 251,
+    "new_pass": 21,
+    "old_pass": 6
    },
    "vault_depositor": {
-    "screened": 182,
-    "new_pass": 30,
+    "screened": 188,
+    "new_pass": 31,
     "old_pass": 4
    },
    "web:hypertide": {
-    "screened": 159,
-    "new_pass": 56,
-    "old_pass": 12
+    "screened": 160,
+    "new_pass": 57,
+    "old_pass": 13
+   },
+   "web:underhyper": {
+    "screened": 150,
+    "new_pass": 7,
+    "old_pass": 0
    },
    "vault": {
     "screened": 137,
     "new_pass": 55,
     "old_pass": 13
    },
-   "web:underhyper": {
-    "screened": 128,
-    "new_pass": 7,
-    "old_pass": 0
-   },
    "web:alphayou": {
-    "screened": 94,
-    "new_pass": 22,
+    "screened": 95,
+    "new_pass": 23,
     "old_pass": 4
    },
    "hypurrscan": {
@@ -504,7 +504,7 @@
     "old_pass": 0
    },
    "web:github": {
-    "screened": 15,
+    "screened": 16,
     "new_pass": 0,
     "old_pass": 0
    },
@@ -518,18 +518,18 @@
     "new_pass": 0,
     "old_pass": 0
    },
-   "x": {
-    "screened": 2,
-    "new_pass": 0,
-    "old_pass": 0
-   },
    "social:x": {
     "screened": 2,
     "new_pass": 0,
     "old_pass": 0
    },
+   "x": {
+    "screened": 2,
+    "new_pass": 0,
+    "old_pass": 0
+   },
    "web:reddit": {
-    "screened": 1,
+    "screened": 2,
     "new_pass": 0,
     "old_pass": 0
    }
@@ -583,6 +583,16 @@
     "human_prob": 0.731,
     "quality": 0.6147,
     "in_old": false,
+    "name": null
+   },
+   {
+    "a": "0xfc50\u2026994e",
+    "roi_pct": 1200.7,
+    "month_pnl": 416053,
+    "equity": 198812,
+    "human_prob": 0.948,
+    "quality": 0.5093,
+    "in_old": true,
     "name": null
    },
    {
@@ -643,6 +653,16 @@
     "human_prob": 0.858,
     "quality": 0.3813,
     "in_old": false,
+    "name": null
+   },
+   {
+    "a": "0x8e60\u2026cd18",
+    "roi_pct": 564.5,
+    "month_pnl": 72932,
+    "equity": 4131,
+    "human_prob": 0.909,
+    "quality": 0.3356,
+    "in_old": true,
     "name": null
    },
    {
@@ -712,26 +732,6 @@
     "equity": 3291,
     "human_prob": 0.948,
     "quality": 0.2677,
-    "in_old": true,
-    "name": null
-   },
-   {
-    "a": "0xb4c3\u20262fa2",
-    "roi_pct": 395.2,
-    "month_pnl": 37484,
-    "equity": 44387,
-    "human_prob": 0.948,
-    "quality": 0.4685,
-    "in_old": true,
-    "name": null
-   },
-   {
-    "a": "0x2ed2\u2026a75d",
-    "roi_pct": 324.0,
-    "month_pnl": 45263,
-    "equity": 51885,
-    "human_prob": 0.948,
-    "quality": 0.4465,
     "in_old": true,
     "name": null
    }
