@@ -333,7 +333,7 @@ function funnelBlock(d) {
   const when = f.updated_unix ? istStamp(f.updated_unix) : "";
   return `<div class="block funnel"><p class="kicker">The funnel</p>
     <h2 class="fh">${n0.toLocaleString()} wallets scanned <span class="arr">→</span> only <span class="acc">${n3}</span> real traders</h2>
-    <p class="degen">${n0.toLocaleString()} wallets walk in. ${n3} are people who can actually trade. The rest are bots farming rebates, hedgers, wash machines and lucky one-hit lottery tickets. Do not copy the leaderboard, copy the ${n3}.</p>
+    <p class="lede2">${n0.toLocaleString()} wallets walk in. ${n3} are people who can actually trade. The rest are bots farming rebates, hedgers, wash machines and lucky one-hit lottery tickets. Do not copy the leaderboard, copy the ${n3}.</p>
     <figure><svg viewBox="0 0 ${W} ${18 + stages.length * 54}" width="100%" role="img" aria-label="Funnel from ${n0} leaderboard wallets to ${n3} real human traders"><title>${n0} wallets to ${n3} real traders</title>${g}</svg>
       <figcaption class="cap">Bar length is on a log scale so the last stage stays visible. Real numbers from the latest sweep${when ? ` (${when})` : ""}.</figcaption></figure>
     <p class="cap"><b>Where the ${dropped.toLocaleString()} holders were dropped</b> (each wallet is dropped once, for its first failing test):</p>
