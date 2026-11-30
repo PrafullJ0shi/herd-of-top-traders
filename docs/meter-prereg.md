@@ -37,7 +37,7 @@ Every input is a number from -1 to +1. Plus means it points long, minus means it
 
 ## Trade plan (only when BUY or SELL)
 
-Entry at the mark. Stop 3 x ATR14(1h), capped at 9% from entry (inside the liquidation distance at 10x). TP1 at 2R, TP2 at 4R. Take half at TP1, then move the stop to entry. Time stop 48 hours.
+Entry at the mark. Stop 3 x ATR14(1h), capped at 0.6 of the liquidation distance at 10x (3.0% for HYPE, 4.5% for SOL), the same cap as the live call spec. TP1 at 2R, TP2 at 4R. Take half at TP1, then move the stop to entry. Time stop 48 hours.
 
 ## Backtest
 
@@ -45,7 +45,7 @@ Entry at the mark. Stop 3 x ATR14(1h), capped at 9% from entry (inside the liqui
 - Decisions on the hour. Entry at the close of the decision bar plus slippage. One open trade per coin; no new entry for 4 hours after an exit.
 - Costs: 0.045% taker fee on entry and every exit, slippage 0.03% (HYPE) / 0.02% (SOL) each side, and funding paid or received while open. Results in R (1R = the stop distance).
 - Primary variant: threshold 30. Two sensitivity variants, fixed now: thresholds 20 and 40. These three are the only variants run (trial count 3 for the deflated Sharpe and the reality check).
-- Holdout: the last 40% of days (from 17 Jul 2026). The first 60% is shown for reference only.
+- Holdout: the last 40% of days (from 7 Jul 2026). The first 60% is shown for reference only.
 
 ## Pass rule (primary variant, all must hold)
 
@@ -57,3 +57,7 @@ Entry at the mark. Stop 3 x ATR14(1h), capped at 9% from entry (inside the liqui
 6. White's reality check over the 3 variants, p below 0.05.
 
 If any fails, the meter stays labelled "paper / untested, not advice" and no edge is claimed. A live scorecard logs every BUY or SELL call and resolves it on later candles (TP1, TP2, stop or time) with the same costs.
+
+## Amendment, 30 Nov 2026, 17:55 IST, before any test ran
+
+Two fixes to the first version. The stop cap was 9%, which is outside the HYPE liquidation distance at 10x (about 5%), so it is now 0.6 of the liquidation distance, as in the live call spec. The holdout start date was miscounted; the last 40% of 335 days starts on 7 Jul 2026. No numbers had been computed when these were changed.
