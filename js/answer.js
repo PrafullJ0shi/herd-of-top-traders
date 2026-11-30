@@ -15,7 +15,7 @@ export const GLOSS = {
   stop: "Stop (stop-loss): the price where you get out if you are wrong, so the loss stays small.",
   tp: "TP (take profit): a price where you cash in. Sell half at TP1, the rest at TP2.",
   funding: "Funding: a small fee paid every hour between longs and shorts on Hyperliquid.",
-  herd: "The herd: the real traders on Hyperliquid that kept making money after we picked them. We follow what they hold.",
+  herd: "The herd: the real traders we track on Hyperliquid. The most reliable are the ones that kept making money after we picked them; the cards count those.",
 };
 export const term = (k, text) => `<span class="gl" tabindex="0" role="note" data-tip="${esc(GLOSS[k])}" aria-label="${esc(text)}. ${esc(GLOSS[k])}">${esc(text)}</span>`;
 
@@ -25,9 +25,9 @@ const SUB = { BUY: "bet the price goes up", SELL: "bet the price goes down", NEU
 function why(coin, label, p) {
   const n = p?.voters || 0, L = p?.long || 0, S = p?.short || 0;
   const count = n ? `${L} betting up, ${S} betting down` : "none of them hold it right now";
-  if (label === "BUY") return L > S ? `${L} of the ${n} top traders holding ${coin} are betting it goes up.` : `Most of the signals we track point up (top traders holding it: ${count}).`;
-  if (label === "SELL") return S > L ? `${S} of the ${n} top traders holding ${coin} are betting it goes down.` : `Most of the signals we track point down (top traders holding it: ${count}).`;
-  return `The signals are mixed, so there is no clear trade. Top traders holding ${coin}: ${count}.`;
+  if (label === "BUY") return L > S ? `${L} of the ${n} most reliable traders holding ${coin} are betting it goes up.` : `Most of the signals we track point up. Most reliable traders holding ${coin}: ${count}.`;
+  if (label === "SELL") return S > L ? `${S} of the ${n} most reliable traders holding ${coin} are betting it goes down.` : `Most of the signals we track point down. Most reliable traders holding ${coin}: ${count}.`;
+  return `The signals are mixed, so there is no clear trade. Most reliable traders holding ${coin}: ${count}.`;
 }
 
 function card(coin, m, s) {
@@ -49,10 +49,10 @@ function card(coin, m, s) {
     body += `<p class="call-rule">Nothing to do. This card updates every 10 to 15 minutes.</p>`;
   }
   const L = p?.long || 0, S = p?.short || 0, n = L + S;
-  const bar = n ? `<div class="call-bar" role="img" aria-label="Top traders holding ${coin}: ${S} betting down, ${L} betting up">
+  const bar = n ? `<div class="call-bar" role="img" aria-label="Most reliable traders holding ${coin}: ${S} betting down, ${L} betting up">
       <span class="b-s" style="flex:${S}"></span><span class="b-l" style="flex:${L}"></span></div>
       <p class="call-barkey"><span>${S} betting down</span><span>${L} betting up</span></p>` : "";
-  return `<article class="call sheet tilt call-${key}" aria-label="${coin}: ${word}">
+  return `<article id="call-${coin}" class="call sheet tilt call-${key}" aria-label="${coin}: ${word}">
     <header class="call-top"><h2 class="call-coin">${coin}</h2><span class="call-px">now ${price(c.mark)}</span></header>
     <p class="call-word">${term(key, word)}<span class="call-sub">${SUB[lab]}</span></p>
     ${body}
@@ -79,7 +79,8 @@ async function chart(coin, c) {
     rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
     handleScroll: false, handleScale: false, crosshair: { mode: 1 },
   });
-  const s = ch.addSeries(LC.CandlestickSeries, { upColor: "rgba(0,0,0,0)", borderUpColor: ink, wickUpColor: ink, downColor: mut, borderDownColor: mut, wickDownColor: mut, priceLineVisible: false });
+  const pl0 = c?.label !== "NEUTRAL" ? c?.plan : null, lv = pl0 ? [pl0.stop, pl0.tp1, pl0.tp2].filter((x) => x != null) : [];
+  const s = ch.addSeries(LC.CandlestickSeries, { autoscaleInfoProvider: (orig) => { const r = orig(); if (!r || !lv.length) return r; return { priceRange: { minValue: Math.min(r.priceRange.minValue, ...lv), maxValue: Math.max(r.priceRange.maxValue, ...lv) } }; }, upColor: "rgba(0,0,0,0)", borderUpColor: ink, wickUpColor: ink, downColor: mut, borderDownColor: mut, wickDownColor: mut, priceLineVisible: false });
   const off = 5.5 * 3600; // show times in IST
   s.setData(rows.map((k) => ({ time: Math.floor(k.t / 1000) + off, open: +k.o, high: +k.h, low: +k.l, close: +k.c })));
   const pl = c?.plan;
@@ -119,6 +120,8 @@ async function main() {
   try {
     const [m, s] = await Promise.all([get("meter"), get("signals_now")]);
     box.innerHTML = card("HYPE", m, s) + card("SOL", m, s);
+    const vs = $("verdicts");
+    if (vs) vs.innerHTML = ["HYPE", "SOL"].map((c) => { const l = m.coins?.[c]?.label in WORD ? m.coins[c].label : "NEUTRAL"; return `<a href="#call-${c}" class="v-${WORD[l].toLowerCase()}">${c} <b>${WORD[l]}</b></a>`; }).join("");
     box.removeAttribute("aria-busy");
     window.FX?.watch(box);
     for (const coin of ["HYPE", "SOL"]) chart(coin, m.coins?.[coin]);

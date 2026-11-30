@@ -22,7 +22,7 @@ async function main() {
   const coins = sn.coins || {};
   const describe = (coin) => {
     const v = coins[coin]?.verified || {};
-    return `${coin}: ${v.short ?? 0} of the traders we follow are betting it goes down and ${v.long ?? 0} are betting it goes up. The other ${fmt(Math.max(0, (v.tier_total ?? 0) - (v.short ?? 0) - (v.long ?? 0)))} do not hold it. Read ${sn.built_at_ist}.`;
+    return `${coin}, across all ${fmt(v.tier_total ?? 0)} traders we track: ${v.short ?? 0} betting it goes down, ${v.long ?? 0} betting it goes up, the rest do not hold it. The cards above count only the most reliable of them. Read ${sn.built_at_ist}.`;
   };
   let coin = "HYPE";
   key.textContent = describe(coin);
