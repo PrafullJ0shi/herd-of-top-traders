@@ -40,8 +40,15 @@
 </header>
 
 <nav class="dock" aria-label="Contents"><div class="dock-in">
-  <a href="#top">Now</a><a href="#hero">The herd</a><a href="#x-board">Leaderboard</a><a href="#more">More detail</a>
+  <a href="#top">Now</a><a href="#x-signals">Our signals</a><a href="#hero">The herd</a><a href="#x-board">Leaderboard</a><a href="#more">More detail</a>
 </div></nav>
+
+<div class="stage sigstage">
+  <section id="x-signals" class="sec" aria-labelledby="h-signals">
+    <div class="sec-head"><h2 id="h-signals">Our signals</h2><p>Every signal we sent, every meter BUY or SELL and every live call, graded on public Hyperliquid prices. Losses and void calls stay in.</p></div>
+    <div id="sig-body" aria-busy="true" aria-live="polite"><p class="cap">Loading the record…</p></div>
+  </section>
+</div>
 
 <section id="hero" class="hero3d" aria-labelledby="h-herd">
   <canvas id="herd3d" aria-hidden="true"></canvas>
@@ -113,11 +120,6 @@
   </details>
   </section>
 
-  <section id="x-calls" class="sec" aria-labelledby="h-x-calls">
-    <details class="fold"><summary class="sec-head"><h2 id="h-x-calls">Paper calls and grades</h2><p>Every paper trade the rules have called, how it was graded, and why there is or is not a call now.</p></summary>
-    <div id="callsx-body" aria-busy="true"><p class="cap">Loading…</p></div>
-    </details>
-  </section>
 
   <section id="x-public" class="sec" aria-labelledby="h-public">
     <details class="fold"><summary class="sec-head"><h2 id="h-public">Known public wallets</h2><p>Named traders and firms, with what they hold in HYPE and SOL. Ownership is not verified.</p></summary>
@@ -207,6 +209,7 @@
 <script type="module" src="js/answer.js"></script>
 <script type="module" src="js/main.js"></script>
 <script type="module" src="js/more.js"></script>
+<script type="module" src="js/signals.js"></script>
 <script type="module" src="js/mascot.js"></script>
 <script type="module" src="js/hero3d.js"></script>
 <script type="module" src="js/app.js"></script>

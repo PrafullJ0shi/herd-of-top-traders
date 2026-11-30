@@ -368,3 +368,41 @@ html, body { overflow-x: clip; }
   .answer-title { padding-right: 112px; }
 }
 @media (prefers-reduced-motion: reduce) { .cat-tail, .cs-live { animation: none; } .cat-lids rect, .cat-ear { transition: none; } }
+
+/* contrast: stage-level text styles must not leak onto paper */
+.nb .lede, .sheet .lede, .nb .lede b, .nb .lede strong { color: var(--ink); }
+.sheet a, .nb a, .pw a, .call a, .cards3 a { color: var(--accent); }
+
+/* notebook alignment: one inner padding for every band of the sheet (top bar, charts, tabs, panels) */
+#notebook .nb { --nbpad: clamp(16px, 2.6vw, 32px); overflow: hidden; }
+#notebook .nb .wrap, #notebook .nb .nb-top { padding-left: var(--nbpad); padding-right: var(--nbpad); max-width: none; margin: 0; }
+#notebook .nb .fxband { padding: 24px var(--nbpad) 12px; }
+#notebook .nb .vizgrid { margin-top: 0; }
+#notebook .nb nav.tabs .wrap { display: flex; flex-wrap: wrap; gap: 2px 22px; overflow: visible; padding-top: 4px; padding-bottom: 4px; align-items: flex-end; }
+#notebook .nb nav.tabs button { flex: 0 0 auto; padding: 10px 0 8px; }
+#notebook .nb nav.tabs button img { height: 30px; width: auto; }
+#notebook .nb-more { padding-left: var(--nbpad); padding-right: var(--nbpad); }
+#notebook .nb .t-wrap, #notebook .nb .tw { max-width: 100%; overflow-x: auto; }
+@media (max-width: 560px) {
+  #notebook .nb nav.tabs .wrap { gap: 0 16px; }
+  #notebook .nb nav.tabs button img { height: 24px; }
+  #notebook .nb .vizgrid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* Our signals: public track record, right under the first screen */
+.sigstage .sec { padding-top: 64px; }
+.sigstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.sigstat { background: var(--paper-2); border-radius: 10px; padding: 10px 12px; }
+.sigstat b { display: block; font: 600 24px/1.1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+.sigstat span { font-size: 12.5px; color: var(--muted); }
+.sigtbl td, .sigtbl th { font-size: 13.5px; }
+.sigtbl td:first-child { min-width: 0 !important; }
+.sigtbl td:nth-child(2) { min-width: 200px; max-width: 340px; }
+.sigtbl .nw, .sigtbl td.r { white-space: nowrap; }
+.sigtbl .side { font: 700 11.5px/1 var(--sans); letter-spacing: .04em; padding: 2px 6px; border-radius: 4px; border: 1px solid currentColor; }
+.sheet .up { color: #136C3A; } .sheet .dn { color: #A3123A; }
+.sigtbl .unk { color: var(--muted); font-style: italic; font-size: 12.5px; }
+.st { display: inline-block; font: 600 12px/1.2 var(--sans); padding: 3px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink); white-space: nowrap; }
+.st-open { background: #E4ECF7; color: #1D3F73; } .st-loss { background: #F6E1E6; color: #7E0F2E; } .st-done { background: #E0EFE5; color: #0F5530; } .st-void { background: #ECE8E0; color: #4F4B44; }
+.sigmore { margin: 14px 0 6px; } .sigmore summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+@media (max-width: 560px) { .sigstage .sec { padding-top: 40px; } .sigstat b { font-size: 20px; } .sigtbl td:nth-child(2) { min-width: 180px; } }

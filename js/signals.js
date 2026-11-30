@@ -1,0 +1,46 @@
+/* "Our signals": the public track record from data/signal_record.json (built by scripts/signal_record.py on each publish).
+   Prices, times, R and percent only. Paper / untested, not advice. */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const px = (x) => (x == null ? `<span class="unk" title="not recorded">not recorded</span>` : (+x).toFixed(x >= 100 ? 2 : 3));
+const sgn = (x, d = 2, u = "") => (x == null ? "–" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(d)}${u}`);
+const cls = (x) => (x == null ? "" : x > 0 ? "up" : x < 0 ? "dn" : "");
+const GROUP = { chat: "Sent in chat", meter: "Meter", call: "Live call", scalp: "Scalp setup" };
+const STAT = (s) => (s === "void" ? "st-void" : s.startsWith("open") ? "st-open" : s === "stopped" ? "st-loss" : "st-done");
+
+function rows(list) {
+  return list.slice().reverse().map((r) => {
+    const side = r.side === "LONG" ? "BUY" : "SELL";
+    const res = r.status === "void" ? "–" : `<b class="${cls(r.result_pct)}">${sgn(r.result_r, 2, " R")}</b><span class="sub ${cls(r.result_pct)}">${sgn(r.result_pct, 2, "%")}</span>`;
+    const note = r.note ? `<span class="sub">${esc(r.note)}</span>` : "";
+    return `<tr><td><span class="nw">${esc(r.time_ist.replace(" 2026", ""))}</span><span class="sub">${esc(GROUP[r.group] || r.group)}</span></td>
+      <td><b>${esc(r.coin)}</b> <span class="side ${side === "BUY" ? "up" : "dn"}">${side}</span><span class="sub">${esc(r.source)}</span>${note}</td>
+      <td class="r">${px(r.entry)}${r.exit != null ? `<span class="sub">exit ${px(r.exit)}</span>` : ""}</td><td class="r">${px(r.stop)}</td><td class="r">${px(r.tp1)}</td><td class="r">${px(r.tp2)}</td>
+      <td><span class="st ${STAT(r.status)}">${esc(r.status)}</span></td><td class="r">${res}</td></tr>`;
+  }).join("");
+}
+
+function table(list, label) {
+  return `<div class="t-scroll"><table class="tbl sigtbl" aria-label="${esc(label)}"><thead><tr><th>Time (IST)</th><th>Signal</th><th class="r">Entry</th><th class="r">Stop</th><th class="r">TP1</th><th class="r">TP2</th><th>Status</th><th class="r">Result</th></tr></thead><tbody>${rows(list)}</tbody></table></div>`;
+}
+
+const stat = (n, l, c = "") => `<div class="sigstat"><b class="${c}">${n}</b><span>${l}</span></div>`;
+
+(async () => {
+  const el = $("sig-body");
+  if (!el) return;
+  try {
+    const d = await fetch("data/signal_record.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject()));
+    const t = d.totals, ts = d.totals_scalp;
+    const sent = d.rows.filter((r) => r.group !== "scalp"), scalp = d.rows.filter((r) => r.group === "scalp");
+    el.innerHTML = `<div class="sheet">
+      <div class="sigstats">${stat(t.signals, "signals")}${stat(t.wins, "wins", "up")}${stat(t.losses, "losses", t.losses ? "dn" : "")}${stat(sgn(t.net_r, 2, " R"), `net R (${t.r_counted} with a stop)`, cls(t.net_r))}${stat(sgn(t.net_pct, 2, "%"), "net move, closed", cls(t.net_pct))}${stat(t.open, "open")}${stat(t.void, "void")}</div>
+      ${table(sent, "Signals sent and meter calls")}
+      <details class="sigmore"><summary>Automatic scalp setups (logged, not sent): ${ts.signals} setups, ${ts.wins} wins, ${ts.losses} losses, ${sgn(ts.net_r, 2, " R")}</summary>${table(scalp, "Automatic scalp setups")}</details>
+      <p class="cap"><b>How it is graded.</b> ${esc(d.method)} Updated ${esc(d.built_at_ist)}. Download: <a href="data/signal_record.json" download>JSON</a> · <a href="data/signal_record.csv" download>CSV</a>. ${esc(d.label)}.</p>
+    </div>`;
+  } catch {
+    el.innerHTML = `<p class="cap">The signal record could not be loaded. Try again in a minute.</p>`;
+  }
+  el.setAttribute("aria-busy", "false");
+})();
