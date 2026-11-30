@@ -1,21 +1,21 @@
 {
- "updated_ist": "30 Nov 2026, 17:10 IST (UTC+5:30)",
- "updated_unix": 1796038821.486508,
+ "updated_ist": "30 Nov 2026, 17:14 IST (UTC+5:30)",
+ "updated_unix": 1796039085.8089037,
  "window_fills": "2026-10-19 to 2026-11-17",
  "window_7d_fills": "2026-11-11 to 2026-11-17",
  "note": "Leaderboard week/month/all-time figures are Hyperliquid's published perp-window PnL (fees and funding as Hyperliquid accounts them). Fill-file figures are realised PnL minus the fee column on the public 19 Oct\u201317 Nov files; funding is not in that file. Limit-order use is never a reject. The early-and-consistently-right tag means the wallet was already positioned with several large HYPE or SOL hours before those hours opened, and was right on at least 70% of those hours; it is not an insider label and it is not a trading rule. No edge is claimed unless a preregistered out-of-sample test passes.",
  "funnel": {
   "universe": 1846504,
   "by_status": {
-   "A_pass": 2,
-   "A_tiny": 47815,
+   "A_pass": 3,
+   "A_tiny": 49814,
    "B_fail": 970,
    "B_pass": 10359,
    "C_fail": 5665,
    "av_dormant": 12805,
    "hf_screened": 237002,
    "lb_basic_fail": 31133,
-   "new": 1499549,
+   "new": 1497549,
    "probable": 739,
    "real_human": 465
   },
@@ -173,8 +173,8 @@
     "n": 382,
     "n_positive": 326,
     "share_positive": 0.8534031413612565,
-    "median": 2994.2248740000005,
-    "mean": 16757.99431143455
+    "median": 2994.2248739999995,
+    "mean": 16757.994311434555
    }
   },
   "probable": {
@@ -383,17 +383,17 @@
  },
  "early_and_consistently_right": {
   "definition": "Already positioned in HYPE or SOL at the open of a 1-hour bar that then moved at least 3%, on at least 3 such hours, and right on at least 70% of them. Position is taken from the last fill before the bar, so a fill inside the bar does not count as early.",
-  "n_tagged": 74,
-  "n_checked": 482
+  "n_tagged": 79,
+  "n_checked": 480
  },
  "top_consistency_candidates": 175,
  "oos_copy_test": {
   "picked_on_A": 101,
-  "used_with_positions": 33,
-  "oos_hours": 528,
-  "green_hour_share": 0.4659,
-  "mean_hour_return": -0.0003443672783084883,
-  "permutation_p": 0.8202,
+  "used_with_positions": 69,
+  "oos_hours": 718,
+  "green_hour_share": 0.4638,
+  "mean_hour_return": -0.0005095882446615103,
+  "permutation_p": 0.9441,
   "passed": false,
   "rule": "Pass only if OOS green-hour share > 0.52, at least 80 hours, mean return > 0, and permutation p < 0.05. Costs not charged. Not a paper rule if it fails.",
   "window": "pick 19 Oct\u20132 Nov 2026; test 3\u201317 Nov 2026, HYPE and SOL 1h close-to-close, equal-weight vote of picked wallets with a position (min 3)."
