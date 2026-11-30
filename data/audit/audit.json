@@ -1,5 +1,5 @@
 {
- "ts": 1796064991.3043063,
+ "ts": 1796067165.0564759,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,13 +355,13 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 18295,
+  "wallets_with_cached_fills": 18299,
   "old_pass_approx": 552,
   "new_pass": 2070,
   "old_first_reason": {
    "fill_rate>100": 677,
    "market_maker": 3780,
-   "too_few_trades": 9233,
+   "too_few_trades": 9237,
    "maker_share>0.5": 1024,
    "pass": 552,
    "api_sizes": 166,
@@ -373,9 +373,9 @@
    "regular_timing": 22
   },
   "new_reason": {
-   "low_quality": 3173,
+   "low_quality": 3174,
    "pass": 2070,
-   "not_profitable": 11832,
+   "not_profitable": 11835,
    "scheduled_bot": 110,
    "mm_fill_rate": 387,
    "low_human_prob": 388,
@@ -385,13 +385,13 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1824,
-   "cash_flow": 2915,
+   "cash_flow": 2916,
    "market_maker": 3780,
    "maker_share>0.5": 4251,
-   "too_few_trades": 11204,
-   "short_record": 11856,
-   "not_profitable": 12305,
-   "one_hit": 4560,
+   "too_few_trades": 11208,
+   "short_record": 11860,
+   "not_profitable": 12308,
+   "one_hit": 4561,
    "no_sleep_gap": 1776,
    "api_sizes": 332,
    "regular_timing": 43
@@ -414,7 +414,7 @@
     "old_pass": 422
    },
    "hf:hub": {
-    "screened": 15317,
+    "screened": 15321,
     "new_pass": 1833,
     "old_pass": 505
    },
@@ -424,7 +424,7 @@
     "old_pass": 335
    },
    "hf:reservoir": {
-    "screened": 13067,
+    "screened": 13071,
     "new_pass": 1866,
     "old_pass": 516
    },
@@ -439,9 +439,9 @@
     "old_pass": 324
    },
    "trades": {
-    "screened": 4504,
-    "new_pass": 1050,
-    "old_pass": 286
+    "screened": 4551,
+    "new_pass": 1060,
+    "old_pass": 287
    },
    "social:github": {
     "screened": 2475,
@@ -449,8 +449,8 @@
     "old_pass": 73
    },
    "explorer": {
-    "screened": 1233,
-    "new_pass": 251,
+    "screened": 1240,
+    "new_pass": 253,
     "old_pass": 36
    },
    "vault_leader": {
@@ -513,12 +513,12 @@
     "new_pass": 23,
     "old_pass": 4
    },
-   "hypurrscan": {
+   "social:hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
    },
-   "social:hypurrscan": {
+   "hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
@@ -574,7 +574,7 @@
     "a": "0x54c3\u202617d0",
     "roi_pct": 31016.9,
     "month_pnl": 31017,
-    "equity": 81572,
+    "equity": 81571,
     "human_prob": 0.924,
     "quality": 0.4451,
     "in_old": false,
@@ -612,9 +612,9 @@
    },
    {
     "a": "0x5478\u20268f42",
-    "roi_pct": 2695.0,
-    "month_pnl": 7341,
-    "equity": 15018,
+    "roi_pct": 2678.1,
+    "month_pnl": 7295,
+    "equity": 15011,
     "human_prob": 0.731,
     "quality": 0.6147,
     "in_old": false,
@@ -622,9 +622,9 @@
    },
    {
     "a": "0xa6ac\u2026d02d",
-    "roi_pct": 1032.1,
-    "month_pnl": 17125,
-    "equity": 22013,
+    "roi_pct": 1058.3,
+    "month_pnl": 17559,
+    "equity": 22430,
     "human_prob": 0.948,
     "quality": 0.678,
     "in_old": true,
@@ -632,9 +632,9 @@
    },
    {
     "a": "0x291c\u20264d59",
-    "roi_pct": 949.9,
-    "month_pnl": 375107,
-    "equity": 208620,
+    "roi_pct": 948.7,
+    "month_pnl": 374659,
+    "equity": 208172,
     "human_prob": 0.858,
     "quality": 0.417,
     "in_old": false,
@@ -644,7 +644,7 @@
     "a": "0x605f\u20268011",
     "roi_pct": 850.4,
     "month_pnl": 850,
-    "equity": 11017,
+    "equity": 11012,
     "human_prob": 0.818,
     "quality": 0.2841,
     "in_old": false,
@@ -652,9 +652,9 @@
    },
    {
     "a": "0x4038\u202678f8",
-    "roi_pct": 774.4,
-    "month_pnl": 39348,
-    "equity": 34426,
+    "roi_pct": 834.9,
+    "month_pnl": 42424,
+    "equity": 37501,
     "human_prob": 0.957,
     "quality": 0.6026,
     "in_old": false,
@@ -662,39 +662,39 @@
    },
    {
     "a": "0xc359\u202617e3",
-    "roi_pct": 687.6,
-    "month_pnl": 50467,
-    "equity": 30000,
+    "roi_pct": 687.7,
+    "month_pnl": 50472,
+    "equity": 30005,
     "human_prob": 0.832,
     "quality": 0.274,
     "in_old": false,
     "name": null
    },
    {
-    "a": "0xb500\u20264ceb",
-    "roi_pct": 655.0,
-    "month_pnl": 88874,
-    "equity": 31335,
-    "human_prob": 0.924,
-    "quality": 0.2989,
-    "in_old": false,
-    "name": null
-   },
-   {
     "a": "0xa9af\u2026c007",
-    "roi_pct": 638.0,
-    "month_pnl": 17706,
-    "equity": 20081,
+    "roi_pct": 672.3,
+    "month_pnl": 18658,
+    "equity": 21033,
     "human_prob": 0.909,
     "quality": 0.3774,
     "in_old": true,
     "name": null
    },
    {
+    "a": "0xb500\u20264ceb",
+    "roi_pct": 609.0,
+    "month_pnl": 82625,
+    "equity": 25086,
+    "human_prob": 0.924,
+    "quality": 0.2989,
+    "in_old": false,
+    "name": null
+   },
+   {
     "a": "0xd84a\u2026c8a5",
     "roi_pct": 578.6,
     "month_pnl": 799913,
-    "equity": 66450,
+    "equity": 66692,
     "human_prob": 0.858,
     "quality": 0.3813,
     "in_old": false,
@@ -702,9 +702,9 @@
    },
    {
     "a": "0x8e60\u2026cd18",
-    "roi_pct": 558.6,
-    "month_pnl": 72168,
-    "equity": 3367,
+    "roi_pct": 561.5,
+    "month_pnl": 72550,
+    "equity": 3749,
     "human_prob": 0.909,
     "quality": 0.3356,
     "in_old": true,
@@ -712,9 +712,9 @@
    },
    {
     "a": "0xbe69\u20262adc",
-    "roi_pct": 511.3,
-    "month_pnl": 193652,
-    "equity": 231430,
+    "roi_pct": 510.1,
+    "month_pnl": 193224,
+    "equity": 231003,
     "human_prob": 0.731,
     "quality": 0.3408,
     "in_old": false,
@@ -722,9 +722,9 @@
    },
    {
     "a": "0xc714\u2026798e",
-    "roi_pct": 509.5,
-    "month_pnl": 20238,
-    "equity": 15094,
+    "roi_pct": 509.6,
+    "month_pnl": 20243,
+    "equity": 15099,
     "human_prob": 0.909,
     "quality": 0.351,
     "in_old": true,
@@ -732,9 +732,9 @@
    },
    {
     "a": "0x88d5\u20264925",
-    "roi_pct": 482.8,
-    "month_pnl": 5816,
-    "equity": 2195,
+    "roi_pct": 483.4,
+    "month_pnl": 5823,
+    "equity": 2202,
     "human_prob": 0.909,
     "quality": 0.3687,
     "in_old": false,
@@ -752,9 +752,9 @@
    },
    {
     "a": "0x8bbd\u2026cc0d",
-    "roi_pct": 422.7,
-    "month_pnl": 53592,
-    "equity": 47295,
+    "roi_pct": 423.5,
+    "month_pnl": 53685,
+    "equity": 47388,
     "human_prob": 0.948,
     "quality": 0.4104,
     "in_old": true,
@@ -762,9 +762,9 @@
    },
    {
     "a": "0xf83a\u2026e4d0",
-    "roi_pct": 398.2,
-    "month_pnl": 4684,
-    "equity": 14719,
+    "roi_pct": 393.5,
+    "month_pnl": 4628,
+    "equity": 14663,
     "human_prob": 0.948,
     "quality": 0.3463,
     "in_old": false,
