@@ -19,7 +19,7 @@ function usd(n, signed = false) {
 const usdFull = (n, signed = true) => (n == null ? "–" : `${signed ? (n > 0 ? "+" : n < 0 ? "−" : "") : ""}$${Math.round(Math.abs(n)).toLocaleString("en-US")}`);
 const median = (xs) => { const a = xs.filter((x) => x != null && !isNaN(x)).sort((p, q) => p - q); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
 const istOf = (unix) => unix ? new Date(unix * 1000).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " IST" : "–";
-const table = (cap, head, rows, cls = "") => `<div class="tw"><table class="${cls}"><caption>${cap}</caption><thead><tr>${head.map((h) => `<th${h.startsWith(">") ? ' class="r"' : ""}>${h.replace(/^>/, "")}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const table = (cap, head, rows, cls = "") => `<div class="tw"><table class="tbl ${cls}"><caption>${cap}</caption><thead><tr>${head.map((h) => `<th${h.startsWith(">") ? ' class="r"' : ""}>${h.replace(/^>/, "")}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 const tr = (cells, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}>${cells.map((c) => (typeof c === "object" && c && "r" in c ? `<td class="r">${c.r}</td>` : `<td>${c}</td>`)).join("")}</tr>`;
 const R = (v) => ({ r: v });
 const fail = (el, e) => { el.removeAttribute("aria-busy"); el.innerHTML = `<p class="note">Could not load this section's data (${esc(e.message || e)}). The raw files are linked in the footer.</p>`; };
@@ -30,43 +30,45 @@ const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-family="IBM Plex Sa
 /* ---------- 1. Herd now ---------- */
 const LEAN = 0.7;
 function leanOf(t) { if (!t || !t.voters) return "none"; return t.p_long >= LEAN ? "long" : t.p_long <= 1 - LEAN ? "short" : "none"; }
-function leanBar(coin, t, w) {
-  const h = 76, x0 = 0, bw = w, y = 26, bh = 22, n = t.voters || 0;
-  const sShare = n ? t.short / n : 0, sx = x0 + bw * sShare, side = leanOf(t);
-  const fS = side === "short" ? C.accent : C.ink, fL = side === "long" ? C.accent : C.mid;
-  let s = svgOpen(`lean-${coin}`, w, h, `${coin} lean of persistent traders`, `${t.short} short and ${t.long} long of ${n} persistent traders who hold ${coin}; a lean needs 70 percent on one side.`);
-  s += T(0, 16, `Short ${t.short ?? 0}`, { w: 500 }) + T(w, 16, `Long ${t.long ?? 0}`, { w: 500, a: "end" });
-  if (n) { s += `<rect x="${x0}" y="${y}" width="${sx - x0}" height="${bh}" fill="${fS}"/><rect x="${sx}" y="${y}" width="${x0 + bw - sx}" height="${bh}" fill="${fL}"/>`; }
-  else s += `<rect x="${x0}" y="${y}" width="${bw}" height="${bh}" fill="${C.paper2}" stroke="${C.rule}"/>`;
-  for (const f of [0.3, 0.7]) { const x = x0 + bw * f; s += `<line x1="${x}" x2="${x}" y1="${y - 4}" y2="${y + bh + 4}" stroke="${C.paper}" stroke-width="2"/><line x1="${x}" x2="${x}" y1="${y + bh}" y2="${y + bh + 8}" stroke="${C.ink}"/>`; }
-  s += T(x0 + bw * 0.3, h - 4, "30% short", { size: 12, fill: C.muted, a: "middle" }) + T(x0 + bw * 0.7, h - 4, "70% short", { size: 12, fill: C.muted, a: "middle" });
-  return s + "</svg>";
+/* semicircle gauge: needle at the share long of holders, ticks at 30% and 70% */
+function gauge(coin, t) {
+  const p = t.voters ? t.p_long : 0.5, side = leanOf(t), cx = 180, cy = 170, r = 140, L = Math.PI * r;
+  const pt = (f, rr) => [cx - rr * Math.cos(Math.PI * f), cy - rr * Math.sin(Math.PI * f)];
+  const tick = (f) => { const [x1, y1] = pt(f, r - 18), [x2, y2] = pt(f, r + 10); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.ink}" stroke-width="1.5"/>`; };
+  const lab = (f, s) => { const [x, y] = pt(f, r + 26); return T(x, y + 4, s, { size: 12, fill: C.muted, a: "middle" }); };
+  return `<svg class="gauge" viewBox="0 0 360 210" role="img" aria-labelledby="g-${coin}-title g-${coin}-desc"><title id="g-${coin}-title">${coin} lean gauge</title><desc id="g-${coin}-desc">${t.long ?? 0} long and ${t.short ?? 0} short of ${t.voters ?? 0} persistent holders; ${pct(p, 0)} long.</desc>
+    <path d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${C.paper2}" stroke-width="22"/>
+    <path class="arc-fill" d="M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${side === "none" ? C.mid : C.accent}" stroke-width="22" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L * (1 - p)}"/>
+    ${tick(0.3)}${tick(0.7)}${lab(0.3, "70% short")}${lab(0.7, "70% long")}
+    ${T(cx - r, cy + 30, "SHORT", { size: 11, w: 600, fill: C.muted, a: "middle" })}${T(cx + r, cy + 30, "LONG", { size: 11, w: 600, fill: C.muted, a: "middle" })}
+    <g class="needle" style="transform: rotate(-90deg)" data-rot="${-90 + 180 * p}"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r + 26}" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/></g>
+    <circle cx="${cx}" cy="${cy}" r="9" fill="${C.ink}"/>
+    <text x="${cx}" y="${cy - 40}" font-family="Source Serif 4, Georgia, serif" font-size="40" font-weight="600" fill="${C.ink}" text-anchor="middle">${pct(p, 0)}</text>
+    ${T(cx, cy - 18, "of holders long", { size: 12, fill: C.muted, a: "middle" })}</svg>`;
 }
 const TIERS = [["persistent", "Persistent", "kept making money after they were picked"], ["verified", "All tracked", "verified wallets with a HYPE or SOL record"], ["live_herd", "Live herd", "current sweep of the most active"]];
 function coinBlock(coin, c, sn) {
   const p = c.persistent || {}, side = leanOf(p);
   const fresh = (c.fresh_entries_60m || []).length;
   const state = side === "none"
-    ? `No lean. ${pct(p.p_long, 0)} of the ${p.voters} persistent traders who hold ${coin} are long, inside the 30 to 70% band.`
-    : `${side === "long" ? "Long" : "Short"} lean. ${pct(side === "long" ? p.p_long : 1 - p.p_long, 0)} of the ${p.voters} persistent traders who hold ${coin} are ${side}.`;
-  const rows = TIERS.filter(([k]) => c[k]).map(([k, name, sub]) => { const t = c[k]; const net = t.net_usd; return tr([`${name}<span class="sub">${sub}</span>`, R(int(t.tier_total)), R(int(t.voters)), R(int(t.long)), R(int(t.short)), R(pct(t.p_long, 0)), R(net == null ? "–" : `${net < 0 ? "short" : "long"} ${usd(Math.abs(net))}`)], k === "persistent" ? "hl" : ""); });
+    ? `No lean: ${pct(p.p_long, 0)} of the ${p.voters} persistent holders are long, inside the 30 to 70% band.`
+    : `${side === "long" ? "Long" : "Short"} lean: ${pct(side === "long" ? p.p_long : 1 - p.p_long, 0)} of the ${p.voters} persistent holders are ${side}.`;
+  const rows = TIERS.filter(([k]) => c[k]).map(([k, name, sub]) => { const t = c[k]; const net = t.net_usd; return tr([`${name}<span class="sub">${sub}</span>`, R(int(t.tier_total)), R(int(t.voters)), R(int(t.long)), R(int(t.short)), R(pct(t.p_long, 0)), R(net == null ? "–" : `<span class="${net < 0 ? "side-s" : "side-l"}">${net < 0 ? "short" : "long"} ${usd(Math.abs(net))}</span>`)], k === "persistent" ? "hl" : ""); });
   const fund = sn.funding_hourly?.[coin], atr = sn.atr_1h?.[coin], mark = sn.marks?.[coin];
-  return `<div class="coin"><h3>${coin} <small>mark ${mark ?? "–"}</small></h3>
+  return `<article class="coin sheet tilt reveal"><div class="top"><h3>${coin}</h3><small>mark ${mark ?? "–"}</small></div>
+    ${gauge(coin, p)}
     <p class="state${side === "none" ? "" : " lean"}">${state}</p>
-    <div class="fig" data-lean="${coin}"></div>
-    ${table(`<b>${coin} positions by tier.</b> Net is long minus short notional.`, ["Tier", ">Wallets", ">Hold " + coin, ">Long", ">Short", ">% long", ">Net"], rows)}
-    <div class="kv"><div>Funding per hour<b>${fund == null ? "–" : `${(fund * 100).toFixed(4)}%`}</b></div><div>1-hour ATR<b>${atr == null ? "–" : `$${atr.toFixed(2)}`}</b></div><div>New entries, last 60 min<b>${fresh}</b></div></div></div>`;
+    ${table(`<b>${coin} positions by tier.</b> Net is long minus short notional.`, ["Tier", ">Wallets", ">Hold", ">Long", ">Short", ">% long", ">Net"], rows)}
+    <div class="kv"><div>Funding per hour<b>${fund == null ? "–" : `${(fund * 100).toFixed(4)}%`}</b></div><div>1-hour ATR<b>${atr == null ? "–" : `$${atr.toFixed(2)}`}</b></div><div>New entries, 60 min<b>${fresh}</b></div></div></article>`;
 }
 async function renderNow() {
   const el = $("now-body");
   try {
     const sn = await get("signals_now");
-    el.innerHTML = Object.entries(sn.coins).map(([coin, c]) => coinBlock(coin, c, sn)).join("") + `<p class="note" style="grid-column:1/-1">Read at ${esc(sn.built_at_ist)}, every 10 to 15 minutes. ${esc(sn.label || "")}. Positions only; a lean is a description of what these wallets hold, not a forecast.</p>`;
+    el.innerHTML = Object.entries(sn.coins).map(([coin, c]) => coinBlock(coin, c, sn)).join("") + `<p class="sec-foot" style="grid-column:1/-1">Read at ${esc(sn.built_at_ist)}, every 10 to 15 minutes${sn.built_at_unix && Date.now() / 1000 - sn.built_at_unix > 7200 ? " (this reading is more than 2 hours old)" : ""}. ${esc(sn.label || "")}. A lean describes what these wallets hold; it is not a forecast.</p>`;
     el.removeAttribute("aria-busy");
-    const draw = () => el.querySelectorAll("[data-lean]").forEach((d) => { const coin = d.dataset.lean; d.innerHTML = leanBar(coin, sn.coins[coin].persistent || {}, Math.max(260, Math.round(d.clientWidth))); });
-    draw(); new ResizeObserver(draw).observe(el);
-    const built = sn.built_at_unix; $("m-built").textContent = sn.built_at_ist + (built && Date.now() / 1000 - built > 7200 ? " (older than 2 hours)" : "");
-  } catch (e) { fail(el, e); $("m-built").textContent = "unavailable"; }
+    FX.watch(el);
+  } catch (e) { fail(el, e); }
 }
 
 /* ---------- 2. How to use it ---------- */
@@ -93,7 +95,7 @@ async function renderUse() {
   const calls = await opt("calls"), sn = await opt("signals_now");
   const sp = calls?.spec || {};
   document.querySelectorAll("[data-k]").forEach((e) => { const k = e.dataset.k; if (k === "risk" && sp.risk_usd != null) e.textContent = `$${sp.risk_usd} of a $${sp.account} account`; else if (sp[k] != null) e.textContent = sp[k]; });
-  const f = $("plan-fig"); const draw = () => { f.innerHTML = planFig(sp, Math.max(300, Math.min(520, Math.round(f.clientWidth)))); }; draw(); new ResizeObserver(draw).observe(f);
+  const f = $("plan-fig"); let pw = 0; const draw = () => { const w = Math.max(300, Math.min(520, Math.round(f.clientWidth - 8))); if (w === pw) return; pw = w; f.innerHTML = planFig(sp, w); }; draw(); new ResizeObserver(draw).observe(f);
   if (sn?.atr_1h) $("atr-note").textContent = `Right now ${sp.stop_atr || 3} × the 1-hour ATR is ` + Object.entries(sn.atr_1h).map(([c, a]) => `$${((sp.stop_atr || 3) * a).toFixed(2)} for ${c}`).join(" and ") + ` (read ${sn.built_at_ist}). That is the stop distance, 1R. The page never places orders; the plan is yours to run or skip.`;
 }
 
@@ -104,7 +106,7 @@ function funnelSvg(rows, w) {
   rows.forEach(([label, v, foc], i) => {
     const y = i * rh + 4, L = Math.max(2, (Math.log10(Math.max(v, 1)) / max) * bw);
     s += T(0, y + 13, label, { size: 13, w: foc ? 600 : 400, fill: foc ? C.accent : C.ink });
-    s += `<rect x="0" y="${y + 20}" width="${L}" height="14" fill="${foc ? C.accent : i === 0 ? C.ink : C.mid}"/>` + T(L + 8, y + 32, int(v), { size: 13, w: 500 });
+    s += `<rect class="bar" style="transition-delay:${i * 120}ms" x="0" y="${y + 20}" width="${L}" height="14" fill="${foc ? C.accent : i === 0 ? C.ink : C.mid}"/>` + T(L + 8, y + 32, int(v), { size: 13, w: 500 });
   });
   return s + "</svg>";
 }
@@ -115,8 +117,7 @@ async function renderTraders() {
     const bs = ps.funnel?.by_status || {};
     const real = u.real_humans_total ?? ps.funnel?.passed_scored_or_strict, strict = u.real_humans_fastscan ?? bs.real_human, prob = u.probable_fastscan ?? bs.probable;
     const screened = u.total - (u.unscreened ?? 0), filled = (bs.C_fail || 0) + (bs.probable || 0) + (bs.real_human || 0);
-    $("m-universe").textContent = `${int(u.total)} (${int(u.unscreened)} still to screen)`;
-    $("m-real").textContent = `${int(real)} (${int(strict)} strict, ${int(prob)} probable)`;
+    FX.count($("c-universe"), u.total); FX.count($("c-screened"), screened); FX.count($("c-real"), real);
     const funnel = [["Addresses that have traded on Hyperliquid", u.total], ["Screened so far", screened], ["Passed the size and month-profit screens", u.stage_b_pass], ["Checked fill by fill", filled], ["Real traders (strict or probable)", real, true], ["Passed the strict checks", strict]];
     // why wallets drop out
     const nr = ps.funnel?.c_fail_nreason || {};
@@ -145,18 +146,19 @@ async function renderTraders() {
     const top = [...aW].sort((a, b) => b.pnl_30d_after_fees - a.pnl_30d_after_fees).slice(0, 10);
     const topRows = top.map((w, i) => tr([R(i + 1), `<span class="mono">${esc(w.a)}</span>`, w.tier, R(usdFull(w.pnl_30d_after_fees)), R(usd(w.equity)), R(pct(w.win_rate, 0)), R(int(w.fills_30d))]));
     el.innerHTML = `
-      <p class="verdict">${int(real)} of ${int(u.total)} addresses pass as real, consistent traders: <em>${pct(real / u.total, 2)}</em>. ${int(u.unscreened)} are still in the queue.</p>
-      <div class="split"><figure class="fig figbox" id="funnel-fig"></figure>
+      <div class="sheet reveal"><p class="verdict">${int(real)} of ${int(u.total)} addresses pass as real, consistent traders: <em>${pct(real / u.total, 2)}</em>. ${int(u.unscreened)} are still in the queue.</p>
+      <div class="split"><figure class="fig funnel" id="funnel-fig"></figure>
       <div>${table("<b>Where wallets drop out.</b> Counts so far; one wallet is counted once, at the first check it fails.", ["Reason", ">Wallets"], drop.map(([l, v]) => tr([l, R(int(v))])))}</div></div>
-      <p class="cap">Figure 1. Each stage keeps only wallets that passed the one before. Bars on a log scale. Updated ${esc(u.updated_ist || istOf(u.updated_unix))}.</p>
-      <h3>Profit and loss, last 30 days</h3>
+      <p class="cap">Each stage keeps only wallets that passed the one before. Bars on a log scale. Updated ${esc(u.updated_ist || istOf(u.updated_unix))}.</p></div>
+      <div class="sheet reveal"><h3>Profit and loss, last 30 days</h3>
       <p>The real traders are mostly in profit. Every active wallet taken together is mostly not. That gap is what the screen selects for, so it shows who has been good, not who will be good next month.</p>
       ${table(`<b>30-day PnL after fees.</b> Fills ${esc(ps.window_fills || "")}; realised PnL minus fees, funding not included. ROI is Hyperliquid's own 30-day leaderboard figure, median over the wallets that have it.${ab ? ` Baseline rows: every address in the public fill files for ${esc(ab.window_fills)}.` : ""}`, ["Group", ">Wallets", ">In profit", ">Median PnL", ">Median ROI", ">Total PnL", ">Over $100K"], pnlRows)}
-      <h3>Largest 30-day profits</h3>
+      </div><div class="sheet reveal"><h3>Largest 30-day profits</h3>
       ${table(`<b>Top ten real traders by 30-day PnL after fees.</b> Addresses are shortened. A large profit with a small account usually means the profit was withdrawn. Updated ${esc(tp.updated_ist || "")}.`, [">#", "Wallet", "Tier", ">30d PnL", ">Account", ">Win rate", ">Fills, 30d"], topRows)}
-      <p class="note">${int(fa.n)} of ${int(real)} real traders have full 30-day fill data. The full list is in <a href="data/trader_pnl.json">trader_pnl.json</a>.</p>`;
+      <p class="note">${int(fa.n)} of ${int(real)} real traders have full 30-day fill data. The full list is in <a href="data/trader_pnl.json">trader_pnl.json</a>.</p></div>`;
+    FX.watch(el);
     el.removeAttribute("aria-busy");
-    const ff = $("funnel-fig"); const draw = () => { ff.innerHTML = funnelSvg(funnel, Math.max(280, Math.round(ff.clientWidth))); }; draw(); new ResizeObserver(draw).observe(ff);
+    const ff = $("funnel-fig"); let fw = 0; const draw = () => { const w = Math.max(280, Math.round(ff.clientWidth)); if (w === fw) return; fw = w; ff.innerHTML = funnelSvg(funnel, w); }; draw(); new ResizeObserver(draw).observe(ff);
   } catch (e) { fail(el, e); }
 }
 
@@ -188,29 +190,10 @@ async function renderTests() {
     const passed = rows.filter((r) => r.pass).length;
     const body = rows.map((r) => tr([`${esc(r.name)}<span class="sub">${r.what}</span>`, r.result, `<span class="tag ${r.pass ? "pass" : "fail"}">${r.pass ? "passed" : "no edge"}</span>`, `<a class="nw" href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/${r.doc}">Write-up</a>`]));
     for (const [n, t] of waiting) body.push(tr([`${esc(n)}<span class="sub">forward test, rule fixed in advance</span>`, `collecting; read once on ${t ? new Date(t * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "the set date"}`, `<span class="tag wait">waiting</span>`, ""]));
-    el.innerHTML = `<p class="verdict">${passed ? `${passed} of ${rows.length} tests passed.` : `<em>None</em> of the ${rows.length} completed tests has shown an edge.`} The traders are profitable; copying them has not been.</p>
+    el.innerHTML = `<div class="sheet reveal"><p class="verdict">${passed ? `${passed} of ${rows.length} tests passed.` : `<em>None</em> of the ${rows.length} completed tests has shown an edge.`} The traders are profitable; copying them has not been.</p>
       <p>Each test fixes its pass rule before it sees the test data: positive after costs, enough trades, and better than random entries (reality check, p below 0.05). Results that look good in one window and fail the next are listed as failures.</p>
-      ${table("<b>Every test, latest result.</b> Read from the result files on each page load.", ["Test", "Result", "Verdict", ""], body)}`;
-    el.removeAttribute("aria-busy");
-  } catch (e) { fail(el, e); }
-}
-
-/* ---------- 5. Track record ---------- */
-async function renderTrack() {
-  const el = $("track-body");
-  try {
-    const [gr, sl] = await Promise.all([opt("grades"), get("signal_log")]);
-    const st = gr?.stats || {};
-    const NAMES = { live_call: "Live calls", persistent_lean: "Persistent-lean switches", fresh_entry: "New entries by tracked traders", entry_copy: "Entry copies" };
-    const ONE = { live_call: "Live call", persistent_lean: "Persistent-lean switch", fresh_entry: "New entry", entry_copy: "Entry copy" };
-    const sc = sl.scorecard || {};
-    const rows = Object.entries(sc).map(([k, v]) => tr([NAMES[k] || k, R(int(v["4h"]?.n)), R(v["4h"]?.n ? `${v["4h"].right} (${pct(v["4h"].right / v["4h"].n, 0)})` : "–"), R(int(v["24h"]?.n ?? 0)), R(v["24h"]?.n ? `${v["24h"].right} (${pct(v["24h"].right / v["24h"].n, 0)})` : "–")]));
-    const recent = (sl.rows || []).filter((r) => r.type !== "fresh_entry").slice(-8).reverse().map((r) => { const o = (x) => (x ? `${x.ret_pct > 0 ? "+" : ""}${x.ret_pct.toFixed(2)}%` : "pending"); return tr([esc(r.time_ist), ONE[r.type] || r.type, `${r.coin} ${r.side.toLowerCase()}`, R(o(r.out_4h)), R(o(r.out_24h))]); });
-    el.innerHTML = `<p>Paper only. Every signal is logged when it fires and scored later by how far the price moved its way, before fees and funding. Rows are never edited or removed.</p>
-      <p class="note">Live calls so far: ${int(st.calls)} made, ${int(st.traded)} filled, ${int(st.no_fill)} expired unfilled. Paper account: $${(st.final_balance ?? 100).toFixed(2)} from $100.</p>
-      ${table(`<b>Signal scorecard.</b> "Right" means the price moved the signal's way by that time. Updated ${esc(sl.updated_ist || "")}.`, ["Signal", ">Scored at 4h", ">Right at 4h", ">Scored at 24h", ">Right at 24h"], rows)}
-      ${recent.length ? table("<b>Latest signals</b> (new-entry rows left out).", ["Time", "Type", "Signal", ">After 4h", ">After 24h"], recent) : ""}
-      <p class="note">These counts are small. A few dozen paper signals cannot show an edge either way.</p>`;
+      ${table("<b>Every test, latest result.</b> Read from the result files on each page load.", ["Test", "Result", "Verdict", ""], body)}</div>`;
+    FX.watch(el);
     el.removeAttribute("aria-busy");
   } catch (e) { fail(el, e); }
 }
@@ -225,21 +208,85 @@ async function renderMethod() {
     const main = src.filter(([k]) => SRC[k]), rest = src.filter(([k]) => !SRC[k]);
     const rows = main.map(([k, v]) => tr([SRC[k], R(int(v))]));
     if (rest.length) rows.push(tr([`Other public sites and posts<span class="sub">${[...new Set(rest.map(([k]) => esc(k.replace(/^(web|social):/, "").replace("_", " "))))].join(", ")}</span>`, R(int(rest.reduce((a, [, v]) => a + v, 0)))]));
-    el.innerHTML = `<div class="split"><div>
+    el.innerHTML = `<div class="sheet reveal"><div class="split"><div>
       <h3>How a wallet becomes a "real trader"</h3>
       <p>Every address that has traded on Hyperliquid is collected from the sources in the table. Each one goes through the same checks in order: a minimum account size, a month-profit screen, then a fill-by-fill check that drops wash trading, market makers, hedgers, bots and one-off wins, and keeps wallets that made money after fees across both halves of the window. Wallets that pass every strict check are <b>verified</b>; those that pass a scored model of the same checks are <b>probable</b>. Account size never adds weight.</p>
       <h3>What this cannot tell you</h3>
       <p>The fill files cover a fixed 30-day window and do not include funding. Picking wallets by past profit guarantees that past profit looks good. Positions are read every 10 to 15 minutes, so fast scalps are missed. A wallet's name is shown only when its owner has linked it publicly, and even then ownership is not verified here.</p>
       <p class="note">Long write-ups: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/fastscan.md">the screen</a>, <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/profitability-study.md">profitability study</a>, <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/hf-sources.md">Hugging Face sources</a>, <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/related-work.md">related work</a>.</p>
-      </div><div>${table(`<b>Where the addresses come from.</b> One address can appear in several sources. Total distinct: ${int(u.total)}.`, ["Source", ">Addresses"], rows)}</div></div>`;
+      </div><div>${table(`<b>Where the addresses come from.</b> One address can appear in several sources. Total distinct: ${int(u.total)}.`, ["Source", ">Addresses"], rows)}</div></div></div>`;
+    FX.watch(el);
     el.removeAttribute("aria-busy");
   } catch (e) { fail(el, e); }
 }
 
-/* contents bar: mark the section in view */
-function tocSpy() {
-  const links = [...document.querySelectorAll(".toc a")];
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`)); }), { rootMargin: "-40% 0px -55% 0px" });
-  document.querySelectorAll("main section").forEach((s) => io.observe(s));
+/* ---------- 4. Public wallets ---------- */
+const KIND = { person: "Trader", org_fund: "Fund", org_mm: "Market maker", org_protocol: "Protocol" };
+function pwCard(w) {
+  const pos = ["HYPE", "SOL"].map((c) => { const p = w.positions?.[c]; return p ? `<span>${c}</span><span class="${p.side === "short" ? "side-s" : "side-l"}">${p.side} ${usd(p.position_value)} at ${p.entry}</span><span>${usd(p.unrealized_pnl, true)}</span>` : `<span>${c}</span><span class="note">no position</span><span></span>`; }).join("");
+  return `<article class="pw tilt reveal" data-kind="${esc(w.kind)}"><h4>${esc(w.handle)} <small>${KIND[w.kind] || esc(w.kind)}</small></h4>
+    <p class="addr"><span class="mono">${esc(w.a)}</span> · <a href="${esc(w.source_url)}" rel="noopener">${esc(w.confidence || "source")}</a></p>
+    <div class="pos">${pos}</div>
+    <div class="meta"><span>Account ${usd(w.equity)}</span><span>30d ${usd(w.pnl_30d_after_fees ?? w.pnl_30d_lb, true)}</span>${w.win_rate != null ? `<span>win ${pct(w.win_rate, 0)}</span>` : ""}${w.real_trader_tier ? `<span>${esc(w.real_trader_tier)} real trader</span>` : ""}</div></article>`;
 }
-renderNow(); renderUse(); renderTraders(); renderTests(); renderTrack(); renderMethod(); tocSpy();
+async function renderPublic() {
+  const el = $("public-body");
+  try {
+    const d = await get("public_wallets"), rows = d.rows || [];
+    const people = rows.filter((r) => r.kind === "person").length, holding = rows.filter((r) => r.positions && Object.keys(r.positions).length).length;
+    const kinds = [["all", "All"], ["person", "Traders"], ["org_fund", "Funds"], ["org_mm", "Market makers"], ["org_protocol", "Protocols"]].filter(([k]) => k === "all" || rows.some((r) => r.kind === k));
+    el.innerHTML = `<div class="filters" role="group" aria-label="Filter public wallets">${kinds.map(([k, n], i) => `<button type="button" data-k="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
+      <div class="cards3">${rows.map(pwCard).join("")}</div>
+      <p class="sec-foot">${rows.length} wallets: ${people} named traders and ${rows.length - people} firms, funds and protocols; ${holding} hold HYPE or SOL right now. ${esc(d.note || "")} Updated ${esc(d.updated_ist || "")}. Write-up: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/public-wallets.md">public wallets</a>.</p>`;
+    el.removeAttribute("aria-busy");
+    el.querySelectorAll(".filters button").forEach((b) => b.addEventListener("click", () => {
+      el.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      el.querySelectorAll(".pw").forEach((c) => { c.hidden = !(b.dataset.k === "all" || c.dataset.kind === b.dataset.k); });
+    }));
+    FX.watch(el);
+  } catch (e) { fail(el, e); }
+}
+
+/* ---------- motion: reveal, counters, gauges, tilt, contents spy ---------- */
+const FX = (() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(pointer: fine)").matches;
+  const settle = (el) => {
+    el.classList.add("in");
+    el.querySelectorAll(".needle[data-rot]").forEach((n) => { n.style.transform = `rotate(${n.dataset.rot}deg)`; });
+    el.querySelectorAll(".arc-fill[data-off]").forEach((a) => { a.style.strokeDashoffset = a.dataset.off; });
+  };
+  const io = "IntersectionObserver" in window && !reduce ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); requestAnimationFrame(() => settle(e.target)); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
+  const tilt = (el) => {
+    if (reduce || !fine || el.dataset.t) return; el.dataset.t = 1;
+    let raf = 0;
+    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { el.classList.add("hot"); el.style.setProperty("--ry", `${(x * 7).toFixed(2)}deg`); el.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`); }); });
+    el.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); el.classList.remove("hot"); el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+  };
+  const watch = (root = document) => {
+    root.querySelectorAll(".reveal:not(.in)").forEach((el) => (io ? io.observe(el) : settle(el)));
+    root.querySelectorAll(".tilt").forEach(tilt);
+  };
+  const count = (el, to) => {
+    if (!el || to == null) return;
+    if (reduce) { el.textContent = int(to); return; }
+    const t0 = performance.now(), dur = 1800, from = +(el.dataset.at || 0);
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = int(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else el.dataset.at = to; };
+    requestAnimationFrame(step);
+  };
+  return { watch, count, reduce };
+})();
+
+function dockSpy() {
+  const links = [...document.querySelectorAll(".dock a")];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`)); }), { rootMargin: "-35% 0px -60% 0px" });
+  document.querySelectorAll("main .sec").forEach((s) => io.observe(s));
+  // the Meter section is filled by its own script; show its link once it has content
+  const m = $("meter"), ml = document.querySelector(".meterlink");
+  const check = () => { const on = m && m.children.length > 0; if (m) m.hidden = !on; if (ml) ml.hidden = !on; };
+  if (m) { check(); new MutationObserver(check).observe(m, { childList: true }); }
+}
+
+FX.watch();
+renderNow(); renderUse(); renderTraders(); renderPublic(); renderTests(); renderMethod(); dockSpy();

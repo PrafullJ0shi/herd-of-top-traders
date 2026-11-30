@@ -10,6 +10,7 @@ python3 scripts/apply_flags.py
 timeout 150 $PY -m research.meter >/dev/null 2>&1 || true
 # Live numbers in the README come from the same data files (committed with the next data commit).
 python3 scripts/readme_stats.py >/dev/null 2>&1 || true
+python3 scripts/site_extras.py >/dev/null 2>&1 || true
 tmp=$(mktemp -d)
 cp -r site/. "$tmp/"
 touch "$tmp/.nojekyll"

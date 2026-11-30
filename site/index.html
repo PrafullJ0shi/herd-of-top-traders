@@ -2,91 +2,145 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Herd of Top Traders: what screened Hyperliquid traders hold in HYPE and SOL</title>
-<meta name="description" content="What a screened set of real Hyperliquid traders hold in HYPE and SOL right now, how they were found among 1.8M addresses, and every test of whether copying them pays. Public data only. Not financial advice.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Herd of Top Traders: the live herd of real Hyperliquid traders in HYPE and SOL</title>
+<meta name="description" content="A live 3D view of the real Hyperliquid traders found among 1.8M addresses, what they hold in HYPE and SOL, and every test of whether copying them pays. Public data only. Not financial advice.">
+<meta name="theme-color" content="#0E0D10">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SourceSerif4-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="notebook.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="kiss" viewBox="0 0 32 26"><path d="M2 13C6 5 10 7 16 9C22 7 26 5 30 13C26 23 20 25 16 25C12 25 6 23 2 13Z" fill="currentColor"/><path d="M3 13C10 15 22 15 29 13" fill="none" stroke="#FBFAF6" stroke-width="1.4" stroke-linecap="round" opacity=".8"/><path d="M12 11C14 9.5 15 10 16 11C17 10 18 9.5 20 11" fill="none" stroke="#FBFAF6" stroke-width="1" stroke-linecap="round" opacity=".6"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="kiss" viewBox="0 0 32 26"><path d="M2 13C6 5 10 7 16 9C22 7 26 5 30 13C26 23 20 25 16 25C12 25 6 23 2 13Z" fill="currentColor"/><path d="M3 13C10 15 22 15 29 13" fill="none" stroke="#F6F2EA" stroke-width="1.4" stroke-linecap="round" opacity=".8"/><path d="M12 11C14 9.5 15 10 16 11C17 10 18 9.5 20 11" fill="none" stroke="#F6F2EA" stroke-width="1" stroke-linecap="round" opacity=".6"/></symbol></svg>
 <i class="fur t" aria-hidden="true"></i><i class="fur b" aria-hidden="true"></i><i class="fur l" aria-hidden="true"></i><i class="fur r" aria-hidden="true"></i><i class="fur c tl" aria-hidden="true"></i><i class="fur c tr" aria-hidden="true"></i><i class="fur c bl" aria-hidden="true"></i><i class="fur c br" aria-hidden="true"></i>
 
-<header class="mast wrap">
-  <p class="eyebrow">Hyperliquid · HYPE and SOL perpetuals · open research</p>
-  <h1>Herd of Top Traders <svg class="kiss" aria-hidden="true"><use href="#kiss"/></svg></h1>
-  <p class="lede">What a screened set of real Hyperliquid traders hold in HYPE and SOL right now, how they were found, and every test of whether copying them pays. So far, none of those tests has shown an edge.</p>
-  <dl class="meta">
-    <div><dt>Herd read</dt><dd id="m-built">loading</dd></div>
-    <div><dt>Addresses collected</dt><dd id="m-universe">–</dd></div>
-    <div><dt>Real traders</dt><dd id="m-real">–</dd></div>
-    <div><dt>Status</dt><dd>Public data only. Trades nothing. <strong>Not financial advice.</strong></dd></div>
-  </dl>
+<header id="hero" class="hero3d">
+  <canvas id="herd3d" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">Hyperliquid · HYPE and SOL · live herd</p>
+      <h1>Herd of Top <span class="nowrap">Traders <svg class="kiss" aria-hidden="true"><use href="#kiss"/></svg></span></h1>
+      <p class="lede">Every dot is one real trader, found among every address that has traded on Hyperliquid. Pick a coin and the ones holding it split into longs and shorts.</p>
+      <div class="counters">
+        <div><b class="count" id="c-universe" data-to="0">0</b><span>addresses collected</span></div>
+        <div><b class="count" id="c-screened" data-to="0">0</b><span>screened so far</span></div>
+        <div class="foc"><b class="count" id="c-real" data-to="0">0</b><span>real traders</span></div>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="coinswitch" role="group" aria-label="Coin shown in the herd">
+        <button type="button" class="coinbtn" data-coin="HYPE" aria-pressed="true"><span class="lavabox" data-logo="hype"><img src="img/lava-hype.svg" width="160" height="160" alt=""></span><span>HYPE</span></button>
+        <button type="button" class="coinbtn" data-coin="SOL" aria-pressed="false"><span class="lavabox" data-logo="sol"><img src="img/lava-sol.svg" width="160" height="160" alt=""></span><span>SOL</span></button>
+      </div>
+      <p class="herdkey" id="herdkey" aria-live="polite">Loading the herd…</p>
+      <p class="legend"><i class="dot s"></i> short <i class="dot l"></i> long <i class="dot n"></i> not holding</p>
+    </div>
+  </div>
+  <a class="scrollcue" href="#x-now">Scroll</a>
 </header>
 
-<nav class="toc" aria-label="Contents"><div class="wrap">
-  <a href="#now"><span>1</span> Herd now</a>
-  <a href="#use"><span>2</span> How to use it</a>
-  <a href="#traders"><span>3</span> The traders</a>
-  <a href="#tests"><span>4</span> Does copying work?</a>
-  <a href="#track"><span>5</span> Track record</a>
-  <a href="#method"><span>6</span> Method and data</a>
+<nav class="dock" aria-label="Contents"><div class="dock-in">
+  <a href="#x-now">Herd now</a><a href="#meter" class="meterlink" hidden>Meter</a><a href="#x-use">How to use</a><a href="#x-traders">Traders</a><a href="#x-public">Public wallets</a><a href="#x-tests">Tests</a><a href="#notebook">Notebook</a><a href="#x-data">Data</a>
 </div></nav>
 
-<main class="wrap">
-  <section id="now" aria-labelledby="h-now">
-    <h2 id="h-now"><span class="n">1</span> Herd now</h2>
-    <p class="intro">For each coin: how many of the persistent traders (wallets that kept making money after they were picked) hold it long or short. A lean needs at least 70% of holders on one side. Below that, the herd has no view and neither does this page.</p>
+<main class="stage">
+  <section id="x-now" class="sec" aria-labelledby="h-now">
+    <div class="sec-head reveal"><span class="sec-n">01</span><h2 id="h-now">Herd now</h2><p>How the persistent traders, the ones that kept making money after they were picked, are positioned. A lean needs 70% of holders on one side.</p></div>
     <div id="now-body" class="coins" aria-busy="true"><p class="cap">Loading the herd…</p></div>
   </section>
 
-  <section id="use" aria-labelledby="h-use">
-    <h2 id="h-use"><span class="n">2</span> How to use it</h2>
-    <div class="cols">
-      <ol class="steps">
-        <li><b>Read the lean.</b> Check section 1. If neither side is over 70%, there is nothing to do.</li>
-        <li><b>Plan before you enter.</b> Write down entry, stop, TP1 and TP2. The stop is <span data-k="stop_atr">3</span> × the 1-hour ATR from entry; that distance is 1R. TP1 is <span data-k="tp1_r">2</span>R, TP2 is <span data-k="tp2_r">4</span>R.</li>
-        <li><b>Size from the stop.</b> Risk a fixed small amount (the paper calls risk <span data-k="risk">$2 of a $100 account</span>). Keep liquidation well beyond the stop.</li>
-        <li><b>Manage it.</b> At TP1 take half off and move the stop to entry. Let the rest run to TP2 or the stop. Close if the herd flips to the other side.</li>
-      </ol>
-      <figure class="fig" id="plan-fig"></figure>
+  <!-- Meter: filled by the meter section (data/meter.json). Left empty and hidden until that file exists. -->
+  <section id="meter" class="sec slot" hidden aria-label="Meter"></section>
+
+  <section id="x-use" class="sec" aria-labelledby="h-use">
+    <div class="sec-head reveal"><span class="sec-n">02</span><h2 id="h-use">How to use it</h2><p>Small stop, bigger targets: take half at TP1, move the stop to entry, let the rest run.</p></div>
+    <div class="grid2">
+      <div class="sheet tilt reveal">
+        <ol class="steps">
+          <li><b>Read the lean.</b> If neither side is over 70%, there is nothing to do.</li>
+          <li><b>Plan before you enter.</b> Stop at <span data-k="stop_atr">3</span> × the 1-hour ATR from entry; that distance is 1R. TP1 at <span data-k="tp1_r">2</span>R, TP2 at <span data-k="tp2_r">4</span>R.</li>
+          <li><b>Size from the stop.</b> Risk a small fixed amount (the paper calls risk <span data-k="risk">$2 of a $100 account</span>). Keep liquidation well beyond the stop.</li>
+          <li><b>Manage it.</b> At TP1 take half off and move the stop to entry. Let the rest run to TP2 or the stop. Close if the herd flips.</li>
+        </ol>
+        <p class="note" id="atr-note"></p>
+      </div>
+      <figure class="sheet tilt reveal fig" id="plan-fig"></figure>
     </div>
-    <p class="note" id="atr-note"></p>
-    <figure class="video">
+    <figure class="video sheet reveal">
       <div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/7sDw-0JPlyU" title="Herd of Top Traders intro video" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
       <figcaption class="cap">Intro video: from the repository to the live page, and how to read a trade plan. <a href="https://youtu.be/7sDw-0JPlyU">Open on YouTube</a>.</figcaption>
     </figure>
   </section>
 
-  <section id="traders" aria-labelledby="h-traders">
-    <h2 id="h-traders"><span class="n">3</span> The traders</h2>
+  <section id="x-traders" class="sec" aria-labelledby="h-traders">
+    <div class="sec-head reveal"><span class="sec-n">03</span><h2 id="h-traders">The traders</h2><p>From every address that has traded on Hyperliquid down to the few that trade like real, consistent people.</p></div>
     <div id="traders-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </section>
 
-  <section id="tests" aria-labelledby="h-tests">
-    <h2 id="h-tests"><span class="n">4</span> Does copying them work?</h2>
+  <section id="x-public" class="sec" aria-labelledby="h-public">
+    <div class="sec-head reveal"><span class="sec-n">04</span><h2 id="h-public">Public wallets</h2><p>Named traders and firms whose addresses are publicly linked to them, with their live HYPE and SOL positions. Ownership is not verified here.</p></div>
+    <div id="public-body" aria-busy="true"><p class="cap">Loading…</p></div>
+  </section>
+
+  <section id="x-tests" class="sec" aria-labelledby="h-tests">
+    <div class="sec-head reveal"><span class="sec-n">05</span><h2 id="h-tests">Does copying them work?</h2><p>Every test fixes its pass rule before it sees the test data.</p></div>
     <div id="tests-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </section>
 
-  <section id="track" aria-labelledby="h-track">
-    <h2 id="h-track"><span class="n">5</span> Track record</h2>
-    <div id="track-body" aria-busy="true"><p class="cap">Loading…</p></div>
+  <section id="notebook" class="sec" aria-labelledby="h-nb">
+    <div class="sec-head reveal"><span class="sec-n">06</span><h2 id="h-nb">Research notebook</h2><p>The full working: call of the day, the edge meter, pick your herd, Tables L and F, calibration, edge maths, the strategy, every backtest and the track record.</p></div>
+    <div class="nb sheet reveal">
+      <div class="nb-top">
+        <div>Herd sweep built <strong id="built">loading</strong> · Hyperliquid public data only · <strong>Not financial advice.</strong></div>
+        <div class="jlockwrap"><button type="button" id="jlock" class="jlock" aria-expanded="false" aria-controls="jlocknote">Journal · coming soon</button><div id="jlocknote" class="jlocknote" role="status" hidden>The trading journal opens with version 2. Nothing is published yet.</div></div>
+      </div>
+      <section class="fxband" id="fx" aria-label="Overview charts">
+        <div class="vizgrid">
+          <figure class="vizfig"><div class="vizbox" id="vizScatter" role="presentation"></div>
+            <figcaption class="cap"><b>Who is in the herd.</b> <span id="vizCap">Verified and probable wallets by account size and 30-day ROI.</span></figcaption></figure>
+          <figure class="vizfig"><div class="vizbox heat" id="vizHeat" role="presentation"></div>
+            <figcaption class="cap"><b>Backtest, out of sample.</b> Return per variant and cell, in percent of a $100 account. Each cell is only a handful of trades, so read the colours as noise until the reality check says otherwise.</figcaption></figure>
+        </div>
+      </section>
+      <nav class="tabs" aria-label="Notebook tabs">
+        <div class="wrap" role="tablist">
+    <button role="tab" id="t-live" aria-controls="live" data-tab="live" aria-selected="true"><img width="209" height="120" class="hand off" src="hand/tab-live-ink.svg" alt="Live detail"><img width="209" height="120" class="hand on" src="hand/tab-live-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-edge" aria-controls="edge" data-tab="edge" aria-selected="false"><img width="560" height="169" class="hand off" src="hand/tab-edge-ink.svg" alt="Edge maths"><img width="560" height="169" class="hand on" src="hand/tab-edge-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-strategy" aria-controls="strategy" data-tab="strategy" aria-selected="false"><img width="494" height="199" class="hand off" src="hand/tab-strategy-ink.svg" alt="Strategy"><img width="494" height="199" class="hand on" src="hand/tab-strategy-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-backtest" aria-controls="backtest" data-tab="backtest" aria-selected="false"><img width="435" height="134" class="hand off" src="hand/tab-backtest-ink.svg" alt="Backtest"><img width="435" height="134" class="hand on" src="hand/tab-backtest-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-method" aria-controls="method" data-tab="method" aria-selected="false"><img width="364" height="139" class="hand off" src="hand/tab-method-ink.svg" alt="Method and limits"><img width="364" height="139" class="hand on" src="hand/tab-method-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+    <button role="tab" id="t-track" aria-controls="track" data-tab="track" aria-selected="false"><img width="599" height="139" class="hand off" src="hand/tab-track-ink.svg" alt="Track record"><img width="599" height="139" class="hand on" src="hand/tab-track-blue.svg" alt="" aria-hidden="true"><span class="ul"></span></button>
+        </div>
+      </nav>
+      <div class="nb-panels wrap">
+        <section class="panel loading" id="live" role="tabpanel" aria-labelledby="t-live" aria-busy="true"><p class="cap">Loading the herd…</p></section>
+        <section class="panel" id="edge" role="tabpanel" aria-labelledby="t-edge" hidden></section>
+        <section class="panel" id="strategy" role="tabpanel" aria-labelledby="t-strategy" hidden></section>
+        <section class="panel" id="backtest" role="tabpanel" aria-labelledby="t-backtest" hidden></section>
+        <section class="panel" id="method" role="tabpanel" aria-labelledby="t-method" hidden></section>
+        <section class="panel" id="track" role="tabpanel" aria-labelledby="t-track" hidden></section>
+      </div>
+    </div>
   </section>
 
-  <section id="method" aria-labelledby="h-method">
-    <h2 id="h-method"><span class="n">6</span> Method and data</h2>
+  <section id="x-data" class="sec" aria-labelledby="h-data">
+    <div class="sec-head reveal"><span class="sec-n">07</span><h2 id="h-data">Where the data comes from</h2></div>
     <div id="method-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </section>
 </main>
 
-<footer class="wrap">
+<footer class="foot">
   <svg class="kiss end" aria-hidden="true"><use href="#kiss"/></svg>
   <p>Herd of Top Traders reads public Hyperliquid data and places no orders. Past profit of any wallet does not predict its future profit, and no test here has shown an edge. <strong>Not financial advice.</strong></p>
-  <p><a href="https://github.com/PrafullJ0shi/herd-of-top-traders">Source and method on GitHub</a> · <a href="https://youtu.be/7sDw-0JPlyU">Intro video</a> · Raw data: <a href="data/signals_now.json">signals_now.json</a>, <a href="data/universe.json">universe.json</a>, <a href="data/trader_pnl.json">trader_pnl.json</a>, <a href="data/profitability_study.json">profitability_study.json</a></p>
+  <p><a href="https://github.com/PrafullJ0shi/herd-of-top-traders">Source on GitHub</a> · <a href="https://youtu.be/7sDw-0JPlyU">Intro video</a> · Raw data: <a href="data/signals_now.json">signals_now</a>, <a href="data/universe.json">universe</a>, <a href="data/trader_pnl.json">trader_pnl</a>, <a href="data/public_wallets.json">public_wallets</a> · <button type="button" id="memes-on" class="linkbtn" hidden>Turn meme cards back on</button></p>
 </footer>
-<noscript><div class="wrap"><p>The numbers on this page are read from the data files linked in the footer.</p></div></noscript>
+<noscript><p class="foot">The numbers on this page are read from the data files linked above.</p></noscript>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/hero3d.js"></script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/fx.js"></script>
 </body>
 </html>

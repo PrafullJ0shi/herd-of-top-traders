@@ -21,11 +21,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "site" / "hand"
 CRAYON = {  # waxy crayon box colours
-    "red": "#C8321E",
-    "blue": "#2B4FB8",
-    "green": "#2F8A47",
-    "yellow": "#E3A900",
-    "ink": "#23201B",
+    "red": "#A3123A",
+    "blue": "#A3123A",
+    "green": "#1B1A18",
+    "yellow": "#EADFC8",
+    "ink": "#1B1A18",
 }
 
 # One feTurbulence-based wax filter. Displacement roughens the edge, the second
