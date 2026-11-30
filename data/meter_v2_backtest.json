@@ -1,0 +1,1034 @@
+{
+ "built_at_unix": 1796043551.6453264,
+ "built_at_ist": "30 Nov, 18:29 IST",
+ "prereg": "docs/meter-v2-prereg.md",
+ "period": [
+  "2025-12-18",
+  "2026-11-17"
+ ],
+ "days": 335,
+ "holdout_from": "2026-07-07",
+ "variants": {
+  "v1-30": {
+   "all": {
+    "trades": 264,
+    "hit_rate": 0.402,
+    "tp1_rate": 0.239,
+    "expectancy_R": -0.022,
+    "total_R": -5.89,
+    "median_R": -1.031,
+    "avg_win_R": 1.439,
+    "avg_loss_R": -1.003,
+    "longs": 213,
+    "shorts": 51,
+    "exits": {
+     "stop": 147,
+     "entry": 12,
+     "tp2": 11,
+     "time": 94
+    }
+   },
+   "reference": {
+    "trades": 144,
+    "hit_rate": 0.41,
+    "tp1_rate": 0.236,
+    "expectancy_R": 0.007,
+    "total_R": 1.0,
+    "median_R": -1.029,
+    "avg_win_R": 1.479,
+    "avg_loss_R": -1.014,
+    "longs": 110,
+    "shorts": 34,
+    "exits": {
+     "stop": 80,
+     "entry": 8,
+     "tp2": 8,
+     "time": 48
+    }
+   },
+   "holdout": {
+    "trades": 120,
+    "hit_rate": 0.392,
+    "tp1_rate": 0.242,
+    "expectancy_R": -0.057,
+    "total_R": -6.89,
+    "median_R": -1.036,
+    "avg_win_R": 1.389,
+    "avg_loss_R": -0.989,
+    "longs": 103,
+    "shorts": 17,
+    "exits": {
+     "stop": 67,
+     "entry": 4,
+     "tp2": 3,
+     "time": 46
+    }
+   },
+   "by_coin": {
+    "HYPE": {
+     "trades": 136,
+     "hit_rate": 0.375,
+     "tp1_rate": 0.25,
+     "expectancy_R": -0.067,
+     "total_R": -9.08,
+     "median_R": -1.04,
+     "avg_win_R": 1.51,
+     "avg_loss_R": -1.013,
+     "longs": 127,
+     "shorts": 9,
+     "exits": {
+      "stop": 81,
+      "entry": 8,
+      "tp2": 8,
+      "time": 39
+     }
+    },
+    "SOL": {
+     "trades": 128,
+     "hit_rate": 0.43,
+     "tp1_rate": 0.227,
+     "expectancy_R": 0.025,
+     "total_R": 3.2,
+     "median_R": -1.023,
+     "avg_win_R": 1.373,
+     "avg_loss_R": -0.99,
+     "longs": 86,
+     "shorts": 42,
+     "exits": {
+      "stop": 66,
+      "entry": 4,
+      "tp2": 3,
+      "time": 55
+     }
+    }
+   },
+   "thirds_R": [
+    -3.83,
+    0.63,
+    -2.69
+   ]
+  },
+  "v1-20": {
+   "all": {
+    "trades": 385,
+    "hit_rate": 0.405,
+    "tp1_rate": 0.249,
+    "expectancy_R": -0.016,
+    "total_R": -6.28,
+    "median_R": -1.028,
+    "avg_win_R": 1.409,
+    "avg_loss_R": -0.988,
+    "longs": 315,
+    "shorts": 70,
+    "exits": {
+     "stop": 210,
+     "entry": 22,
+     "tp2": 20,
+     "time": 133
+    }
+   },
+   "reference": {
+    "trades": 234,
+    "hit_rate": 0.397,
+    "tp1_rate": 0.261,
+    "expectancy_R": 0.02,
+    "total_R": 4.7,
+    "median_R": -1.025,
+    "avg_win_R": 1.538,
+    "avg_loss_R": -0.981,
+    "longs": 179,
+    "shorts": 55,
+    "exits": {
+     "stop": 129,
+     "entry": 14,
+     "tp2": 17,
+     "time": 74
+    }
+   },
+   "holdout": {
+    "trades": 151,
+    "hit_rate": 0.417,
+    "tp1_rate": 0.232,
+    "expectancy_R": -0.073,
+    "total_R": -10.98,
+    "median_R": -1.033,
+    "avg_win_R": 1.22,
+    "avg_loss_R": -0.998,
+    "longs": 136,
+    "shorts": 15,
+    "exits": {
+     "stop": 81,
+     "entry": 8,
+     "tp2": 3,
+     "time": 59
+    }
+   },
+   "by_coin": {
+    "HYPE": {
+     "trades": 212,
+     "hit_rate": 0.392,
+     "tp1_rate": 0.278,
+     "expectancy_R": -0.071,
+     "total_R": -14.98,
+     "median_R": -1.04,
+     "avg_win_R": 1.416,
+     "avg_loss_R": -1.027,
+     "longs": 195,
+     "shorts": 17,
+     "exits": {
+      "stop": 126,
+      "entry": 18,
+      "tp2": 12,
+      "time": 56
+     }
+    },
+    "SOL": {
+     "trades": 173,
+     "hit_rate": 0.422,
+     "tp1_rate": 0.214,
+     "expectancy_R": 0.05,
+     "total_R": 8.7,
+     "median_R": -0.552,
+     "avg_win_R": 1.402,
+     "avg_loss_R": -0.937,
+     "longs": 120,
+     "shorts": 53,
+     "exits": {
+      "stop": 84,
+      "entry": 4,
+      "tp2": 8,
+      "time": 77
+     }
+    }
+   },
+   "thirds_R": [
+    -4.32,
+    2.5,
+    -4.47
+   ]
+  },
+  "v1-40": {
+   "all": {
+    "trades": 138,
+    "hit_rate": 0.442,
+    "tp1_rate": 0.297,
+    "expectancy_R": 0.109,
+    "total_R": 15.1,
+    "median_R": -1.024,
+    "avg_win_R": 1.491,
+    "avg_loss_R": -0.985,
+    "longs": 114,
+    "shorts": 24,
+    "exits": {
+     "stop": 70,
+     "entry": 7,
+     "tp2": 6,
+     "time": 55
+    }
+   },
+   "reference": {
+    "trades": 61,
+    "hit_rate": 0.393,
+    "tp1_rate": 0.295,
+    "expectancy_R": 0.085,
+    "total_R": 5.2,
+    "median_R": -1.033,
+    "avg_win_R": 1.774,
+    "avg_loss_R": -1.01,
+    "longs": 47,
+    "shorts": 14,
+    "exits": {
+     "stop": 35,
+     "entry": 3,
+     "tp2": 4,
+     "time": 19
+    }
+   },
+   "holdout": {
+    "trades": 77,
+    "hit_rate": 0.481,
+    "tp1_rate": 0.299,
+    "expectancy_R": 0.129,
+    "total_R": 9.9,
+    "median_R": -0.218,
+    "avg_win_R": 1.308,
+    "avg_loss_R": -0.962,
+    "longs": 67,
+    "shorts": 10,
+    "exits": {
+     "stop": 35,
+     "entry": 4,
+     "tp2": 2,
+     "time": 36
+    }
+   },
+   "by_coin": {
+    "HYPE": {
+     "trades": 67,
+     "hit_rate": 0.463,
+     "tp1_rate": 0.328,
+     "expectancy_R": 0.132,
+     "total_R": 8.83,
+     "median_R": -1.038,
+     "avg_win_R": 1.473,
+     "avg_loss_R": -1.023,
+     "longs": 66,
+     "shorts": 1,
+     "exits": {
+      "stop": 35,
+      "entry": 5,
+      "tp2": 4,
+      "time": 23
+     }
+    },
+    "SOL": {
+     "trades": 71,
+     "hit_rate": 0.423,
+     "tp1_rate": 0.268,
+     "expectancy_R": 0.088,
+     "total_R": 6.27,
+     "median_R": -0.834,
+     "avg_win_R": 1.51,
+     "avg_loss_R": -0.952,
+     "longs": 48,
+     "shorts": 23,
+     "exits": {
+      "stop": 35,
+      "entry": 2,
+      "tp2": 2,
+      "time": 32
+     }
+    }
+   },
+   "thirds_R": [
+    -0.56,
+    4.29,
+    11.37
+   ]
+  },
+  "v2-EQ-30": {
+   "all": {
+    "trades": 303,
+    "hit_rate": 0.383,
+    "tp1_rate": 0.224,
+    "expectancy_R": -0.067,
+    "total_R": -20.24,
+    "median_R": -1.035,
+    "avg_win_R": 1.435,
+    "avg_loss_R": -0.998,
+    "longs": 247,
+    "shorts": 56,
+    "exits": {
+     "stop": 171,
+     "entry": 12,
+     "tp2": 16,
+     "time": 104
+    }
+   },
+   "reference": {
+    "trades": 174,
+    "hit_rate": 0.385,
+    "tp1_rate": 0.247,
+    "expectancy_R": 0.001,
+    "total_R": 0.19,
+    "median_R": -1.033,
+    "avg_win_R": 1.619,
+    "avg_loss_R": -1.012,
+    "longs": 127,
+    "shorts": 47,
+    "exits": {
+     "stop": 101,
+     "entry": 9,
+     "tp2": 15,
+     "time": 49
+    }
+   },
+   "holdout": {
+    "trades": 129,
+    "hit_rate": 0.38,
+    "tp1_rate": 0.194,
+    "expectancy_R": -0.158,
+    "total_R": -20.44,
+    "median_R": -1.036,
+    "avg_win_R": 1.183,
+    "avg_loss_R": -0.98,
+    "longs": 120,
+    "shorts": 9,
+    "exits": {
+     "stop": 70,
+     "entry": 3,
+     "tp2": 1,
+     "time": 55
+    }
+   },
+   "by_coin": {
+    "HYPE": {
+     "trades": 173,
+     "hit_rate": 0.347,
+     "tp1_rate": 0.237,
+     "expectancy_R": -0.109,
+     "total_R": -18.89,
+     "median_R": -1.041,
+     "avg_win_R": 1.619,
+     "avg_loss_R": -1.027,
+     "longs": 167,
+     "shorts": 6,
+     "exits": {
+      "stop": 109,
+      "entry": 8,
+      "tp2": 13,
+      "time": 43
+     }
+    },
+    "SOL": {
+     "trades": 130,
+     "hit_rate": 0.431,
+     "tp1_rate": 0.208,
+     "expectancy_R": -0.01,
+     "total_R": -1.36,
+     "median_R": -0.648,
+     "avg_win_R": 1.237,
+     "avg_loss_R": -0.955,
+     "longs": 80,
+     "shorts": 50,
+     "exits": {
+      "stop": 62,
+      "entry": 4,
+      "tp2": 3,
+      "time": 61
+     }
+    }
+   },
+   "thirds_R": [
+    -7.5,
+    0.61,
+    -13.36
+   ]
+  },
+  "v2-EQ-20": {
+   "all": {
+    "trades": 413,
+    "hit_rate": 0.38,
+    "tp1_rate": 0.218,
+    "expectancy_R": -0.096,
+    "total_R": -39.56,
+    "median_R": -1.031,
+    "avg_win_R": 1.36,
+    "avg_loss_R": -0.989,
+    "longs": 323,
+    "shorts": 90,
+    "exits": {
+     "stop": 233,
+     "entry": 23,
+     "tp2": 21,
+     "time": 136
+    }
+   },
+   "reference": {
+    "trades": 248,
+    "hit_rate": 0.383,
+    "tp1_rate": 0.23,
+    "expectancy_R": -0.063,
+    "total_R": -15.51,
+    "median_R": -1.029,
+    "avg_win_R": 1.459,
+    "avg_loss_R": -1.007,
+    "longs": 177,
+    "shorts": 71,
+    "exits": {
+     "stop": 143,
+     "entry": 15,
+     "tp2": 16,
+     "time": 74
+    }
+   },
+   "holdout": {
+    "trades": 165,
+    "hit_rate": 0.376,
+    "tp1_rate": 0.2,
+    "expectancy_R": -0.146,
+    "total_R": -24.05,
+    "median_R": -1.035,
+    "avg_win_R": 1.209,
+    "avg_loss_R": -0.962,
+    "longs": 146,
+    "shorts": 19,
+    "exits": {
+     "stop": 90,
+     "entry": 8,
+     "tp2": 5,
+     "time": 62
+    }
+   },
+   "by_coin": {
+    "HYPE": {
+     "trades": 227,
+     "hit_rate": 0.374,
+     "tp1_rate": 0.278,
+     "expectancy_R": -0.061,
+     "total_R": -13.84,
+     "median_R": -1.041,
+     "avg_win_R": 1.529,
+     "avg_loss_R": -1.012,
+     "longs": 215,
+     "shorts": 12,
+     "exits": {
+      "stop": 134,
+      "entry": 17,
+      "tp2": 17,
+      "time": 59
+     }
+    },
+    "SOL": {
+     "trades": 186,
+     "hit_rate": 0.387,
+     "tp1_rate": 0.145,
+     "expectancy_R": -0.138,
+     "total_R": -25.72,
+     "median_R": -1.019,
+     "avg_win_R": 1.162,
+     "avg_loss_R": -0.959,
+     "longs": 108,
+     "shorts": 78,
+     "exits": {
+      "stop": 99,
+      "entry": 6,
+      "tp2": 4,
+      "time": 77
+     }
+    }
+   },
+   "thirds_R": [
+    -11.21,
+    -13.58,
+    -14.77
+   ]
+  },
+  "v2-EQ-40": {
+   "all": {
+    "trades": 168,
+    "hit_rate": 0.351,
+    "tp1_rate": 0.179,
+    "expectancy_R": -0.172,
+    "total_R": -28.87,
+    "median_R": -1.04,
+    "avg_win_R": 1.375,
+    "avg_loss_R": -1.009,
+    "longs": 148,
+    "shorts": 20,
+    "exits": {
+     "stop": 101,
+     "entry": 3,
+     "tp2": 7,
+     "time": 57
+    }
+   },
+   "reference": {
+    "trades": 72,
+    "hit_rate": 0.292,
+    "tp1_rate": 0.194,
+    "expectancy_R": -0.248,
+    "total_R": -17.82,
+    "median_R": -1.04,
+    "avg_win_R": 1.65,
+    "avg_loss_R": -1.029,
+    "longs": 53,
+    "shorts": 19,
+    "exits": {
+     "stop": 50,
+     "entry": 2,
+     "tp2": 4,
+     "time": 16
+    }
+   },
+   "holdout": {
+    "trades": 96,
+    "hit_rate": 0.396,
+    "tp1_rate": 0.167,
+    "expectancy_R": -0.115,
+    "total_R": -11.05,
+    "median_R": -1.039,
+    "avg_win_R": 1.224,
+    "avg_loss_R": -0.992,
+    "longs": 95,
+    "shorts": 1,
+    "exits": {
+     "stop": 51,
+     "entry": 1,
+     "tp2": 3,
+     "time": 41
+    }
+   },
+   "by_coin": {
+    "HYPE": {
+     "trades": 105,
+     "hit_rate": 0.324,
+     "tp1_rate": 0.2,
+     "expectancy_R": -0.193,
+     "total_R": -20.27,
+     "median_R": -1.041,
+     "avg_win_R": 1.56,
+     "avg_loss_R": -1.033,
+     "longs": 104,
+     "shorts": 1,
+     "exits": {
+      "stop": 69,
+      "entry": 3,
+      "tp2": 6,
+      "time": 27
+     }
+    },
+    "SOL": {
+     "trades": 63,
+     "hit_rate": 0.397,
+     "tp1_rate": 0.143,
+     "expectancy_R": -0.137,
+     "total_R": -8.6,
+     "median_R": -1.017,
+     "avg_win_R": 1.124,
+     "avg_loss_R": -0.966,
+     "longs": 44,
+     "shorts": 19,
+     "exits": {
+      "stop": 32,
+      "entry": 0,
+      "tp2": 1,
+      "time": 30
+     }
+    }
+   },
+   "thirds_R": [
+    -15.27,
+    -8.08,
+    -5.52
+   ]
+  },
+  "v2-TR-30": {
+   "all": {
+    "trades": 0
+   },
+   "reference": {
+    "trades": 0
+   },
+   "holdout": {
+    "trades": 0
+   },
+   "by_coin": {
+    "HYPE": {
+     "trades": 0
+    },
+    "SOL": {
+     "trades": 0
+    }
+   },
+   "thirds_R": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "checks": {
+  "v1-30": {
+   "criteria": {
+    "holdout_expectancy_gt_0": false,
+    "holdout_trades_ge_30": true,
+    "holdout_boot_p_lt_0.05": false,
+    "beats_random_direction_p95": false,
+    "dsr_ge_0.95": false,
+    "reality_check_p_lt_0.05": false
+   },
+   "passed_count": 1,
+   "passed": false,
+   "holdout_boot_p": 0.6863,
+   "dsr": 0.0662,
+   "random_direction": {
+    "runs": 500,
+    "on": "all entries",
+    "total_R": -5.89,
+    "p95_total_R": 30.91,
+    "mean_total_R": -0.16
+   }
+  },
+  "v2-EQ-30": {
+   "criteria": {
+    "holdout_expectancy_gt_0": false,
+    "holdout_trades_ge_30": true,
+    "holdout_boot_p_lt_0.05": false,
+    "beats_random_direction_p95": false,
+    "dsr_ge_0.95": false,
+    "reality_check_p_lt_0.05": false
+   },
+   "passed_count": 1,
+   "passed": false,
+   "holdout_boot_p": 0.9392,
+   "dsr": 0.0191,
+   "random_direction": {
+    "runs": 500,
+    "on": "all entries",
+    "total_R": -20.24,
+    "p95_total_R": 18.02,
+    "mean_total_R": -12.51
+   }
+  },
+  "v2-TR-30": {
+   "criteria": {
+    "holdout_expectancy_gt_0": false,
+    "holdout_trades_ge_30": false,
+    "holdout_boot_p_lt_0.05": false,
+    "beats_random_direction_p95": false,
+    "dsr_ge_0.95": false,
+    "reality_check_p_lt_0.05": false
+   },
+   "passed_count": 0,
+   "passed": false,
+   "holdout_boot_p": null,
+   "dsr": null,
+   "random_direction": {
+    "runs": 500,
+    "on": "holdout entries",
+    "total_R": 0.0,
+    "p95_total_R": 0.0,
+    "mean_total_R": 0.0
+   }
+  }
+ },
+ "daily_sharpe": {
+  "v1-30": -0.0141,
+  "v1-20": -0.0132,
+  "v1-40": 0.0491,
+  "v2-EQ-30": -0.046,
+  "v2-EQ-20": -0.0837,
+  "v2-EQ-40": -0.0921,
+  "v2-TR-30": 0.0
+ },
+ "reality_check": {
+  "p": 0.5559,
+  "best": 2,
+  "best_mean_usd_per_day": 0.045,
+  "n_days": 335,
+  "variants": 7,
+  "best_variant": "v1-40"
+ },
+ "trials": 7,
+ "tr_weights": [
+  {
+   "month_from": "2026-07-07",
+   "train_to": "2026-07-05",
+   "weights": {
+    "persistent_count": 0.0,
+    "verified_count": 0.0,
+    "funding": 0.0,
+    "oi_flow": 0.0,
+    "liq_skew": 0.0,
+    "trend_1h": 0.0,
+    "trend_4h": 0.0,
+    "persistent_size": 0.0,
+    "verified_size": 0.0,
+    "fresh_60m": 0.0,
+    "large_60m": 0.0,
+    "ofi_1h": 0.0,
+    "liq_flush": 0.0,
+    "timesfm_4h": 0.0,
+    "funding_z": 0.0,
+    "scalp_trigger": 0.0,
+    "top_ranked": 0.0,
+    "herd_flow_4h": 0.0
+   }
+  },
+  {
+   "month_from": "2026-08-01",
+   "train_to": "2026-07-30",
+   "weights": {
+    "persistent_count": 0.0,
+    "verified_count": 0.0,
+    "funding": 0.0,
+    "oi_flow": 0.0,
+    "liq_skew": 0.0,
+    "trend_1h": 0.0,
+    "trend_4h": 0.0,
+    "persistent_size": 0.0,
+    "verified_size": 0.0,
+    "fresh_60m": 0.0,
+    "large_60m": 0.0,
+    "ofi_1h": 0.0,
+    "liq_flush": 0.0,
+    "timesfm_4h": 0.0,
+    "funding_z": 0.0,
+    "scalp_trigger": 0.0,
+    "top_ranked": 0.0,
+    "herd_flow_4h": 0.0
+   }
+  },
+  {
+   "month_from": "2026-09-01",
+   "train_to": "2026-08-30",
+   "weights": {
+    "persistent_count": 0.0,
+    "verified_count": 0.0,
+    "funding": 0.0,
+    "oi_flow": 0.0,
+    "liq_skew": 0.0,
+    "trend_1h": 0.0,
+    "trend_4h": 0.0,
+    "persistent_size": 0.0,
+    "verified_size": 0.0,
+    "fresh_60m": 0.0,
+    "large_60m": 0.0,
+    "ofi_1h": 0.0,
+    "liq_flush": 0.0,
+    "timesfm_4h": 0.0,
+    "funding_z": 0.0,
+    "scalp_trigger": 0.0,
+    "top_ranked": 0.0,
+    "herd_flow_4h": 0.0
+   }
+  },
+  {
+   "month_from": "2026-10-01",
+   "train_to": "2026-09-29",
+   "weights": {
+    "persistent_count": 0.0,
+    "verified_count": 0.0,
+    "funding": 0.0,
+    "oi_flow": 0.0,
+    "liq_skew": 0.0,
+    "trend_1h": 0.0,
+    "trend_4h": 0.0,
+    "persistent_size": 0.0,
+    "verified_size": 0.0,
+    "fresh_60m": 0.0,
+    "large_60m": 0.0,
+    "ofi_1h": 0.0,
+    "liq_flush": 0.0,
+    "timesfm_4h": 0.0,
+    "funding_z": 0.0,
+    "scalp_trigger": 0.0,
+    "top_ranked": 0.0,
+    "herd_flow_4h": 0.0
+   }
+  },
+  {
+   "month_from": "2026-11-01",
+   "train_to": "2026-10-30",
+   "weights": {
+    "persistent_count": 0.0,
+    "verified_count": 0.0,
+    "funding": 0.0,
+    "oi_flow": 0.0,
+    "liq_skew": 0.0,
+    "trend_1h": 0.0,
+    "trend_4h": 0.0,
+    "persistent_size": 0.0,
+    "verified_size": 0.0,
+    "fresh_60m": 0.0,
+    "large_60m": 0.0,
+    "ofi_1h": 0.0,
+    "liq_flush": 0.0,
+    "timesfm_4h": 0.0,
+    "funding_z": 0.0,
+    "scalp_trigger": 0.0,
+    "top_ranked": 0.0,
+    "herd_flow_4h": 0.0
+   }
+  }
+ ],
+ "input_info": {
+  "persistent_count": {
+   "name": "Persistent traders, count",
+   "hit_24h": 0.49,
+   "hit_24h_holdout": 0.477,
+   "n_hours": 12812,
+   "coverage": 0.958,
+   "history": "yes",
+   "in": "v1 and v2"
+  },
+  "verified_count": {
+   "name": "Verified traders, count",
+   "hit_24h": 0.487,
+   "hit_24h_holdout": 0.477,
+   "n_hours": 12810,
+   "coverage": 0.958,
+   "history": "proxy (all tracked top wallets)",
+   "in": "v1 and v2"
+  },
+  "funding": {
+   "name": "Funding (contrarian)",
+   "hit_24h": 0.492,
+   "hit_24h_holdout": 0.504,
+   "n_hours": 13185,
+   "coverage": 1.0,
+   "history": "yes",
+   "in": "v1 and v2"
+  },
+  "oi_flow": {
+   "name": "Open interest flow",
+   "hit_24h": 0.5,
+   "hit_24h_holdout": 0.51,
+   "n_hours": 9217,
+   "coverage": 0.675,
+   "history": "yes, to 31 Jul 2026",
+   "in": "v1 and v2"
+  },
+  "liq_skew": {
+   "name": "Liquidation skew (contrarian)",
+   "hit_24h": 0.529,
+   "hit_24h_holdout": 0.521,
+   "n_hours": 12785,
+   "coverage": 0.819,
+   "history": "yes (no live feed)",
+   "in": "v1 and v2"
+  },
+  "trend_1h": {
+   "name": "Trend 1h",
+   "hit_24h": 0.47,
+   "hit_24h_holdout": 0.479,
+   "n_hours": 13805,
+   "coverage": 1.0,
+   "history": "yes",
+   "in": "v1 and v2"
+  },
+  "trend_4h": {
+   "name": "Trend 4h",
+   "hit_24h": 0.489,
+   "hit_24h_holdout": 0.51,
+   "n_hours": 14077,
+   "coverage": 1.0,
+   "history": "yes",
+   "in": "v1 and v2"
+  },
+  "persistent_size": {
+   "name": "Persistent traders, size",
+   "hit_24h": 0.49,
+   "hit_24h_holdout": 0.481,
+   "n_hours": 13978,
+   "coverage": 0.958,
+   "history": "proxy (point-in-time herd positions)",
+   "in": "v2"
+  },
+  "verified_size": {
+   "name": "Verified traders, size",
+   "hit_24h": 0.497,
+   "hit_24h_holdout": 0.479,
+   "n_hours": 13761,
+   "coverage": 0.958,
+   "history": "proxy (point-in-time herd positions)",
+   "in": "v2"
+  },
+  "fresh_60m": {
+   "name": "Fresh entries, last 60 min",
+   "hit_24h": 0.494,
+   "hit_24h_holdout": 0.473,
+   "n_hours": 5414,
+   "coverage": 0.341,
+   "history": "proxy (point-in-time herd positions)",
+   "in": "v2"
+  },
+  "large_60m": {
+   "name": "Entries of $100k+, last 60 min",
+   "hit_24h": 0.596,
+   "hit_24h_holdout": 0.5,
+   "n_hours": 94,
+   "coverage": 0.006,
+   "history": "proxy (point-in-time herd positions)",
+   "in": "v2"
+  },
+  "ofi_1h": {
+   "name": "Order flow, last hour",
+   "hit_24h": 0.503,
+   "hit_24h_holdout": 0.497,
+   "n_hours": 14798,
+   "coverage": 1.0,
+   "history": "yes",
+   "in": "v2"
+  },
+  "liq_flush": {
+   "name": "Liquidation flush (fade)",
+   "hit_24h": 0.466,
+   "hit_24h_holdout": 0.523,
+   "n_hours": 431,
+   "coverage": 0.027,
+   "history": "yes (no live feed)",
+   "in": "v2"
+  },
+  "timesfm_4h": {
+   "name": "TimesFM 4h forecast",
+   "hit_24h": 0.475,
+   "hit_24h_holdout": 0.48,
+   "n_hours": 6463,
+   "coverage": 1.0,
+   "history": "yes",
+   "in": "v2"
+  },
+  "funding_z": {
+   "name": "Funding crowding z (contrarian)",
+   "hit_24h": 0.494,
+   "hit_24h_holdout": 0.506,
+   "n_hours": 13301,
+   "coverage": 1.0,
+   "history": "yes",
+   "in": "v2"
+  },
+  "scalp_trigger": {
+   "name": "Herd scalp trigger",
+   "hit_24h": 0.447,
+   "hit_24h_holdout": 0.431,
+   "n_hours": 2446,
+   "coverage": 0.152,
+   "history": "yes",
+   "in": "v2"
+  },
+  "top_ranked": {
+   "name": "Top-ranked traders, count",
+   "hit_24h": 0.472,
+   "hit_24h_holdout": 0.467,
+   "n_hours": 13491,
+   "coverage": 0.956,
+   "history": "proxy (point-in-time herd rank)",
+   "in": "v2"
+  },
+  "herd_flow_4h": {
+   "name": "Smart-money flow, 4h",
+   "hit_24h": 0.504,
+   "hit_24h_holdout": 0.52,
+   "n_hours": 8135,
+   "coverage": 0.527,
+   "history": "proxy (herd position changes)",
+   "in": "v2"
+  }
+ },
+ "inputs_tested_v2": [
+  "Persistent traders, count",
+  "Verified traders, count",
+  "Funding (contrarian)",
+  "Open interest flow",
+  "Liquidation skew (contrarian)",
+  "Trend 1h",
+  "Trend 4h",
+  "Persistent traders, size",
+  "Verified traders, size",
+  "Fresh entries, last 60 min",
+  "Entries of $100k+, last 60 min",
+  "Order flow, last hour",
+  "Liquidation flush (fade)",
+  "TimesFM 4h forecast",
+  "Funding crowding z (contrarian)",
+  "Herd scalp trigger",
+  "Top-ranked traders, count",
+  "Smart-money flow, 4h"
+ ],
+ "inputs_not_testable_v2": [
+  "Live herd, count",
+  "Live herd, size",
+  "Herd entry vs mark",
+  "Stop cluster near the mark",
+  "Named public wallets",
+  "Order book depth",
+  "Mark premium vs its day (contrarian)",
+  "Liquidation map pull"
+ ],
+ "costs": "0.045% taker fee on entry and every exit, slippage 0.03% HYPE / 0.02% SOL each side, funding while open",
+ "live_version": "v1-30",
+ "verdict": "Neither v2 variant passes the preregistered rule, so v1 stays the live score. v2 is shown as an untested shadow reading. No edge is claimed.",
+ "seconds": 14.4
+}

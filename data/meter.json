@@ -1,95 +1,109 @@
 {
- "built_at_unix": 1796041066.863,
- "built_at_ist": "30 Nov, 17:47 IST",
+ "built_at_unix": 1796043639.717,
+ "built_at_ist": "30 Nov, 18:30 IST",
  "label": "paper / untested, not advice",
  "prereg": "docs/meter-prereg.md",
  "thresholds": {
   "buy": 30.0,
   "sell": -30.0
  },
- "method": "Equal-weight mean of every input that has data this cycle, times 100; times 0.75 when 1h volatility is in its top 20% of the last 30 days.",
+ "method": "Equal-weight mean of every v1 input that has data this cycle, times 100; times 0.75 when 1h volatility is in its top 20% of the last 30 days. The v2 inputs are shown but not in the score (v2 did not pass its preregistered test).",
  "coins": {
   "HYPE": {
    "coin": "HYPE",
-   "mark": 64.788,
-   "score": -18.3,
+   "mark": 65.456,
+   "score": -13.5,
    "label": "NEUTRAL",
    "inputs_used": 13,
    "inputs_total": 16,
    "high_volatility": true,
-   "atr_1h": 1.229,
+   "atr_1h": 1.2916,
    "reasons_for": [
     "Entries of $100k+, last 60 min: short $100k by a verified wallet at 30 Nov, 17:23 IST (points short, -6)",
     "Named public wallets: 2 named people hold HYPE: $0 long vs $7.89M short (points short, -6)",
-    "Fresh entries, last 60 min: 2 fresh entries (1 long, 1 short), $104k in total (points short, -5)"
+    "Persistent traders, size: $1.51M net short ($347k long vs $1.86M short) (points short, -4)"
    ],
    "reasons_against": [
     "Trend 1h: EMA20 above EMA50 on 1h (points long, +2)",
-    "Live herd, size: $271k net long ($688k long vs $417k short) (points long, +1)"
+    "Live herd, size: $315k net long ($708k long vs $394k short) (points long, +2)"
    ],
    "inputs": [
     {
      "key": "persistent_count",
      "name": "Persistent traders, count",
-     "value": 0.066,
-     "contribution": 0.4,
+     "value": 0.124,
+     "contribution": 0.7,
      "used": true,
-     "reason": "16 long / 14 short among holders",
-     "history": "yes"
+     "reason": "18 long / 14 short among holders",
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": 0.5
     },
     {
      "key": "persistent_size",
      "name": "Persistent traders, size",
-     "value": -0.694,
+     "value": -0.686,
      "contribution": -4.0,
      "used": true,
-     "reason": "$1.51M net short ($333k long vs $1.84M short)",
-     "history": "no, live only"
+     "reason": "$1.51M net short ($347k long vs $1.86M short)",
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": -2.9
     },
     {
      "key": "verified_count",
      "name": "Verified traders, count",
-     "value": 0.132,
+     "value": 0.142,
      "contribution": 0.8,
      "used": true,
-     "reason": "43 long / 33 short among holders",
-     "history": "proxy (all tracked top wallets)"
+     "reason": "44 long / 33 short among holders",
+     "history": "proxy (all tracked top wallets)",
+     "added_in": "v1",
+     "v2_contribution": 0.6
     },
     {
      "key": "verified_size",
      "name": "Verified traders, size",
-     "value": -0.32,
+     "value": -0.315,
      "contribution": -1.8,
      "used": true,
-     "reason": "$2.39M net short ($2.54M long vs $4.93M short)",
-     "history": "no, live only"
+     "reason": "$2.37M net short ($2.58M long vs $4.95M short)",
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": -1.3
     },
     {
      "key": "live_count",
      "name": "Live herd, count",
-     "value": -0.221,
-     "contribution": -1.3,
+     "value": -0.0,
+     "contribution": -0.0,
      "used": true,
-     "reason": "9 long / 14 short among holders",
-     "history": "no, live only"
+     "reason": "12 long / 12 short among holders",
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": -0.0
     },
     {
      "key": "live_size",
      "name": "Live herd, size",
-     "value": 0.245,
-     "contribution": 1.4,
+     "value": 0.285,
+     "contribution": 1.6,
      "used": true,
-     "reason": "$271k net long ($688k long vs $417k short)",
-     "history": "no, live only"
+     "reason": "$315k net long ($708k long vs $394k short)",
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": 1.2
     },
     {
      "key": "fresh_60m",
      "name": "Fresh entries, last 60 min",
-     "value": -0.924,
-     "contribution": -5.3,
+     "value": -0.415,
+     "contribution": -2.4,
      "used": true,
-     "reason": "2 fresh entries (1 long, 1 short), $104k in total",
-     "history": "no, live only"
+     "reason": "7 fresh entries (5 long, 2 short), $148k in total",
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": -1.7
     },
     {
      "key": "large_60m",
@@ -98,7 +112,9 @@
      "contribution": -5.8,
      "used": true,
      "reason": "short $100k by a verified wallet at 30 Nov, 17:23 IST",
-     "history": "no, live only"
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": -4.2
     },
     {
      "key": "herd_pnl",
@@ -107,7 +123,9 @@
      "contribution": 0.0,
      "used": false,
      "reason": "no group leans past 70%, so no average entry",
-     "history": "no, live only"
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": 0.0
     },
     {
      "key": "stop_cluster",
@@ -116,25 +134,31 @@
      "contribution": 0.0,
      "used": false,
      "reason": "no stops read for a leaning group",
-     "history": "no, live only"
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": 0.0
     },
     {
      "key": "funding",
      "name": "Funding (contrarian)",
-     "value": -0.202,
-     "contribution": -1.2,
+     "value": -0.196,
+     "contribution": -1.1,
      "used": true,
      "reason": "hourly +0.00125%, higher than 60% of the last week (longs pay)",
-     "history": "yes"
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": -0.8
     },
     {
      "key": "oi_flow",
      "name": "Open interest flow",
-     "value": 0.183,
+     "value": 0.199,
      "contribution": 1.1,
      "used": true,
-     "reason": "OI +0.9% and price +3.8% over 24h",
-     "history": "yes, to 31 Jul 2026"
+     "reason": "OI +1.0% and price +3.5% over 24h",
+     "history": "yes, to 31 Jul 2026",
+     "added_in": "v1",
+     "v2_contribution": 0.8
     },
     {
      "key": "liq_skew",
@@ -143,16 +167,20 @@
      "contribution": 0.0,
      "used": false,
      "reason": "no live liquidation feed (backtest only)",
-     "history": "yes (no live feed)"
+     "history": "yes (no live feed)",
+     "added_in": "v1",
+     "v2_contribution": 0.0
     },
     {
      "key": "trend_1h",
      "name": "Trend 1h",
-     "value": 0.426,
-     "contribution": 2.5,
+     "value": 0.378,
+     "contribution": 2.2,
      "used": true,
      "reason": "EMA20 above EMA50 on 1h",
-     "history": "yes"
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": 1.6
     },
     {
      "key": "trend_4h",
@@ -161,7 +189,9 @@
      "contribution": 0.8,
      "used": true,
      "reason": "EMA20 above EMA50 on 4h",
-     "history": "yes"
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": 0.6
     },
     {
      "key": "public_wallets",
@@ -170,28 +200,148 @@
      "contribution": -5.8,
      "used": true,
      "reason": "2 named people hold HYPE: $0 long vs $7.89M short",
-     "history": "no, live only"
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": -4.2
+    },
+    {
+     "key": "ofi_1h",
+     "name": "Order flow, last hour",
+     "value": -0.396,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "takers bought $15.68M and sold $19.12M in the last hour",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": -1.7
+    },
+    {
+     "key": "liq_flush",
+     "name": "Liquidation flush (fade)",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "no live liquidation feed (backtest only)",
+     "history": "yes (no live feed)",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "timesfm_4h",
+     "name": "TimesFM 4h forecast",
+     "value": -0.097,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "forecast -0.38% over the next 4h (made 30 Nov, 18:30 IST)",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": -0.4
+    },
+    {
+     "key": "funding_z",
+     "name": "Funding crowding z (contrarian)",
+     "value": -0.056,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "24h average funding is +0.1 sd from its 30-day norm",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": -0.2
+    },
+    {
+     "key": "scalp_trigger",
+     "name": "Herd scalp trigger",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "persistent traders are not 70% on one side",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "top_ranked",
+     "name": "Top-ranked traders, count",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "fewer than 3 of the 30 best-scored traders hold it",
+     "history": "proxy (point-in-time herd rank)",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "herd_flow_4h",
+     "name": "Smart-money flow, 4h",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "the wallet-flow collector missed part of the last 4h",
+     "history": "proxy (herd position changes)",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "book_imbalance",
+     "name": "Order book depth",
+     "value": -0.686,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "$739k of bids vs $1.51M of asks within 0.3%",
+     "history": "no, live only",
+     "added_in": "v2",
+     "v2_contribution": -2.9
+    },
+    {
+     "key": "premium",
+     "name": "Mark premium vs its day (contrarian)",
+     "value": 0.344,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "premium -0.016% vs a 24h median of +0.001%",
+     "history": "no, live only",
+     "added_in": "v2",
+     "v2_contribution": 1.4
+    },
+    {
+     "key": "liq_magnet",
+     "name": "Liquidation map pull",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "$0 of short liquidations within 5% above vs $0 of long liquidations within 5% below (under $1M)",
+     "history": "no, live only",
+     "added_in": "v2",
+     "v2_contribution": 0.0
     }
    ],
-   "plan": null
+   "plan": null,
+   "version": "v1",
+   "shadow_v2": {
+    "score": -13.5,
+    "label": "NEUTRAL",
+    "inputs_used": 18,
+    "inputs_total": 26,
+    "label_note": "paper / untested, not advice"
+   }
   },
   "SOL": {
    "coin": "SOL",
-   "mark": 71.026,
-   "score": -45.7,
+   "mark": 71.259,
+   "score": -44.7,
    "label": "SELL",
    "inputs_used": 14,
    "inputs_total": 16,
    "high_volatility": false,
-   "atr_1h": 0.7367,
+   "atr_1h": 0.7564,
    "reasons_for": [
-    "Persistent traders, size: $521k net short ($234 long vs $521k short) (points short, -7)",
+    "Persistent traders, size: $523k net short ($235 long vs $523k short) (points short, -7)",
     "Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $192 in total (points short, -7)",
-    "Herd entry vs mark: persistent traders lean short from 83.43, +14.9% in profit (points short, -7)"
+    "Herd entry vs mark: persistent traders lean short from 83.43, +14.6% in profit (points short, -7)"
    ],
    "reasons_against": [
-    "Funding (contrarian): hourly -0.00026%, higher than 25% of the last week (shorts pay) (points long, +4)",
-    "Live herd, size: $107k net long ($162k long vs $55k short) (points long, +4)"
+    "Live herd, size: $116k net long ($171k long vs $54k short) (points long, +4)",
+    "Funding (contrarian): hourly -0.00002%, higher than 30% of the last week (shorts pay) (points long, +3)"
    ],
    "inputs": [
     {
@@ -201,7 +351,9 @@
      "contribution": -6.2,
      "used": true,
      "reason": "1 long / 14 short among holders",
-     "history": "yes"
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": -4.6
     },
     {
      "key": "persistent_size",
@@ -209,44 +361,54 @@
      "value": -0.999,
      "contribution": -7.1,
      "used": true,
-     "reason": "$521k net short ($234 long vs $521k short)",
-     "history": "no, live only"
+     "reason": "$523k net short ($235 long vs $523k short)",
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": -5.3
     },
     {
      "key": "verified_count",
      "name": "Verified traders, count",
-     "value": -0.562,
-     "contribution": -4.0,
+     "value": -0.612,
+     "contribution": -4.4,
      "used": true,
-     "reason": "7 long / 25 short among holders",
-     "history": "proxy (all tracked top wallets)"
+     "reason": "6 long / 25 short among holders",
+     "history": "proxy (all tracked top wallets)",
+     "added_in": "v1",
+     "v2_contribution": -3.2
     },
     {
      "key": "verified_size",
      "name": "Verified traders, size",
-     "value": -0.445,
+     "value": -0.447,
      "contribution": -3.2,
      "used": true,
-     "reason": "$770k net short ($479k long vs $1.25M short)",
-     "history": "no, live only"
+     "reason": "$774k net short ($479k long vs $1.25M short)",
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": -2.4
     },
     {
      "key": "live_count",
      "name": "Live herd, count",
-     "value": -0.597,
-     "contribution": -4.3,
+     "value": -0.455,
+     "contribution": -3.2,
      "used": true,
-     "reason": "2 long / 8 short among holders",
-     "history": "no, live only"
+     "reason": "3 long / 8 short among holders",
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": -2.4
     },
     {
      "key": "live_size",
      "name": "Live herd, size",
-     "value": 0.493,
-     "contribution": 3.5,
+     "value": 0.516,
+     "contribution": 3.7,
      "used": true,
-     "reason": "$107k net long ($162k long vs $55k short)",
-     "history": "no, live only"
+     "reason": "$116k net long ($171k long vs $54k short)",
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": 2.7
     },
     {
      "key": "fresh_60m",
@@ -255,7 +417,9 @@
      "contribution": -7.1,
      "used": true,
      "reason": "1 fresh entry (0 long, 1 short), $192 in total",
-     "history": "no, live only"
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": -5.3
     },
     {
      "key": "large_60m",
@@ -264,7 +428,9 @@
      "contribution": 0.0,
      "used": false,
      "reason": "no $100k+ entry in the last hour",
-     "history": "no, live only"
+     "history": "proxy (point-in-time herd positions)",
+     "added_in": "v1",
+     "v2_contribution": 0.0
     },
     {
      "key": "herd_pnl",
@@ -272,8 +438,10 @@
      "value": -1.0,
      "contribution": -7.1,
      "used": true,
-     "reason": "persistent traders lean short from 83.43, +14.9% in profit",
-     "history": "no, live only"
+     "reason": "persistent traders lean short from 83.43, +14.6% in profit",
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": -5.3
     },
     {
      "key": "stop_cluster",
@@ -281,26 +449,32 @@
      "value": 0.0,
      "contribution": 0.0,
      "used": true,
-     "reason": "median short stop 84.56 is 18.4 ATR away (not close)",
-     "history": "no, live only"
+     "reason": "median short stop 84.56 is 17.6 ATR away (not close)",
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": 0.0
     },
     {
      "key": "funding",
      "name": "Funding (contrarian)",
-     "value": 0.5,
-     "contribution": 3.6,
+     "value": 0.405,
+     "contribution": 2.9,
      "used": true,
-     "reason": "hourly -0.00026%, higher than 25% of the last week (shorts pay)",
-     "history": "yes"
+     "reason": "hourly -0.00002%, higher than 30% of the last week (shorts pay)",
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": 2.1
     },
     {
      "key": "oi_flow",
      "name": "Open interest flow",
-     "value": -0.974,
-     "contribution": -7.0,
+     "value": -0.834,
+     "contribution": -6.0,
      "used": true,
-     "reason": "OI -4.9% and price +0.8% over 24h",
-     "history": "yes, to 31 Jul 2026"
+     "reason": "OI -4.2% and price +1.2% over 24h",
+     "history": "yes, to 31 Jul 2026",
+     "added_in": "v1",
+     "v2_contribution": -4.4
     },
     {
      "key": "liq_skew",
@@ -309,16 +483,20 @@
      "contribution": 0.0,
      "used": false,
      "reason": "no live liquidation feed (backtest only)",
-     "history": "yes (no live feed)"
+     "history": "yes (no live feed)",
+     "added_in": "v1",
+     "v2_contribution": 0.0
     },
     {
      "key": "trend_1h",
      "name": "Trend 1h",
-     "value": 0.118,
+     "value": 0.108,
      "contribution": 0.8,
      "used": true,
      "reason": "EMA20 above EMA50 on 1h",
-     "history": "yes"
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": 0.6
     },
     {
      "key": "trend_4h",
@@ -327,7 +505,9 @@
      "contribution": -0.5,
      "used": true,
      "reason": "EMA20 below EMA50 on 4h",
-     "history": "yes"
+     "history": "yes",
+     "added_in": "v1",
+     "v2_contribution": -0.4
     },
     {
      "key": "public_wallets",
@@ -336,17 +516,137 @@
      "contribution": -7.1,
      "used": true,
      "reason": "2 named people hold SOL: $0 long vs $9.47M short",
-     "history": "no, live only"
+     "history": "no, live only",
+     "added_in": "v1",
+     "v2_contribution": -5.3
+    },
+    {
+     "key": "ofi_1h",
+     "name": "Order flow, last hour",
+     "value": 0.627,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "takers bought $2.05M and sold $1.49M in the last hour",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": 3.3
+    },
+    {
+     "key": "liq_flush",
+     "name": "Liquidation flush (fade)",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "no live liquidation feed (backtest only)",
+     "history": "yes (no live feed)",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "timesfm_4h",
+     "name": "TimesFM 4h forecast",
+     "value": -0.037,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "forecast -0.08% over the next 4h (made 30 Nov, 18:30 IST)",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": -0.2
+    },
+    {
+     "key": "funding_z",
+     "name": "Funding crowding z (contrarian)",
+     "value": -0.268,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "24h average funding is +0.5 sd from its 30-day norm",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": -1.4
+    },
+    {
+     "key": "scalp_trigger",
+     "name": "Herd scalp trigger",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "persistent traders 7% long; no scalp trigger their way in the last hour",
+     "history": "yes",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "top_ranked",
+     "name": "Top-ranked traders, count",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "fewer than 3 of the 30 best-scored traders hold it",
+     "history": "proxy (point-in-time herd rank)",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "herd_flow_4h",
+     "name": "Smart-money flow, 4h",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "the wallet-flow collector missed part of the last 4h",
+     "history": "proxy (herd position changes)",
+     "added_in": "v2",
+     "v2_contribution": 0.0
+    },
+    {
+     "key": "book_imbalance",
+     "name": "Order book depth",
+     "value": 0.646,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "$8.80M of bids vs $4.50M of asks within 0.3%",
+     "history": "no, live only",
+     "added_in": "v2",
+     "v2_contribution": 3.4
+    },
+    {
+     "key": "premium",
+     "name": "Mark premium vs its day (contrarian)",
+     "value": 0.572,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "premium -0.073% vs a 24h median of -0.044%",
+     "history": "no, live only",
+     "added_in": "v2",
+     "v2_contribution": 3.0
+    },
+    {
+     "key": "liq_magnet",
+     "name": "Liquidation map pull",
+     "value": null,
+     "contribution": 0.0,
+     "used": false,
+     "reason": "$0 of short liquidations within 5% above vs $0 of long liquidations within 5% below (under $1M)",
+     "history": "no, live only",
+     "added_in": "v2",
+     "v2_contribution": 0.0
     }
    ],
    "plan": {
     "side": "SHORT",
-    "entry": 71.026,
-    "stop": 73.2361,
-    "tp1": 66.6057,
-    "tp2": 62.1854,
-    "stop_pct": 3.11,
+    "entry": 71.259,
+    "stop": 73.5283,
+    "tp1": 66.7204,
+    "tp2": 62.1819,
+    "stop_pct": 3.18,
     "rule": "Entry at the mark. Stop 3 x ATR(1h), capped inside the liquidation distance. Take half at TP1 (2R), then move the stop to entry; the rest runs to TP2 (4R). Time stop 48 hours."
+   },
+   "version": "v1",
+   "shadow_v2": {
+    "score": -24.8,
+    "label": "NEUTRAL",
+    "inputs_used": 19,
+    "inputs_total": 26,
+    "label_note": "paper / untested, not advice"
    }
   }
  },
@@ -511,5 +811,47 @@
     "tp1_hit": false
    }
   ]
+ },
+ "live_version": "v1-30",
+ "v2": {
+  "prereg": "docs/meter-v2-prereg.md",
+  "period": [
+   "2025-12-18",
+   "2026-11-17"
+  ],
+  "holdout_from": "2026-07-07",
+  "live_version": "v1-30",
+  "verdict": "Neither v2 variant passes the preregistered rule, so v1 stays the live score. v2 is shown as an untested shadow reading. No edge is claimed.",
+  "compare": [
+   {
+    "variant": "v1-30",
+    "trades": 264,
+    "hit_rate": 0.402,
+    "avg_R": -0.022,
+    "holdout_trades": 120,
+    "holdout_avg_R": -0.057,
+    "checks_passed": 1
+   },
+   {
+    "variant": "v2-EQ-30",
+    "trades": 303,
+    "hit_rate": 0.383,
+    "avg_R": -0.067,
+    "holdout_trades": 129,
+    "holdout_avg_R": -0.158,
+    "checks_passed": 1
+   },
+   {
+    "variant": "v2-TR-30",
+    "trades": 0,
+    "hit_rate": null,
+    "avg_R": null,
+    "holdout_trades": 0,
+    "holdout_avg_R": null,
+    "checks_passed": 0
+   }
+  ],
+  "reality_check_p": 0.5559,
+  "trials": 7
  }
 }

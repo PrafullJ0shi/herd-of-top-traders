@@ -61,3 +61,7 @@ None of them is far from a coin flip.
 ## Live scorecard
 
 Every BUY or SELL is logged in `data/meter_log.json` at the mark, with the plan printed at that moment, and resolved on later 15-minute candles (stop, stop at entry after TP1, TP2, or the 48-hour time stop) with the same costs. After a call closes, the next one on that coin waits 4 hours, as in the backtest. The page and the README show the running count.
+
+## Meter v2 (30 Nov 2026)
+
+Ten more inputs (order flow, liquidation flush, TimesFM forecast, funding z, herd scalp trigger, top-ranked traders, smart-money flow, order book depth, mark premium, liquidation map) and history for four old ones were preregistered in [`meter-v2-prereg.md`](meter-v2-prereg.md) and tested in [`meter-v2.md`](meter-v2.md). Neither v2 variant passed (equal weight: 303 trades, 38.3% hit, -0.067 R per trade, 1 of 6 checks; track-record weights: no input earned a weight, 0 trades). v1 stays the live score; the new inputs are shown next to it, not in it.

@@ -24,3 +24,22 @@ def test_sim_stop_and_targets():
     l2 = l.copy(); l2[3] = 90
     r = M.sim("SOL", 1, 100.0, 0.02, t, h, l2, c, 0, ft, fr, hold=40); assert r["exit"] == "stop" and -1.2 < r["R"] < -1.0
     assert M.stop_frac("HYPE", 10, 100) == 0.6 * (0.1 - 0.05)
+
+
+def test_v2_inputs_bounded_and_signed():
+    from research import meter_v2 as V
+    assert V.ofi_input(0, 0) is None and V.ofi_input(100, 0) == 1.0 and abs(V.ofi_input(55, 45) - 0.4) < 1e-9
+    assert V.flush_input(60_000, 0, 50_000, 1e9) == 1.0 and V.flush_input(0, 60_000, 1e9, 50_000) == -1.0 and V.flush_input(40_000, 0, 10_000, 1e9) is None
+    assert V.tf_input(0.02, 0.01) == 1.0 and V.tf_input(None, 0.01) is None and abs(V.tf_input(-0.005, 0.01) + 0.25) < 1e-9
+    fr = np.r_[np.random.default_rng(1).normal(0, 1e-6, 744), np.full(24, 1e-3)]; assert V.funding_z_input(fr, len(fr) - 1) == -1.0 and V.funding_z_input(fr, 700) is None
+    v, S, L = V.magnet_input(100, [{"px": 97, "ntl": 1e6}], [{"px": 103, "ntl": 3e6}]); assert v == 0.5 and S == 3e6 and L == 1e6
+    assert V.magnet_input(100, [{"px": 80, "ntl": 1e7}], [])[0] is None
+
+
+def test_v2_weights_and_combine():
+    from research import meter_v2 as V
+    n = 24 * 400; rng = np.random.default_rng(3); fwd = rng.normal(0, 1, n); good = np.sign(fwd) * 0.5; noise = rng.choice([-0.5, 0.5], n)
+    w = V.weights_fit({"good": good, "noise": noise, "bad": -good}, fwd, np.ones(n, bool))
+    assert w["good"] == 1.0 and w["bad"] == -1.0 and w["noise"] == 0.0
+    s, cb = V.combine_w({"good": 0.5, "bad": -0.5, "noise": 1.0}, w, False); assert abs(s - 50) < 1e-9 and "noise" not in cb
+    s, cb = V.combine_w({"good": 0.5}, {"good": 0.0}, False); assert s == 0.0 and cb == {}

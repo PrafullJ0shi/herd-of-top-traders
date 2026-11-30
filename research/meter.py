@@ -290,7 +290,7 @@ async def _market(now):
         cl.bucket = WeightBucket(capacity=300, refill_per_minute=300)
         for c in COINS:
             c1 = await cl.candles(c, "1h", now - 40 * 86_400_000, now); c4 = await cl.candles(c, "4h", now - 60 * 86_400_000, now)
-            c15 = await cl.candles(c, "15m", now - 5 * 86_400_000, now); fl = await cl.funding_history(c, now - 9 * 86_400_000, now)
+            c15 = await cl.candles(c, "15m", now - 5 * 86_400_000, now); fl = await cl.funding_history(c, now - 33 * 86_400_000, now)   # 33 days: v2 funding z needs 30 days of 24h means
             out[c] = {"1h": c1, "4h": c4, "15m": c15, "fund": fl}
     return out
 
@@ -411,21 +411,40 @@ def scorecard(readings, mkt, now):
             "recent": log[-8:][::-1]}
 
 
+def _v2_summary(b):
+    if not b: return None
+    row = lambda k: {"variant": k, "trades": b["variants"][k]["all"].get("trades"), "hit_rate": b["variants"][k]["all"].get("hit_rate"), "avg_R": b["variants"][k]["all"].get("expectancy_R"),
+                     "holdout_trades": b["variants"][k]["holdout"].get("trades"), "holdout_avg_R": b["variants"][k]["holdout"].get("expectancy_R"),
+                     "checks_passed": b["checks"][k]["passed_count"] if k in b["checks"] else None}
+    return {"prereg": b["prereg"], "period": b["period"], "holdout_from": b["holdout_from"], "live_version": b["live_version"], "verdict": b["verdict"],
+            "compare": [row(k) for k in ("v1-30", "v2-EQ-30", "v2-TR-30") if k in b["variants"]], "reality_check_p": b["reality_check"].get("p"), "trials": b["trials"]}
+
+
 def live():
     now = int(time.time() * 1000); sn = json.loads((ROOT / "data/signals_now.json").read_text())
     pw = json.loads((ROOT / "data/public_wallets.json").read_text()) if (ROOT / "data/public_wallets.json").exists() else None
     mkt = asyncio.run(_market(now)); bt = json.loads((ROOT / "data/meter_backtest.json").read_text()) if (ROOT / "data/meter_backtest.json").exists() else None
-    passed = bool(bt and bt["pass_rule"]["passed"]); readings = {}
+    import research.meter_v2 as V2
+    v2bt = json.loads((ROOT / "data/meter_v2_backtest.json").read_text()) if (ROOT / "data/meter_v2_backtest.json").exists() else None
+    live_v = (v2bt or {}).get("live_version") or "v1-30"
+    passed = bool(bt and bt["pass_rule"]["passed"]) if live_v.startswith("v1") else bool(v2bt and v2bt["checks"][live_v]["passed"]); readings = {}
+    all_keys = ORDER + V2.ORDER; tr_w = (v2bt or {}).get("tr_weights", [{}])[-1].get("weights") if live_v == "v2-TR-30" else None
     for c in COINS:
         mk = float(sn["marks"][c]); v, why, atr, hi = live_inputs(c, sn, mk, mkt[c], pw, now)
-        score, cb = combine(v, hi); lab = label(score)
-        inputs = [{"key": k, "name": NAMES[k], "value": None if v[k] is None else round(v[k], 3), "contribution": round(cb.get(k, 0.0), 1), "used": k in cb,
-                   "reason": why[k], "history": TESTABLE.get(k, "no, live only")} for k in ORDER]
+        try: v2v, v2why = V2.live_inputs(c, sn, mk, mkt[c], now, atr)
+        except Exception as e: v2v, v2why = {k: None for k in V2.ORDER}, {k: f"not read this cycle ({type(e).__name__})" for k in V2.ORDER}
+        v.update(v2v); why.update(v2why)
+        score, cb = (combine({k: v[k] for k in ORDER}, hi) if live_v.startswith("v1") else combine(v, hi) if live_v == "v2-EQ-30" else V2.combine_w(v, tr_w or {}, hi))
+        lab = label(score); s2, cb2 = combine(v, hi)
+        inputs = [{"key": k, "name": NAMES.get(k) or V2.NAMES[k], "value": None if v[k] is None else round(v[k], 3), "contribution": round(cb.get(k, 0.0), 1), "used": k in cb,
+                   "reason": why[k], "history": TESTABLE.get(k) or V2.V1_PROXY.get(k) or V2.TESTABLE.get(k) or "no, live only", "added_in": "v1" if k in NAMES else "v2",
+                   "v2_contribution": round(cb2.get(k, 0.0), 1)} for k in all_keys]
         top = sorted([x for x in inputs if x["used"] and abs(x["contribution"]) >= 0.5], key=lambda x: -abs(x["contribution"]))
         def txt(x): return f"{x['name']}: {x['reason']} ({'points long' if x['contribution'] > 0 else 'points short'}, {x['contribution']:+.0f})"
         agree = [txt(x) for x in top if (x["contribution"] > 0) == (score > 0)][:3]; against = [txt(x) for x in top if (x["contribution"] > 0) != (score > 0)][:2]
-        readings[c] = {"coin": c, "mark": mk, "score": round(score, 1), "label": lab, "inputs_used": len(cb), "inputs_total": len(ORDER), "high_volatility": hi,
-                       "atr_1h": round(atr, 4), "reasons_for": agree, "reasons_against": against, "inputs": inputs, "plan": _plan(c, lab, mk, atr)}
+        readings[c] = {"coin": c, "mark": mk, "score": round(score, 1), "label": lab, "inputs_used": len(cb), "inputs_total": len(ORDER) if live_v.startswith("v1") else len(all_keys), "high_volatility": hi,
+                       "atr_1h": round(atr, 4), "reasons_for": agree, "reasons_against": against, "inputs": inputs, "plan": _plan(c, lab, mk, atr),
+                       "version": live_v.split("-30")[0], "shadow_v2": {"score": round(s2, 1), "label": label(s2), "inputs_used": len(cb2), "inputs_total": len(all_keys), "label_note": LABEL_UNTESTED}}
     sc = scorecard(readings, mkt, now); btsum = None
     if bt:
         p = bt["variants"][bt["primary"]]
@@ -434,8 +453,8 @@ def live():
                  "pass_rule": bt["pass_rule"], "passed": passed, "verdict": bt["verdict"], "inputs_tested": bt["inputs_tested"], "inputs_not_testable": bt["inputs_not_testable"],
                  "costs": bt["costs"], "input_info": bt["input_info"]}
     out = {"built_at_unix": now / 1000, "built_at_ist": ist(now), "label": "paper signal, not advice" if passed else LABEL_UNTESTED, "prereg": PREREG,
-           "thresholds": {"buy": BUY, "sell": SELL}, "method": "Equal-weight mean of every input that has data this cycle, times 100; times 0.75 when 1h volatility is in its top 20% of the last 30 days.",
-           "coins": readings, "backtest": btsum, "scorecard": sc}
+           "thresholds": {"buy": BUY, "sell": SELL}, "method": ("Equal-weight mean of every v1 input that has data this cycle, times 100; times 0.75 when 1h volatility is in its top 20% of the last 30 days. The v2 inputs are shown but not in the score (v2 did not pass its preregistered test)." if live_v.startswith("v1") else f"{live_v}: see docs/meter-v2-prereg.md."),
+           "coins": readings, "backtest": btsum, "scorecard": sc, "live_version": live_v, "v2": _v2_summary(v2bt)}
     (ROOT / "data/meter.json").write_text(json.dumps(out, indent=1)); (ROOT / "site/data/meter.json").write_text(json.dumps(out, separators=(",", ":")))
     print("meter", {c: (readings[c]["score"], readings[c]["label"]) for c in COINS})
 
