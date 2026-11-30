@@ -1,5 +1,5 @@
 {
- "ts": 1796067165.0564759,
+ "ts": 1796068993.3155036,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -419,9 +419,9 @@
     "old_pass": 505
    },
    "lb:week": {
-    "screened": 13535,
-    "new_pass": 1095,
-    "old_pass": 335
+    "screened": 13870,
+    "new_pass": 1161,
+    "old_pass": 350
    },
    "hf:reservoir": {
     "screened": 13071,
@@ -429,9 +429,9 @@
     "old_pass": 516
    },
    "lb:alltime": {
-    "screened": 11490,
-    "new_pass": 1101,
-    "old_pass": 305
+    "screened": 11526,
+    "new_pass": 1106,
+    "old_pass": 307
    },
    "hf:account_values": {
     "screened": 7224,
@@ -439,9 +439,14 @@
     "old_pass": 324
    },
    "trades": {
-    "screened": 4551,
-    "new_pass": 1060,
-    "old_pass": 287
+    "screened": 4583,
+    "new_pass": 1068,
+    "old_pass": 289
+   },
+   "holders:HYPE": {
+    "screened": 3349,
+    "new_pass": 133,
+    "old_pass": 37
    },
    "social:github": {
     "screened": 2475,
@@ -449,9 +454,14 @@
     "old_pass": 73
    },
    "explorer": {
-    "screened": 1240,
+    "screened": 1244,
     "new_pass": 253,
     "old_pass": 36
+   },
+   "holders:UBTC": {
+    "screened": 1049,
+    "new_pass": 80,
+    "old_pass": 20
    },
    "vault_leader": {
     "screened": 604,
@@ -478,14 +488,24 @@
     "new_pass": 0,
     "old_pass": 1
    },
+   "holders:UETH": {
+    "screened": 378,
+    "new_pass": 35,
+    "old_pass": 6
+   },
+   "intake": {
+    "screened": 365,
+    "new_pass": 39,
+    "old_pass": 7
+   },
    "social:telegram": {
     "screened": 288,
     "new_pass": 23,
     "old_pass": 6
    },
-   "intake": {
-    "screened": 241,
-    "new_pass": 25,
+   "holders:USOL": {
+    "screened": 184,
+    "new_pass": 12,
     "old_pass": 4
    },
    "web:hypertide": {
@@ -543,12 +563,12 @@
     "new_pass": 0,
     "old_pass": 0
    },
-   "social:x": {
-    "screened": 3,
-    "new_pass": 0,
-    "old_pass": 0
-   },
    "large_trades": {
+    "screened": 4,
+    "new_pass": 1,
+    "old_pass": 1
+   },
+   "social:x": {
     "screened": 3,
     "new_pass": 0,
     "old_pass": 0
