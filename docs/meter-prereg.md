@@ -1,6 +1,6 @@
 # Meter: preregistration
 
-Written 30 Nov 2026, 17:40 IST (UTC+5:30), before any meter backtest was run. Nothing below was tuned on the test data. If a rule here changes later, the change gets a new dated section and the old result stays published.
+Written 30 Nov 2026, 17:38 IST (UTC+5:30), before any meter backtest was run (git commit ffc35f3). Nothing below was tuned on the test data. If a rule here changes later, the change gets a new dated section and the old result stays published.
 
 ## What the meter is
 
@@ -58,6 +58,6 @@ Entry at the mark. Stop 3 x ATR14(1h), capped at 0.6 of the liquidation distance
 
 If any fails, the meter stays labelled "paper / untested, not advice" and no edge is claimed. A live scorecard logs every BUY or SELL call and resolves it on later candles (TP1, TP2, stop or time) with the same costs.
 
-## Amendment, 30 Nov 2026, 17:55 IST, before any test ran
+## Amendment, 30 Nov 2026, 17:41 IST, before any test ran (git commit 6ee002a)
 
 Two fixes to the first version. The stop cap was 9%, which is outside the HYPE liquidation distance at 10x (about 5%), so it is now 0.6 of the liquidation distance, as in the live call spec. The holdout start date was miscounted; the last 40% of 335 days starts on 7 Jul 2026. No numbers had been computed when these were changed.

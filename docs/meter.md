@@ -1,6 +1,6 @@
 # Meter: results
 
-Rules: [meter-prereg.md](meter-prereg.md), written 30 Nov 2026 at 17:40 IST (UTC+5:30) and amended at 17:55 IST, both before any test ran. Code: `research/meter.py`. Numbers below are copied from `data/meter_backtest.json` (built 30 Nov 2026); the live reading is in `data/meter.json` and on the page.
+Rules: [meter-prereg.md](meter-prereg.md), written 30 Nov 2026 at 17:38 IST (UTC+5:30) and amended at 17:41 IST, both before the first backtest run at 17:43 IST. Code: `research/meter.py`. Numbers below are copied from `data/meter_backtest.json` (built 30 Nov 2026); the live reading is in `data/meter.json` and on the page.
 
 **Verdict: the meter does not pass the preregistered rule. It stays labelled "paper / untested, not advice". No edge is claimed.**
 
