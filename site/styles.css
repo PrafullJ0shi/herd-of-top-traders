@@ -331,3 +331,6 @@ html, body { overflow-x: clip; }
 .howto::before { content: "How to use this"; font: 600 12px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted-d); }
 .howto .gl::after { left: auto; right: -40px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.call-plan { position: relative; }
+.call-plan .gl { position: static; }
+.call-plan .gl::after, .call-plan div:nth-child(even) .gl::after { left: 0; right: auto; max-width: 100%; }
