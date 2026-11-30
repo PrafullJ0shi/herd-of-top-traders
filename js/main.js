@@ -1,5 +1,5 @@
 /* Herd of Top Traders: every number on the page is read from site/data/*.json at load time. See DESIGN.md. */
-import("./meter.js").catch(() => {});   // Meter section: self-contained module that fills #meter from data/meter.json
+import("./meter.js").catch(() => { const m = document.getElementById("meter"); if (m) { m.hidden = false; m.innerHTML = `<p class="cap">The meter could not be loaded. Reload the page, or read <a href="data/meter.json">meter.json</a> directly.</p>`; } });   // Meter section: self-contained module that fills #meter from data/meter.json
 const $ = (id) => document.getElementById(id);
 const memo = new Map();
 const get = (f) => { if (!memo.has(f)) memo.set(f, fetch(`data/${f}.json`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); })); return memo.get(f); };
