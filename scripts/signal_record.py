@@ -120,7 +120,7 @@ def main():
                "time_stop_h": 24}
         g = final.get(c["id"], {}).get("status")
         if g == "no_fill" or (g is None and not filled(c)):
-            row.update(status="void", note="The limit price was not reached within the hour, so no trade (void, not a win or a loss).")
+            row.update(status="void", note="The limit price was not reached within the hour, so no trade (order never filled, not a win or a loss).")
         sigs.append(row)
 
     # automatic scalp setups (logged, not sent in chat)

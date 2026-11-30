@@ -7,7 +7,7 @@ Herd of Top Traders tells a beginner what to do with HYPE and SOL right now, and
 **Clarity first, depth second.** The test for the first screen: a first-time trader understands what to do within 10 seconds. So it holds only:
 
 1. A title that is the question: "HYPE and SOL: what to do right now".
-2. One card per coin: BUY, SELL or WAIT in large type, a few plain words ("bet the price goes down"), one line on why, and for BUY or SELL the entry, stop, TP1 and TP2, plus "Take half at TP1, then move your stop to your entry price." A 3-day hourly price chart shows those prices as lines. A thin bar shows how many of the most reliable traders holding the coin bet up and down.
+2. One card per coin: BUY, SELL or WAIT in large type, a few plain words ("bet the price goes down"), one line on why, and for BUY or SELL the entry, stop, TP1 and TP2, plus "Take half at TP1, then move your stop to your entry price." A BUY or SELL card also has one line with our real sent-signal record (wins, losses, net after costs, from `data/signal_record.json`) linking to "Our signals". A 3-day hourly price chart shows those prices as lines, with Stop, Entry, TP1 and TP2 labels spread so they never overlap. A thin bar shows how many of the most reliable traders holding the coin bet up and down.
 3. A three-step "How to use this" strip.
 4. A small but visible "Paper / untested, not advice" tag, which also says the past tests found no proven edge.
 5. Tooltips on every term (long, short, entry, stop, TP, funding, herd) and a "Words used here" glossary.
@@ -63,26 +63,26 @@ In the 3D herd, shorts are the accent, longs are cream and wallets not holding t
 
 - Page measure 1160 px with padding that clears the fur frame. Sheets have a 14 px radius and the `--depth` shadow.
 - A sticky dock under the first screen with four links.
-- Breakpoints at 900, 560 and 480 px. Under 900 px the cards stack, the verdict chips appear and the how-to strip moves under the cards; under 560 px the WAIT card drops its chart and the plan becomes a 2 × 2 grid. In the herd section the globe takes the top half and the words sit under it. Tables scroll sideways inside their own wrapper.
+- Breakpoints at 900, 560 and 480 px. Under 900 px the cards stack, the verdict chips appear and the how-to strip sits above the cards; under 560 px the WAIT card drops its chart and the plan becomes a 2 × 2 grid. In the herd section the globe takes the top half and the words sit under it. Tables scroll sideways inside their own wrapper.
 
 ## Page order
 
 1. **Now** (`#top`): the answer cards from `data/meter.json` (labels BUY, SELL, NEUTRAL shown as BUY, SELL, WAIT), the why line from `data/signals_now.json` (persistent tier), the charts from Hyperliquid's `candleSnapshot`, the how-to strip, the paper tag and the glossary. Built by `site/js/answer.js`.
-2. **The herd** (`#hero`): the three.js field, coin switch with the lava logos, counters (addresses checked, looked at closely, real traders found) and a plain text key.
+2. **The herd** (`#hero`): the three.js field, coin switch with the lava logos, counters (addresses checked, looked at closely, real traders found) with "updated X min ago" from `universe.json`'s `updated_unix`, and a plain text key.
 3. **Leaderboard** (`#x-board`): the ten tracked traders with the most 30-day profit after fees. Plain column names; phones drop two columns.
 4. **More detail** (`#more`), each a closed `<details>` fold with a plain one-line summary, in this order:
    - How many traders actually make money? (`hl_active_30d.json`: every wallet active in 30 days, share profitable after fees)
-   - How we find the real traders, and what they earn (`universe.json`, `profitability_study.json`, `trader_pnl.json`, `active_baseline.json`)
-   - Scan progress (`universe.json`: stages, speed, address sources)
-   - Where the top traders stand (`signals_now.json` gauges and tier tables)
-   - How the call is made (`meter.json` via `site/js/meter.js`: all inputs, backtest, live scorecard)
+   - How do we find the real traders, and what do they earn? (`universe.json`, `profitability_study.json`, `trader_pnl.json`, `active_baseline.json`)
+   - How far has the scan got? (`universe.json`: stages, speed, address sources)
+   - Where do the top traders stand right now? (`signals_now.json` gauges and tier tables)
+   - How is the call made? (`meter.json` via `site/js/meter.js`: all inputs, backtest, live scorecard)
    - Does copying them work? (every result file, failed tests included: copy tests, herd lean, walk-forwards, OI and funding, PBO, weekly persistence, the meter)
    - (Paper calls and grades fold removed; the "Our signals" record at the top replaces it.)
-   - Known public wallets (`public_wallets.json`)
-   - Research sources (`research_sources.json`, parsed from `docs/research-sources.md`)
-   - How the trade plan works (figure and video)
-   - Research notebook (old tabs, handwriting, memes, calibration and backtest tables, the paper $100 trade, Journal marked coming soon; panels open folded)
-   - Where the data comes from
+   - Which public wallets do we know about? (`public_wallets.json`)
+   - Which research sources did we use? (`research_sources.json`, parsed from `docs/research-sources.md`)
+   - How does the trade plan work? (figure and video)
+   - What is in the research notebook? (old tabs, handwriting, memes, calibration and backtest tables, the paper $100 trade, Journal marked coming soon; panels open folded)
+   - Where does the data come from?
    The folds added for the census, scan, calls and sources are rendered by `site/js/more.js`.
 
 The dock has four links: Now, The herd, Leaderboard, More detail. Any link to a folded section opens the fold.
@@ -117,3 +117,4 @@ Text at least 4.5:1 on its ground. Glossary terms are focusable and show their t
   - chat signals (`data/signal_manual.json`, real values only; null = not recorded), meter BUY/SELL (`data/meter_log.json`), live calls (`calls.json` + `grades.json`) and the automatic scalp setups;
   - graded on public Hyperliquid candles; after-cost results come from `data/own_calls_grade.json`;
   - prices, R and % only. No sizes, balances or account details.
+  - headline totals for sent signals sit beside a second row for automatic scalp setups (logged, not sent); a status of void is shown as "order never filled".

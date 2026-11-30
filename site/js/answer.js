@@ -30,7 +30,26 @@ function why(coin, label, p) {
   return `The signals are mixed, so there is no clear trade. Most reliable traders holding ${coin}: ${count}.`;
 }
 
-function card(coin, m, s) {
+function recordLine(rec) {
+  const t = rec?.totals;
+  if (!t) return "";
+  const wins = t.wins_after_costs ?? t.wins ?? 0;
+  const closed = t.closed ?? 0;
+  const losses = Math.max(0, closed - wins);
+  const net = t.net_pct_after_costs ?? t.net_pct;
+  const bits = [];
+  if (closed) {
+    bits.push(`${wins} win${wins === 1 ? "" : "s"}, ${losses} loss${losses === 1 ? "" : "es"}`);
+    if (net != null) bits.push(`${net > 0 ? "+" : net < 0 ? "−" : ""}${Math.abs(net).toFixed(2)}% after costs`);
+  } else {
+    bits.push("no closed signals yet");
+  }
+  if (t.open) bits.push(`${t.open} open`);
+  if (t.void) bits.push(`${t.void} order${t.void === 1 ? "" : "s"} never filled`);
+  return `<p class="call-rec">Our record so far: ${bits.join("; ")}. <a href="#x-signals">See Our signals</a>.</p>`;
+}
+
+function card(coin, m, s, rec) {
   const c = m.coins?.[coin], p = s.coins?.[coin]?.persistent;
   if (!c) return `<article class="call sheet"><h2 class="call-coin">${coin}</h2><p>No reading yet.</p></article>`;
   const lab = c.label in WORD ? c.label : "NEUTRAL", word = WORD[lab], pl = c.plan;
@@ -43,8 +62,10 @@ function card(coin, m, s) {
       <div><dt>${term("tp", "TP1")}</dt><dd>${price(pl.tp1)}</dd></div>
       <div><dt>${term("tp", "TP2")}</dt><dd>${price(pl.tp2)}</dd></div></dl>
       <p class="call-rule">Take half at TP1, then move your stop to your entry price. The stop is ${pl.stop_pct?.toFixed(1) ?? "–"}% away.</p>`;
+    body += recordLine(rec);
   } else if (lab !== "NEUTRAL") {
     body += `<p class="call-rule">No trade plan for this reading yet.</p>`;
+    body += recordLine(rec);
   } else {
     body += `<p class="call-rule">Nothing to do. This card updates every 10 to 15 minutes.</p>`;
   }
@@ -71,10 +92,13 @@ async function chart(coin, c) {
     rows = await r.json();
   } catch { el.remove(); return; }
   if (!Array.isArray(rows) || !rows.length) { el.remove(); return; }
+  const plot = document.createElement("div");
+  plot.className = "chart-plot";
+  el.appendChild(plot);
   const ink = "#1B1A18", acc = "#A3123A", mut = "#5D5A53";
-  const ch = LC.createChart(el, {
+  const ch = LC.createChart(plot, {
     autoSize: true, height: el.clientHeight || 150,
-    layout: { background: { type: "solid", color: "transparent" }, textColor: mut, fontFamily: "IBM Plex Sans, sans-serif", fontSize: 11 },
+    layout: { background: { type: "solid", color: "transparent" }, textColor: mut, fontFamily: "IBM Plex Sans, sans-serif", fontSize: 11, attributionLogo: false },
     grid: { vertLines: { visible: false }, horzLines: { color: "rgba(27,26,24,.07)" } },
     rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
     handleScroll: false, handleScale: false, crosshair: { mode: 1 },
@@ -84,11 +108,64 @@ async function chart(coin, c) {
   const off = 5.5 * 3600; // show times in IST
   s.setData(rows.map((k) => ({ time: Math.floor(k.t / 1000) + off, open: +k.o, high: +k.h, low: +k.l, close: +k.c })));
   const pl = c?.plan;
+  const labs = [];
   if (pl && c.label !== "NEUTRAL") {
-    const line = (price, title, color, style) => s.createPriceLine({ price, title, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true });
+    const line = (px, title, color, style) => {
+      s.createPriceLine({ price: px, title: "", color, lineWidth: 1, lineStyle: style, axisLabelVisible: false });
+      labs.push({ price: px, title, color });
+    };
     line(pl.entry, "Entry", ink, 0); line(pl.stop, "Stop", acc, 2); line(pl.tp1, "TP1", ink, 1); line(pl.tp2, "TP2", ink, 1);
   }
   ch.timeScale().fitContent();
+  if (labs.length) spreadLabels(el, s, labs);
+}
+
+/* Place title labels on the chart and nudge them apart so Stop and Entry never sit on top of each other. */
+function spreadLabels(el, series, items) {
+  el.style.position = "relative";
+  el.classList.add("has-labs");
+  let box = el.querySelector(".chart-labs");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "chart-labs";
+    box.setAttribute("aria-hidden", "true");
+    el.prepend(box);
+  }
+  const place = () => {
+    const plot = el.querySelector(".chart-plot") || el;
+    const h = plot.clientHeight || el.clientHeight || 0;
+    if (!h) return;
+    const labs = items.map((it) => {
+      const y = series.priceToCoordinate(it.price);
+      return y == null ? null : { ...it, y };
+    }).filter(Boolean).sort((a, b) => a.y - b.y);
+    const gap = 14, pad = 8;
+    for (let i = 1; i < labs.length; i++) {
+      if (labs[i].y < labs[i - 1].y + gap) labs[i].y = labs[i - 1].y + gap;
+    }
+    if (labs.length && labs[labs.length - 1].y > h - pad) {
+      const over = labs[labs.length - 1].y - (h - pad);
+      for (const L of labs) L.y -= over;
+    }
+    for (let i = labs.length - 2; i >= 0; i--) {
+      if (labs[i].y > labs[i + 1].y - gap) labs[i].y = labs[i + 1].y - gap;
+    }
+    if (labs.length && labs[0].y < pad) {
+      const under = pad - labs[0].y;
+      for (const L of labs) L.y += under;
+      if (labs[labs.length - 1].y > h - pad) {
+        const span = Math.max(1, labs[labs.length - 1].y - labs[0].y);
+        const room = Math.max(gap, h - 2 * pad);
+        const scale = room / span;
+        const y0 = labs[0].y;
+        for (const L of labs) L.y = pad + (L.y - y0) * scale;
+      }
+    }
+    box.innerHTML = labs.map((L) => `<span class="clab" style="top:${L.y}px;color:${L.color}">${L.title}</span>`).join("");
+  };
+  place();
+  requestAnimationFrame(place);
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(place).observe(el);
 }
 
 /* leaderboard: the followed traders with the most 30-day profit after fees */
@@ -118,8 +195,8 @@ async function main() {
   glossary(); board();
   const box = $("calls"); if (!box) return;
   try {
-    const [m, s] = await Promise.all([get("meter"), get("signals_now")]);
-    box.innerHTML = card("HYPE", m, s) + card("SOL", m, s);
+    const [m, s, rec] = await Promise.all([get("meter"), get("signals_now"), get("signal_record").catch(() => null)]);
+    box.innerHTML = card("HYPE", m, s, rec) + card("SOL", m, s, rec);
     const vs = $("verdicts");
     if (vs) vs.innerHTML = ["HYPE", "SOL"].map((c) => { const l = m.coins?.[c]?.label in WORD ? m.coins[c].label : "NEUTRAL"; return `<a href="#call-${c}" class="v-${WORD[l].toLowerCase()}">${c} <b>${WORD[l]}</b></a>`; }).join("");
     box.removeAttribute("aria-busy");
