@@ -1,0 +1,127 @@
+{
+ "updated_ist": "30 Nov 2026, 16:06 IST (UTC+5:30)",
+ "updated_unix": 1796034962.039974,
+ "signals_as_of": "30 Nov, 16:05 IST",
+ "label": "context log, paper / untested, not a signal and not advice",
+ "note": "Verified and persistent flow comes from the public trade websocket tagged to wallets already on the scored list. Open interest, funding and book depth are public asset context. Liquidation clusters are those already published in data/liquidity.json, when present. No rule is implied.",
+ "coins": {
+  "HYPE": {
+   "mark": 66.051,
+   "funding_hourly": 1.25e-05,
+   "open_interest": 18966767.680000003,
+   "premium": 0.0005940172,
+   "book_bid_usd_0_3pct": 1041908.06,
+   "book_ask_usd_0_3pct": 762582.02,
+   "snap_t": 1796034960231,
+   "flow_4h": {
+    "buckets": 9,
+    "vb": 5801.44,
+    "vs": 4007.75,
+    "pb": 5801.44,
+    "ps": 0.0,
+    "nv": 3,
+    "np": 3,
+    "verified_net": 1793.69,
+    "persistent_net": 5801.44
+   },
+   "fresh_big_entries_60m_ge_50k": [],
+   "herd_splits": {
+    "verified": {
+     "long": 22,
+     "short": 24,
+     "net_usd": -2342317,
+     "long_usd": 548956,
+     "short_usd": 2891273,
+     "p_long": 0.478,
+     "voters": 46,
+     "flat": 139,
+     "tier_total": 185
+    },
+    "persistent": {
+     "long": 16,
+     "short": 14,
+     "net_usd": -1542279,
+     "long_usd": 335741,
+     "short_usd": 1878019,
+     "p_long": 0.533,
+     "voters": 30,
+     "flat": 75,
+     "tier_total": 105
+    },
+    "live_herd": {
+     "voters": 24,
+     "long": 10,
+     "short": 14,
+     "p_long": 0.4162141016137021,
+     "net_usd": 272317,
+     "long_usd": 691393,
+     "short_usd": 419075,
+     "age_min": 81,
+     "herd_version": 2,
+     "tier_total": 28,
+     "flat": 4
+    }
+   },
+   "liquidity_clusters": {}
+  },
+  "SOL": {
+   "mark": 71.456,
+   "funding_hourly": -3.4191e-06,
+   "open_interest": 3988242.7799999993,
+   "premium": -0.0004750262,
+   "book_bid_usd_0_3pct": 6512972.46,
+   "book_ask_usd_0_3pct": 6932661.2,
+   "snap_t": 1796034960231,
+   "flow_4h": {
+    "buckets": 9,
+    "vb": 1662.93,
+    "vs": 0.0,
+    "pb": 1662.93,
+    "ps": 0.0,
+    "nv": 3,
+    "np": 3,
+    "verified_net": 1662.93,
+    "persistent_net": 1662.93
+   },
+   "fresh_big_entries_60m_ge_50k": [],
+   "herd_splits": {
+    "verified": {
+     "long": 2,
+     "short": 20,
+     "net_usd": -1001112,
+     "long_usd": 39537,
+     "short_usd": 1040649,
+     "p_long": 0.091,
+     "voters": 22,
+     "flat": 163,
+     "tier_total": 185
+    },
+    "persistent": {
+     "long": 1,
+     "short": 13,
+     "net_usd": -524204,
+     "long_usd": 236,
+     "short_usd": 524440,
+     "p_long": 0.071,
+     "voters": 14,
+     "flat": 91,
+     "tier_total": 105
+    },
+    "live_herd": {
+     "voters": 11,
+     "long": 3,
+     "short": 8,
+     "p_long": 0.27737860097128664,
+     "net_usd": 107374,
+     "long_usd": 162185,
+     "short_usd": 54811,
+     "age_min": 81,
+     "herd_version": 2,
+     "tier_total": 28,
+     "flat": 17
+    }
+   },
+   "liquidity_clusters": {}
+  }
+ }
+}

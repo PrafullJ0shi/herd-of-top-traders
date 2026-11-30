@@ -11,6 +11,7 @@ while true; do
   timeout 120 $PY -m research.ofx_forward --coverage 2>&1 | tail -1
   timeout 120 $PY -m research.feat_forward --coverage 2>&1 | tail -1
   timeout 60 $PY -m research.cand_forward --log 2>&1 | tail -1
+  timeout 60 $PY -m research.smart_flow 2>&1 | tail -1
   bash scripts/publish_pages.sh 2>&1 | tail -1
   sleep 720
 done

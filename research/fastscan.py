@@ -82,6 +82,11 @@ def ingest(c) -> None:
         if f.exists():
             for a in f.read_text().split():
                 add(c, a, tag)
+    for fn, tag in (("vault_depositors.txt", "vault_depositor"), ("extra_week.txt", "lb:week"), ("extra_alltime.txt", "lb:alltime"), ("hf_year_addrs.txt", "hf:reservoir")):
+        f = U / fn
+        if f.exists():
+            for a in f.read_text().split():
+                add(c, a, tag)
     try:                                               # every vault leader in the public vault file (a leader is a trader with a public record)
         for v in httpx.get("https://stats-data.hyperliquid.xyz/Mainnet/vaults", timeout=90).json():
             add(c, v["summary"]["leader"], "vault_leader")
@@ -106,6 +111,18 @@ def ingest(c) -> None:
     if soc.exists():
         for e in json.loads(soc.read_text()):
             add(c, e["address"], "social:" + e["platform"])
+    c.commit()
+    # week / all-time profitable wallets (equity already >= the census floor in the list files) still get a fill-level check even if the month window was red
+    for fn in ("extra_week.txt", "extra_alltime.txt"):
+        f = U / fn
+        if f.exists():
+            for a in f.read_text().split():
+                c.execute("update wallets set stage=2, status='B_pass', updated=? where address=? and status='lb_basic_fail' and coalesce(equity,0)>=?",
+                          (time.time(), a.lower(), config.REAL_MIN_EQUITY))
+    hs = U / "extra_hypesol.txt"
+    if hs.exists():
+        for a in hs.read_text().split():
+            c.execute("update wallets set prio=max(coalesce(prio,0), ?) where address=? and status='B_pass'", (500000, a.lower()))
     c.commit()
     # leaderboard rows that are not in the pool but were found by another source are already decided by the leaderboard file (same basic screen)
 

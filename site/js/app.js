@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "cand_wf", "signals_now", "signal_log"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "cand_wf", "signals_now", "signal_log", "profitability_study", "trader_pnl"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -356,12 +356,12 @@ function censusBlock(c) {
 }
 function universeBlock(u) {
   if (!u || !u.total) return "";
-  const stages = [[u.total, "addresses tracked", "leaderboard, public trades, vaults, web, social"], [u.leaderboard_pool + u.stage_b_pass, "clear the first screen", "account value and month profit"], [u.scored_pass || 0, "real traders, scored model", "human probability and profit quality, on " + (u.scored_screened || 0).toLocaleString() + " wallets with fills"], [u.real_humans_total, "verified, strict old checks", "the original hard checks (kept for comparison)"]];
+  const stages = [[u.total, "addresses tracked", "leaderboard, public trades, vaults, web, social, fill archives"], [u.stage_b_pass || 0, "cleared month-profit screen", "stage B or later, including wallets still in the fill-level queue"], [u.scored_pass || 0, "real traders, scored or strict", (u.probable_fastscan || 0).toLocaleString() + " probable and " + (u.real_humans_fastscan || u.strict_pass_screened || 0).toLocaleString() + " verified"], [u.real_humans_fastscan || u.strict_pass_screened || 0, "verified, strict checks", "the same human checks as the live herd"]];
   const lg = (v) => Math.log10(Math.max(v, 1)), mx = lg(u.total), BX = 240, BW = 300;
   let g = ""; stages.forEach(([v, a, b], i) => { const y = 14 + i * 54, w = Math.max(6, BW * lg(v) / mx), last = i === stages.length - 1;
     g += `<text x="8" y="${y + 14}" font-size="13" font-weight="600" fill="#23201B" font-family="IBM Plex Sans, sans-serif">${esc(a)}</text><text x="8" y="${y + 30}" font-size="11" fill="#7A7468" font-family="IBM Plex Sans, sans-serif">${esc(b)}</text><rect x="${BX}" y="${y}" width="${w}" height="30" fill="${last ? C.blue : "#23201B"}" ${last ? "" : 'opacity="0.82"'}/><text x="${BX + w + 8}" y="${y + 21}" font-size="20" font-weight="700" fill="${last ? C.blue : "#23201B"}" font-family="IBM Plex Mono, monospace">${v.toLocaleString()}</text>`; });
   const r = u.rates_per_min || {};
-  return `<div class="block census"><p class="kicker">The whole universe</p><h3 class="fh2">${u.total.toLocaleString()} addresses tracked, ${u.scored_pass || 0} real traders under the scored model, ${u.real_humans_total} under the strict checks</h3>
+  return `<div class="block census"><p class="kicker">The whole universe</p><h3 class="fh2">${u.total.toLocaleString()} addresses tracked, ${u.scored_pass || 0} real traders (scored or strict), ${u.real_humans_fastscan || u.strict_pass_screened || 0} verified</h3>
     <figure><svg viewBox="0 0 640 ${14 + stages.length * 54}" width="100%" role="img" aria-label="Universe funnel"><title>Universe funnel</title>${g}</svg></figure>
     <p class="cap">${u.unscreened.toLocaleString()} addresses are still waiting for the first screen. ${(u.trade_feed_wallets || 0).toLocaleString()} distinct wallets have been seen in public trades and ${(u.explorer_wallets || 0).toLocaleString()} more submitting orders or transfers (explorer feed) since the collectors started. Scan speed, wallets per minute: first screen ${r.rate_A_per_min || "n/a"}, profit filter ${r.rate_B_per_min || "n/a"}, human checks ${r.rate_C_per_min || "n/a"}. ${u.updated_unix ? istStamp(u.updated_unix) : ""}. See <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/fastscan.md">how the scanner works</a>.</p></div>`;
 }
@@ -395,6 +395,33 @@ function publicBlock(p) {
     <table class="tbl"><thead><tr><th>Public handle</th><th class="num">Month ROI</th><th>Old verdict</th><th>New verdict</th><th>Attribution</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="cap">Public handles and public sources only; we do not verify who controls a wallet. ROI is the last 30 days of perp PnL over mean account value. Fills window: the 30 days ending at the wallet's last fill. Several of these traders lost money, which is why a human verdict and a profit verdict are separate.</p></div>`;
 }
+
+function profitStudyBlock(p) {
+  if (!p || !p.funnel) return "";
+  const f = p.funnel, g = p.profitability || {}, oos = p.oos_copy_test || {};
+  const pc = (x) => x == null ? "n/a" : Math.round(x * 1000) / 10 + "%";
+  const cell = (b) => (!b || !b.n) ? "n/a" : `${pc(b.share_positive)} of ${b.n.toLocaleString()}`;
+  const rows = Object.values(g).map((x) => `<tr><td>${esc(x.label)}</td><td class="num">${(x.n || 0).toLocaleString()}</td><td class="num">${cell(x.leaderboard_week)}</td><td class="num">${cell(x.leaderboard_month)}</td><td class="num">${cell(x.leaderboard_alltime)}</td><td class="num">${cell(x.fills_7d_after_fees)}</td><td class="num">${cell(x.fills_30d_after_fees)}</td></tr>`).join("");
+  const oosLine = oos.skipped ? `The preregistered copy test was not scored (${esc(oos.skipped)}).` :
+    `Preregistered copy test of the top-consistency set: <b>${oos.passed ? "passed" : "failed"}</b> (${oos.oos_hours || 0} hours, green-hour share ${pc(oos.green_hour_share)}, permutation p = ${oos.permutation_p == null ? "n/a" : oos.permutation_p}). Costs were not charged. No paper rule is added unless this passes and a costed replay does too.`;
+  const er = p.early_and_consistently_right || {};
+  return `<div class="block census"><p class="kicker">Profitability study</p>
+    <h3 class="fh2">${(f.real_human || 0).toLocaleString()} of ${(f.universe || 0).toLocaleString()} wallets pass the strict checks (${pc(f.share_strict)})</h3>
+    <p class="cap">${(f.passed_scored_or_strict || 0).toLocaleString()} pass the strict or scored model (${pc(f.share_scored_or_strict)} of the universe). The checks are not loosened to raise that share. Leaderboard windows are Hyperliquid's published PnL. Fill-file figures are realised PnL after the fee column on the public 19 Oct to 17 Nov files; funding is not in that file. ${p.updated_ist ? "Updated " + esc(p.updated_ist) + "." : ""}</p>
+    <div class="t-wrap"><table class="tbl"><thead><tr><th>Group</th><th class="num">N</th><th class="num">Week (board)</th><th class="num">Month (board)</th><th class="num">All-time (board)</th><th class="num">7d after fees</th><th class="num">30d after fees</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">${er.n_tagged || 0} wallets meet the "early and consistently right" tag (already positioned with a 3% HYPE or SOL hour at the open, on at least three such hours, and right on at least 70% of them). That is a timing description, not a claim of private information. ${oosLine} Write-up: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/profitability-study.md">docs/profitability-study.md</a>.</p></div>`;
+}
+function traderPnlBlock(t) {
+  if (!t || !t.top || !t.top.length) return "";
+  const usd = (x) => x == null ? "n/a" : ((x < 0 ? "-$" : "$") + (Math.abs(x) >= 1e6 ? (Math.abs(x)/1e6).toFixed(2) + "M" : Math.abs(x) >= 1e3 ? (Math.abs(x)/1e3).toFixed(1) + "k" : Math.abs(x).toFixed(0)));
+  const pc = (x) => x == null ? "n/a" : Math.round(x * 100) + "%";
+  const rows = t.top.slice(0, 15).map((r) => `<tr><td>${esc(r.a)}</td><td>${esc(r.tier)}</td><td class="num">${usd(r.pnl_7d_after_fees)}</td><td class="num">${usd(r.pnl_30d_after_fees)}</td><td class="num">${usd(r.pnl_alltime_lb)}</td><td class="num">${pc(r.win_rate)}</td><td class="num">${pc(r.max_dd_from_peak)}</td><td class="num">${r.fills_30d == null ? "n/a" : r.fills_30d.toLocaleString()}</td><td>${esc((r.tags || []).join(", "))}</td></tr>`).join("");
+  return `<div class="block census" id="traderPnl"><p class="kicker">Filtered traders</p>
+    <h3 class="fh2">Per-wallet PnL for ${t.n} verified and probable wallets</h3>
+    <p class="cap">7-day and 30-day figures are realised PnL after the fee column in the public fill files. All-time is the published leaderboard window. Win rate and fill counts are from the same 30-day window. Max DD is the worst drop from a running peak of that after-fee path. Addresses are shortened. The top 15 by a descriptive consistency score are shown; the full table is in the repo.</p>
+    <div class="t-wrap"><table class="tbl"><thead><tr><th>Wallet</th><th>Tier</th><th class="num">7d after fees</th><th class="num">30d after fees</th><th class="num">All-time (board)</th><th class="num">Win rate</th><th class="num">Max DD</th><th class="num">Fills (30d)</th><th>Tags</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
 const TR_STATE = { shown: 25 };
 function tradersBlock(v) {
   if (!v || !v.nodes || !v.nodes.length) return "";
@@ -524,6 +551,8 @@ async function renderLive(bt, edge, kit) {
   try { html += signalsNowBlock(await getJSON("data/signals_now.json"), await getJSON("data/signal_log.json").catch(() => null)); } catch (e) { /* not published yet */ }
   html += funnelBlock(d);
   try { html += universeBlock(await getJSON("data/universe.json")); } catch (e) { /* universe stats not published yet */ }
+  try { html += profitStudyBlock(await getJSON("data/profitability_study.json")); } catch (e) { /* study not published yet */ }
+  try { html += traderPnlBlock(await getJSON("data/trader_pnl.json")); } catch (e) { /* table not published yet */ }
   try { html += winnersBlock(await getJSON("data/winners.json")); } catch (e) { /* study not published yet */ }
   try { html += publicBlock(await getJSON("data/public_traders.json")); } catch (e) { /* not published yet */ }
   try { html += auditBlock(await getJSON("data/audit.json")); } catch (e) { /* not published yet */ }

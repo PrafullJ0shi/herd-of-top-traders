@@ -74,10 +74,44 @@ if pf.exists():
 uf = ROOT / "data/universe/fastscan_stats.json"
 if uf.exists():
     U = J("data/universe/fastscan_stats.json"); st = U["by_status"]; c = J("data/universe/collector.json") if (ROOT / "data/universe/collector.json").exists() else {}
-    tot = U["total"]; passed_a = sum(st.get(k, 0) for k in ("A_pass", "B_pass", "B_fail", "C_fail", "real_human")); passed_b = sum(st.get(k, 0) for k in ("B_pass", "C_fail", "real_human"))
+    tot = U["total"]; passed_a = sum(st.get(k, 0) for k in ("A_pass", "B_pass", "B_fail", "C_fail", "real_human", "probable")); passed_b = sum(st.get(k, 0) for k in ("B_pass", "C_fail", "real_human", "probable"))
     srcs = "; ".join(f"{k.replace('web:', 'web ')} {v:,}" for k, v in list(U["by_source"].items())[:12])
     uni = (f"> **Universe: {tot:,} wallet addresses tracked** ({srcs}). Trade-feed collector: {c.get('addresses', 0):,} distinct wallets seen in public trades; explorer feed: {(J('data/universe/explorer.json')['addresses'] if (ROOT / 'data/universe/explorer.json').exists() else 0):,} more. "
-           f"Scored model: {A['bulk']['new_pass']:,} of {A['bulk']['wallets_with_cached_fills']:,} wallets with fills on record pass (strict checks: {A['bulk']['old_pass_approx']}). "
-           f"Fastscan so far: {passed_a:,} cleared stage A (account value), {passed_b:,} cleared stage B (month profit), {st.get('real_human', 0)} real human traders from this scan; rates per minute A {U['meta'].get('rate_A_per_min', 'n/a')}, B {U['meta'].get('rate_B_per_min', 'n/a')}, C {U['meta'].get('rate_C_per_min', 'n/a')}.")
+           f"Fastscan counted {st.get('real_human', 0)} verified (strict) and {st.get('probable', 0)} probable, {st.get('real_human', 0) + st.get('probable', 0)} in all. "
+           f"Fastscan so far: {passed_a:,} cleared stage A (account value), {passed_b:,} cleared stage B (month profit), {st.get('real_human', 0)} verified (strict) and {st.get('probable', 0)} probable from this scan; rates per minute A {U['meta'].get('rate_A_per_min', 'n/a')}, B {U['meta'].get('rate_B_per_min', 'n/a')}, C {U['meta'].get('rate_C_per_min', 'n/a')}.")
     s = put(s, "UNIVERSE", uni)
+# live herd snapshot: universe, tiers, HYPE/SOL splits, call record, honest backtest line
+if not uf.exists():
+    U, tot, st = {}, 0, {}
+sn = J("data/signals_now.json") if (ROOT / "data/signals_now.json").exists() else {}
+gr = J("data/grades.json") if (ROOT / "data/grades.json").exists() else {}
+coins = sn.get("coins") or {}
+def split_line(coin, key, label=None):
+    st = (coins.get(coin) or {}).get(key) or {}
+    if not st:
+        return "n/a"
+    tot = st.get("tier_total"); flat = st.get("flat"); voters = st.get("voters") or 0
+    hold = f"; {round(100 * max(st['p_long'], 1 - st['p_long']))}% {'long' if (st.get('p_long') or 0) >= 0.5 else 'short'} of the {voters} that hold {coin}" if voters and st.get("p_long") is not None else ""
+    return f"{st.get('short', 0)} short / {st.get('long', 0)} long / {st.get('flat', 0)} flat of {tot}{hold}"
+def usd(x):
+    if x is None: return "n/a"
+    ax = abs(x)
+    return f"${ax / 1e6:.2f}M" if ax >= 1e6 else (f"${ax / 1e3:.0f}k" if ax >= 1e3 else f"${x:.0f}")
+ist = sn.get("built_at_ist") or ""
+stt = (U if uf.exists() else {}).get("by_status") or {}
+gs = gr.get("stats") or {}
+traded, fills = gs.get("traded"), gs.get("traded")
+no_fill = gs.get("no_fill")
+n_calls = gs.get("calls")
+bal = gs.get("final_balance")
+track = (f"Live track record: {n_calls} call{'s' if n_calls != 1 else ''} graded, {gs.get('traded') or 0} filled, {no_fill or 0} no-fill, equity ${bal:.0f} of $100."
+         if n_calls is not None else "Live track record: no graded calls yet.")
+now = (f"> **Herd now ({ist or 'time n/a'}).** Universe: {tot:,} addresses. Fastscan: {stt.get('real_human', 0)} verified (strict human checks), {stt.get('probable', 0)} probable (scored model). "
+       f"Live tiers: {sn.get('tracked_wallets', 'n/a')} verified wallets with a HYPE or SOL record, {sn.get('persistent_wallets', 'n/a')} persistent, {sn.get('live_herd_wallets', 'n/a')} on the current live-herd sweep. "
+       f"HYPE — verified: {split_line('HYPE','verified')}; persistent: {split_line('HYPE','persistent')}; live herd: {split_line('HYPE','live_herd')}. "
+       f"SOL — verified: {split_line('SOL','verified')}; persistent: {split_line('SOL','persistent')}; live herd: {split_line('SOL','live_herd')}. "
+       f"{track} Backtest status: no proven edge (0 of 8 quality-weighted cells pass the published bar; walk-forward and the reality check do not pass). Paper only, not advice.")
+if "<!--NOW-->" not in s:
+    s = s.replace("<!--/UNIVERSE-->", "<!--/UNIVERSE-->\n\n<!--NOW-->\n\n<!--/NOW-->", 1)
+s = put(s, "NOW", now)
 (ROOT / "README.md").write_text(s); print("README updated")
