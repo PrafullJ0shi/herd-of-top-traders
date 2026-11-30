@@ -19,6 +19,16 @@ function usd(n, signed = false) {
 const usdFull = (n, signed = true) => (n == null ? "–" : `${signed ? (n > 0 ? "+" : n < 0 ? "−" : "") : ""}$${Math.round(Math.abs(n)).toLocaleString("en-US")}`);
 const median = (xs) => { const a = xs.filter((x) => x != null && !isNaN(x)).sort((p, q) => p - q); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
 const istOf = (unix) => unix ? new Date(unix * 1000).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " IST" : "–";
+function updatedAgo(unix) {
+  if (unix == null || !isFinite(+unix)) return "";
+  const min = Math.max(0, Math.round((Date.now() / 1000 - unix) / 60));
+  if (min < 1) return "updated just now";
+  if (min < 60) return `updated ${min} min ago`;
+  const hr = Math.round(min / 60);
+  if (hr < 48) return hr === 1 ? "updated 1 hour ago" : `updated ${hr} hours ago`;
+  const d = Math.round(hr / 24);
+  return d === 1 ? "updated 1 day ago" : `updated ${d} days ago`;
+}
 const table = (cap, head, rows, cls = "") => `<div class="tw"><table class="tbl ${cls}"><caption>${cap}</caption><thead><tr>${head.map((h) => `<th${h.startsWith(">") ? ' class="r"' : ""}>${h.replace(/^>/, "")}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 const tr = (cells, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}>${cells.map((c) => (typeof c === "object" && c && "r" in c ? `<td class="r">${c.r}</td>` : `<td>${c}</td>`)).join("")}</tr>`;
 const R = (v) => ({ r: v });
@@ -118,6 +128,8 @@ async function renderTraders() {
     const real = u.real_humans_total ?? ps.funnel?.passed_scored_or_strict, strict = u.real_humans_fastscan ?? bs.real_human, prob = u.probable_fastscan ?? bs.probable;
     const screened = u.total - (u.unscreened ?? 0), filled = (bs.C_fail || 0) + (bs.probable || 0) + (bs.real_human || 0);
     FX.count($("c-universe"), u.total); FX.count($("c-screened"), screened); FX.count($("c-real"), real);
+    const age = $("c-age");
+    if (age) age.textContent = updatedAgo(u.updated_unix);
     const funnel = [["Addresses that have traded on Hyperliquid", u.total], ["Screened so far", screened], ["Passed the size and month-profit screens", u.stage_b_pass], ["Checked fill by fill", filled], ["Real traders (strict or probable)", real, true], ["Passed the strict checks", strict]];
     // why wallets drop out
     const nr = ps.funnel?.c_fail_nreason || {};

@@ -45,7 +45,7 @@
 
 <div class="stage sigstage">
   <section id="x-signals" class="sec" aria-labelledby="h-signals">
-    <div class="sec-head"><h2 id="h-signals">Our signals</h2><p>Every signal we sent, every meter BUY or SELL and every live call, graded on public Hyperliquid prices. Losses and void calls stay in.</p></div>
+    <div class="sec-head"><h2 id="h-signals">Our signals</h2><p>Every signal we sent, every meter BUY or SELL and every live call, graded on public Hyperliquid prices. Losses and orders that never filled stay in.</p></div>
     <div id="sig-body" aria-busy="true" aria-live="polite"><p class="cap">Loading the record…</p></div>
   </section>
 </div>
@@ -62,6 +62,7 @@
         <div><b class="count" id="c-screened" data-to="0">0</b><span>looked at closely</span></div>
         <div class="foc"><b class="count" id="c-real" data-to="0">0</b><span>real traders found</span></div>
       </div>
+      <p class="count-age" id="c-age"></p>
     </div>
     <div class="hero-side">
       <div class="coinswitch" role="group" aria-label="Coin shown in the herd">
@@ -90,25 +91,25 @@
   </section>
 
   <section id="x-traders" class="sec" aria-labelledby="h-traders">
-    <details class="fold"><summary class="sec-head"><h2 id="h-traders">How we find the real traders, and what they earn</h2><p>From every address on Hyperliquid down to the real, steady traders, and their profit and loss over the last 30 days.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-traders">How do we find the real traders, and what do they earn?</h2><p>From every address on Hyperliquid down to the real, steady traders, and their profit and loss over the last 30 days.</p></summary>
     <div id="traders-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </details>
   </section>
 
   <section id="x-scan" class="sec" aria-labelledby="h-x-scan">
-    <details class="fold"><summary class="sec-head"><h2 id="h-x-scan">Scan progress</h2><p>How many addresses we have collected and checked so far, and where they came from.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-x-scan">How far has the scan got?</h2><p>How many addresses we have collected and checked so far, and where they came from.</p></summary>
     <div id="scan-body" aria-busy="true"><p class="cap">Loading…</p></div>
     </details>
   </section>
 
   <section id="x-now" class="sec" aria-labelledby="h-now">
-    <details class="fold"><summary class="sec-head"><h2 id="h-now">Where the top traders stand</h2><p>Long and short counts for HYPE and SOL by group of traders.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-now">Where do the top traders stand right now?</h2><p>Long and short counts for HYPE and SOL by group of traders.</p></summary>
     <div id="now-body" class="coins" aria-busy="true"><p class="cap">Loading the herd…</p></div>
   </details>
   </section>
 
   <section id="x-meter" class="sec" aria-labelledby="h-meter2">
-    <details class="fold"><summary class="sec-head"><h2 id="h-meter2">How the call is made</h2><p>Every signal behind BUY, SELL or WAIT, and how the rule did on past data.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-meter2">How is the call made?</h2><p>Every signal behind BUY, SELL or WAIT, and how the rule did on past data.</p></summary>
     <!-- filled by js/meter.js from data/meter.json -->
     <div id="meter" class="slot" hidden></div>
     </details>
@@ -122,19 +123,19 @@
 
 
   <section id="x-public" class="sec" aria-labelledby="h-public">
-    <details class="fold"><summary class="sec-head"><h2 id="h-public">Known public wallets</h2><p>Named traders and firms, with what they hold in HYPE and SOL. Ownership is not verified.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-public">Which public wallets do we know about?</h2><p>Named traders and firms, with what they hold in HYPE and SOL. Ownership is not verified.</p></summary>
     <div id="public-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </details>
   </section>
 
   <section id="x-sources" class="sec" aria-labelledby="h-x-sources">
-    <details class="fold"><summary class="sec-head"><h2 id="h-x-sources">Research sources</h2><p>The datasets, papers and tools we checked, and how we use them.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-x-sources">Which research sources did we use?</h2><p>The datasets, papers and tools we checked, and how we use them.</p></summary>
     <div id="sources-body" aria-busy="true"><p class="cap">Loading…</p></div>
     </details>
   </section>
 
   <section id="x-use" class="sec" aria-labelledby="h-use">
-    <details class="fold"><summary class="sec-head"><h2 id="h-use">How the trade plan works</h2><p>Where the stop and targets come from, with a picture and the intro video.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-use">How does the trade plan work?</h2><p>Where the stop and targets come from, with a picture and the intro video.</p></summary>
     <div class="grid2">
       <div class="sheet tilt reveal">
         <ol class="steps">
@@ -155,7 +156,7 @@
   </section>
 
   <section id="notebook" class="sec" aria-labelledby="h-nb">
-    <details class="fold"><summary class="sec-head"><h2 id="h-nb">Research notebook</h2><p>The original notebook: call of the day, pick your herd, Tables L and F, calibration and backtest heat tables, edge maths, the $100 paper trade, the track record, handwriting and memes.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-nb">What is in the research notebook?</h2><p>Call of the day, herd picks, tables, backtests, edge maths, the paper trade and the track record.</p></summary>
     <div class="nb sheet reveal">
       <div class="nb-top">
         <div>Herd sweep built <strong id="built">loading</strong> · Hyperliquid public data only · <strong>Not financial advice.</strong></div>
@@ -193,7 +194,7 @@
     </section>
 
   <section id="x-data" class="sec" aria-labelledby="h-data">
-    <details class="fold"><summary class="sec-head"><h2 id="h-data">Where the data comes from</h2><p>Sources, counts and links to the raw files.</p></summary>
+    <details class="fold"><summary class="sec-head"><h2 id="h-data">Where does the data come from?</h2><p>Sources, counts and links to the raw files.</p></summary>
     <div id="method-body" aria-busy="true"><p class="cap">Loading…</p></div>
   </details>
   </section>
