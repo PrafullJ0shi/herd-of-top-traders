@@ -84,16 +84,12 @@ async def main() -> None:
            "note": "Same fixed human and quality checks for every source; none loosened. A wallet found by several sources counts once."}
     for p in ("data/census_all.json", "site/data/census_all.json"):
         (ROOT / p).write_text(json.dumps(out, separators=(",", ":")))
-    fs, col, soc = jload(ROOT / "data/universe/fastscan_stats.json"), jload(ROOT / "data/universe/collector.json", {}), jload(ROOT / "data/universe/social_report.json", {})
-    if fs:
-        st = fs["by_status"]; n = lambda *k: sum(st.get(x, 0) for x in k)
-        uni = {"updated_unix": time.time(), "total": fs["total"], "by_source": fs["by_source"], "trade_feed_wallets": col.get("addresses"), "explorer_wallets": (jload(ROOT / "data/universe/explorer.json", {}) or {}).get("addresses"), "bulkscan": jload(ROOT / "data/universe/bulkscan.json", {}), "social": soc.get("unique_addresses_by_platform"),
-               "leaderboard_pool": n("census_pool"), "leaderboard_basic_fail": n("lb_basic_fail"), "stage_a_pass": n("A_pass", "B_pass", "B_fail", "C_fail", "real_human", "probable"), "stage_a_tiny": n("A_tiny"),
-               "stage_b_pass": n("B_pass", "C_fail", "real_human", "probable"), "stage_b_fail": n("B_fail"), "real_humans_fastscan": n("real_human"), "probable_fastscan": n("probable"), "unscreened": n("new", "B_pass", "A_pass"), "rates_per_min": fs["meta"],
-               "real_humans_total": n("real_human") + n("probable"), "census_only_real_humans": len(people)}
-        au = jload(ROOT / "data/audit/audit.json", {}).get("bulk", {})
-        uni.update({"scored_pass": n("real_human") + n("probable"), "scored_screened": au.get("wallets_with_cached_fills"), "strict_pass_screened": n("real_human")})
-        (ROOT / "site/data/universe.json").write_text(json.dumps(uni, separators=(",", ":")))
+    # Universe / funnel counts come from the live fastscan table, not a possibly stale stats file.
+    try:
+        from research.universe_snapshot import snapshot
+        snapshot()
+    except Exception as exc:  # noqa: BLE001
+        print("universe snapshot skipped:", exc)
     try:
         from research.universe import vizdata
         vizdata.main()                                 # data for the scatter chart and the trader table on the site

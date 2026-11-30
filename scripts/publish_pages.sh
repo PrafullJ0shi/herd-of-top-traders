@@ -2,6 +2,9 @@
 # Publish site/ to the gh-pages branch (used until the Actions workflow can deploy it).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+PY=${PY:-.venv/bin/python}
+# Refresh the live universe/funnel counts from the fastscan table before copying site/.
+$PY -m research.universe_snapshot >/dev/null 2>&1 || true
 python3 scripts/apply_flags.py
 tmp=$(mktemp -d)
 cp -r site/. "$tmp/"
@@ -17,7 +20,7 @@ find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -r "$tmp/." .
 git add -A
 if git diff --staged --quiet; then echo "gh-pages already current"; else
-  git commit -q -m "Publish site"
+  git -c user.name="Prafull Joshi" -c user.email="prafulljoshi92@gmail.com" commit -q -m "Publish site"
   git push -q origin gh-pages
 fi
 cd - >/dev/null
