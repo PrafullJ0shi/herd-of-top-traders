@@ -23,19 +23,19 @@ It reads public data only. No keys, no wallet connection, no orders.
 ## Live numbers
 
 <!--STATS-->
-Updated 30 Nov, 18:47 IST. Refreshed from `site/data/` on every publish.
+Updated 30 Nov, 19:16 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,847,082 |
-| Screened so far | 325,850 (1,521,232 still in the queue) |
-| Real traders (strict + probable) | **1,483** (661 strict, 822 probable), 0.08% of all addresses |
+| Addresses collected | 1,847,242 |
+| Screened so far | 330,346 (1,516,896 still in the queue) |
+| Real traders (strict + probable) | **1,489** (667 strict, 822 probable), 0.08% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
 | Same window, all published venues (perps, spot, HIP-4) | 376,951 with ≥1 fill, 255,520 with ≥5 fills |
-| Live tiers | 379 tracked, 128 persistent, 29 on the current live-herd sweep |
-| HYPE, persistent traders | no lean: 24 long / 17 short of 41 holders (58% long) |
-| SOL, persistent traders | short lean: 3 long / 16 short of 19 holders (16% long) |
+| Live tiers | 381 tracked, 158 persistent, 29 on the current live-herd sweep |
+| HYPE, persistent traders | no lean: 27 long / 21 short of 48 holders (56% long) |
+| SOL, persistent traders | short lean: 3 long / 18 short of 21 holders (14% long) |
 | Copying them | No test has shown an edge (latest copy test: permutation p 0.9441, passed: no) |
 <!--/STATS-->
 
@@ -44,12 +44,12 @@ Updated 30 Nov, 18:47 IST. Refreshed from `site/data/` on every publish.
 One reading per coin, BUY, SELL or NEUTRAL, built from every input the project has: the three trader tiers by count and by size, fresh and $100k+ entries, where the herd entered against the mark, their stop clusters, funding, open interest, liquidations, the 1h and 4h trend, and the named public wallets. Each input is scaled from -1 (short) to +1 (long) and the inputs are averaged with equal weights, fixed in [docs/meter-prereg.md](docs/meter-prereg.md) before any test. BUY at +30 or more, SELL at -30 or less. When it is not neutral, it prints a plan: stop 3 × the 1-hour ATR, TP1 at 2R (take half, stop to entry), TP2 at 4R. Results: [docs/meter.md](docs/meter.md).
 
 <!--METER-->
-Built 30 Nov, 18:49 IST. Label: **paper / untested, not advice**.
+Built 30 Nov, 19:18 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | +2.9 | 12 of 16 | Fresh entries, last 60 min: 7 fresh entries (6 long, 1 short), $99k in total (points long, +6) | none (neutral band) |
-| SOL | **SELL** | -32.8 | 13 of 16 | Herd entry vs mark: persistent traders lean short from 84.31, +15.4% in profit (points short, -8) | short at 71.32, stop 73.59, TP1 66.78, TP2 62.24 |
+| HYPE | **NEUTRAL** | +2.8 | 12 of 16 | Fresh entries, last 60 min: 3 fresh entries (3 long, 0 short), $59k in total (points long, +6) | none (neutral band) |
+| SOL | **SELL** | -34.1 | 13 of 16 | Herd entry vs mark: persistent traders lean short from 79.99, +11.4% in profit (points short, -8) | short at 70.86, stop 73.13, TP1 66.32, TP2 61.78 |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 1 calls logged, 0 resolved.
 <!--/METER-->
@@ -96,7 +96,7 @@ Copying them has not worked. Each row is one test with its pass rule fixed in ad
 | Picked traders against rejected profitable ones, from 18 Nov | median difference -16.7%, p 0.9996 for picked being better | no edge | [write-up](docs/fastscan.md) |
 | Follow the herd lean (450 wallets, 38 days, 8 cells) | 0 of 8 cells pass | no edge | [write-up](docs/backtest-candidates.md) |
 | Re-test the two best cells on 335 days | HYPE 1h: 155 trades, $100 to $0.00; SOL 1d: 28 trades, $100 to $0.03 | no edge | [write-up](docs/backtest-candidates.md) |
-| Replay of the live call | fresh-data reality-check p 0.9128 | no edge | [write-up](docs/fastbt.md) |
+| Replay of the live call | fresh-data reality-check p 0.9658 | no edge | [write-up](docs/fastbt.md) |
 | A year of public fills, walked forward | No variant passes the preregistered walk-forward rule | no edge | [write-up](docs/fastbt-walkforward.md) |
 | Order flow and liquidations | No variant passes the preregistered rule | no edge | [write-up](docs/fastbt-hf2.md) |
 | Ideas on the clean window | No variant passes the preregistered rule | no edge | [write-up](docs/fastbt-ideas.md) |
