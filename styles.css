@@ -65,7 +65,8 @@ td { border-bottom: 1px solid var(--rule); padding: 8px 12px 8px 0; vertical-ali
 td.r, th.r { text-align: right; }
 tr.hl td { font-weight: 600; }
 td .sub { display: block; color: var(--muted); font-size: 13px; }
-.mono { font-family: var(--sans); letter-spacing: .01em; }
+.mono { font-family: var(--sans); letter-spacing: .01em; white-space: nowrap; }
+@media (max-width: 720px) { td:first-child { min-width: 132px; } }
 a.nw { white-space: nowrap; }
 .tag { font: 500 12px/1 var(--sans); padding: 3px 6px; border: 1px solid var(--ink); white-space: nowrap; display: inline-block; }
 .tag.fail { border-color: var(--rule); color: var(--muted); }
