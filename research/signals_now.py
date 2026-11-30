@@ -38,6 +38,23 @@ def usd(x: float) -> str:
     return f"${x / 1e6:.2f}M" if x >= 1e6 else f"${x / 1e3:.0f}k" if x >= 1e3 else f"${x:.0f}"
 
 
+def split_counts(st: dict) -> str:
+    """e.g. '19 short / 11 long / 75 flat of 105'."""
+    tot, flat = st.get("tier_total"), st.get("flat")
+    if tot is None or flat is None:
+        return f"{st.get('short', 0)} short / {st.get('long', 0)} long"
+    return f"{st['short']} short / {st['long']} long / {st['flat']} flat of {tot}"
+
+
+def holders_lean(st: dict, coin: str) -> str | None:
+    """e.g. '63% short of the 30 that hold HYPE'. None if nobody holds the coin."""
+    n, pl = st.get("voters") or 0, st.get("p_long")
+    if not n or pl is None:
+        return None
+    side = "long" if pl >= 0.5 else "short"
+    return f"{round(100 * max(pl, 1 - pl))}% {side} of the {n} that hold {coin}"
+
+
 def fresh_clause(ent: list[dict]) -> str:
     if not ent: return "no fresh entries in the last 60 min"
     nl = sum(1 for e in ent if e["side"] == "LONG"); ns = len(ent) - nl
@@ -46,14 +63,15 @@ def fresh_clause(ent: list[dict]) -> str:
 
 def group_reason(coin: str, st: dict, who: str, ent: list[dict], extra: str = "") -> tuple[str, str, bool]:
     """(side, one-line reason, triggered) for a group of traders, from the real counts."""
-    n = st["voters"]
+    n = st["voters"]; counts = split_counts(st); hold = holders_lean(st, coin); net = st.get("net_usd") or 0
+    net_s = f"{usd(net)} net {'long' if net >= 0 else 'short'}"
     if n < 3 or st["p_long"] is None:
-        return "NONE", f"{coin} no lean: only {n} {who} hold at least $100, too few to read; {fresh_clause(ent)}.", False
-    side = "LONG" if st["p_long"] >= 0.5 else "SHORT"; k = st["long"] if side == "LONG" else st["short"]; net = st["net_usd"]
+        return "NONE", f"{coin} no lean: only {n} {who} hold at least $100, too few to read ({counts}); {fresh_clause(ent)}.", False
+    side = "LONG" if st["p_long"] >= 0.5 else "SHORT"
     trig = st["p_long"] >= 0.7 or st["p_long"] <= 0.3
     if trig:
-        return side, f"{coin} {side.lower()} lean: {k} of {n} {who}{extra} are {side.lower()}, {usd(net)} net {'long' if net >= 0 else 'short'}; {fresh_clause(ent)}.", True
-    return "NONE", f"{coin} no lean: {who}{extra} split {st['long']} long / {st['short']} short ({round(100 * st['p_long'])}% long), {usd(net)} net {'long' if net >= 0 else 'short'}, below the 70% bar; {fresh_clause(ent)}.", False
+        return side, f"{coin} {side.lower()} lean: {counts}; {hold}, {net_s}; {fresh_clause(ent)}.", True
+    return "NONE", f"{coin} no lean: {who}{extra} are {counts} ({hold}), {net_s}, below the 70% bar; {fresh_clause(ent)}.", False
 
 
 def tracked() -> tuple[list[str], set[str]]:
@@ -120,10 +138,12 @@ def levels(coin: str, side: str, mark: float, atr: float | None) -> dict | None:
 
 
 def side_stats(pos: dict, members: set[str], coin: str) -> dict:
+    """Counts of a tier. Wallets missing, flat, or under $100 count as flat. Lean % is among holders only."""
     v = [pos[a][coin] for a in members if a in pos and abs(pos[a][coin]) >= DUST]
     nl, ns = sum(1 for x in v if x > 0), sum(1 for x in v if x < 0)
+    tot = len(members)
     return {"long": nl, "short": ns, "net_usd": round(sum(v)), "long_usd": round(sum(x for x in v if x > 0)), "short_usd": round(-sum(x for x in v if x < 0)),
-            "p_long": round(nl / (nl + ns), 3) if nl + ns else None, "voters": nl + ns}
+            "p_long": round(nl / (nl + ns), 3) if nl + ns else None, "voters": nl + ns, "flat": tot - nl - ns, "tier_total": tot}
 
 
 LOG = ROOT / "data/signal_log.json"; HZ = {"4h": 4 * HOUR, "24h": 24 * HOUR}
@@ -166,9 +186,9 @@ def build_signals(out: dict, herd: dict, calls: list, ver: list, pers: set, now:
         st = side_stats(pos_all, members, c); m = mk[c]; lean = side if side in ("LONG", "SHORT") else None
         w = [a for a in members if a in pos_all and abs(pos_all[a][c]) >= DUST and (lean is None or (pos_all[a][c] > 0) == (lean == "LONG"))]
         big = sorted(((abs(pos_all[a][c]), a) for a in w), reverse=True)
-        who = f"{st['voters']} {tier} traders hold at least $100 of {c}: {st['long']} long, {st['short']} short" + (f"; {len(w)} of them are {lean.lower()}" if lean else "")
+        who = f"{st['tier_total']} {tier} traders: {split_counts(st)}; {st['voters']} hold at least $100 of {c}" + (f"; {len(w)} of them are {lean.lower()}" if lean else "")
         size = f"${st['long_usd']:,} long against ${st['short_usd']:,} short; net {usd(st['net_usd'])} {'long' if st['net_usd'] >= 0 else 'short'}" + (f"; largest {(lean.lower() + chr(32)) if lean else chr(0)[:0]}position {usd(big[0][0])}, median {usd(sorted(x for x, _ in big)[len(big) // 2])}" if big else "")
-        split = f"{round(100 * st['p_long'])}% long / {round(100 * (1 - st['p_long']))}% short ({st['voters']} voters)" if st["p_long"] is not None else "too few voters"
+        split = split_counts(st) + (f"; {holders_lean(st, c)}" if holders_lean(st, c) else "; too few holders to read a lean")
         avg = "no lean side, no average entry"; stops = "not checked: no lean side"
         if lean and w:
             tot = sum(abs(pos_all[a][c]) for a in w if (det.get(a, {}).get(c) or {}).get("entry")); ae = sum((det[a][c]["entry"]) * abs(pos_all[a][c]) for a in w if (det.get(a, {}).get(c) or {}).get("entry")) / tot if tot else None
@@ -202,18 +222,18 @@ def build_signals(out: dict, herd: dict, calls: list, ver: list, pers: set, now:
         side, text, trig = group_reason(c, vs, "verified traders", ent)
         add("verified_lean", c, side, text.replace(" lean:", " lean (verified):", 1) if side != "NONE" else text, thesis=group_thesis(c, "verified", set(ver), side, ent, ("the verified traders (real-human screen) lean past the 70% bar" if side != "NONE" else "verified traders are inside the 30% to 70% band") + f"; {fresh_clause(ent)}"))
         if lh.get("voters"):
-            pl = lh["p_long"]
-            add("live_herd", c, "NONE", f"{c} live herd v{lh['herd_version']}: {lh['long']} of {lh['voters']} voters long ({round(100 * pl)}%), {usd(lh['net_usd'])} net {'long' if lh['net_usd'] >= 0 else 'short'}, read {lh['age_min']} min ago; this is the herd the live call rule reads.",
-                thesis={"who": f"{lh['voters']} voters of the live herd (v{lh['herd_version']}, quality-screened) hold {c}", "size": f"net {usd(lh['net_usd'])} {'long' if lh['net_usd'] >= 0 else 'short'}", "split": f"{lh['long']} long / {lh['short']} short ({round(100 * pl)}% long)", "avg_entry": "not tracked for this herd", "stops_tps": "not tracked for this herd", "funding": funding_txt(c), "why": "this is the herd the live call rule reads; it only acts when funding is extreme and the herd is stacked on the paying side", "levels": None, "levels_note": "no lean, so no suggested levels"})
+            hold = holders_lean(lh, c); net = lh.get("net_usd") or 0
+            add("live_herd", c, "NONE", f"{c} live herd v{lh['herd_version']}: {split_counts(lh)}" + (f"; {hold}" if hold else "") + f", {usd(net)} net {'long' if net >= 0 else 'short'}, read {lh['age_min']} min ago; this is the herd the live call rule reads.",
+                thesis={"who": f"{lh.get('tier_total', lh['voters'])} wallets in the live herd (v{lh['herd_version']}, quality-screened this reading); {lh['voters']} hold at least $100 of {c}", "size": f"${lh.get('long_usd') or 0:,} long against ${lh.get('short_usd') or 0:,} short; net {usd(net)} {'long' if net >= 0 else 'short'}", "split": split_counts(lh) + (f"; {hold}" if hold else ""), "avg_entry": "not tracked for this herd", "stops_tps": "not tracked for this herd", "funding": funding_txt(c), "why": "this is the herd the live call rule reads; it only acts when funding is extreme and the herd is stacked on the paying side", "levels": None, "levels_note": "no lean, so no suggested levels"})
         r = (status.get(c) or {}).get("reason")
         if r and not any(k["coin"] == c and now - int(k["created_ms"]) <= HOUR for k in calls):
             add("live_rule", c, "NONE", f"{c} live call rule: no call now, {r}.", thesis={"who": "the live herd", "size": f"net {usd(lh.get('net_usd') or 0)}", "split": f"{round(100 * (lh.get('p_long') or 0))}% long", "avg_entry": "none", "stops_tps": "none", "funding": funding_txt(c), "why": r, "levels": None, "levels_note": "no call, so no levels"})
         for e in ent:
             add("fresh_entry", c, e["side"], f"{c} {e['side'].lower()} entry: {e['who']} ({e['tier']}) opened {usd(e['usd'])} {e['side'].lower()} at {e['time_ist']}.",
-                thesis={"who": f"wallet {e['who']} ({e['tier']}) went from flat to {e['side'].lower()}", "size": f"{usd(e['usd'])} notional", "split": f"herd now {ps['long']} long / {ps['short']} short among persistent traders", "avg_entry": f"about the mark when noticed ({price(mk[c])})", "stops_tps": "not read for single entries", "funding": funding_txt(c), "why": f"a fresh position by a {e['tier']} wallet; the entry-copy rule looks for two or more on the same side within an hour", "levels": levels(c, e["side"], mk[c], atr.get(c)), "levels_note": None})
+                thesis={"who": f"wallet {e['who']} ({e['tier']}) went from flat to {e['side'].lower()}", "size": f"{usd(e['usd'])} notional", "split": f"persistent traders now {split_counts(ps)}" + (f"; {holders_lean(ps, c)}" if holders_lean(ps, c) else ""), "avg_entry": f"about the mark when noticed ({price(mk[c])})", "stops_tps": "not read for single entries", "funding": funding_txt(c), "why": f"a fresh position by a {e['tier']} wallet; the entry-copy rule looks for two or more on the same side within an hour", "levels": levels(c, e["side"], mk[c], atr.get(c)), "levels_note": None})
     for a in out["alerts"]:
         if a["kind"] == "entry_copy":
-            c = a["coin"]; add("entry_copy", c, a["side"], a["text"] + ".", thesis={"who": a["text"], "size": "see the fresh entries below", "split": f"persistent {out['coins'][c]['persistent']['long']} long / {out['coins'][c]['persistent']['short']} short", "avg_entry": f"about the mark ({price(mk[c])})", "stops_tps": "not read", "funding": funding_txt(c), "why": "entry-copy trigger of the preregistered E2 / PV idea (not shown to work on 335 days)", "levels": levels(c, a["side"], mk[c], atr.get(c)), "levels_note": None})
+            c = a["coin"]; add("entry_copy", c, a["side"], a["text"] + ".", thesis={"who": a["text"], "size": "see the fresh entries below", "split": f"persistent traders {split_counts(out['coins'][c]['persistent'])}" + (f"; {holders_lean(out['coins'][c]['persistent'], c)}" if holders_lean(out['coins'][c]['persistent'], c) else ""), "avg_entry": f"about the mark ({price(mk[c])})", "stops_tps": "not read", "funding": funding_txt(c), "why": "entry-copy trigger of the preregistered E2 / PV idea (not shown to work on 335 days)", "levels": levels(c, a["side"], mk[c], atr.get(c)), "levels_note": None})
     return sig
 
 
@@ -297,15 +317,20 @@ def main() -> None:
         note = json.loads((ROOT / "data/fastbt_ideas.json").read_text()).get("verdict", "")
     except Exception:  # noqa: BLE001
         pass
-    out = {"built_at_unix": now / 1000, "built_at_ist": ist(now), "label": LABEL, "tracked_wallets": len(ver), "persistent_wallets": len(pers), "marks": marks,
-           "note": "Positions of the verified wallets that traded HYPE or SOL, read every 10 to 15 minutes. Entry times are when this job noticed the position. " + note, "coins": {}, "alerts": []}
+    live_total = ((herd.get("cohort") or {}).get("quality") or {}).get("by_set", {}).get("real")
+    out = {"built_at_unix": now / 1000, "built_at_ist": ist(now), "label": LABEL, "tracked_wallets": len(ver), "persistent_wallets": len(pers), "live_herd_wallets": live_total, "marks": marks,
+           "note": "Positions of the verified wallets that traded HYPE or SOL, read every 10 to 15 minutes. Entry times are when this job noticed the position. For each group the counts are short, long and flat (no position, or under $100) of the whole group; the lean is only among those who hold the coin. " + note, "coins": {}, "alerts": []}
     for c in COINS:
         w = ((herd.get("assets") or {}).get(c, {}).get("windows_real") or {}).get("now") or {}
         recent = [e for e in events if e["coin"] == c and now - e["t"] <= HOUR and (e["a"] in pers or e["a"] in set(ver))]
         ent = [{"who": short(e["a"]), "tier": "persistent" if e["a"] in pers else "verified", "side": e["side"], "usd": e["usd"], "time_ist": ist(e["t"]), "t_ms": e["t"]} for e in sorted(recent, key=lambda e: -e["t"])]
-        out["coins"][c] = {"live_herd": {"voters": w.get("n_voters"), "long": w.get("n_long"), "short": w.get("n_short"), "p_long": w.get("p_long"), "net_usd": round(w.get("net_ntl") or 0),
-                                         "age_min": round((now / 1000 - herd.get("built_at_unix", now / 1000)) / 60), "herd_version": herd.get("herd_version", 1)},
-                           "verified": side_stats(pos_all, set(ver), c), "persistent": side_stats(pos_all, pers, c), "fresh_entries_60m": ent}
+        nl, ns = int(w.get("n_long") or 0), int(w.get("n_short") or 0)
+        lh = {"voters": w.get("n_voters"), "long": nl, "short": ns, "p_long": w.get("p_long"), "net_usd": round(w.get("net_ntl") or 0),
+              "long_usd": round(w.get("ntl_long") or 0), "short_usd": round(w.get("ntl_short") or 0),
+              "age_min": round((now / 1000 - herd.get("built_at_unix", now / 1000)) / 60), "herd_version": herd.get("herd_version", 1)}
+        if live_total is not None:
+            lh["tier_total"] = live_total; lh["flat"] = live_total - nl - ns
+        out["coins"][c] = {"live_herd": lh, "verified": side_stats(pos_all, set(ver), c), "persistent": side_stats(pos_all, pers, c), "fresh_entries_60m": ent}
         for side in ("LONG", "SHORT"):
             same = {e["a"] for e in recent if e["side"] == side}; opp = {e["a"] for e in recent if e["side"] != side}
             if len(same) >= 2 and not opp:
@@ -313,7 +338,8 @@ def main() -> None:
                 out["alerts"].append({"kind": "entry_copy", "coin": c, "side": side, "text": f"{len(same)} verified traders ({n_p} persistent) opened {side} {c} within 60 minutes" + (" (E2/PV trigger)" if n_p >= 2 or len(same) >= 2 else ""), "label": LABEL})
         ps = out["coins"][c]["persistent"]
         if ps["voters"] >= 3 and ps["p_long"] is not None and (ps["p_long"] >= 0.7 or ps["p_long"] <= 0.3):
-            out["alerts"].append({"kind": "persistent_herd", "coin": c, "side": "LONG" if ps["p_long"] >= 0.7 else "SHORT", "text": f"Persistent traders are {round(100 * max(ps['p_long'], 1 - ps['p_long']))}% {'long' if ps['p_long'] >= 0.7 else 'short'} {c} ({ps['voters']} voters)", "label": LABEL})
+            hold = holders_lean(ps, c)
+            out["alerts"].append({"kind": "persistent_herd", "coin": c, "side": "LONG" if ps["p_long"] >= 0.7 else "SHORT", "text": f"Persistent traders are {split_counts(ps)} on {c}" + (f" ({hold})" if hold else ""), "label": LABEL})
     for k in calls:
         if now - int(k["created_ms"]) <= HOUR:
             out["alerts"].append({"kind": "live_call", "coin": k["coin"], "side": k["side"], "text": f"Live call created: {k['side']} {k['coin']} at {k['entry']:.4g}, stop {k['sl']:.4g} (herd v{k.get('herd_version', 1)})", "label": "live paper call, not advice"})

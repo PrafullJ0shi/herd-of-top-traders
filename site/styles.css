@@ -346,3 +346,16 @@ table.trd td:first-child { font-variant-numeric: tabular-nums; white-space: nowr
 .thesis dl { margin: 6px 0; display: grid; grid-template-columns: 11rem 1fr; gap: 4px 12px; font-size: 14px; line-height: 1.45; }
 .thesis dt { font-weight: 600; } .thesis dd { margin: 0; }
 @media (max-width: 640px) { .thesis dl { grid-template-columns: 1fr; gap: 0; } .thesis dd { margin-bottom: 6px; } }
+
+/* short / long / flat split on the Live tab: flat stacked bar, role colours, no glow */
+.tierfig { margin: 8px 0 0; max-width: 640px; }
+.tierfig svg { width: 100%; height: auto; display: block; }
+.tierfig rect.track { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.tierfig rect.short { fill: var(--red); }
+.tierfig rect.long { fill: var(--green); }
+.tierfig rect.flat { fill: var(--hair); }
+.tierfig text { font: 600 11px "IBM Plex Sans", system-ui, sans-serif; fill: var(--ink); }
+.tierfig figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); max-width: 90ch; }
+table.tiertbl td:first-child { white-space: normal; vertical-align: top; min-width: 220px; }
+table.tiertbl th.num, table.tiertbl td.num { white-space: nowrap; }
+table.tiertbl th:last-child { white-space: nowrap; }

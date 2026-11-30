@@ -442,18 +442,63 @@ function setupsBlock(sg) {
     ${bt ? `<p class="cap"><b>Backtest, not proven.</b> ${bt.days} days (${esc(bt.period[0])} to ${esc(bt.period[1])}), after fees, slippage and funding: ${bts}. Reality-check p = ${nf(bt.reality_check_p, 3)}. ${esc(bt.verdict)} The history's persistent-herd bias was almost always long (HYPE ${nf(100 * bt.bias.HYPE.long_bias_share, 0)}% of bars long, ${nf(100 * bt.bias.HYPE.short_bias_share, 1)}% short; SOL ${nf(100 * bt.bias.SOL.long_bias_share, 0)}% long, ${nf(100 * bt.bias.SOL.short_bias_share, 1)}% short), so the short side such as today's SOL lean is barely tested.</p>` : ""}
     ${sg.asym_backtest ? asymNote(sg.asym_backtest) : ""}${sc ? `<p class="cap"><b>Forward paper log:</b> ${sc.logged} setups logged${sc.by_kind ? " (" + sc.by_kind.scalp.logged + " scalp, " + sc.by_kind.asym.logged + " asymmetric)" : ""}, ${sc.resolved} resolved, ${sc.filled} filled, ${sc.wins} winners, ${sc.total_usd < 0 ? "-" : "+"}$${nf(Math.abs(sc.total_usd), 2)} net. Nothing here says anything about skill until about 60 filled trades. Paper and untested, not financial advice.</p>` : ""}`;
 }
+function tierOf(x, fallback) {
+  const long = x.long ?? 0, short = x.short ?? 0;
+  const tot = x.tier_total ?? fallback ?? null;
+  const flat = x.flat ?? (tot != null ? tot - long - short : null);
+  return { long, short, flat, tier_total: tot, long_usd: x.long_usd, short_usd: x.short_usd, p_long: x.p_long, voters: x.voters ?? (long + short), net_usd: x.net_usd };
+}
+function holdersLabel(x, coin) {
+  const n = x.voters, pl = x.p_long;
+  if (!n || pl == null) return "no holders' lean (too few wallets hold at least $100)";
+  const side = pl >= 0.5 ? "long" : "short";
+  return `${Math.round(100 * Math.max(pl, 1 - pl))}% ${side} of the ${n} that hold ${coin}`;
+}
+function pctTier(n, tot) { return (n == null || !tot) ? "–" : `${((100 * n) / tot).toFixed(0)}%`; }
+function sideCellUsd(n, tot, usdN) {
+  if (n == null) return "–";
+  const bits = [`${n}`];
+  if (tot) bits.push(`${pctTier(n, tot)} of ${tot}`);
+  if (usdN != null && usdN !== 0) bits.push(usd(usdN).replace(/^−/, ""));
+  return bits.join(", ");
+}
+function splitBar(x, coin, lab) {
+  const tot = x.tier_total;
+  if (!tot) return "";
+  const segs = [["short", x.short, x.short_usd], ["long", x.long, x.long_usd], ["flat", x.flat, 0]];
+  const W = 640, H = 36, barH = 14, y = 4, pad = 1.5, inner = W - 2 * pad;
+  let x0 = pad, rects = "", labs = "";
+  for (const [k, n] of segs) {
+    const sw = tot ? (Math.max(n, 0) / tot) * inner : 0;
+    if (sw > 0) {
+      rects += `<rect x="${x0.toFixed(2)}" y="${y}" width="${sw.toFixed(2)}" height="${barH}" class="${k}"/>`;
+      if (sw >= 64) labs += `<text x="${(x0 + sw / 2).toFixed(2)}" y="${y + barH + 13}" text-anchor="middle">${n} ${k}</text>`;
+      x0 += sw;
+    }
+  }
+  const title = `${lab}: ${x.short} short / ${x.long} long / ${x.flat} flat of ${tot}`;
+  const cap = segs.map(([k, n, u]) => `${n} ${k} (${pctTier(n, tot)} of ${tot}${k === "flat" || u == null ? "" : ", " + usd(u).replace(/^−/, "")})`).join(" · ");
+  return `<figure class="tierfig"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img"><title>${esc(title)}</title><desc>${esc(cap + ". " + holdersLabel(x, coin))}</desc><g class="fills">${rects}</g><rect class="track" x="0.75" y="${y}" width="${W - 1.5}" height="${barH}"/><g class="blabs">${labs}</g></svg><figcaption>${esc(cap)}. ${esc(holdersLabel(x, coin))}.</figcaption></figure>`;
+}
 function signalsInner(sg, lg) {
   if (!sg || !sg.coins) return `<p class="cap">No reading yet.</p>`;
-  const nm = (n) => (n == null ? "–" : (n < 0 ? "-" : "") + "$" + Math.abs(n / 1e6).toFixed(2) + "M");
-  const row = (lab, x) => `<tr><td>${lab}</td><td class="num">${x.long ?? "–"} / ${x.short ?? "–"}</td><td class="num">${x.p_long == null ? "–" : nf(100 * x.p_long, 0) + "% long"}</td><td class="num">${nm(x.net_usd)}</td></tr>`;
+  const nm = (n) => (n == null ? "–" : (n < 0 ? "−" : "") + usd(Math.abs(n)).replace(/^−/, ""));
+  const fallback = { live_herd: sg.live_herd_wallets, verified: sg.tracked_wallets, persistent: sg.persistent_wallets };
+  const row = (lab, x, coin, key) => {
+    const t = tierOf(x, fallback[key]);
+    const hold = holdersLabel(t, coin);
+    return `<tr><td>${lab}${splitBar(t, coin, lab)}</td><td class="num" data-l="Short">${sideCellUsd(t.short, t.tier_total, t.short_usd)}</td><td class="num" data-l="Long">${sideCellUsd(t.long, t.tier_total, t.long_usd)}</td><td class="num" data-l="Flat">${sideCellUsd(t.flat, t.tier_total, null)}</td><td data-l="Of the holders">${esc(hold)}</td><td class="num" data-l="Net">${nm(t.net_usd)}</td></tr>`;
+  };
   const sigs = (sg.signals || []).map((x) => `<tr><td data-l="Signal">${esc(SIG_TYPES[x.type] || x.type)}</td><td data-l="Coin">${esc(x.coin)}</td><td data-l="Side">${sideCell(x.side)}</td><td class="why" data-l="Reason"><span>${esc(x.text)} <span class="cap">${esc(x.label)}</span>${thesisBlock(x)}</span></td></tr>`).join("");
   const sigTable = sigs ? `<div class="t-wrap"><table class="sigtbl"><caption class="sr">Current signals with reasons</caption><thead><tr><th>Signal</th><th>Coin</th><th>Side</th><th>Reason</th></tr></thead><tbody>${sigs}</tbody></table></div>
     <p class="cap">Table S1. Each line is built from the counts in the latest reading (${esc(sg.built_at_ist)}). "Lean" needs at least 3 traders and 70% on one side; below that the line says no lean. Paper and untested, not financial advice.</p>` : `<p class="cap">No signal lines yet.</p>`;
   const coin = (c) => { const x = sg.coins[c]; const fe = x.fresh_entries_60m.length ? `<ul class="notes">${x.fresh_entries_60m.map((e) => `<li>${esc(e.who)} (${esc(e.tier)}) opened ${esc(e.side)} ${dol(e.usd, 0)} at ${esc(e.time_ist)}</li>`).join("")}</ul>` : `<p class="cap">No fresh entries in the last hour.</p>`;
-    return `<div class="live-wide"><h3 class="fh3">${c} positions</h3><div class="t-wrap"><table><caption class="sr">${c} positions</caption><thead><tr><th>Group</th><th class="num">Long / short</th><th class="num">Lean</th><th class="num">Net position</th></tr></thead><tbody>
-      ${row(`Live herd (v${x.live_herd.herd_version}, read ${x.live_herd.age_min} min ago)`, x.live_herd)}${row("Verified traders", x.verified)}${row("Persistent traders", x.persistent)}</tbody></table></div>${fe}</div>`; };
-  return `<p class="lede">Read ${esc(sg.built_at_ist)}. ${sg.tracked_wallets} verified wallets that traded HYPE or SOL, ${sg.persistent_wallets} of them persistent (up over 18 to 23 Nov). Marks: HYPE ${nf(sg.marks.HYPE, 3)}, SOL ${nf(sg.marks.SOL, 3)}. <b>Every signal is paper and untested, not advice.</b></p>
-    ${setupsBlock(sg)}<h3 class="fh3">Signals right now</h3>${sigTable}${plScore(lg)}${coin("HYPE")}${coin("SOL")}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
+    const lh = x.live_herd, nLive = lh.tier_total ?? sg.live_herd_wallets;
+    return `<div class="live-wide"><h3 class="fh3">${c} positions</h3><p class="cap">Short, long and flat are counts of the whole group (flat means no position in ${c}, or under $100). The holders' lean is only among wallets that hold ${c}, and is not a share of the whole group.</p><div class="t-wrap"><table class="tiertbl"><caption class="sr">${c} short, long and flat by group</caption><thead><tr><th>Group</th><th class="num">Short</th><th class="num">Long</th><th class="num">Flat</th><th>Of the holders</th><th class="num">Net position</th></tr></thead><tbody>
+      ${row(`Live herd v${lh.herd_version} (${nLive ?? "–"} wallets, read ${lh.age_min} min ago)`, lh, c, "live_herd")}${row(`Verified traders (${sg.tracked_wallets} wallets)`, x.verified, c, "verified")}${row(`Persistent traders (${sg.persistent_wallets} wallets)`, x.persistent, c, "persistent")}</tbody></table></div><p class="cap">Table ${c === "HYPE" ? "S4" : "S5"}. Dollars are notional size on that side. Paper and untested, not financial advice.</p>${fe}</div>`; };
+  const nLive = sg.live_herd_wallets;
+  return `<p class="lede">Read ${esc(sg.built_at_ist)}. ${sg.tracked_wallets} verified wallets that traded HYPE or SOL, ${sg.persistent_wallets} of them persistent (up over 18 to 23 Nov)${nLive != null ? `, and ${nLive} wallets in the live herd v2 this reading` : ""}. Marks: HYPE ${nf(sg.marks.HYPE, 3)}, SOL ${nf(sg.marks.SOL, 3)}. For each group the page shows how many are short, long, or doing nothing, as a share of the whole group; the "% of the N that hold the coin" figure is the lean among holders only. <b>Every signal is paper and untested, not advice.</b></p>
+    ${coin("HYPE")}${coin("SOL")}${setupsBlock(sg)}<h3 class="fh3">Signals right now</h3>${sigTable}${plScore(lg)}<p class="cap">${esc(sg.note)}</p>${logInner(lg)}`;
 }
 function logInner(lg) {
   if (!lg || !lg.rows) return "";

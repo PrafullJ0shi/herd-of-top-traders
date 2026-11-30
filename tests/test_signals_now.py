@@ -1,0 +1,64 @@
+"""Counts of short, long and flat wallets in a herd tier (research/signals_now.py)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from research.signals_now import group_reason, holders_lean, side_stats, split_counts  # noqa: E402
+
+
+MEMBERS = {"a", "b", "c", "d", "e"}
+POS = {
+    "a": {"HYPE": 200.0, "SOL": 0.0},
+    "b": {"HYPE": -500.0, "SOL": -200.0},
+    "c": {"HYPE": 50.0, "SOL": 0.0},   # under the $100 floor: flat
+    "d": {"HYPE": 0.0, "SOL": 0.0},
+    # e is in the tier but missing from this snapshot: also flat
+}
+
+
+def test_side_stats_counts_dust_and_missing_as_flat():
+    st = side_stats(POS, MEMBERS, "HYPE")
+    assert st["long"] == 1
+    assert st["short"] == 1
+    assert st["flat"] == 3
+    assert st["tier_total"] == 5
+    assert st["voters"] == 2
+    assert st["long_usd"] == 200
+    assert st["short_usd"] == 500
+    assert split_counts(st) == "1 short / 1 long / 3 flat of 5"
+    assert holders_lean(st, "HYPE") == "50% long of the 2 that hold HYPE"
+
+
+def test_group_reason_mentions_flat_when_too_few_holders():
+    st = side_stats(POS, MEMBERS, "HYPE")
+    side, text, trig = group_reason("HYPE", st, "persistent traders", [])
+    assert side == "NONE" and trig is False
+    assert "only 2 persistent traders hold at least $100" in text
+    assert "1 short / 1 long / 3 flat of 5" in text
+
+
+def test_group_reason_mentions_holders_lean_below_the_bar():
+    # 4 short, 3 long, 3 flat = 10 wallets, 57% short, below 70%
+    members = {f"w{i}" for i in range(10)}
+    pos = {f"w{i}": {"HYPE": -200.0} for i in range(4)}
+    pos.update({f"w{i}": {"HYPE": 200.0} for i in range(4, 7)})
+    pos.update({f"w{i}": {"HYPE": 0.0} for i in range(7, 10)})
+    st = side_stats(pos, members, "HYPE")
+    assert split_counts(st) == "4 short / 3 long / 3 flat of 10"
+    side, text, trig = group_reason("HYPE", st, "persistent traders", [], " (up over 18 to 23 Nov)")
+    assert side == "NONE" and trig is False
+    assert "4 short / 3 long / 3 flat of 10" in text
+    assert "57% short of the 7 that hold HYPE" in text
+    assert "below the 70% bar" in text
+
+
+def test_holders_lean_names_the_short_side_when_it_wins():
+    pos = {a: {"HYPE": -200.0} for a in list("abc")} | {"d": {"HYPE": 200.0}, "e": {"HYPE": 0.0}}
+    # members is just a,b,c,d,e = 3 short, 1 long, 1 flat
+    st = side_stats(pos, set(pos), "HYPE")
+    assert st["short"] == 3 and st["long"] == 1 and st["flat"] == 1
+    assert holders_lean(st, "HYPE") == "75% short of the 4 that hold HYPE"
+    side, text, trig = group_reason("HYPE", st, "persistent traders", [])
+    assert side == "SHORT" and trig is True
+    assert text.startswith("HYPE short lean: 3 short / 1 long / 1 flat of 5; 75% short of the 4 that hold HYPE")
