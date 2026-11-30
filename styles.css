@@ -337,3 +337,34 @@ html, body { overflow-x: clip; }
 .board code { white-space: nowrap; }
 .board th:first-child, .board td:first-child { width: 1%; min-width: 0 !important; padding-right: 10px; }
 @media (max-width: 560px) { .board { font-size: 13px; } .board th, .board td { padding-right: 8px; } .board th { white-space: normal; } }
+.scanbar { height: 10px; border-radius: 5px; background: var(--paper-2); overflow: hidden; margin: 4px 0 20px; }
+.scanbar span { display: block; height: 100%; background: var(--accent); }
+.sheet .t-scroll + .t-scroll, .sheet .t-scroll + p + .t-scroll { margin-top: 20px; }
+
+/* ---------- the herd cat ---------- */
+.mascot { width: 100%; max-width: 210px; justify-self: center; align-self: end; }
+.mascot .cat { display: block; width: 100%; height: auto; overflow: visible; }
+.cat-head, .cat-pupil { transform-box: view-box; will-change: transform; }
+.cat-head { transform-origin: 112px 92px; }
+.cat-lids rect { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); transition: transform .07s; }
+.mascot.blink .cat-lids rect { transform: scaleY(1); }
+.cat-ear { transform-box: fill-box; transition: transform .14s; }
+.cat-ear.l { transform-origin: 80% 100%; } .cat-ear.r { transform-origin: 20% 100%; }
+.cat-ear.l.twitch { transform: rotate(-14deg); } .cat-ear.r.twitch { transform: rotate(14deg); }
+.cat-tail { transform-box: view-box; transform-origin: 150px 128px; animation: tailsway 4.6s ease-in-out infinite; }
+@keyframes tailsway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(9deg); } }
+.cat-screen text { font-family: var(--sans); fill: #EFEAE0; }
+.cat-screen .cs-h { font-size: 8px; letter-spacing: .16em; fill: #A9A398; font-weight: 600; }
+.cat-screen .cs-coin { font-size: 12px; font-weight: 600; letter-spacing: .06em; }
+.cat-screen .cs-v { font-size: 13px; font-weight: 700; }
+.cat-screen .cs-sell, .cat-screen .cs-buy { fill: #E2486E; } .cat-screen .cs-wait { fill: #A9A398; }
+.cs-track { fill: rgba(239, 234, 224, .12); } .cs-bar { fill: #A9A398; } .cs-bar.hot { fill: #E2486E; }
+.cs-live { fill: #E2486E; animation: cslive 2.4s ease-in-out infinite; }
+@keyframes cslive { 50% { opacity: .25; } }
+.answer-head { grid-template-columns: 1.1fr 210px .9fr; }
+@media (max-width: 900px) {
+  .answer-in { position: relative; }
+  .mascot { order: 0; position: absolute; top: 16px; right: var(--pad); width: 108px; }
+  .answer-title { padding-right: 112px; }
+}
+@media (prefers-reduced-motion: reduce) { .cat-tail, .cs-live { animation: none; } .cat-lids rect, .cat-ear { transition: none; } }
