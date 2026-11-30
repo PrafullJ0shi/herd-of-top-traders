@@ -123,6 +123,7 @@ async function chart(coin, c) {
 /* Place title labels on the chart and nudge them apart so Stop and Entry never sit on top of each other. */
 function spreadLabels(el, series, items) {
   el.style.position = "relative";
+  el.classList.add("has-labs");
   let box = el.querySelector(".chart-labs");
   if (!box) {
     box = document.createElement("div");

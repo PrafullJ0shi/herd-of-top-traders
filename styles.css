@@ -249,7 +249,8 @@ a.nw { white-space: nowrap; }
 .call-plan dd { margin: 0; font: 600 17px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
 .call-rule { margin: 0; font: 500 14px/1.45 var(--sans); }
 .call-rec { margin: 0; font: 500 13.5px/1.45 var(--sans); color: var(--ink); }
-.call-chart { height: 150px; margin: 2px -6px 0; position: relative; display: grid; grid-template-columns: 44px 1fr; }
+.call-chart { height: 150px; margin: 2px -6px 0; position: relative; }
+.call-chart.has-labs { display: grid; grid-template-columns: 44px 1fr; }
 .call-chart .chart-labs { position: relative; pointer-events: none; z-index: 2; }
 .call-chart .chart-plot { min-width: 0; height: 100%; }
 .call-chart .clab { position: absolute; left: 0; transform: translateY(-50%); font: 600 11px/1 var(--sans); background: var(--paper); padding: 1px 4px; border-radius: 3px; white-space: nowrap; color: var(--ink); }
