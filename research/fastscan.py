@@ -277,6 +277,7 @@ async def run() -> None:
             await stage_c(c, client, 2000)
             await stage_b(c, client, 800)
             await stage_a(c, client, 4000)
+            await stage_b(c, client, 800)  # the A batch above just created A_pass wallets; screen them now, do not leave them until the next loop
             (U / "fastscan_stats.json").write_text(json.dumps(stats(c), indent=1))
             n_ver = c.execute("select count(*) from wallets where status='real_human'").fetchone()[0]       # new verified wallets go straight into the backtest herds (research/fastbt.py reads this table)
             if n_ver - int(float(dict(c.execute("select k,v from meta").fetchall()).get("fastbt_n", 0))) >= 25 and not (U / ".fastbt.lock").exists():
