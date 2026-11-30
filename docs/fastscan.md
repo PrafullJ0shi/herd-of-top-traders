@@ -146,3 +146,16 @@ The bulk scan's candidate rule (5+ green-enough days, $50k volume, t-stat above 
 
 The run loop now does stage C, then B, then a shorter A batch, so wallets already waiting at C are not left behind a long A pass over unscreened addresses. New address lists (`large_trades.txt`, `intake_addrs.txt`, vault depositors, public wallets) are picked up on ingest. See `research/intake_more.py` and `data/universe/prio_30d.json`.
 
+
+## Throughput order (30 Nov 2026, evening)
+
+`research/pass_prio.py` writes a `pass_prio` column used only to order the queue. Official A/B/C rules and the preregistered meter inputs are unchanged.
+
+- At stage A, high-priority 30-day profitable wallets still go first, but within that band the order follows 30-day net PnL after fees and the share of green days, not raw fill count. On already-decided high-prio wallets, A-pass was 2.4% in the lowest net quintile and 40% in the highest; given an A pass, C-pass rose from 7% to 36% with green days.
+- At stage C, wallets with a positive official perp-month PnL are checked first. A red-month wallet (week or all-time exceptions that skip the usual stage B kill) still gets the same C checks, just later. A C batch of that red-month group produced 0 verified and 650 C_fail in 15 minutes at 20:30–20:45 IST.
+- The run loop therefore does: C of positive-month wallets, B, A, B of the new A-pass, then a short C drip (400) of whatever remains, so a 40-minute red-month C cannot block the next A/B cycle.
+- `research/state_cache.py` reuses a `clearinghouseState` extract for 15 minutes so a wallet just read at A is not paid for again at C in the same window. It is a cache of the official call, not a different source.
+- `hf_seed` is at most once per 12 hours. The Reservoir archive still ends on 17 Nov 2026; most wallets now waiting at C have no fills in those files.
+- Official `batchClearinghouseStates` is not served by the public info API (requests return null). Hydromancer offers a paid batch endpoint on its own key budget; this bot has no Hydromancer API key, so it is not used. The box has one public egress. No second IP and no unofficial proxy were added.
+
+Run `.venv/bin/python -m research.pass_prio` to refresh scores without restarting the scanner.
