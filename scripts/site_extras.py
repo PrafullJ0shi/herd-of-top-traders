@@ -36,6 +36,13 @@ def research_sources():
     res = ROOT / "data" / "research_sources_results.json"
     if res.exists():
         shutil.copyfile(res, ROOT / "site" / "data" / "research_sources_results.json")
+    ev3 = ROOT / "data" / "edge_v3.json"   # edge v3 (preregistered): slim copy for the tests fold
+    if ev3.exists():
+        e = json.loads(ev3.read_text())
+        slim = {"n_trials": e.get("n_trials"), "dev_n": len(e.get("dev") or {}), "picks": e.get("picks"),
+                "dev_bh_q10": sum(1 for v in (e.get("dev") or {}).values() if v.get("bh_q10")),
+                "holdout": {k: {kk: v.get(kk) for kk in ("trades", "hit", "mean_R", "total_R", "p", "dsr", "pass")} for k, v in (e.get("holdout") or {}).items()}}
+        (ROOT / "site" / "data" / "edge_v3.json").write_text(json.dumps(slim))
     doc = ROOT / "docs" / "research-sources.md"
     if not doc.exists():
         return

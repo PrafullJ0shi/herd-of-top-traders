@@ -77,7 +77,7 @@ In the 3D herd, shorts are the accent, longs are cream and wallets not holding t
    - Where the top traders stand (`signals_now.json` gauges and tier tables)
    - How the call is made (`meter.json` via `site/js/meter.js`: all inputs, backtest, live scorecard)
    - Does copying them work? (every result file, failed tests included: copy tests, herd lean, walk-forwards, OI and funding, PBO, weekly persistence, the meter)
-   - Paper calls and grades (`calls.json`, `grades.json`, `call_status.json`)
+   - (Paper calls and grades fold removed; the "Our signals" record at the top replaces it.)
    - Known public wallets (`public_wallets.json`)
    - Research sources (`research_sources.json`, parsed from `docs/research-sources.md`)
    - How the trade plan works (figure and video)
@@ -109,3 +109,11 @@ Plain and exact. Numbers first, short sentences, no slang and no swearing. Each 
 ## Accessibility
 
 Text at least 4.5:1 on its ground. Glossary terms are focusable and show their tooltip on focus, hover or tap; Escape closes it. Headings in order. Focus ring 2 px accent. The herd canvas is `aria-hidden`; its text key (`#herdkey`, `aria-live="polite"`) gives the same counts in words. Coin buttons use `aria-pressed`, notebook tabs use `role="tab"`. Tables have captions. The page reads without JavaScript through the links to the raw data files.
+
+## Contrast and the signal record (30 Nov 2026)
+- Text on paper (cards, sheets, the notebook) uses ink or `--muted`; links on paper use `--accent`. Stage text styles (`.lede`, `--text-d`) must never reach paper: `.nb .lede` is pinned to ink. Every text node passes WCAG AA (4.5:1, 3:1 for large text) at 320, 390, 768 and 1440 px.
+- The notebook has one inner padding for every band (top bar, charts, tabs, panels), and its handwritten tabs wrap to a second row on phones instead of being cut off.
+- "Our signals" sits right under the first screen. It comes from `data/signal_record.json` (built by `scripts/signal_record.py` on every publish):
+  - chat signals (`data/signal_manual.json`, real values only; null = not recorded), meter BUY/SELL (`data/meter_log.json`), live calls (`calls.json` + `grades.json`) and the automatic scalp setups;
+  - graded on public Hyperliquid candles; after-cost results come from `data/own_calls_grade.json`;
+  - prices, R and % only. No sizes, balances or account details.

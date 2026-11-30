@@ -168,7 +168,7 @@ const notShown = (v) => !v || /not shown|no variant|does not pass|neither|not pa
 async function renderTests() {
   const el = $("tests-body");
   try {
-    const f = ["backtest", "cand_wf", "fastbt", "wf_results", "wf_hf2", "asym_wf", "scalp_wf", "fastbt_ideas", "profit_ideas", "hf_models", "winners", "profitability_study", "ofx_forward", "feat_forward", "research_sources_results", "meter"];
+    const f = ["backtest", "cand_wf", "fastbt", "wf_results", "wf_hf2", "asym_wf", "scalp_wf", "fastbt_ideas", "profit_ideas", "hf_models", "winners", "profitability_study", "ofx_forward", "feat_forward", "research_sources_results", "meter", "edge_v3"];
     const D = Object.fromEntries(await Promise.all(f.map(async (k) => [k, await opt(k)])));
     const rows = [];
     const add = (name, what, result, pass, doc) => rows.push({ name, what, result, pass, doc });
@@ -188,6 +188,7 @@ async function renderTests() {
     if (rs?.test2_pbo) { const o = rs.test2_pbo.oi_family, l = rs.test2_pbo.long_lab_family; add("Chance the best rule was picked by luck (PBO)", `combinatorial cross-validation over ${o?.n_combinations ?? "–"} splits; under 0.5 would be good`, `open-interest rules ${o?.pbo?.toFixed(2)}; ${l?.n_variants ?? "–"} technical rules ${l?.pbo?.pbo?.toFixed(2)} (reality-check p ${l?.reality_check_p_daily?.toFixed(2)})`, (o?.pbo ?? 1) < 0.5 && (l?.pbo?.pbo ?? 1) < 0.5, "docs/research-sources-results.md"); }
     if (rs?.test3_weekly_persistence) { const t = rs.test3_weekly_persistence, e = t.eval_W3_W4 || {}, m = t.models?.M2 || {}; add("Do this week's winners win next week?", `${int(e.n_eligible_W3_W4)} wallets, four weeks of fills, model trained on weeks 1 to 3`, `model AUC ${m.auc?.toFixed(2)} (0.5 is a coin flip); top tenth green next week ${pct(e.top_green_rate)} vs ${pct(e.all_green_rate)} for everyone`, !!t.pass, "docs/research-sources-results.md"); }
     const mb = D.meter?.backtest; if (mb?.holdout) { const h = mb.holdout, pr = mb.pass_rule || {}; add("The meter (BUY, SELL or WAIT)", `inputs with history, ${esc((mb.period || []).join(" to "))}, holdout from ${esc(mb.holdout_from)}, costs included`, `holdout ${h.trades} trades, hit rate ${pct(h.hit_rate)}, ${h.expectancy_R?.toFixed(3)}R per trade; reality-check p ${mb.reality_check_p?.toFixed(2)}`, Object.values(pr).every(Boolean), "docs/meter.md"); }
+    const ev = D.edge_v3; if (ev?.holdout) { const [k, h] = Object.entries(ev.holdout)[0] || []; add("Edge v3: liquidation flushes, funding, herd exits", `${ev.n_trials} variants on HYPE and SOL, picked on 18 Dec 2025 to 31 Jul 2026, holdout 1 Aug to 17 Nov 2026 run once, costs included`, h ? `${ev.n_trials} tried, 0 passed. Best pick ${esc(k)} on holdout: ${h.trades} trades, hit rate ${pct(h.hit)}, ${h.mean_R?.toFixed(2)}R per trade, p ${h.p?.toFixed(3)}` : "no pick", !!(h && h.pass), "docs/edge-v3.md"); }
     if (D.hf_models) { const h = D.hf_models; add("Forecasting models from Hugging Face", Object.values(h.models).filter((m) => !/skipped/.test(m)).map((m) => m.split(" ")[0]).join(", ") + ", zero-shot, 4-hour horizon", `fresh data reality-check p ${h.reality_check?.FRESH?.p ?? "–"}`, !notShown(h.verdict), "docs/hf-models-results.md"); }
     const waiting = [];
     if (D.ofx_forward) waiting.push(["Fading taker flow", D.ofx_forward.evaluate_at_unix]);

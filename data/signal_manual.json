@@ -1,0 +1,49 @@
+{
+  "note": "Signals sent in chat, entered by hand from the chat and the executed fills. Prices only; no sizes, balances or account details. A null level was not recorded.",
+  "rows": [
+    {
+      "id": "chat-SOL-SHORT-20261129",
+      "t_ms": 1795937897000,
+      "coin": "SOL",
+      "side": "SHORT",
+      "source": "chat: persistent-herd short (13 of 15 persistent traders short)",
+      "entry": 70.959,
+      "stop": null,
+      "tp1": null,
+      "tp2": null,
+      "exit": 69.976,
+      "exit_t_ms": 1795942313000,
+      "status": "closed",
+      "note": "Traded: entry and exit are the actual fill prices. No stop or targets were recorded, so no R."
+    },
+    {
+      "id": "chat-HYPE-SHORT-20261130",
+      "t_ms": 1796010406000,
+      "coin": "HYPE",
+      "side": "SHORT",
+      "source": "chat: HYPE short, held and closed on 30 Nov",
+      "entry": 67.654,
+      "stop": null,
+      "tp1": null,
+      "tp2": null,
+      "exit": 65.365,
+      "exit_t_ms": 1796041724000,
+      "status": "closed",
+      "note": "Traded: entry and exit are the actual fill prices. No stop or targets were recorded, so no R."
+    },
+    {
+      "id": "chat-SOL-SELL-20261130",
+      "t_ms": 1796043000000,
+      "coin": "SOL",
+      "side": "SHORT",
+      "source": "chat: meter SELL (score -43.8, 18:20 IST reading)",
+      "entry": 71.259,
+      "stop": 73.4691,
+      "tp1": 66.8387,
+      "tp2": 62.4184,
+      "time_stop_h": 48,
+      "merges": "meter",
+      "note": "Levels from the meter reading that was sent. The same SELL first switched on at 17:44 IST at 71.026."
+    }
+  ]
+}
