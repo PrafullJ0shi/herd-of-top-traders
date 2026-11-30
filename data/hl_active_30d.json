@@ -1,0 +1,137 @@
+{
+  "updated_ist": "30 Nov 2026, 17:26 IST (UTC+5:30)",
+  "source": "Hydromancer/hyperliquid-reservoir (CC BY 4.0)",
+  "source_url": "https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir",
+  "window": {
+    "start_utc": "2026-10-19",
+    "end_utc": "2026-11-17",
+    "inclusive": true,
+    "days": 30,
+    "missing_days": [],
+    "coverage": "Latest 30 complete calendar days published in the archive as of 30 Nov 2026. The dataset ends on 17 Nov 2026; 18\u201330 Nov are not published yet. Every day in this window is present."
+  },
+  "definition": "Active means at least 5 fills in the window, any market in the stated set. Also reported: at least 1 fill and at least 50 fills. Addresses include bots, market makers, vaults and humans. Net after fees is realised PnL minus the fee column, in USDC; funding is not in the fill files, and builder or deployer fees are not subtracted.",
+  "hyperliquid_perps": {
+    "label": "Hyperliquid's own perp venue, every coin (179), not only HYPE/SOL",
+    "fills": 183205670,
+    "coins": 179,
+    "fee_token": "USDC (every fill)",
+    "wallets_ge1": 257982,
+    "wallets_ge5": 180353,
+    "wallets_ge50": 72026,
+    "profitable_after_fees_ge1": 63321,
+    "pct_profitable_after_fees_ge1": 24.54,
+    "profitable_after_fees_ge5": 46387,
+    "pct_profitable_after_fees_ge5": 25.72,
+    "profitable_after_fees_ge50": 19046,
+    "pct_profitable_after_fees_ge50": 26.44,
+    "verified": "Local day parquet files and the ingested daily table agree exactly."
+  },
+  "all_perp_venues": {
+    "label": "Hyperliquid perps plus HIP-3 venues that still published days in this window (xyz, io, para, mkts). cash, flx, hyna, km and vntl had no files in the window.",
+    "fills": 347433398,
+    "fee_token": "USDC (every fill)",
+    "wallets_ge1": 329668,
+    "wallets_ge5": 232205,
+    "wallets_ge50": 96858,
+    "profitable_after_fees_ge1": 81206,
+    "pct_profitable_after_fees_ge1": 24.63,
+    "profitable_after_fees_ge5": 60610,
+    "pct_profitable_after_fees_ge5": 26.1,
+    "profitable_after_fees_ge50": 26608,
+    "pct_profitable_after_fees_ge50": 27.47,
+    "new_wallets_vs_hyperliquid_perps": 71686
+  },
+  "all_venues_perp_and_spot": {
+    "label": "All perp venues plus every spot fill. Fill counts can be added; a combined after-fee profit rate is not reported because spot fees are charged in many tokens.",
+    "fills": 362750164,
+    "wallets_ge1": 372808,
+    "wallets_ge5": 252180,
+    "wallets_ge50": 101479
+  },
+  "all_venues_including_hip4": {
+    "label": "Previous set plus HIP-4 prediction-market fills in the same window. TWAP fills are already inside the regular fill files and were not counted twice.",
+    "fills": 375982944,
+    "wallets_ge1": 376951,
+    "wallets_ge5": 255520,
+    "wallets_ge50": 104153
+  },
+  "by_source": {
+    "hyperliquid_perps": {
+      "fills": 183205670,
+      "coins": 179,
+      "ge1": 257982,
+      "ge5": 180353,
+      "ge50": 72026,
+      "p1": 63321,
+      "p5": 46387,
+      "p50": 19046,
+      "pct_p1": 24.54,
+      "pct_p5": 25.72,
+      "pct_p50": 26.44
+    },
+    "xyz": {
+      "ge1": 143727,
+      "ge5": 91975,
+      "ge50": 30647,
+      "p1": 42140,
+      "p5": 29574,
+      "p50": 10954,
+      "fills": 142517194,
+      "new_vs_hl_perps": 65651
+    },
+    "io": {
+      "ge1": 15298,
+      "ge5": 12572,
+      "ge50": 7520,
+      "p1": 5930,
+      "p5": 5110,
+      "p50": 3103,
+      "fills": 19316608,
+      "new_vs_hl_perps": 7391
+    },
+    "para": {
+      "ge1": 5785,
+      "ge5": 3760,
+      "ge50": 1324,
+      "p1": 2426,
+      "p5": 1670,
+      "p50": 674,
+      "fills": 2254752,
+      "new_vs_hl_perps": 1458
+    },
+    "mkts": {
+      "ge1": 1299,
+      "ge5": 742,
+      "ge50": 229,
+      "p1": 584,
+      "p5": 354,
+      "p50": 121,
+      "fills": 139174,
+      "new_vs_hl_perps": 374
+    },
+    "spot": {
+      "ge1": 70774,
+      "ge5": 33459,
+      "ge50": 7198,
+      "fills": 15316766,
+      "coins": 307,
+      "new_vs_hl_perps": 46436,
+      "note": "Spot fees are charged in many tokens, not only USDC, so a single after-fee profit figure is not reported here."
+    },
+    "hip4": {
+      "ge1": 7170,
+      "ge5": 5169,
+      "ge50": 3066,
+      "p1": 1799,
+      "p5": 1300,
+      "fills": 13232780,
+      "new_vs_perp_and_spot": 4143,
+      "pct_p1": 25.09,
+      "pct_p5": 25.15
+    }
+  },
+  "year_unique_wallets_hyperliquid_perps": 941174,
+  "year_window": "2025-11-18 to 2026-11-17",
+  "vs_guess_5_to_10_million": "Far below. A full published year of Hyperliquid perp fills has 941,174 distinct wallets. The latest 30-day window has 257,982 wallets with at least one Hyperliquid perp fill, 180,353 with at least five, and 376,951 with at least one fill on any published venue including spot and HIP-4."
+}
