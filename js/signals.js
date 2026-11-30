@@ -17,8 +17,8 @@ function rows(list) {
     const note = r.note ? `<span class="sub">${esc(r.note)}</span>` : "";
     return `<tr><td><span class="nw">${esc(r.time_ist.replace(" 2026", ""))}</span><span class="sub">${esc(GROUP[r.group] || r.group)}</span></td>
       <td><b>${esc(r.coin)}</b> <span class="side ${side === "BUY" ? "up" : "dn"}">${side}</span><span class="sub">${esc(String(r.source || "").replace(/^chat:\s*/, ""))}</span>${note}</td>
-      <td class="r">${px(r.entry)}${r.exit != null ? `<span class="sub">exit ${px(r.exit)}</span>` : ""}</td><td class="r">${px(r.stop)}</td><td class="r">${px(r.tp1)}</td><td class="r">${px(r.tp2)}</td>
-      <td><span class="st ${STAT(r.status)}">${esc(r.status)}</span></td><td class="r">${res}</td></tr>`;
+      <td class="r" data-l="Entry">${px(r.entry)}${r.exit != null ? `<span class="sub">exit ${px(r.exit)}</span>` : ""}</td><td class="r" data-l="Stop">${px(r.stop)}</td><td class="r" data-l="TP1">${px(r.tp1)}</td><td class="r" data-l="TP2">${px(r.tp2)}</td>
+      <td data-l="Status"><span class="st ${STAT(r.status)}">${esc(r.status)}</span></td><td class="r" data-l="Result">${res}</td></tr>`;
   }).join("");
 }
 
@@ -36,7 +36,7 @@ const stat = (n, l, c = "") => `<div class="sigstat"><b class="${c}">${n}</b><sp
     const t = d.totals, ts = d.totals_scalp;
     const sent = d.rows.filter((r) => r.group !== "scalp"), scalp = d.rows.filter((r) => r.group === "scalp");
     el.innerHTML = `<div class="sheet">
-      <div class="sigstats">${stat(t.signals, "signals")}${stat(t.wins_after_costs ?? t.wins, "wins", "up")}${stat(t.closed - (t.wins_after_costs ?? t.wins), "losses", t.closed - (t.wins_after_costs ?? t.wins) ? "dn" : "")}${stat(sgn(t.net_pct_after_costs ?? t.net_pct, 2, "%"), "net, after costs", cls(t.net_pct_after_costs ?? t.net_pct))}${stat(t.r_counted ? sgn(t.net_r_after_costs, 2, " R") : "–", t.r_counted ? "net R, after costs" : "net R (no closed signal had a stop)")}${stat(t.open, "open")}${stat(t.void, "void")}</div>
+      <div class="sigstats">${stat(t.signals, "signals")}${stat(t.wins_after_costs ?? t.wins, "wins", "up")}${stat(t.closed - (t.wins_after_costs ?? t.wins), "losses", t.closed - (t.wins_after_costs ?? t.wins) ? "dn" : "")}${stat(sgn(t.net_pct_after_costs ?? t.net_pct, 2, "%"), "net, after costs", cls(t.net_pct_after_costs ?? t.net_pct))}${stat(t.r_counted ? sgn(t.net_r_after_costs, 2, " R") : "–", t.r_counted ? "net R, after costs" : "net R: no stop was recorded")}${stat(t.open, "open")}${stat(t.void, "void")}</div>
       ${table(sent, "Signals sent and meter calls")}
       <details class="sigmore"><summary>Automatic scalp setups (logged, not sent): ${ts.signals} setups, ${ts.wins} wins, ${ts.losses} losses, ${sgn(ts.net_r_after_costs ?? ts.net_r, 2, " R")} after costs</summary>${table(scalp, "Automatic scalp setups")}</details>
       <p class="cap"><b>How it is graded.</b> ${esc(d.method)} Updated ${esc(d.built_at_ist)}. Download: <a href="data/signal_record.json" download>JSON</a> · <a href="data/signal_record.csv" download>CSV</a>. ${esc(d.label)}.</p>
