@@ -28,7 +28,7 @@ Updated 30 Nov, 17:23 IST. Refreshed from `site/data/` on every publish.
 | Measure | Value |
 |---|---|
 | Addresses collected | 1,846,504 |
-| Screened so far | 343,393 (1,503,111 still in the queue) |
+| Screened so far | 347,192 (1,499,312 still in the queue) |
 | Real traders (strict + probable) | **1,204** (465 strict, 739 probable), 0.07% of all addresses |
 | Real traders with 30-day fill data | 942: 91.8% in profit after fees, median +$3,628, median 30-day ROI 21.1% |
 | Every wallet with a fill (2026-10-19 to 2026-11-17) | 257,982: 24.5% in profit after fees, median −$4 |
