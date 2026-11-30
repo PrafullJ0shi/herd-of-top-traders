@@ -1,7 +1,11 @@
 """Copy data files the page needs into site/data in a slim, public form. Run by scripts/publish_pages.sh.
 
-public_wallets.json: named public wallets (from research/social_addresses.py) with shortened addresses and live HYPE/SOL positions."""
+public_wallets.json: named public wallets (from research/social_addresses.py) with shortened addresses and live HYPE/SOL positions.
+research_sources_results.json: the three preregistered research-source tests (copied as is).
+research_sources.json: the source catalog table from docs/research-sources.md, parsed into rows."""
 import json
+import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +32,36 @@ def public_wallets():
     (ROOT / "site" / "data" / "public_wallets.json").write_text(json.dumps(out, separators=(",", ":")))
 
 
+def research_sources():
+    res = ROOT / "data" / "research_sources_results.json"
+    if res.exists():
+        shutil.copyfile(res, ROOT / "site" / "data" / "research_sources_results.json")
+    doc = ROOT / "docs" / "research-sources.md"
+    if not doc.exists():
+        return
+    text = doc.read_text()
+    m = re.search(r"^## Catalog.*?$(.*?)^## ", text, flags=re.S | re.M)
+    if not m:
+        return
+    link = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+    rows = []
+    for line in m.group(1).splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 7 or not cells[0].isdigit():
+            continue
+        links = link.findall(cells[2])
+        rows.append({
+            "n": int(cells[0]), "name": re.sub(r"[*`]", "", cells[1]),
+            "links": [{"label": a, "url": u} for a, u in links if u.startswith("http")],
+            "what": re.sub(r"[*`]", "", link.sub(r"\1", cells[3])), "licence": re.sub(r"[*`]", "", cells[4]),
+            "use": re.sub(r"[*`]", "", link.sub(r"\1", cells[5])), "priority": re.sub(r"[*`]", "", cells[6]),
+        })
+    written = re.search(r"Written ([^.]+)\.", text)
+    out = {"written": written.group(1) if written else None, "doc": "docs/research-sources.md", "rows": rows}
+    (ROOT / "site" / "data" / "research_sources.json").write_text(json.dumps(out, separators=(",", ":")))
+
+
 if __name__ == "__main__":
     public_wallets()
+    research_sources()
     print("site extras written")

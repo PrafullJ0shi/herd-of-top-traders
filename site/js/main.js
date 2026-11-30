@@ -168,7 +168,7 @@ const notShown = (v) => !v || /not shown|no variant|does not pass|neither|not pa
 async function renderTests() {
   const el = $("tests-body");
   try {
-    const f = ["backtest", "cand_wf", "fastbt", "wf_results", "wf_hf2", "asym_wf", "scalp_wf", "fastbt_ideas", "profit_ideas", "hf_models", "winners", "profitability_study", "ofx_forward", "feat_forward"];
+    const f = ["backtest", "cand_wf", "fastbt", "wf_results", "wf_hf2", "asym_wf", "scalp_wf", "fastbt_ideas", "profit_ideas", "hf_models", "winners", "profitability_study", "ofx_forward", "feat_forward", "research_sources_results", "meter"];
     const D = Object.fromEntries(await Promise.all(f.map(async (k) => [k, await opt(k)])));
     const rows = [];
     const add = (name, what, result, pass, doc) => rows.push({ name, what, result, pass, doc });
@@ -183,6 +183,11 @@ async function renderTests() {
       const d = D[k]; if (!d) continue; const days = d.days ? `${d.days} days, ` : ""; add(name, days + what, esc(firstSentence(d.verdict)), !notShown(d.verdict), doc);
     }
     if (D.winners) { const w = D.winners; add("Turn the winners' habits into rules", "three rules from the traders' fills, tested on two earlier years", `reality-check p ${w.reality_check_p?.out_of_sample_pre_2026_08?.toFixed(2)}, deflated Sharpe probability ${w.deflated_sharpe_prob?.toFixed(2)}`, !!w.passes, "docs/winners.md"); }
+    const rs = D.research_sources_results;
+    if (rs?.test1_oi_funding) { const t = rs.test1_oi_funding; add("Open interest and funding rules", `${Object.keys(t.variants || {}).length} variants on HYPE and SOL daily bars, ${t.n_oos_days} out-of-sample days, preregistered`, `best out of sample: ${esc(t.best_by_oos_mean)}; reality-check p ${t.reality_check_p?.toFixed(2)}, deflated Sharpe probability ${t.dsr_best?.toFixed(2)}`, !!t.pass, "docs/research-sources-results.md"); }
+    if (rs?.test2_pbo) { const o = rs.test2_pbo.oi_family, l = rs.test2_pbo.long_lab_family; add("Chance the best rule was picked by luck (PBO)", `combinatorial cross-validation over ${o?.n_combinations ?? "–"} splits; under 0.5 would be good`, `open-interest rules ${o?.pbo?.toFixed(2)}; ${l?.n_variants ?? "–"} technical rules ${l?.pbo?.pbo?.toFixed(2)} (reality-check p ${l?.reality_check_p_daily?.toFixed(2)})`, (o?.pbo ?? 1) < 0.5 && (l?.pbo?.pbo ?? 1) < 0.5, "docs/research-sources-results.md"); }
+    if (rs?.test3_weekly_persistence) { const t = rs.test3_weekly_persistence, e = t.eval_W3_W4 || {}, m = t.models?.M2 || {}; add("Do this week's winners win next week?", `${int(e.n_eligible_W3_W4)} wallets, four weeks of fills, model trained on weeks 1 to 3`, `model AUC ${m.auc?.toFixed(2)} (0.5 is a coin flip); top tenth green next week ${pct(e.top_green_rate)} vs ${pct(e.all_green_rate)} for everyone`, !!t.pass, "docs/research-sources-results.md"); }
+    const mb = D.meter?.backtest; if (mb?.holdout) { const h = mb.holdout, pr = mb.pass_rule || {}; add("The meter (BUY, SELL or WAIT)", `inputs with history, ${esc((mb.period || []).join(" to "))}, holdout from ${esc(mb.holdout_from)}, costs included`, `holdout ${h.trades} trades, hit rate ${pct(h.hit_rate)}, ${h.expectancy_R?.toFixed(3)}R per trade; reality-check p ${mb.reality_check_p?.toFixed(2)}`, Object.values(pr).every(Boolean), "docs/meter.md"); }
     if (D.hf_models) { const h = D.hf_models; add("Forecasting models from Hugging Face", Object.values(h.models).filter((m) => !/skipped/.test(m)).map((m) => m.split(" ")[0]).join(", ") + ", zero-shot, 4-hour horizon", `fresh data reality-check p ${h.reality_check?.FRESH?.p ?? "–"}`, !notShown(h.verdict), "docs/hf-models-results.md"); }
     const waiting = [];
     if (D.ofx_forward) waiting.push(["Fading taker flow", D.ofx_forward.evaluate_at_unix]);

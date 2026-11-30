@@ -12,6 +12,8 @@ Herd of Top Traders tells a beginner what to do with HYPE and SOL right now, and
 4. A small but visible "Paper / untested, not advice" tag, which also says the past tests found no proven edge.
 5. Tooltips on every term (long, short, entry, stop, TP, funding, herd) and a "Words used here" glossary.
 
+Beside the title sits **the herd cat**: a grey fluffy cat drawn in SVG (`scripts/make_mascot.py` writes `site/img/mascot.svg`) sitting on a small monitor whose screen shows today's reading per coin from `data/meter.json`. Its head and eyes follow the pointer or a touch; when idle it blinks, twitches an ear, sways its tail and glances down at the screen. It is decoration with a job (the monitor repeats the answer) and never covers the cards: on desktop it has its own grid column, on phones it is 108 px wide in the top-right corner. Reduced motion: a still cat, no tracking. The loop runs only while the pointer moves or the head is settling, and stops off screen.
+
 On phones a row of two chips ("HYPE WAIT", "SOL SELL") sits under the title so the answer shows before any scrolling.
 
 Below that: the 3D herd (one dot per real trader, split into betting-down and betting-up clusters for the chosen coin), the leaderboard, and "More detail", where every research section is a closed fold.
@@ -68,7 +70,20 @@ In the 3D herd, shorts are the accent, longs are cream and wallets not holding t
 1. **Now** (`#top`): the answer cards from `data/meter.json` (labels BUY, SELL, NEUTRAL shown as BUY, SELL, WAIT), the why line from `data/signals_now.json` (persistent tier), the charts from Hyperliquid's `candleSnapshot`, the how-to strip, the paper tag and the glossary. Built by `site/js/answer.js`.
 2. **The herd** (`#hero`): the three.js field, coin switch with the lava logos, counters (addresses checked, looked at closely, real traders found) and a plain text key.
 3. **Leaderboard** (`#x-board`): the ten tracked traders with the most 30-day profit after fees. Plain column names; phones drop two columns.
-4. **More detail** (`#more`), each a closed `<details>` fold with a plain one-line summary: where the top traders stand (gauges and tier tables), how the call is made (the meter section from `site/js/meter.js`, its own heading hidden in favour of the fold's), how the trade plan works (figure and video), how we pick the traders, known public wallets, does copying them work, the research notebook (old tabs, handwriting, memes, calibration and backtest tables, the paper $100 trade, Journal marked coming soon; panels open folded), and where the data comes from.
+4. **More detail** (`#more`), each a closed `<details>` fold with a plain one-line summary, in this order:
+   - How many traders actually make money? (`hl_active_30d.json`: every wallet active in 30 days, share profitable after fees)
+   - How we find the real traders, and what they earn (`universe.json`, `profitability_study.json`, `trader_pnl.json`, `active_baseline.json`)
+   - Scan progress (`universe.json`: stages, speed, address sources)
+   - Where the top traders stand (`signals_now.json` gauges and tier tables)
+   - How the call is made (`meter.json` via `site/js/meter.js`: all inputs, backtest, live scorecard)
+   - Does copying them work? (every result file, failed tests included: copy tests, herd lean, walk-forwards, OI and funding, PBO, weekly persistence, the meter)
+   - Paper calls and grades (`calls.json`, `grades.json`, `call_status.json`)
+   - Known public wallets (`public_wallets.json`)
+   - Research sources (`research_sources.json`, parsed from `docs/research-sources.md`)
+   - How the trade plan works (figure and video)
+   - Research notebook (old tabs, handwriting, memes, calibration and backtest tables, the paper $100 trade, Journal marked coming soon; panels open folded)
+   - Where the data comes from
+   The folds added for the census, scan, calls and sources are rendered by `site/js/more.js`.
 
 The dock has four links: Now, The herd, Leaderboard, More detail. Any link to a folded section opens the fold.
 
