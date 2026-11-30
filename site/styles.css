@@ -334,3 +334,6 @@ html, body { overflow-x: clip; }
 .call-plan { position: relative; }
 .call-plan .gl { position: static; }
 .call-plan .gl::after, .call-plan div:nth-child(even) .gl::after { left: 0; right: auto; max-width: 100%; }
+.board code { white-space: nowrap; }
+.board th:first-child, .board td:first-child { width: 1%; min-width: 0 !important; padding-right: 10px; }
+@media (max-width: 560px) { .board { font-size: 13px; } .board th, .board td { padding-right: 8px; } .board th { white-space: normal; } }
