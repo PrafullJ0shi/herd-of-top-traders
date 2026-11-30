@@ -406,3 +406,8 @@ html, body { overflow-x: clip; }
 .st-open { background: #E4ECF7; color: #1D3F73; } .st-loss { background: #F6E1E6; color: #7E0F2E; } .st-done { background: #E0EFE5; color: #0F5530; } .st-void { background: #ECE8E0; color: #4F4B44; }
 .sigmore { margin: 14px 0 6px; } .sigmore summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 @media (max-width: 560px) { .sigstage .sec { padding-top: 40px; } .sigstat b { font-size: 20px; } .sigtbl td:nth-child(2) { min-width: 180px; } }
+
+/* meter fold: grid columns may shrink below their content on small phones (320px) */
+#x-meter #meter .mt-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#x-meter #meter .mt-head { flex-wrap: wrap; }
+@media (max-width: 720px) { #x-meter #meter .mt-grid { grid-template-columns: minmax(0, 1fr); } }
