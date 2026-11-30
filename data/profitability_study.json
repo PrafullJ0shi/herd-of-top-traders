@@ -1,0 +1,405 @@
+{
+ "updated_ist": "30 Nov 2026, 16:08 IST (UTC+5:30)",
+ "updated_unix": 1796035133.333604,
+ "window_fills": "2026-10-19 to 2026-11-17",
+ "window_7d_fills": "2026-11-11 to 2026-11-17",
+ "note": "Leaderboard week/month/all-time figures are Hyperliquid's published perp-window PnL (fees and funding as Hyperliquid accounts them). Fill-file figures are realised PnL minus the fee column on the public 19 Oct\u201317 Nov files; funding is not in that file. Limit-order use is never a reject. The early-and-consistently-right tag means the wallet was already positioned with several large HYPE or SOL hours before those hours opened, and was right on at least 70% of those hours; it is not an insider label and it is not a trading rule. No edge is claimed unless a preregistered out-of-sample test passes.",
+ "funnel": {
+  "universe": 327994,
+  "by_status": {
+   "A_pass": 3,
+   "A_tiny": 27235,
+   "B_fail": 961,
+   "B_pass": 11796,
+   "C_fail": 4442,
+   "av_dormant": 12805,
+   "hf_screened": 237002,
+   "lb_basic_fail": 31133,
+   "new": 1640,
+   "probable": 649,
+   "real_human": 328
+  },
+  "real_human": 328,
+  "probable": 649,
+  "passed_scored_or_strict": 977,
+  "share_strict": 0.0010000182930175552,
+  "share_scored_or_strict": 0.0029787130252382664,
+  "c_fail_hreason": {
+   "cash_flow": 537,
+   "fill rate": 88,
+   "hedger": 181,
+   "market_maker": 239,
+   "no sleep gap": 13,
+   "not_profitable": 1644,
+   "one_hit": 250,
+   "short_record": 171,
+   "too_few_trades": 1319
+  },
+  "c_fail_nreason": {
+   "bot_sizes": 5,
+   "hedger": 224,
+   "low_human_prob": 146,
+   "low_quality": 1662,
+   "mm_fill_rate": 196,
+   "mm_tiny_edge": 61,
+   "mm_two_sided": 44,
+   "not_profitable": 2063,
+   "scheduled_bot": 41
+  },
+  "labels": {
+   "hf_screened": "rejected by the bulk fill-file screen (wash / market-maker economics / scheduled bot, or not a candidate)",
+   "lb_basic_fail": "on the leaderboard, failed the basic month screen (equity or month PnL)",
+   "A_tiny": "account value under the $2,000 floor",
+   "av_dormant": "seen in a daily account-value file, no perp fills in the 19 Oct\u201317 Nov window",
+   "B_fail": "failed the month-profit screen at stage B",
+   "B_pass": "waiting for the fill-level (stage C) check",
+   "C_fail": "reached fill-level checks and failed them",
+   "probable": "passed the scored human model, not the strict check",
+   "real_human": "passed the strict human checks",
+   "new": "queued, not yet screened"
+  }
+ },
+ "profitability": {
+  "all_leaderboard": {
+   "label": "every wallet on the public leaderboard",
+   "n": 47173,
+   "leaderboard_week": {
+    "n": 47173,
+    "n_positive": 22460,
+    "share_positive": 0.4761198143005533,
+    "median": 0.0,
+    "mean": 12094.531787019101
+   },
+   "leaderboard_month": {
+    "n": 47173,
+    "n_positive": 7162,
+    "share_positive": 0.15182413668835987,
+    "median": 0.0,
+    "mean": 2330.878616107265
+   },
+   "leaderboard_alltime": {
+    "n": 47173,
+    "n_positive": 20095,
+    "share_positive": 0.42598520340025015,
+    "median": -4612.98,
+    "mean": 258878.74242937204
+   },
+   "fills_7d_after_fees": {
+    "n": 432,
+    "n_positive": 347,
+    "share_positive": 0.8032407407407407,
+    "median": 1773.384814,
+    "mean": 24433.407335905085
+   },
+   "fills_30d_after_fees": {
+    "n": 495,
+    "n_positive": 426,
+    "share_positive": 0.8606060606060606,
+    "median": 3978.040409,
+    "mean": 42568.41381215151
+   }
+  },
+  "reached_fill_or_month_screen": {
+   "label": "wallets that reached stage B or C",
+   "n": 18176,
+   "leaderboard_week": {
+    "n": 16023,
+    "n_positive": 13336,
+    "share_positive": 0.8323035636272857,
+    "median": 3557.478779,
+    "mean": 42230.98154524003
+   },
+   "leaderboard_month": {
+    "n": 16023,
+    "n_positive": 5314,
+    "share_positive": 0.33164825563252825,
+    "median": 0.0,
+    "mean": 49692.757561826504
+   },
+   "leaderboard_alltime": {
+    "n": 16023,
+    "n_positive": 11463,
+    "share_positive": 0.7154090994195843,
+    "median": 43108.954224,
+    "mean": 762037.5138594682
+   },
+   "fills_7d_after_fees": {
+    "n": 674,
+    "n_positive": 572,
+    "share_positive": 0.8486646884272997,
+    "median": 1121.2193610000002,
+    "mean": 16622.181820111273
+   },
+   "fills_30d_after_fees": {
+    "n": 743,
+    "n_positive": 666,
+    "share_positive": 0.8963660834454913,
+    "median": 2812.327552,
+    "mean": 30719.839575328395
+   }
+  },
+  "real_human": {
+   "label": "strict real-human wallets",
+   "n": 328,
+   "leaderboard_week": {
+    "n": 262,
+    "n_positive": 204,
+    "share_positive": 0.7786259541984732,
+    "median": 1490.561657,
+    "mean": 16115.760876755725
+   },
+   "leaderboard_month": {
+    "n": 262,
+    "n_positive": 253,
+    "share_positive": 0.9656488549618321,
+    "median": 7604.192857,
+    "mean": 48971.87391815267
+   },
+   "leaderboard_alltime": {
+    "n": 262,
+    "n_positive": 190,
+    "share_positive": 0.7251908396946565,
+    "median": 23075.212497,
+    "mean": 181920.99247277863
+   },
+   "fills_7d_after_fees": {
+    "n": 236,
+    "n_positive": 181,
+    "share_positive": 0.7669491525423728,
+    "median": 751.666519,
+    "mean": 7199.66873612288
+   },
+   "fills_30d_after_fees": {
+    "n": 260,
+    "n_positive": 204,
+    "share_positive": 0.7846153846153846,
+    "median": 1544.2937129999998,
+    "mean": 15261.317499703846
+   }
+  },
+  "probable": {
+   "label": "probable wallets",
+   "n": 649,
+   "leaderboard_week": {
+    "n": 415,
+    "n_positive": 301,
+    "share_positive": 0.7253012048192771,
+    "median": 2081.576928,
+    "mean": 21286.32359855422
+   },
+   "leaderboard_month": {
+    "n": 415,
+    "n_positive": 403,
+    "share_positive": 0.9710843373493976,
+    "median": 13487.657756,
+    "mean": 122954.03500755422
+   },
+   "leaderboard_alltime": {
+    "n": 415,
+    "n_positive": 336,
+    "share_positive": 0.8096385542168675,
+    "median": 49465.771015,
+    "mean": 473245.4692515783
+   },
+   "fills_7d_after_fees": {
+    "n": 438,
+    "n_positive": 391,
+    "share_positive": 0.8926940639269406,
+    "median": 1441.9116359999998,
+    "mean": 21699.152340251138
+   },
+   "fills_30d_after_fees": {
+    "n": 483,
+    "n_positive": 462,
+    "share_positive": 0.9565217391304348,
+    "median": 3498.4101869999995,
+    "mean": 39041.19721438095
+   }
+  },
+  "real_or_probable": {
+   "label": "strict or probable",
+   "n": 977,
+   "leaderboard_week": {
+    "n": 677,
+    "n_positive": 505,
+    "share_positive": 0.7459379615952733,
+    "median": 1852.801429,
+    "mean": 19285.308187754803
+   },
+   "leaderboard_month": {
+    "n": 677,
+    "n_positive": 656,
+    "share_positive": 0.9689807976366323,
+    "median": 10375.591208,
+    "mean": 94322.82938654505
+   },
+   "leaderboard_alltime": {
+    "n": 677,
+    "n_positive": 526,
+    "share_positive": 0.7769571639586411,
+    "median": 40687.569932,
+    "mean": 360502.46642137814
+   },
+   "fills_7d_after_fees": {
+    "n": 674,
+    "n_positive": 572,
+    "share_positive": 0.8486646884272997,
+    "median": 1121.2193610000002,
+    "mean": 16622.181820111273
+   },
+   "fills_30d_after_fees": {
+    "n": 743,
+    "n_positive": 666,
+    "share_positive": 0.8963660834454913,
+    "median": 2812.327552,
+    "mean": 30719.839575328395
+   }
+  }
+ },
+ "style_winners_vs_losers": {
+  "month_green_with_fills": {
+   "label": "leaderboard month PnL > 0 and fills on record",
+   "n": 4971,
+   "median_fills_per_day": 4.466666666666667,
+   "median_maker_share": 0.2681495211615693,
+   "median_window_win_rate": 0.3076923076923077,
+   "median_profit_factor": 1.676623783630466,
+   "median_equity": 140927.908849,
+   "median_sleep_run_hours": 7,
+   "median_hold_hours": 10.045376388888888,
+   "median_leverage": 0.17476942308556911
+  },
+  "month_red_with_fills": {
+   "label": "leaderboard month PnL \u2264 0 and fills on record",
+   "n": 4448,
+   "median_fills_per_day": 10.7,
+   "median_maker_share": 0.08899999999999997,
+   "median_window_win_rate": 0.1888111888111888,
+   "median_profit_factor": 0.3084608380721976,
+   "median_equity": 75125.6897,
+   "median_sleep_run_hours": 7,
+   "median_hold_hours": 4.497140555555555,
+   "median_leverage": 0.572303870041153
+  },
+  "real_human": {
+   "label": "strict real-human",
+   "n": 328,
+   "median_fills_per_day": 11.333333333333334,
+   "median_maker_share": 0.42780389523169915,
+   "median_window_win_rate": 0.38095238095238093,
+   "median_profit_factor": 2.7903717857656294,
+   "median_equity": 92256.667412,
+   "median_sleep_run_hours": 7,
+   "median_hold_hours": 9.887571944444444,
+   "median_leverage": 0.30783834179555475
+  },
+  "probable": {
+   "label": "probable",
+   "n": 649,
+   "median_fills_per_day": 14.933333333333334,
+   "median_maker_share": 0.48743718592964824,
+   "median_window_win_rate": 0.4357142857142857,
+   "median_profit_factor": 8.892323448352984,
+   "median_equity": 61544.054457,
+   "median_sleep_run_hours": 5,
+   "median_hold_hours": 7.3124825,
+   "median_leverage": 0.11924199885603619
+  }
+ },
+ "persistence": {
+  "fill_window_halves_real_human": {
+   "n_with_both_halves": 235,
+   "n_green_A": 138,
+   "n_green_A_and_B": 113,
+   "share_of_A_winners_also_green_B": 0.8188405797101449
+  },
+  "recheck_18_nov_onward": {
+   "window": "18 Nov 2026 00:00 UTC to run time",
+   "groups": {
+    "real_human": {
+     "wallets": 255,
+     "traded": 255,
+     "positive": 193,
+     "share_positive": 0.757,
+     "median_return_on_equity": 0.1205,
+     "mean_return_on_equity_trim5": 0.3093,
+     "total_net_usd": 4011495,
+     "truncated": 0
+    },
+    "probable": {
+     "wallets": 476,
+     "traded": 476,
+     "positive": 364,
+     "share_positive": 0.765,
+     "median_return_on_equity": 0.1294,
+     "mean_return_on_equity_trim5": 0.2568,
+     "total_net_usd": 15339459,
+     "truncated": 0
+    },
+    "control": {
+     "wallets": 250,
+     "traded": 250,
+     "positive": 196,
+     "share_positive": 0.784,
+     "median_return_on_equity": 0.2933,
+     "mean_return_on_equity_trim5": 0.5064,
+     "total_net_usd": 32402043,
+     "truncated": 0
+    }
+   },
+   "picked_vs_control": {
+    "median_diff": -0.1666,
+    "permutation_p": 0.9996,
+    "n_picked": 611,
+    "n_control": 184
+   },
+   "updated_unix": 1795935779.2578113
+  },
+  "hf_persistence_15d_split": {
+   "window_A": [
+    "2026-10-19",
+    "2026-11-02"
+   ],
+   "window_B": [
+    "2026-11-03",
+    "2026-11-17"
+   ],
+   "anyone": {
+    "n": 12290,
+    "share_green_in_B": 0.26200162733930027,
+    "median_net_B_usd": -549.2773324999999,
+    "mean_net_B_usd": -4994.374001758503,
+    "median_bps_of_volume_B": -17.335845238505264
+   },
+   "picked_on_A_rules": {
+    "n": 1570,
+    "share_green_in_B": 0.40955414012738856,
+    "median_net_B_usd": -298.0920960000001,
+    "mean_net_B_usd": -5013.831472357325,
+    "median_bps_of_volume_B": -10.117126516140466
+   },
+   "spearman": 0.27553399617696983
+  }
+ },
+ "early_and_consistently_right": {
+  "definition": "Already positioned in HYPE or SOL at the open of a 1-hour bar that then moved at least 3%, on at least 3 such hours, and right on at least 70% of them. Position is taken from the last fill before the bar, so a fill inside the bar does not count as early.",
+  "n_tagged": 55,
+  "n_checked": 391
+ },
+ "top_consistency_candidates": 99,
+ "oos_copy_test": {
+  "picked_on_A": 56,
+  "used_with_positions": 33,
+  "oos_hours": 528,
+  "green_hour_share": 0.4659,
+  "mean_hour_return": -0.0003443672783084883,
+  "permutation_p": 0.8202,
+  "passed": false,
+  "rule": "Pass only if OOS green-hour share > 0.52, at least 80 hours, mean return > 0, and permutation p < 0.05. Costs not charged. Not a paper rule if it fails.",
+  "window": "pick 19 Oct\u20132 Nov 2026; test 3\u201317 Nov 2026, HYPE and SOL 1h close-to-close, equal-weight vote of picked wallets with a position (min 3)."
+ },
+ "counts_filtered": {
+  "verified": 328,
+  "probable": 649
+ }
+}
