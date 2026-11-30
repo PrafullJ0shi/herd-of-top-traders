@@ -6,6 +6,8 @@ PY=${PY:-.venv/bin/python}
 # Refresh the live universe/funnel counts from the fastscan table before copying site/.
 $PY -m research.universe_snapshot >/dev/null 2>&1 || true
 python3 scripts/apply_flags.py
+# The meter (research/meter.py) reads data/signals_now.json, so it runs here, once per signals cycle, before the README numbers.
+timeout 150 $PY -m research.meter >/dev/null 2>&1 || true
 # Live numbers in the README come from the same data files (committed with the next data commit).
 python3 scripts/readme_stats.py >/dev/null 2>&1 || true
 tmp=$(mktemp -d)

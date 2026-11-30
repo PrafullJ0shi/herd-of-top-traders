@@ -129,12 +129,37 @@ def tests_block():
     w = load("winners")
     if w:
         add("Turn the winners' habits into rules", f"reality-check p {w['reality_check_p']['out_of_sample_pre_2026_08']:.2f}", w.get("passes"), "docs/winners.md")
+    m = (load("meter") or {}).get("backtest")
+    if m:
+        a, ho = m.get("all") or {}, m.get("holdout") or {}
+        add("One meter from every input (equal weights, BUY/SELL at ±30)", f"{a.get('trades', 0)} trades, {a.get('expectancy_R', 0):+.3f}R each after costs; holdout {ho.get('expectancy_R', 0):+.3f}R, DSR {m.get('dsr')}, reality-check p {m.get('reality_check_p')}", m.get("passed"), "docs/meter.md")
     h = load("hf_models")
     if h:
         add("TimesFM 2.5 and Chronos-2 forecasts (Hugging Face)", f"fresh-data reality-check p {h['reality_check']['FRESH']['p']}", not NOT.search(h["verdict"]), "docs/hf-models-results.md")
     passed = sum(1 for r in rows if "| passed |" in r)
     head = f"**{passed} of {len(rows)} tests passed.**" if passed else f"**None of the {len(rows)} completed tests has shown an edge.**"
     return head + "\n\n| Test | Result | Verdict | |\n|---|---|---|---|\n" + "\n".join(rows)
+
+
+def meter_block():
+    m = load("meter")
+    if not m or not m.get("coins"):
+        return "The meter has not been built yet."
+    rows = []
+    for c, r in m["coins"].items():
+        p = r.get("plan")
+        plan = f"{p['side'].lower()} at {p['entry']:.2f}, stop {p['stop']:.2f}, TP1 {p['tp1']:.2f}, TP2 {p['tp2']:.2f}" if p else "none (neutral band)"
+        top = (r.get("reasons_for") or ["no input strong enough to name"])[0]
+        rows.append(f"| {c} | **{r['label']}** | {r['score']:+.1f} | {r['inputs_used']} of {r['inputs_total']} | {top} | {plan} |")
+    b = m.get("backtest") or {}
+    sc = m.get("scorecard") or {}
+    a = b.get("all") or {}
+    tail = (f"Backtest of the {len(b.get('inputs_tested') or [])} inputs that have history ({b.get('period', ['?', '?'])[0]} to {b.get('period', ['?', '?'])[1]}, costs included): "
+            f"{a.get('trades', 0)} trades, hit rate {pct(a.get('hit_rate'), 0)}, {a.get('expectancy_R', 0):+.3f}R per trade; "
+            f"{'passes' if b.get('passed') else 'does not pass'} the preregistered rule. " if b else "")
+    live = f"Live scorecard: {sc.get('logged', 0)} calls logged, {sc.get('closed', 0)} resolved" + (f", average {sc['avg_R']:+.2f}R." if sc.get("avg_R") is not None else ".")
+    return (f"Built {m.get('built_at_ist')}. Label: **{m.get('label')}**.\n\n| Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |\n|---|---|---|---|---|---|\n"
+            + "\n".join(rows) + f"\n\n{tail}{live}")
 
 
 def main():
@@ -144,6 +169,7 @@ def main():
         return
     s2 = re.sub(r"<!--STATS-->.*?<!--/STATS-->", lambda m: f"<!--STATS-->\n{block()}\n<!--/STATS-->", s, flags=re.S)
     s2 = re.sub(r"<!--TESTS-->.*?<!--/TESTS-->", lambda m: f"<!--TESTS-->\n{tests_block()}\n<!--/TESTS-->", s2, flags=re.S)
+    s2 = re.sub(r"<!--METER-->.*?<!--/METER-->", lambda m: f"<!--METER-->\n{meter_block()}\n<!--/METER-->", s2, flags=re.S)
     if s2 != s:
         rd.write_text(s2)
     print("README stats updated")

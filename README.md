@@ -39,6 +39,21 @@ Updated 30 Nov, 17:41 IST. Refreshed from `site/data/` on every publish.
 | Copying them | No test has shown an edge (latest copy test: permutation p 0.9441, passed: no) |
 <!--/STATS-->
 
+## Meter
+
+One reading per coin, BUY, SELL or NEUTRAL, built from every input the project has: the three trader tiers by count and by size, fresh and $100k+ entries, where the herd entered against the mark, their stop clusters, funding, open interest, liquidations, the 1h and 4h trend, and the named public wallets. Each input is scaled from -1 (short) to +1 (long) and the inputs are averaged with equal weights, fixed in [docs/meter-prereg.md](docs/meter-prereg.md) before any test. BUY at +30 or more, SELL at -30 or less. When it is not neutral, it prints a plan: stop 3 × the 1-hour ATR, TP1 at 2R (take half, stop to entry), TP2 at 4R. Results: [docs/meter.md](docs/meter.md).
+
+<!--METER-->
+Built 30 Nov, 17:44 IST. Label: **paper / untested, not advice**.
+
+| Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
+|---|---|---|---|---|---|
+| HYPE | **NEUTRAL** | -18.2 | 13 of 16 | Entries of $100k+, last 60 min: short $100k by a verified wallet at 30 Nov, 17:23 IST (points short, -6) | none (neutral band) |
+| SOL | **SELL** | -45.6 | 14 of 16 | Persistent traders, size: $521k net short ($234 long vs $521k short) (points short, -7) | short at 71.03, stop 73.24, TP1 66.61, TP2 62.19 |
+
+Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 1 calls logged, 0 resolved.
+<!--/METER-->
+
 ## How to use it
 
 1. **Read the lean.** Open section 1 of the page. A lean needs at least 70% of the persistent traders who hold the coin on one side. Below that, there is nothing to do.
@@ -69,7 +84,7 @@ The real traders are mostly profitable over the last 30 days. Every active walle
 Copying them has not worked. Each row is one test with its pass rule fixed in advance; the verdicts are read from the result files.
 
 <!--TESTS-->
-**None of the 14 completed tests has shown an edge.**
+**None of the 15 completed tests has shown an edge.**
 
 | Test | Result | Verdict | |
 |---|---|---|---|
@@ -86,6 +101,7 @@ Copying them has not worked. Each row is one test with its pass rule fixed in ad
 | Herd scalp setups | No variant passes the preregistered rule | no edge | [write-up](docs/herd-scalp.md) |
 | Profitability-study ideas | No variant meets the preregistered FRESH pass rule (positive mean after costs, at least 15 fills, latest third positive, and family reality-check p below 0.05) | no edge | [write-up](docs/profit-ideas-results.md) |
 | Turn the winners' habits into rules | reality-check p 0.98 | no edge | [write-up](docs/winners.md) |
+| One meter from every input (equal weights, BUY/SELL at ±30) | 264 trades, -0.022R each after costs; holdout -0.057R, DSR 0.2062, reality-check p 0.4105 | no edge | [write-up](docs/meter.md) |
 | TimesFM 2.5 and Chronos-2 forecasts (Hugging Face) | fresh-data reality-check p 0.0812 | no edge | [write-up](docs/hf-models-results.md) |
 <!--/TESTS-->
 
