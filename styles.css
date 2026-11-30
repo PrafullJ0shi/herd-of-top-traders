@@ -210,3 +210,12 @@ a.nw { white-space: nowrap; }
   .hero-side { justify-self: start; text-align: left; }
   .coinswitch { justify-content: flex-start; }
 }
+
+/* the notebook panels are long; they open folded to one screen and a half */
+.nb-panels.clip { max-height: 1500px; overflow: hidden; position: relative; }
+.nb-panels.clip::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(to bottom, rgba(246, 242, 234, 0), var(--paper)); pointer-events: none; }
+.nb-more { text-align: center; margin: 0; padding: 16px 0 24px; }
+.nb-more button { all: unset; cursor: pointer; font: 600 14px/1 var(--sans); color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 12px 20px; transition: background .2s, color .2s; }
+.nb-more button:hover, .nb-more button:focus-visible { background: var(--accent); color: var(--paper); }
+@media (max-width: 560px) { .nb-panels.clip { max-height: 1300px; } }
+@media print { .nb-panels.clip { max-height: none; } .nb-panels.clip::after, .nb-more { display: none; } }
