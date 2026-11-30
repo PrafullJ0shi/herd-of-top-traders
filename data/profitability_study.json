@@ -1,50 +1,50 @@
 {
- "updated_ist": "30 Nov 2026, 16:08 IST (UTC+5:30)",
- "updated_unix": 1796035133.333604,
+ "updated_ist": "30 Nov 2026, 17:10 IST (UTC+5:30)",
+ "updated_unix": 1796038821.486508,
  "window_fills": "2026-10-19 to 2026-11-17",
  "window_7d_fills": "2026-11-11 to 2026-11-17",
  "note": "Leaderboard week/month/all-time figures are Hyperliquid's published perp-window PnL (fees and funding as Hyperliquid accounts them). Fill-file figures are realised PnL minus the fee column on the public 19 Oct\u201317 Nov files; funding is not in that file. Limit-order use is never a reject. The early-and-consistently-right tag means the wallet was already positioned with several large HYPE or SOL hours before those hours opened, and was right on at least 70% of those hours; it is not an insider label and it is not a trading rule. No edge is claimed unless a preregistered out-of-sample test passes.",
  "funnel": {
-  "universe": 327994,
+  "universe": 1846504,
   "by_status": {
-   "A_pass": 3,
-   "A_tiny": 27235,
-   "B_fail": 961,
-   "B_pass": 11796,
-   "C_fail": 4442,
+   "A_pass": 2,
+   "A_tiny": 47815,
+   "B_fail": 970,
+   "B_pass": 10359,
+   "C_fail": 5665,
    "av_dormant": 12805,
    "hf_screened": 237002,
    "lb_basic_fail": 31133,
-   "new": 1640,
-   "probable": 649,
-   "real_human": 328
+   "new": 1499549,
+   "probable": 739,
+   "real_human": 465
   },
-  "real_human": 328,
-  "probable": 649,
-  "passed_scored_or_strict": 977,
-  "share_strict": 0.0010000182930175552,
-  "share_scored_or_strict": 0.0029787130252382664,
+  "real_human": 465,
+  "probable": 739,
+  "passed_scored_or_strict": 1204,
+  "share_strict": 0.00025182723676742645,
+  "share_scored_or_strict": 0.0006520429958451213,
   "c_fail_hreason": {
-   "cash_flow": 537,
-   "fill rate": 88,
-   "hedger": 181,
-   "market_maker": 239,
-   "no sleep gap": 13,
-   "not_profitable": 1644,
-   "one_hit": 250,
-   "short_record": 171,
-   "too_few_trades": 1319
+   "cash_flow": 549,
+   "fill rate": 188,
+   "hedger": 205,
+   "market_maker": 362,
+   "no sleep gap": 29,
+   "not_profitable": 2349,
+   "one_hit": 305,
+   "short_record": 203,
+   "too_few_trades": 1475
   },
   "c_fail_nreason": {
-   "bot_sizes": 5,
-   "hedger": 224,
-   "low_human_prob": 146,
-   "low_quality": 1662,
-   "mm_fill_rate": 196,
-   "mm_tiny_edge": 61,
-   "mm_two_sided": 44,
-   "not_profitable": 2063,
-   "scheduled_bot": 41
+   "bot_sizes": 6,
+   "hedger": 266,
+   "low_human_prob": 234,
+   "low_quality": 1719,
+   "mm_fill_rate": 301,
+   "mm_tiny_edge": 97,
+   "mm_two_sided": 130,
+   "not_profitable": 2869,
+   "scheduled_bot": 43
   },
   "labels": {
    "hf_screened": "rejected by the bulk fill-file screen (wash / market-maker economics / scheduled bot, or not a candidate)",
@@ -62,244 +62,244 @@
  "profitability": {
   "all_leaderboard": {
    "label": "every wallet on the public leaderboard",
-   "n": 47173,
+   "n": 47177,
    "leaderboard_week": {
-    "n": 47173,
-    "n_positive": 22460,
-    "share_positive": 0.4761198143005533,
+    "n": 47177,
+    "n_positive": 22566,
+    "share_positive": 0.47832630307141194,
     "median": 0.0,
-    "mean": 12094.531787019101
+    "mean": 11518.97980711173
    },
    "leaderboard_month": {
-    "n": 47173,
-    "n_positive": 7162,
-    "share_positive": 0.15182413668835987,
+    "n": 47177,
+    "n_positive": 7159,
+    "share_positive": 0.15174767365453504,
     "median": 0.0,
-    "mean": 2330.878616107265
+    "mean": 2271.2337135062
    },
    "leaderboard_alltime": {
-    "n": 47173,
-    "n_positive": 20095,
-    "share_positive": 0.42598520340025015,
-    "median": -4612.98,
-    "mean": 258878.74242937204
+    "n": 47177,
+    "n_positive": 20102,
+    "share_positive": 0.4260974627466774,
+    "median": -4616.03,
+    "mean": 258668.81775785764
    },
    "fills_7d_after_fees": {
-    "n": 10618,
-    "n_positive": 3168,
-    "share_positive": 0.2983612733094745,
-    "median": -225.70104800000007,
-    "mean": 1183.4918721374672
+    "n": 614,
+    "n_positive": 489,
+    "share_positive": 0.7964169381107492,
+    "median": 1688.4257790000006,
+    "mean": 26525.680096680775
    },
    "fills_30d_after_fees": {
-    "n": 14946,
-    "n_positive": 4392,
-    "share_positive": 0.2938578883982336,
-    "median": -659.195357,
-    "mean": -4450.649584828353
+    "n": 692,
+    "n_positive": 623,
+    "share_positive": 0.9002890173410405,
+    "median": 5640.856299,
+    "mean": 43627.69777160404
    }
   },
   "reached_fill_or_month_screen": {
    "label": "wallets that reached stage B or C",
-   "n": 18176,
+   "n": 18198,
    "leaderboard_week": {
-    "n": 16023,
-    "n_positive": 13336,
-    "share_positive": 0.8323035636272857,
-    "median": 3557.478779,
-    "mean": 42230.98154524003
+    "n": 16021,
+    "n_positive": 13322,
+    "share_positive": 0.8315336121340741,
+    "median": 3366.73826,
+    "mean": 40144.235666859306
    },
    "leaderboard_month": {
-    "n": 16023,
-    "n_positive": 5314,
-    "share_positive": 0.33164825563252825,
+    "n": 16021,
+    "n_positive": 5307,
+    "share_positive": 0.331252730790837,
     "median": 0.0,
-    "mean": 49692.757561826504
+    "mean": 49228.55967311079
    },
    "leaderboard_alltime": {
-    "n": 16023,
-    "n_positive": 11463,
-    "share_positive": 0.7154090994195843,
-    "median": 43108.954224,
-    "mean": 762037.5138594682
+    "n": 16021,
+    "n_positive": 11455,
+    "share_positive": 0.7149990637288559,
+    "median": 42945.409684,
+    "mean": 761300.3125153377
    },
    "fills_7d_after_fees": {
-    "n": 6939,
-    "n_positive": 3093,
-    "share_positive": 0.44574146130566367,
-    "median": -8.126075,
-    "mean": 30556.582814860587
+    "n": 858,
+    "n_positive": 716,
+    "share_positive": 0.8344988344988346,
+    "median": 1234.8621939999996,
+    "mean": 19789.98251978321
    },
    "fills_30d_after_fees": {
-    "n": 8887,
-    "n_positive": 4004,
-    "share_positive": 0.45054574096995614,
-    "median": -38.759248,
-    "mean": 39736.788279996916
+    "n": 942,
+    "n_positive": 865,
+    "share_positive": 0.9182590233545648,
+    "median": 3602.586299999997,
+    "mean": 33967.06725846284
    }
   },
   "real_human": {
    "label": "strict real-human wallets",
-   "n": 328,
+   "n": 465,
    "leaderboard_week": {
-    "n": 262,
-    "n_positive": 204,
-    "share_positive": 0.7786259541984732,
-    "median": 1490.561657,
-    "mean": 16115.760876755725
+    "n": 398,
+    "n_positive": 299,
+    "share_positive": 0.7512562814070352,
+    "median": 1656.395519,
+    "mean": 12818.485601017588
    },
    "leaderboard_month": {
-    "n": 262,
-    "n_positive": 253,
-    "share_positive": 0.9656488549618321,
-    "median": 7604.192857,
-    "mean": 48971.87391815267
+    "n": 398,
+    "n_positive": 342,
+    "share_positive": 0.8592964824120602,
+    "median": 6343.648481,
+    "mean": 34560.437142065326
    },
    "leaderboard_alltime": {
-    "n": 262,
-    "n_positive": 190,
-    "share_positive": 0.7251908396946565,
-    "median": 23075.212497,
-    "mean": 181920.99247277863
+    "n": 398,
+    "n_positive": 297,
+    "share_positive": 0.7462311557788944,
+    "median": 24407.307246,
+    "mean": 158839.825670299
    },
    "fills_7d_after_fees": {
-    "n": 236,
-    "n_positive": 181,
-    "share_positive": 0.7669491525423728,
-    "median": 751.666519,
-    "mean": 7199.66873612288
+    "n": 348,
+    "n_positive": 269,
+    "share_positive": 0.7729885057471264,
+    "median": 1070.057831,
+    "mean": 7131.578102689654
    },
    "fills_30d_after_fees": {
-    "n": 260,
-    "n_positive": 204,
-    "share_positive": 0.7846153846153846,
-    "median": 1544.2937130000003,
-    "mean": 15261.317499703844
+    "n": 382,
+    "n_positive": 326,
+    "share_positive": 0.8534031413612565,
+    "median": 2994.2248740000005,
+    "mean": 16757.99431143455
    }
   },
   "probable": {
    "label": "probable wallets",
-   "n": 649,
+   "n": 739,
    "leaderboard_week": {
-    "n": 415,
-    "n_positive": 301,
-    "share_positive": 0.7253012048192771,
-    "median": 2081.576928,
-    "mean": 21286.32359855422
+    "n": 504,
+    "n_positive": 363,
+    "share_positive": 0.7202380952380952,
+    "median": 1819.663458,
+    "mean": 18589.78652084722
    },
    "leaderboard_month": {
-    "n": 415,
-    "n_positive": 403,
-    "share_positive": 0.9710843373493976,
-    "median": 13487.657756,
-    "mean": 122954.03500755422
+    "n": 504,
+    "n_positive": 487,
+    "share_positive": 0.9662698412698413,
+    "median": 13622.617272,
+    "mean": 122545.0632447877
    },
    "leaderboard_alltime": {
-    "n": 415,
-    "n_positive": 336,
-    "share_positive": 0.8096385542168675,
-    "median": 49465.771015,
-    "mean": 473245.4692515783
+    "n": 504,
+    "n_positive": 409,
+    "share_positive": 0.8115079365079365,
+    "median": 47541.061183,
+    "mean": 425814.2754306766
    },
    "fills_7d_after_fees": {
-    "n": 438,
-    "n_positive": 391,
-    "share_positive": 0.8926940639269406,
-    "median": 1446.038468,
-    "mean": 21699.152340251138
+    "n": 510,
+    "n_positive": 447,
+    "share_positive": 0.8764705882352941,
+    "median": 1450.1521520000006,
+    "mean": 28427.48200438823
    },
    "fills_30d_after_fees": {
-    "n": 483,
-    "n_positive": 462,
-    "share_positive": 0.9565217391304348,
-    "median": 3498.4101869999995,
-    "mean": 39041.19721438095
+    "n": 560,
+    "n_positive": 539,
+    "share_positive": 0.9625,
+    "median": 3990.570389000001,
+    "mean": 45706.113447328564
    }
   },
   "real_or_probable": {
    "label": "strict or probable",
-   "n": 977,
+   "n": 1204,
    "leaderboard_week": {
-    "n": 677,
-    "n_positive": 505,
-    "share_positive": 0.7459379615952733,
-    "median": 1852.801429,
-    "mean": 19285.308187754803
+    "n": 902,
+    "n_positive": 662,
+    "share_positive": 0.7339246119733924,
+    "median": 1714.935657,
+    "mean": 16043.24797750776
    },
    "leaderboard_month": {
-    "n": 677,
-    "n_positive": 656,
-    "share_positive": 0.9689807976366323,
-    "median": 10375.591208,
-    "mean": 94322.82938654505
+    "n": 902,
+    "n_positive": 829,
+    "share_positive": 0.9190687361419069,
+    "median": 8972.433953,
+    "mean": 83722.57855644678
    },
    "leaderboard_alltime": {
-    "n": 677,
-    "n_positive": 526,
-    "share_positive": 0.7769571639586411,
-    "median": 40687.569932,
-    "mean": 360502.46642137814
+    "n": 902,
+    "n_positive": 706,
+    "share_positive": 0.7827050997782705,
+    "median": 37611.964667,
+    "mean": 308014.0193279822
    },
    "fills_7d_after_fees": {
-    "n": 674,
-    "n_positive": 572,
-    "share_positive": 0.8486646884272997,
-    "median": 1121.9141809999999,
-    "mean": 16622.181820111273
+    "n": 858,
+    "n_positive": 716,
+    "share_positive": 0.8344988344988346,
+    "median": 1234.8621939999996,
+    "mean": 19789.98251978321
    },
    "fills_30d_after_fees": {
-    "n": 743,
-    "n_positive": 666,
-    "share_positive": 0.8963660834454913,
-    "median": 2812.3275519999997,
-    "mean": 30719.839575328395
+    "n": 942,
+    "n_positive": 865,
+    "share_positive": 0.9182590233545648,
+    "median": 3602.586299999997,
+    "mean": 33967.06725846284
    }
   }
  },
  "style_winners_vs_losers": {
   "month_green_with_fills": {
    "label": "leaderboard month PnL > 0 and fills on record",
-   "n": 4971,
-   "median_fills_per_day": 4.466666666666667,
-   "median_maker_share": 0.2681495211615693,
-   "median_window_win_rate": 0.3076923076923077,
-   "median_profit_factor": 1.676623783630466,
-   "median_equity": 140927.908849,
+   "n": 5135,
+   "median_fills_per_day": 4.366666666666666,
+   "median_maker_share": 0.27450980392156865,
+   "median_window_win_rate": 0.30666666666666664,
+   "median_profit_factor": 1.6082653026623568,
+   "median_equity": 142937.557033,
    "median_sleep_run_hours": 7,
    "median_hold_hours": 10.045376388888888,
    "median_leverage": 0.17476942308556911
   },
   "month_red_with_fills": {
    "label": "leaderboard month PnL \u2264 0 and fills on record",
-   "n": 4448,
-   "median_fills_per_day": 10.7,
-   "median_maker_share": 0.08899999999999997,
+   "n": 4510,
+   "median_fills_per_day": 10.633333333333333,
+   "median_maker_share": 0.08997429305912596,
    "median_window_win_rate": 0.1888111888111888,
-   "median_profit_factor": 0.3084608380721976,
-   "median_equity": 75125.6897,
+   "median_profit_factor": 0.3087402064243627,
+   "median_equity": 77484.333426,
    "median_sleep_run_hours": 7,
    "median_hold_hours": 4.497140555555555,
    "median_leverage": 0.572303870041153
   },
   "real_human": {
    "label": "strict real-human",
-   "n": 328,
-   "median_fills_per_day": 11.333333333333334,
-   "median_maker_share": 0.42780389523169915,
-   "median_window_win_rate": 0.38095238095238093,
-   "median_profit_factor": 2.7903717857656294,
-   "median_equity": 92256.667412,
+   "n": 465,
+   "median_fills_per_day": 17.033333333333335,
+   "median_maker_share": 0.3994334277620396,
+   "median_window_win_rate": 0.3939393939393939,
+   "median_profit_factor": 2.7240923490670554,
+   "median_equity": 65290.609755,
    "median_sleep_run_hours": 7,
    "median_hold_hours": 9.887571944444444,
    "median_leverage": 0.30783834179555475
   },
   "probable": {
    "label": "probable",
-   "n": 649,
-   "median_fills_per_day": 14.933333333333334,
-   "median_maker_share": 0.48743718592964824,
-   "median_window_win_rate": 0.4357142857142857,
-   "median_profit_factor": 8.892323448352984,
+   "n": 739,
+   "median_fills_per_day": 19.033333333333335,
+   "median_maker_share": 0.45199999999999996,
+   "median_window_win_rate": 0.4380165289256198,
+   "median_profit_factor": 7.7026615698974,
    "median_equity": 61544.054457,
    "median_sleep_run_hours": 5,
    "median_hold_hours": 7.3124825,
@@ -308,10 +308,10 @@
  },
  "persistence": {
   "fill_window_halves_real_human": {
-   "n_with_both_halves": 235,
-   "n_green_A": 138,
-   "n_green_A_and_B": 113,
-   "share_of_A_winners_also_green_B": 0.8188405797101449
+   "n_with_both_halves": 347,
+   "n_green_A": 229,
+   "n_green_A_and_B": 190,
+   "share_of_A_winners_also_green_B": 0.8296943231441049
   },
   "recheck_18_nov_onward": {
    "window": "18 Nov 2026 00:00 UTC to run time",
@@ -383,12 +383,12 @@
  },
  "early_and_consistently_right": {
   "definition": "Already positioned in HYPE or SOL at the open of a 1-hour bar that then moved at least 3%, on at least 3 such hours, and right on at least 70% of them. Position is taken from the last fill before the bar, so a fill inside the bar does not count as early.",
-  "n_tagged": 55,
-  "n_checked": 391
+  "n_tagged": 74,
+  "n_checked": 482
  },
- "top_consistency_candidates": 99,
+ "top_consistency_candidates": 175,
  "oos_copy_test": {
-  "picked_on_A": 56,
+  "picked_on_A": 101,
   "used_with_positions": 33,
   "oos_hours": 528,
   "green_hour_share": 0.4659,
@@ -398,8 +398,60 @@
   "rule": "Pass only if OOS green-hour share > 0.52, at least 80 hours, mean return > 0, and permutation p < 0.05. Costs not charged. Not a paper rule if it fails.",
   "window": "pick 19 Oct\u20132 Nov 2026; test 3\u201317 Nov 2026, HYPE and SOL 1h close-to-close, equal-weight vote of picked wallets with a position (min 3)."
  },
+ "oos_copy_test_costed": {
+  "picked_on_A": 101,
+  "results": {
+   "OOS": {
+    "signals": 15,
+    "filled": 15,
+    "void": 0,
+    "void_rate": 0.0,
+    "mean_usd": 0.35,
+    "total_usd": 5.26,
+    "win_rate": 0.6,
+    "pf": 1.5,
+    "max_dd_usd": 4.12,
+    "t": 0.63,
+    "tp2": 0,
+    "stop": 5,
+    "breakeven": 1,
+    "time": 9,
+    "open": 0
+   },
+   "FRESH": {
+    "signals": 0,
+    "filled": 0,
+    "void": 0,
+    "void_rate": null,
+    "mean_usd": null,
+    "total_usd": 0.0,
+    "win_rate": null,
+    "pf": null,
+    "max_dd_usd": 0.0,
+    "t": null
+   }
+  },
+  "reality_check": {
+   "OOS": {
+    "p": 0.1624,
+    "best_mean_usd_per_day": 0.35,
+    "n_days": 15,
+    "variants": 1
+   },
+   "FRESH": {
+    "p": 1.0,
+    "best_mean_usd_per_day": 0.0,
+    "n_days": 13,
+    "variants": 1
+   }
+  },
+  "passed": false,
+  "verdict": "failed follow-up",
+  "summary": "Costed follow-up (same pick set, live-call costs): OOS 15 fills, mean $0.35 total $5.26, FRESH 0 fills, mean $None total $0.0. FRESH reality-check p = 1.0. This follow-up does not pass, so no paper rule is added.",
+  "note": "Same wallets as the directional test. Execution matches research/fastbt.py (costs on). Not a substitute for the preregistered directional pass rule."
+ },
  "counts_filtered": {
-  "verified": 328,
-  "probable": 649
+  "verified": 465,
+  "probable": 739
  }
 }
