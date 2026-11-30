@@ -22,7 +22,7 @@ VAULTS = "https://stats-data.hyperliquid.xyz/Mainnet/vaults"
 INFO = "https://api.hyperliquid.xyz/info"
 MIN_EQ = 2000.0
 HLP_MARK = ("hlp", "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303", "0x677d831aef5328190852e24f13c46cac05f984e7")
-MAX_VAULTS = 80
+MAX_VAULTS = 400
 
 
 def fnum(x):
@@ -51,7 +51,9 @@ def known_addresses() -> set[str]:
 
 
 def write_txt(path: Path, addrs):
-    path.write_text("\n".join(sorted(set(a.lower() for a in addrs if a and a.startswith("0x") and len(a) == 42))) + "\n")
+    clean = sorted(set(a.lower() for a in addrs if a and a.startswith("0x") and len(a) == 42))
+    path.write_text("\n".join(clean) + ("\n" if clean else ""))
+    return len(clean)
 
 
 def leaderboard_windows(rows):
@@ -118,8 +120,12 @@ def main():
     print("week profitable & >=$2k", len(week), "of which not month-green", len(week_only), "new to db", len(week - known), flush=True)
     print("all-time profitable & >=$2k", len(alltime), "of which not month-green", len(all_only), "new to db", len(alltime - known), flush=True)
     followers, leaders, n_ok, n_open = vault_depositors()
-    write_txt(U / "vault_depositors.txt", followers | leaders)
-    new_f = followers - known
+    prev = set()
+    vf = U / "vault_depositors.txt"
+    if vf.exists():
+        prev = {a.lower() for a in vf.read_text().split() if a}
+    n_vault = write_txt(vf, prev | followers | leaders)
+    new_f = (followers | leaders) - known
     print("vault depositors", len(followers), "new", len(new_f), "leaders", len(leaders), "vaults ok", n_ok, "open non-HLP", n_open, flush=True)
     stats = {
         "updated_ist": datetime.now(IST).strftime("%d %b %Y, %H:%M IST (UTC+5:30)"),
@@ -136,6 +142,8 @@ def main():
         "vault_depositors_new_to_db": len(new_f),
         "vaults_queried": n_ok,
         "open_non_hlp_vaults": n_open,
+        "addresses_written": n_vault,
+        "new_vs_previous_file": len((followers | leaders) - prev),
         "note": "Address lists only. Wallets still have to pass the same stage A/B/C human checks. HLP and closed vaults were skipped.",
     }
     (ROOT / "data/widen_stats.json").write_text(json.dumps(stats, indent=1))
