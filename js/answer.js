@@ -100,7 +100,7 @@ async function board() {
     const usd = (x) => (x == null ? "–" : `${x < 0 ? "−" : ""}$${Math.abs(x) >= 1e6 ? (Math.abs(x) / 1e6).toFixed(2) + "M" : Math.abs(x) >= 1e3 ? Math.round(Math.abs(x) / 1e3) + "K" : Math.round(Math.abs(x))}`);
     const pc = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
     const rows = ws.map((w, i) => `<tr><td class="r">${i + 1}</td><td><code>${esc(w.a)}</code></td><td class="r"><b>${usd(w.pnl_30d_after_fees)}</b></td><td class="r">${usd(w.equity)}</td><td class="r">${pc(w.win_rate)}</td><td class="r">${pc(w.green_day_share)}</td></tr>`).join("");
-    el.innerHTML = `<div class="sheet reveal"><div class="t-scroll"><table class="tbl board"><caption class="sr">Leaderboard</caption>
+    el.innerHTML = `<div class="sheet reveal"><div class="t-scroll"><table class="tbl board" aria-label="Leaderboard">
       <thead><tr><th class="r">#</th><th>Wallet</th><th class="r">Profit, 30 days</th><th class="r">Account size</th><th class="r">Winning trades</th><th class="r">Days in profit</th></tr></thead><tbody>${rows}</tbody></table></div>
       <p class="cap">Profit is after trading fees. A big profit on a small account usually means money was taken out. Past profit does not predict future profit. ${fmtN(tp.n || (tp.wallets || []).length)} traders tracked; updated ${esc(tp.updated_ist || "")}. Full list: <a href="data/trader_pnl.json">trader_pnl.json</a>.</p></div>`;
     el.removeAttribute("aria-busy"); window.FX?.watch(el);
