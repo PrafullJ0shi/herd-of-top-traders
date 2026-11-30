@@ -359,3 +359,14 @@ table.trd td:first-child { font-variant-numeric: tabular-nums; white-space: nowr
 table.tiertbl td:first-child { white-space: normal; vertical-align: top; min-width: 220px; }
 table.tiertbl th.num, table.tiertbl td.num { white-space: nowrap; }
 table.tiertbl th:last-child { white-space: nowrap; }
+
+/* polish: keep content clear of the fur frame; stop horizontal spill on small screens */
+.wrap { padding-left: max(calc(var(--fur-w, 16px) * 1.6), clamp(12px, 4vw, 24px)); padding-right: max(calc(var(--fur-w, 16px) * 1.6), clamp(12px, 4vw, 24px)); }
+nav.tabs .wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; flex-wrap: nowrap; padding-bottom: 6px; scroll-padding-inline: 12px; }
+nav.tabs button { flex: 0 0 auto; }
+@media (max-width: 640px) {
+  .panel.loading { min-height: 70vh; }
+  table.tiertbl td:first-child, table.pb th[scope="row"] { min-width: 0; }
+  .callcard, .live-wide, .t-wrap, .census table { max-width: 100%; overflow-x: auto; }
+  body { overflow-x: hidden; }
+}
