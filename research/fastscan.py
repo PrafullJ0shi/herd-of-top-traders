@@ -14,9 +14,10 @@ from app import config, quality as Q, sweep as S
 from app.hl_client import HyperliquidClient
 from app.rate_limit import WeightBucket
 from research.audit import model as NM
+from research.prio_active import apply_active_prio
 
 ROOT = config.ROOT; U = ROOT / "data/universe"; DB = U / "fastscan.sqlite"
-PER_MIN = int(__import__("os").environ.get("FASTSCAN_PER_MIN", "950")); CONC = int(__import__("os").environ.get("FASTSCAN_CONC", "16")); CHUNK = 200
+PER_MIN = int(__import__("os").environ.get("FASTSCAN_PER_MIN", "1000")); CONC = int(__import__("os").environ.get("FASTSCAN_CONC", "24")); CHUNK = 200
 log = logging.getLogger("fastscan")
 SCHEMA = """create table if not exists wallets(address text primary key, sources text, stage int default 0, equity real, pnl_month real, flow real, roi real, mean_av real,
   status text, hok int, hscore real, hreason text, pnl30d real, updated real, hp real, q real, nreason text);
@@ -25,7 +26,7 @@ create table if not exists meta(k text primary key, v text);"""
 
 def db() -> sqlite3.Connection:
     U.mkdir(parents=True, exist_ok=True); c = sqlite3.connect(DB); c.executescript(SCHEMA)
-    for col, typ in (("hp", "real"), ("q", "real"), ("nreason", "text")):
+    for col, typ in (("hp", "real"), ("q", "real"), ("nreason", "text"), ("prio", "real")):
         try: c.execute(f"alter table wallets add column {col} {typ}")
         except sqlite3.OperationalError: pass
     c.commit(); return c
@@ -115,6 +116,18 @@ def ingest(c) -> None:
     if sa.exists():
         for a in sa.read_text().split():
             add(c, a, "social:harvest")
+    for fn, tag in (("large_trades.txt", "large_trades"), ("intake_addrs.txt", "intake")):
+        f = U / fn
+        if f.exists():
+            for a in f.read_text().split():
+                add(c, a, tag)
+    pw = ROOT / "data/public_wallets.json"
+    if pw.exists():
+        try:
+            for e in json.loads(pw.read_text()).get("rows") or []:
+                add(c, e.get("address") or "", "public_wallet")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("public_wallets: %s", exc)
     c.commit()
     # week / all-time profitable wallets (equity already >= the census floor in the list files) still get a fill-level check even if the month window was red
     for fn in ("extra_week.txt", "extra_alltime.txt"):
@@ -129,6 +142,12 @@ def ingest(c) -> None:
             c.execute("update wallets set prio=max(coalesce(prio,0), ?) where address=? and status='B_pass'", (500000, a.lower()))
     c.commit()
     # leaderboard rows that are not in the pool but were found by another source are already decided by the leaderboard file (same basic screen)
+    try:
+        info = apply_active_prio(c)
+        if not info.get("skipped"):
+            log.info("prio: scored %s, promoted %s hf_screened into the official funnel", info.get("scored"), info.get("promoted_from_hf_screened"))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("prio_active: %s", exc)
 
 
 def meta_set(c, k, v): c.execute("insert or replace into meta values(?,?)", (k, str(v))); c.commit()
@@ -252,7 +271,12 @@ async def run() -> None:
                 await p3.wait()                                                         # stage C fill statistics for the waiting wallets from the public fill files (no API weight)
             except Exception as exc:  # noqa: BLE001
                 log.warning("bulkscan: %s", exc)
-            await stage_a(c, client); await stage_b(c, client); await stage_c(c, client, 2500)
+            # hf_seed is a one-shot: most wallets waiting at C have no fills in the published
+            # 30-day files (the archive ends 17 Nov 2026), so calling it every loop would
+            # rescan those files for no gain. Cached quality rows are already used in stage C.
+            await stage_c(c, client, 2000)
+            await stage_b(c, client, 800)
+            await stage_a(c, client, 4000)
             (U / "fastscan_stats.json").write_text(json.dumps(stats(c), indent=1))
             n_ver = c.execute("select count(*) from wallets where status='real_human'").fetchone()[0]       # new verified wallets go straight into the backtest herds (research/fastbt.py reads this table)
             if n_ver - int(float(dict(c.execute("select k,v from meta").fetchall()).get("fastbt_n", 0))) >= 25 and not (U / ".fastbt.lock").exists():

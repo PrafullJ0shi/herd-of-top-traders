@@ -137,3 +137,12 @@ The timing tests need at least 40 fills to mean anything; a wallet with fewer fi
 ## Ethics
 
 All inputs are public: the leaderboard file, the public trade feed, public vault listings and public web pages. No keys, no signing, no orders. Wallet addresses are public on-chain identifiers; the site shows them shortened and ranked by ROI, never by size.
+
+## 30-day active priority (30 Nov 2026)
+
+`research/prio_active.py` scores every wallet in the latest published 30-day Reservoir window (19 Oct to 17 Nov 2026) and re-queues a slice of `hf_screened` into stage A.
+
+The bulk scan's candidate rule (5+ green-enough days, $50k volume, t-stat above 1) is stricter than stages A/B/C, so most 30-day active profitable wallets never entered the official funnel. This pass promotes a wallet only if it had at least 5 fills, was profitable after fees in that window, did not trip the hard bot or market-maker rejects, and is still marked `hf_screened`. Already decided rows (`A_tiny`, `B_fail`, `C_fail`, `lb_basic_fail`, `real_human`, `probable`) are left alone. Official stage rules are unchanged.
+
+The run loop now does stage C, then B, then a shorter A batch, so wallets already waiting at C are not left behind a long A pass over unscreened addresses. New address lists (`large_trades.txt`, `intake_addrs.txt`, vault depositors, public wallets) are picked up on ingest. See `research/intake_more.py` and `data/universe/prio_30d.json`.
+
