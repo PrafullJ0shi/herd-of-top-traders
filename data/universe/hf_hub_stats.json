@@ -1,0 +1,97 @@
+{
+ "updated_ist": "30 Nov 2026, 16:26 IST (UTC+5:30)",
+ "updated_unix": 1796036174.0767672,
+ "sources": [
+  {
+   "name": "alphayou-copyability-2026-09-17",
+   "repo": "vanshb95/alphayou-hyperliquid-copyability-2026-09-17",
+   "files": [
+    "data.csv"
+   ],
+   "unique": 100,
+   "new_vs_running": null,
+   "note": "CC BY 4.0; frozen 100-wallet snapshot."
+  },
+  {
+   "name": "builder-liquidation-panel",
+   "repo": "craftify2221/hyperliquid-builder-liquidation-panel",
+   "files": [
+    "cells/class_accounts.csv",
+    "BLD_LOSSCUT_ACCT.csv",
+    "PANEL.parquet"
+   ],
+   "unique": 496854,
+   "new_vs_running": null,
+   "note": "ODC-BY; account-day panel and account lists. Large monthly av_/dir_ files were not downloaded."
+  },
+  {
+   "name": "probiotic-account-values",
+   "repo": "ProbioticFarmer/hyperliquid-augmented-copytrading",
+   "files": [
+    "account_values/date=2025-07-29/678380000_1753747400783.parquet",
+    "account_values/date=2026-04-02/942880000_1775088770650.parquet",
+    "account_values/date=2026-10-13/1181670000_1791850169837.parquet"
+   ],
+   "unique": 1651949,
+   "new_vs_running": null,
+   "note": "MIT; three account-value snapshots (first, mid, last published day), not the full 19 GB of daily files."
+  }
+ ],
+ "unique_wallets": 1689088,
+ "already_in_reservoir_year": 804350,
+ "new_vs_reservoir_year": 884738,
+ "already_in_fastscan": 824631,
+ "new_vs_fastscan": 864457,
+ "skipped": [
+  {
+   "repo": "Hydromancer/hyperliquid-reservoir",
+   "why": "already fully ingested (365 fill days)."
+  },
+  {
+   "repo": "ironflow/hyperliquid-trades",
+   "why": "README states there are no wallet addresses (CC BY-NC)."
+  },
+  {
+   "repo": "ironflow/hyperliquid-liquidations",
+   "why": "README states there are no wallet addresses (CC BY-NC)."
+  },
+  {
+   "repo": "craftify2221/hyperliquid-fills-raw",
+   "why": "about 371 GB (duplicated paths); not pulled in this pass. Account lists were taken from the same author's smaller liquidation panel instead."
+  },
+  {
+   "repo": "gionuibk/hyperliquid-node-fills-by-block",
+   "why": "about 114 GB; not pulled in this pass."
+  },
+  {
+   "repo": "gionuibk/hyperliquid-node-trades",
+   "why": "about 37 GB public trades; typically no user addresses; not pulled."
+  },
+  {
+   "repo": "gionuibk/hyperliquidL2Book-v2",
+   "why": "L2 order book, no wallet universe."
+  },
+  {
+   "repo": "QuantFeatures/hyperliquid-features",
+   "why": "market-microstructure features, sample-evaluation licence, no wallet list."
+  },
+  {
+   "repo": "asiletto81/hyperliquid",
+   "why": "asset_ctxs (market context), no documented wallet list."
+  },
+  {
+   "repo": "GregM/hyperliquid-perp-open-data",
+   "why": "initialized only; no data published yet."
+  },
+  {
+   "repo": "ProbioticFarmer/hyperliquid-hip3-dex-copytrading",
+   "why": "tiny three-day sample, March 2025."
+  },
+  {
+   "repo": "ProbioticFarmer/hyperliquid-s3-node-orders-copytrading",
+   "why": "tiny three-day sample, March 2025."
+  }
+ ],
+ "note": "Addresses only. Downloaded day or panel files are not kept as inputs to the live site. Licences are recorded per source.",
+ "seconds": 19.6
+}

@@ -72,17 +72,33 @@ if pf.exists():
     rows = "\n".join(f"| {r['handle']} | {'n/a' if r['roi_month_pct'] is None else str(r['roi_month_pct']) + '%'} | {r['old']} | {r['new']} | [{r['confidence']}]({r['source_url']}) |" for r in ppl)
     s = put(s, "PUBLIC", f"**Public traders** ({len(ppl)} publicly attributed wallets; handles and sources are public, ownership is not verified by us; ROI is last-30-day perp PnL over mean account value)\n\n| Public handle | Month ROI | Old verdict | New verdict | Attribution |\n| --- | --- | --- | --- | --- |\n{rows}")
 uf = ROOT / "data/universe/fastscan_stats.json"
+U, st, tot = {}, {}, 0
 if uf.exists():
-    U = J("data/universe/fastscan_stats.json"); st = U["by_status"]; c = J("data/universe/collector.json") if (ROOT / "data/universe/collector.json").exists() else {}
-    tot = U["total"]; passed_a = sum(st.get(k, 0) for k in ("A_pass", "B_pass", "B_fail", "C_fail", "real_human", "probable")); passed_b = sum(st.get(k, 0) for k in ("B_pass", "C_fail", "real_human", "probable"))
-    srcs = "; ".join(f"{k.replace('web:', 'web ')} {v:,}" for k, v in list(U["by_source"].items())[:12])
+    U = J("data/universe/fastscan_stats.json"); st = U.get("by_status") or {}; tot = U.get("total") or 0
+# prefer the live fastscan table when it exists, so the README does not lag a stale stats file
+dbp = ROOT / "data/universe/fastscan.sqlite"
+if dbp.exists():
+    import sqlite3
+    cx = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+    tot = cx.execute("select count(*) from wallets").fetchone()[0]
+    st = dict(cx.execute("select status, count(*) from wallets group by 1"))
+if tot:
+    c = J("data/universe/collector.json") if (ROOT / "data/universe/collector.json").exists() else {}
+    passed_a = sum(st.get(k, 0) for k in ("A_pass", "B_pass", "B_fail", "C_fail", "real_human", "probable"))
+    passed_b = sum(st.get(k, 0) for k in ("B_pass", "C_fail", "real_human", "probable"))
+    srcs = "; ".join(f"{k.replace('web:', 'web ')} {v:,}" for k, v in list((U.get("by_source") or {}).items())[:12])
+    extra = ""
+    if (ROOT / "data/universe/hf_expand.json").exists():
+        E = J("data/universe/hf_expand.json")
+        extra += f" Reservoir fill year: {E.get('unique_wallets', 0):,} wallets over {E.get('days_in_table', 0)} published days."
+    if (ROOT / "data/universe/hf_hub_stats.json").exists():
+        H = J("data/universe/hf_hub_stats.json")
+        extra += f" Other Hugging Face Hub address lists: {H.get('unique_wallets', 0):,} unique, {H.get('new_vs_fastscan', 0):,} new to the table at ingest (see docs/hf-sources.md)."
     uni = (f"> **Universe: {tot:,} wallet addresses tracked** ({srcs}). Trade-feed collector: {c.get('addresses', 0):,} distinct wallets seen in public trades; explorer feed: {(J('data/universe/explorer.json')['addresses'] if (ROOT / 'data/universe/explorer.json').exists() else 0):,} more. "
            f"Fastscan counted {st.get('real_human', 0)} verified (strict) and {st.get('probable', 0)} probable, {st.get('real_human', 0) + st.get('probable', 0)} in all. "
-           f"Fastscan so far: {passed_a:,} cleared stage A (account value), {passed_b:,} cleared stage B (month profit), {st.get('real_human', 0)} verified (strict) and {st.get('probable', 0)} probable from this scan; rates per minute A {U['meta'].get('rate_A_per_min', 'n/a')}, B {U['meta'].get('rate_B_per_min', 'n/a')}, C {U['meta'].get('rate_C_per_min', 'n/a')}.")
+           f"Fastscan so far: {passed_a:,} cleared stage A (account value), {passed_b:,} cleared stage B (month profit), {st.get('real_human', 0)} verified (strict) and {st.get('probable', 0)} probable from this scan; rates per minute A {(U.get('meta') or {}).get('rate_A_per_min', 'n/a')}, B {(U.get('meta') or {}).get('rate_B_per_min', 'n/a')}, C {(U.get('meta') or {}).get('rate_C_per_min', 'n/a')}.{extra}")
     s = put(s, "UNIVERSE", uni)
 # live herd snapshot: universe, tiers, HYPE/SOL splits, call record, honest backtest line
-if not uf.exists():
-    U, tot, st = {}, 0, {}
 sn = J("data/signals_now.json") if (ROOT / "data/signals_now.json").exists() else {}
 gr = J("data/grades.json") if (ROOT / "data/grades.json").exists() else {}
 coins = sn.get("coins") or {}
@@ -98,7 +114,7 @@ def usd(x):
     ax = abs(x)
     return f"${ax / 1e6:.2f}M" if ax >= 1e6 else (f"${ax / 1e3:.0f}k" if ax >= 1e3 else f"${x:.0f}")
 ist = sn.get("built_at_ist") or ""
-stt = (U if uf.exists() else {}).get("by_status") or {}
+stt = st or ((U or {}).get("by_status") or {})
 gs = gr.get("stats") or {}
 traded, fills = gs.get("traded"), gs.get("traded")
 no_fill = gs.get("no_fill")
@@ -110,7 +126,7 @@ now = (f"> **Herd now ({ist or 'time n/a'}).** Universe: {tot:,} addresses. Fast
        f"Live tiers: {sn.get('tracked_wallets', 'n/a')} verified wallets with a HYPE or SOL record, {sn.get('persistent_wallets', 'n/a')} persistent, {sn.get('live_herd_wallets', 'n/a')} on the current live-herd sweep. "
        f"HYPE — verified: {split_line('HYPE','verified')}; persistent: {split_line('HYPE','persistent')}; live herd: {split_line('HYPE','live_herd')}. "
        f"SOL — verified: {split_line('SOL','verified')}; persistent: {split_line('SOL','persistent')}; live herd: {split_line('SOL','live_herd')}. "
-       f"{track} Backtest status: no proven edge (0 of 8 quality-weighted cells pass the published bar; walk-forward and the reality check do not pass). Paper only, not advice.")
+       f"{track} Backtest status: no proven edge (0 of 8 quality-weighted cells pass the published bar; walk-forward, the reality check, the profitability-idea copy tests, and the Hugging Face TimesFM/Chronos-2 tests do not pass). Paper only, not advice.")
 if "<!--NOW-->" not in s:
     s = s.replace("<!--/UNIVERSE-->", "<!--/UNIVERSE-->\n\n<!--NOW-->\n\n<!--/NOW-->", 1)
 s = put(s, "NOW", now)

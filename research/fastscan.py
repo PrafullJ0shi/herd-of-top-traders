@@ -82,7 +82,7 @@ def ingest(c) -> None:
         if f.exists():
             for a in f.read_text().split():
                 add(c, a, tag)
-    for fn, tag in (("vault_depositors.txt", "vault_depositor"), ("extra_week.txt", "lb:week"), ("extra_alltime.txt", "lb:alltime"), ("hf_year_addrs.txt", "hf:reservoir")):
+    for fn, tag in (("vault_depositors.txt", "vault_depositor"), ("extra_week.txt", "lb:week"), ("extra_alltime.txt", "lb:alltime"), ("hf_year_addrs.txt", "hf:reservoir"), ("hf_hub_addrs.txt", "hf:hub")):
         f = U / fn
         if f.exists():
             for a in f.read_text().split():
@@ -130,8 +130,8 @@ def ingest(c) -> None:
 def meta_set(c, k, v): c.execute("insert or replace into meta values(?,?)", (k, str(v))); c.commit()
 
 
-async def stage_a(c, client) -> None:
-    todo = [r[0] for r in c.execute("select address from wallets where stage=0 order by coalesce(prio,0) desc, length(sources)-length(replace(sources,',','')) desc")]
+async def stage_a(c, client, limit: int = 8000) -> None:
+    todo = [r[0] for r in c.execute("select address from wallets where stage=0 order by coalesce(prio,0) desc, length(sources)-length(replace(sources,',','')) desc limit ?", (limit,))]
     t0 = time.time(); n = 0
     for i in range(0, len(todo), CHUNK):
         batch = todo[i:i + CHUNK]
@@ -151,8 +151,8 @@ async def stage_a(c, client) -> None:
         rate = n / max((time.time() - t0) / 60, 1e-9); meta_set(c, "rate_A_per_min", round(rate, 1)); log.info("A %d/%d  %.0f wallets/min", n, len(todo), rate)
 
 
-async def stage_b(c, client) -> None:
-    todo = [r[0] for r in c.execute("select address from wallets where stage=1 order by coalesce(prio,0) desc, length(sources)-length(replace(sources,',','')) desc, equity desc")]
+async def stage_b(c, client, limit: int = 2000) -> None:
+    todo = [r[0] for r in c.execute("select address from wallets where stage=1 order by coalesce(prio,0) desc, length(sources)-length(replace(sources,',','')) desc, equity desc limit ?", (limit,))]
     t0 = time.time(); n = 0
     for i in range(0, len(todo), CHUNK):
         batch = todo[i:i + CHUNK]

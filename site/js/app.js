@@ -56,7 +56,7 @@ function getJSON(path) {                           // memoised: every file is fe
   }
   return JSON_CACHE.get(path);
 }
-for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "cand_wf", "signals_now", "signal_log", "profitability_study", "trader_pnl"]) getJSON(`data/${f}.json`).catch(() => null);
+for (const f of ["herd", "history", "edge", "backtest", "backtest_uncapped", "final_backtest", "calls", "grades", "call_status", "liquidity", "herd_versions", "frozen_rules", "track_backtest", "universe", "winners", "public_traders", "audit", "census_all", "viz", "flags", "fastbt", "fastbt_ideas", "wf_results", "wf_hf2", "ofx_forward", "feat_forward", "cand_wf", "signals_now", "signal_log", "profitability_study", "trader_pnl", "profit_ideas", "hf_models"]) getJSON(`data/${f}.json`).catch(() => null);
 
 /* ---------- tabs ---------- */
 function initTabs() {
@@ -422,6 +422,26 @@ function traderPnlBlock(t) {
     <div class="t-wrap"><table class="tbl"><thead><tr><th>Wallet</th><th>Tier</th><th class="num">7d after fees</th><th class="num">30d after fees</th><th class="num">All-time (board)</th><th class="num">Win rate</th><th class="num">Max DD</th><th class="num">Fills (30d)</th><th>Tags</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
+
+function ideaTable(d, title, docHref, extra) {
+  if (!d || !d.results) return "";
+  const cell = (r, k) => r == null || r[k] == null ? "n/a" : r[k];
+  const pc = (x) => x == null ? "n/a" : Math.round(x * 100) + "%";
+  const rows = Object.entries(d.results).flatMap(([name, segs]) =>
+    Object.entries(segs).map(([s, r]) => `<tr><td>${esc(name)}</td><td>${esc(s)}</td><td class="num">${cell(r,"signals")}</td><td class="num">${cell(r,"filled")}</td><td class="num">${pc(r.win_rate)}</td><td class="num">${cell(r,"mean_usd")}</td><td class="num">${cell(r,"total_usd")}</td><td class="num">${r.t == null ? "n/a" : r.t}</td></tr>`)
+  ).join("");
+  const p = (d.reality_check && d.reality_check.FRESH && d.reality_check.FRESH.p != null) ? d.reality_check.FRESH.p : "n/a";
+  return `<div class="block census"><p class="kicker">${esc(title)}</p>
+    <p class="cap">${esc(d.verdict || "")} FRESH reality-check p = ${p}. ${extra || ""} ${d.built_at_ist ? "Run " + esc(d.built_at_ist) + "." : ""} Write-up: <a href="${docHref}">${docHref.split("/").pop()}</a>.</p>
+    <div class="t-wrap"><table class="tbl"><thead><tr><th>Variant</th><th>Segment</th><th class="num">Signals</th><th class="num">Filled</th><th class="num">Win%</th><th class="num">Mean $</th><th class="num">Total $</th><th class="num">t</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function profitIdeasBlock(d) {
+  return ideaTable(d, "Profitability-idea tests", "https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/profit-ideas-results.md", "PF-1, PF-2 and PF-3 were preregistered before the run. Costs, slippage and funding are on. The early-and-consistently-right tag is not an insider label.");
+}
+function hfModelsBlock(d) {
+  return ideaTable(d, "Hugging Face model tests", "https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/hf-models-results.md", "TimesFM 2.5 and Chronos-2 were used zero-shot from official checkpoints. TabPFN was skipped when license acceptance was not available. Moirai was not in the environment.");
+}
+
 const TR_STATE = { shown: 25 };
 function tradersBlock(v) {
   if (!v || !v.nodes || !v.nodes.length) return "";
@@ -553,6 +573,8 @@ async function renderLive(bt, edge, kit) {
   try { html += universeBlock(await getJSON("data/universe.json")); } catch (e) { /* universe stats not published yet */ }
   try { html += profitStudyBlock(await getJSON("data/profitability_study.json")); } catch (e) { /* study not published yet */ }
   try { html += traderPnlBlock(await getJSON("data/trader_pnl.json")); } catch (e) { /* table not published yet */ }
+  try { html += profitIdeasBlock(await getJSON("data/profit_ideas.json")); } catch (e) { /* ideas test not published yet */ }
+  try { html += hfModelsBlock(await getJSON("data/hf_models.json")); } catch (e) { /* model test not published yet */ }
   try { html += winnersBlock(await getJSON("data/winners.json")); } catch (e) { /* study not published yet */ }
   try { html += publicBlock(await getJSON("data/public_traders.json")); } catch (e) { /* not published yet */ }
   try { html += auditBlock(await getJSON("data/audit.json")); } catch (e) { /* not published yet */ }
