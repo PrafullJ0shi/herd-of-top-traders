@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-01 09:15 UTC",
+ "built_utc": "2026-12-01 15:37 UTC",
  "prereg": "research/prereg/edge-v6-prereg.md",
  "prereg_commit": "a275a7b",
  "window_start_utc": "2026-11-18 00:00",
@@ -8,25 +8,25 @@
  "min_closed_trades": 30,
  "read_status": "before first read: numbers are a log, not a result",
  "price_data_end_utc": {
-  "HYPE": "2026-12-01 09:15",
-  "SOL": "2026-12-01 09:15"
+  "HYPE": "2026-12-01 15:30",
+  "SOL": "2026-12-01 15:30"
  },
  "coverage_hours": {
   "HYPE": {
-   "za": 322,
-   "zt": 322,
-   "oi_pct": 322,
-   "liq_pct": 322,
-   "fund_spread_pct": 322,
-   "decision_hours": 322
+   "za": 328,
+   "zt": 328,
+   "oi_pct": 328,
+   "liq_pct": 328,
+   "fund_spread_pct": 328,
+   "decision_hours": 328
   },
   "SOL": {
-   "za": 322,
-   "zt": 322,
-   "oi_pct": 322,
-   "liq_pct": 322,
-   "fund_spread_pct": 322,
-   "decision_hours": 322
+   "za": 328,
+   "zt": 328,
+   "oi_pct": 328,
+   "liq_pct": 328,
+   "fund_spread_pct": 328,
+   "decision_hours": 328
   }
  },
  "variants": {
@@ -59,7 +59,7 @@
   },
   "X2": {
    "stats": {
-    "signals": 24,
+    "signals": 25,
     "closed": 11,
     "open": 1,
     "pending": 0,
@@ -292,7 +292,7 @@
   },
   "X5": {
    "stats": {
-    "signals": 10,
+    "signals": 11,
     "closed": 6,
     "open": 1,
     "pending": 0,
@@ -384,13 +384,13 @@
   "X6": {
    "stats": {
     "signals": 30,
-    "closed": 11,
-    "open": 1,
+    "closed": 12,
+    "open": 0,
     "pending": 0,
-    "hit": 0.45454545454545453,
-    "mean_R": 0.3424827275012858,
-    "total_R": 3.7673100025141437,
-    "net_pct_total": 10.592127075860287
+    "hit": 0.5,
+    "mean_R": 0.5607625626310906,
+    "total_R": 6.729150751573087,
+    "net_pct_total": 18.41445818875432
    },
    "closed": [
     {
@@ -513,18 +513,20 @@
      "exit": "2026-11-29 18:30 UTC",
      "R": -1.0754962762588927,
      "net_pct": -1.4997701694954495
-    }
-   ],
-   "open": [
+    },
     {
      "coin": "HYPE",
      "side": "long",
      "decision": "2026-11-30 17:15 UTC",
      "fill": "2026-11-30 17:30 UTC",
      "fill_day": "2026-11-30",
-     "atr": 1.137417982163345
+     "atr": 1.137417982163345,
+     "exit": "2026-12-01 14:15 UTC",
+     "R": 2.961840749058943,
+     "net_pct": 7.822331112894034
     }
    ],
+   "open": [],
    "pending": []
   }
  }
