@@ -8,13 +8,13 @@
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-5D5A53"></a>
 </p>
 
-# Herd of Top Traders
+# Herd of Top Traders: a Hyperliquid smart-money wallet tracker for HYPE and SOL, with preregistered copy-trading backtests
 
 **What screened, real Hyperliquid traders hold in HYPE and SOL right now, how they were found, and every test of whether copying them pays.**
 
 Most wallets on Hyperliquid lose money. A small set keeps making it. This project collects every address that has traded on Hyperliquid, screens out bots, market makers, hedgers and one-off winners, and shows what the remaining real traders hold. It also tests, with rules fixed in advance, whether following them makes money. So far it does not, and the page says so.
 
-It reads public data only. No keys, no wallet connection, no orders.
+It reads public data only. No keys, no wallet connection, no orders. Python research code, a static live page on GitHub Pages, and every test written up in `docs/`.
 
 **Live page:** https://prafullj0shi.github.io/herd-of-top-traders/ · **Intro video:** https://youtu.be/7sDw-0JPlyU
 
@@ -54,9 +54,13 @@ Built 01 Dec, 15:26 IST. Label: **paper / untested, not advice**.
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 1 calls logged, 1 resolved, average -1.03R.
 <!--/METER-->
 
-## How to use it
+## How to read the page
 
-The first screen of the page answers one question: what to do with HYPE and SOL right now. Each coin gets one card that says **BUY**, **SELL** or **WAIT**, one plain line on why, and, when it is not WAIT, the entry, stop, TP1 and TP2 drawn on a 3-day price chart.
+Every card is labelled paper and untested. No backtest has shown that following it pays (see [Results](#results)).
+
+The first screen of the page gives one reading for HYPE and one for SOL. Each coin gets one card that says **BUY**, **SELL** or **WAIT**, one plain line on why, and, when it is not WAIT, the entry, stop, TP1 and TP2 drawn on a 3-day price chart.
+
+The plan printed on a card is:
 
 1. **Check the card.** If it says WAIT, do nothing.
 2. **Place the trade on Hyperliquid** with all three prices at once: entry, stop and take-profit. Risk a small fixed amount and keep liquidation well beyond the stop.
@@ -67,6 +71,15 @@ The stop sits 3 × the 1-hour ATR from entry (that distance is 1R); TP1 is at 2R
 <p align="center"><img src="docs/trade-plan.svg" alt="Trade plan: stop at minus 1R, entry, TP1 at plus 2R where half is taken and the stop moves to entry, TP2 at plus 4R" width="520"></p>
 
 The lean describes what these wallets hold. It is not a forecast, and none of the tests below shows that following it pays.
+
+### Page design
+
+The page is styled as a paper notebook with one accent colour. Two decorative elements are part of that style:
+
+- **Fur frame:** thin illustrated strips fixed along the edges of the browser window. They never cover text, do not react to clicks, and are hidden on phones narrower than 480 px and when printing.
+- **Kiss stamps:** a small lip-shaped stamp in the accent colour beside the page title and at the end of sections. They are decoration only and hidden from screen readers.
+
+Details: [DESIGN.md](DESIGN.md).
 
 ## Method
 
@@ -108,6 +121,11 @@ Copying them has not worked. Each row is one test with its pass rule fixed in ad
 | TimesFM 2.5 and Chronos-2 forecasts (Hugging Face) | fresh-data reality-check p 0.0812 | no edge | [write-up](docs/hf-models-results.md) |
 <!--/TESTS-->
 
+### Latest rounds: edge v5 and edge v6
+
+- **Edge v5 failed out of sample.** Six preregistered hypotheses (11 variants) on a year of public Hyperliquid fills. One variant (open-interest build-up, fade the move) met the development pick rule, then was flat on the holdout: 23 trades, -0.010R per trade, bootstrap p 0.50. The family tests also failed (White reality check p 0.63, Hansen SPA p 0.50). Nothing was adopted. [docs/edge-v5.md](docs/edge-v5.md)
+- **Edge v6 is a forward test with no result yet.** Six frozen cross-exchange positioning rules (OKX, Gate and Hyperliquid) are logged on data from 18 Nov 2026 onward. The first read is on 15 Jan 2027 and the final read on 31 Mar 2027; until then the log is not a result. [docs/edge-v6.md](docs/edge-v6.md)
+
 ## Data sources
 
 | Source | What it gives | Licence |
@@ -123,6 +141,20 @@ Copying them has not worked. Each row is one test with its pass rule fixed in ad
 A wallet is named only when its owner linked it publicly, and ownership is not verified here. Named wallets, with live PnL and an evidence URL for each name, are listed in [docs/public-wallets.md](docs/public-wallets.md). Full addresses stay in the data files; the page shows them shortened.
 
 ## Run it
+
+On Windows (PowerShell), with Python 3.10 or newer:
+
+```powershell
+git clone https://github.com/PrafullJ0shi/herd-of-top-traders
+cd herd-of-top-traders
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt pandas pytest
+python -m pytest -q
+python -m http.server -d site 8000      # then open http://localhost:8000
+```
+
+On macOS or Linux:
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -141,6 +173,8 @@ bash scripts/publish_pages.sh                 # publish site/ to GitHub Pages
 | Tests | `research/fastbt*.py`, `research/profitability_study.py`, `research/backtest/` |
 | README numbers | `scripts/readme_stats.py` |
 
+Tests: `python -m pytest -q` on 1 Dec 2026 gave 52 passed, 2 failed (`test_human.py::test_fill_rate_and_maker_share` and `test_quality_states.py::test_market_maker_pace_dropped`). One more test needs `pandas`, which is not in `requirements.txt` yet.
+
 ### Built with
 
 | Library | Used for | Licence |
@@ -149,6 +183,24 @@ bash scripts/publish_pages.sh                 # publish site/ to GitHub Pages
 | [three.js](https://github.com/mrdoob/three.js) r160 | The 3D herd: one dot per real trader | MIT |
 
 Layout ideas came from open-source Hyperliquid and trading dashboards: [drkxbt/whales](https://github.com/drkxbt/whales) (long against short counts per coin as one bar), [matthewrahm/hyper-track](https://github.com/matthewrahm/hyper-track) (an inline definition on every metric label, a plain leaderboard), and [FreqUI](https://github.com/freqtrade/frequi) with [frequi-dashboard](https://github.com/hddm-github/frequi-dashboard) (the trade drawn on the candle chart as entry, stop and take-profit lines). No code was copied from them.
+
+## Documentation
+
+[Design](DESIGN.md) · [Journal](JOURNAL.md) · [The screen](docs/fastscan.md) · [Meter](docs/meter.md) · [Edge v5](docs/edge-v5.md) · [Edge v6](docs/edge-v6.md) · [Public wallets](docs/public-wallets.md)
+
+## Roadmap
+
+- Edge v6 forward test: first read on 15 Jan 2027, final read on 31 Mar 2027, judged only by its preregistered rule.
+- Keep screening the remaining address queue and refreshing positions every 10 to 15 minutes.
+
+## Limits
+
+- No test so far has shown that copying these traders makes money after costs.
+- Past profit of a screened wallet does not predict its future profit; the screen shows who has been good, not who will be.
+- Edge v6 covers Hyperliquid, OKX and Gate only; Binance and Bybit are not reachable from where the data is collected.
+- Named wallets are linked by their owners in public posts; ownership is not verified here.
+
+This project was built with AI-assisted coding. The figures above come from scripts and data files in this repository.
 
 ## Not financial advice
 
