@@ -1,11 +1,11 @@
 {
- "built_at_ist": "01 Dec 2026, 05:50 IST",
+ "built_at_ist": "01 Dec 2026, 06:04 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
-  "signals": 8,
+  "signals": 10,
   "void": 2,
-  "open": 2,
+  "open": 4,
   "closed": 4,
   "wins": 4,
   "losses": 0,
@@ -287,8 +287,8 @@
    "time_ist": "30 Nov 2026, 21:41 IST",
    "t_ms": 1796055083343,
    "status": "open",
-   "result_r": 1.46,
-   "result_pct": 4.37
+   "result_r": 1.48,
+   "result_pct": 4.43
   },
   {
    "id": "chat-SOL-SELL-20261201-0454",
@@ -305,8 +305,44 @@
    "time_ist": "01 Dec 2026, 04:54 IST",
    "t_ms": 1796081040000,
    "status": "open",
-   "result_r": -0.08,
-   "result_pct": -0.26
+   "result_r": -0.07,
+   "result_pct": -0.21
+  },
+  {
+   "id": "BBC-HYPE-20261201-0033",
+   "group": "call",
+   "coin": "HYPE",
+   "side": "LONG",
+   "source": "live call (1-hour limit order)",
+   "entry": 67.096,
+   "stop": 61.95832142857143,
+   "tp1": 82.50903571428573,
+   "tp2": null,
+   "exit": null,
+   "note": null,
+   "time_ist": "01 Dec 2026, 06:03 IST",
+   "t_ms": 1796085225912,
+   "status": "open",
+   "result_r": null,
+   "result_pct": null
+  },
+  {
+   "id": "BBC-SOL-20261201-0033",
+   "group": "call",
+   "coin": "SOL",
+   "side": "LONG",
+   "source": "live call (1-hour limit order)",
+   "entry": 71.989,
+   "stop": 68.48614285714287,
+   "tp1": 82.49757142857142,
+   "tp2": null,
+   "exit": null,
+   "note": null,
+   "time_ist": "01 Dec 2026, 06:03 IST",
+   "t_ms": 1796085225912,
+   "status": "open",
+   "result_r": null,
+   "result_pct": null
   }
  ]
 }

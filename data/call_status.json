@@ -1,36 +1,36 @@
 {
- "updated_ms": 1796081066139,
- "updated_ist": "01 Dec 2026, 04:54 IST",
+ "updated_ms": 1796085225912,
+ "updated_ist": "01 Dec 2026, 06:03 IST",
  "coins": {
   "HYPE": {
-   "call": "HYPE-20261130-1611",
-   "reason": "already called today: one call a day per coin per rule"
+   "call": null,
+   "reason": "a call from an earlier day is still open: one position at a time"
   },
   "rules": {
    "BBC": {
     "HYPE": {
-     "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
+     "call": "BBC-HYPE-20261201-0033",
+     "reason": "call made"
     },
     "SOL": {
-     "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
+     "call": "BBC-SOL-20261201-0033",
+     "reason": "call made"
     }
    },
    "FZE": {
     "HYPE": {
      "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+     "reason": "funding z-score is -0.61; the rule needs 1.5 or more either way"
     },
     "SOL": {
      "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+     "reason": "funding z-score is +0.67; the rule needs 1.5 or more either way"
     }
    }
   },
   "SOL": {
    "call": null,
-   "reason": "funding is extreme (longs pay) but the herd is on the other side (33% long), so the crowd is not stacked"
+   "reason": "funding is extreme (longs pay) but the herd is on the other side (27% long), so the crowd is not stacked"
   }
  },
  "spec": {
