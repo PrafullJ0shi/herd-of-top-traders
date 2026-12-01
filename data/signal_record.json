@@ -1,19 +1,19 @@
 {
- "built_at_ist": "01 Dec 2026, 10:02 IST",
+ "built_at_ist": "01 Dec 2026, 10:18 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 10,
   "void": 2,
-  "open": 4,
-  "closed": 4,
+  "open": 3,
+  "closed": 5,
   "wins": 4,
-  "losses": 0,
-  "net_r": 0.55,
-  "r_counted": 2,
-  "net_pct": 6.48,
+  "losses": 1,
+  "net_r": -0.21,
+  "r_counted": 3,
+  "net_pct": 4.08,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 6.2,
+  "net_pct_after_costs": 3.8,
   "wins_after_costs": 4
  },
  "totals_scalp": {
@@ -287,8 +287,8 @@
    "time_ist": "30 Nov 2026, 21:41 IST",
    "t_ms": 1796055083343,
    "status": "open, TP1 hit",
-   "result_r": 2.2,
-   "result_pct": 6.59
+   "result_r": 2.21,
+   "result_pct": 6.64
   },
   {
    "id": "chat-SOL-SELL-20261201-0454",
@@ -300,13 +300,14 @@
    "stop": 74.3199,
    "tp1": 67.5133,
    "tp2": 62.9756,
-   "exit": null,
-   "note": "Levels from the 04:54 IST meter reading sent in chat. Mark around send time was about 72.39.",
+   "exit": 73.778,
+   "note": "Levels from the 04:54 IST meter reading sent in chat. Mark around send time was about 72.39. Meter went NEUTRAL (-5.9) on the 10:06 IST rebuild after a stale-data bug was fixed; exit is that meter mark.",
    "time_ist": "01 Dec 2026, 04:54 IST",
    "t_ms": 1796081040000,
-   "status": "open",
-   "result_r": -0.77,
-   "result_pct": -2.41
+   "exit_time_ist": "01 Dec 2026, 09:26 IST",
+   "status": "closed",
+   "result_r": -0.76,
+   "result_pct": -2.4
   },
   {
    "id": "BBC-HYPE-20261201-0033",
@@ -323,8 +324,8 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "open",
-   "result_r": 0.39,
-   "result_pct": 3.01
+   "result_r": 0.41,
+   "result_pct": 3.11
   },
   {
    "id": "BBC-SOL-20261201-0033",
@@ -341,8 +342,8 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "open",
-   "result_r": 0.51,
-   "result_pct": 2.5
+   "result_r": 0.44,
+   "result_pct": 2.14
   }
  ]
 }
