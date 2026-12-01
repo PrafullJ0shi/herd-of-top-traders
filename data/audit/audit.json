@@ -1,5 +1,5 @@
 {
- "ts": 1796084401.2999206,
+ "ts": 1796086466.0173905,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,13 +355,13 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 18582,
+  "wallets_with_cached_fills": 18585,
   "old_pass_approx": 567,
   "new_pass": 2167,
   "old_first_reason": {
    "fill_rate>100": 704,
-   "market_maker": 3727,
-   "too_few_trades": 9304,
+   "market_maker": 3728,
+   "too_few_trades": 9306,
    "maker_share>0.5": 1090,
    "pass": 567,
    "api_sizes": 173,
@@ -373,9 +373,9 @@
    "regular_timing": 23
   },
   "new_reason": {
-   "low_quality": 3408,
+   "low_quality": 3409,
    "pass": 2167,
-   "not_profitable": 12076,
+   "not_profitable": 12078,
    "scheduled_bot": 103,
    "low_human_prob": 415,
    "mm_tiny_edge": 118,
@@ -385,14 +385,14 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1568,
-   "cash_flow": 3016,
-   "market_maker": 3727,
-   "maker_share>0.5": 4419,
-   "too_few_trades": 11361,
-   "short_record": 12114,
-   "not_profitable": 12482,
+   "cash_flow": 3019,
+   "market_maker": 3728,
+   "maker_share>0.5": 4420,
+   "too_few_trades": 11364,
+   "short_record": 12117,
+   "not_profitable": 12484,
    "no_sleep_gap": 1687,
-   "one_hit": 4725,
+   "one_hit": 4726,
    "api_sizes": 338,
    "regular_timing": 48
   },
@@ -401,10 +401,10 @@
   "old_only": 79,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 3727,
+   "n": 3728,
    "median_fills_per_day": 8.866666666666667,
-   "share_below_300_fills_per_day": 0.9584115910920311,
-   "share_below_100_fills_per_day": 0.7883015830426616
+   "share_below_300_fills_per_day": 0.9584227467811158,
+   "share_below_100_fills_per_day": 0.7883583690987125
   },
   "strict_checks_with_maker_neutral": 896,
   "per_source_screened_new_old": {
@@ -414,7 +414,7 @@
     "old_pass": 435
    },
    "hf:hub": {
-    "screened": 15508,
+    "screened": 15511,
     "new_pass": 1915,
     "old_pass": 518
    },
@@ -424,7 +424,7 @@
     "old_pass": 364
    },
    "hf:reservoir": {
-    "screened": 13249,
+    "screened": 13252,
     "new_pass": 1945,
     "old_pass": 529
    },
@@ -439,9 +439,9 @@
     "old_pass": 329
    },
    "trades": {
-    "screened": 4971,
-    "new_pass": 1193,
-    "old_pass": 319
+    "screened": 4986,
+    "new_pass": 1195,
+    "old_pass": 320
    },
    "holders:HYPE": {
     "screened": 3362,
@@ -454,7 +454,7 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 1342,
+    "screened": 1352,
     "new_pass": 300,
     "old_pass": 39
    },
