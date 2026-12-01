@@ -1,20 +1,20 @@
 {
- "built_at_ist": "01 Dec 2026, 21:26 IST",
+ "built_at_ist": "01 Dec 2026, 21:31 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 12,
   "void": 2,
-  "open": 5,
-  "closed": 5,
-  "wins": 4,
+  "open": 4,
+  "closed": 6,
+  "wins": 5,
   "losses": 1,
-  "net_r": -0.21,
-  "r_counted": 3,
-  "net_pct": 4.08,
+  "net_r": 2.1,
+  "r_counted": 4,
+  "net_pct": 11.01,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 3.8,
-  "wins_after_costs": 4
+  "net_pct_after_costs": 10.73,
+  "wins_after_costs": 5
  },
  "totals_scalp": {
   "signals": 7,
@@ -286,9 +286,9 @@
    "note": null,
    "time_ist": "30 Nov 2026, 21:41 IST",
    "t_ms": 1796055083343,
-   "status": "open, TP1 hit",
-   "result_r": 2.44,
-   "result_pct": 7.31
+   "status": "TP1 hit, time stop",
+   "result_r": 2.31,
+   "result_pct": 6.93
   },
   {
    "id": "chat-SOL-SELL-20261201-0454",
@@ -324,8 +324,8 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "open",
-   "result_r": 0.57,
-   "result_pct": 4.4
+   "result_r": 0.48,
+   "result_pct": 3.68
   },
   {
    "id": "BBC-SOL-20261201-0033",
@@ -342,8 +342,8 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "open",
-   "result_r": 0.48,
-   "result_pct": 2.33
+   "result_r": 0.44,
+   "result_pct": 2.14
   },
   {
    "id": "SOL-20261201-0757",
@@ -360,8 +360,8 @@
    "time_ist": "01 Dec 2026, 13:27 IST",
    "t_ms": 1796111835638,
    "status": "open",
-   "result_r": -0.2,
-   "result_pct": -0.61
+   "result_r": -0.14,
+   "result_pct": -0.42
   },
   {
    "id": "scalp-SOL-SP-C-1796114700000",
@@ -396,8 +396,8 @@
    "time_ist": "01 Dec 2026, 20:41 IST",
    "t_ms": 1796137884260,
    "status": "open",
-   "result_r": null,
-   "result_pct": null
+   "result_r": -0.16,
+   "result_pct": -0.43
   }
  ]
 }
