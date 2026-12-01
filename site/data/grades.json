@@ -33,17 +33,17 @@
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1796055083343,
-   "graded_ms": 1796085225912,
+   "graded_ms": 1796086489286,
    "status": "open",
    "final": false,
    "phase": "open",
    "ret": null,
    "roi_usd": null,
    "tp_hits": 0,
-   "r_multiple": 1.4471756535912628,
+   "r_multiple": 1.5494863994433306,
    "t_in": 1796056200000,
-   "t_out": 1796085000000,
-   "exit": 67.32879530000001,
+   "t_out": 1796085900000,
+   "exit": 67.5267359,
    "exit_reason": "time stop",
    "fees_usd": 0.0004000000000000001,
    "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
@@ -53,24 +53,28 @@
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1796085225912,
-   "graded_ms": 1796085225912,
+   "graded_ms": 1796086489286,
    "rule": "BBC",
    "status": "open",
    "final": false,
    "phase": "waiting",
-   "note": "waiting for the first candle after the call"
+   "roi_usd": null,
+   "ret": null,
+   "note": "limit order still live"
   },
   "BBC-SOL-20261201-0033": {
    "id": "BBC-SOL-20261201-0033",
    "coin": "SOL",
    "side": "LONG",
    "created_ms": 1796085225912,
-   "graded_ms": 1796085225912,
+   "graded_ms": 1796086489286,
    "rule": "BBC",
    "status": "open",
    "final": false,
    "phase": "waiting",
-   "note": "waiting for the first candle after the call"
+   "roi_usd": null,
+   "ret": null,
+   "note": "limit order still live"
   }
  },
  "stats": {
@@ -89,7 +93,7 @@
   "max_drawdown_pct": 0.0,
   "curve": []
  },
- "updated_ms": 1796085225912,
+ "updated_ms": 1796086489286,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
