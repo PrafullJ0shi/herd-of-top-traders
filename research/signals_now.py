@@ -283,6 +283,11 @@ def publish_all_verified(av: dict) -> None:
 LOG = ROOT / "data/signal_log.json"; HZ = {"4h": 4 * HOUR, "24h": 24 * HOUR}
 
 
+def tgt_txt(k: dict) -> str:
+    """Targets of a live call; rule BBC calls have a single target (tp2 is None)."""
+    return f"targets {k['tp1']:.4g} and {k['tp2']:.4g}" if k.get("tp2") is not None else f"single target {k['tp1']:.4g}"
+
+
 def price(x: float | None) -> str:
     return "n/a" if x is None else f"{x:.4g}" if x >= 1 else f"{x:.4f}"
 
@@ -341,9 +346,9 @@ def build_signals(out: dict, herd: dict, calls: list, ver: list, pers: set, now:
     for k in calls:
         if now - int(k["created_ms"]) <= 24 * HOUR:
             ev = k.get("why") or {}; g = grades.get(k["id"]) or {}; stt = g.get("status") or "waiting for the entry to fill"
-            th = {"who": f"the live herd: {round(100 * (ev.get('herd_p_long') or 0))}% long of {ev.get('herd_voters')} voters when the call was made", "size": f"paper account ${k['account_usd']:.0f} at {k['leverage']}x, notional ${k['notional_usd']:.0f}, risk ${k['risk_usd']:.2f}", "split": f"{round(100 * (ev.get('herd_p_long') or 0))}% long", "avg_entry": f"limit entry {price(k['entry'])}", "stops_tps": f"paper stop {price(k['sl'])}, targets {price(k['tp1'])} and {price(k['tp2'])}", "funding": f"hourly funding {100 * (ev.get('funding_hourly') or 0):+.4f}% when made",
-                  "why": "live rule A: funding at its 7-day extreme and the herd stacked on the paying side, so fade it", "levels": {"side": k["side"], "entry": k["entry"], "stop": k["sl"], "tp1": k["tp1"], "tp2": k["tp2"], "stop_pct": round(100 * k["stop_pct"], 2) if k.get("stop_pct") and k["stop_pct"] < 1 else k.get("stop_pct"), "basis": "the call's own levels"}, "levels_note": None}
-            add("live_call", k["coin"], k["side"], f"{k['side']} {k['coin']} live call, {k['created_ist']}: limit {k['entry']:.4g} valid 1 h, stop {k['sl']:.4g}, targets {k['tp1']:.4g} and {k['tp2']:.4g}; herd {round(100 * (ev.get('herd_p_long') or 0))}% long of {ev.get('herd_voters')} voters, hourly funding {100 * (ev.get('funding_hourly') or 0):+.4f}%. Status: {stt.replace('_', ' ')}.", "live paper call, not advice", int(k["created_ms"]), th)
+            th = {"who": f"the live herd: {round(100 * (ev.get('herd_p_long') or 0))}% long of {ev.get('herd_voters')} voters when the call was made", "size": f"paper account ${k['account_usd']:.0f} at {k['leverage']}x, notional ${k['notional_usd']:.0f}, risk ${k['risk_usd']:.2f}", "split": f"{round(100 * (ev.get('herd_p_long') or 0))}% long", "avg_entry": f"limit entry {price(k['entry'])}", "stops_tps": f"paper stop {price(k['sl'])}, " + (f"targets {price(k['tp1'])} and {price(k['tp2'])}" if k.get("tp2") is not None else f"single target {price(k['tp1'])}"), "funding": f"hourly funding {100 * (ev.get('funding_hourly') or 0):+.4f}% when made",
+                  "why": ("live rule BBC: big-bar continuation, single target" if k.get("rule") == "BBC" else "live rule A: funding at its 7-day extreme and the herd stacked on the paying side, so fade it"), "levels": {"side": k["side"], "entry": k["entry"], "stop": k["sl"], "tp1": k["tp1"], "tp2": k["tp2"], "stop_pct": round(100 * k["stop_pct"], 2) if k.get("stop_pct") and k["stop_pct"] < 1 else k.get("stop_pct"), "basis": "the call's own levels"}, "levels_note": None}
+            add("live_call", k["coin"], k["side"], f"{k['side']} {k['coin']} live call, {k['created_ist']}: limit {k['entry']:.4g} valid 1 h, stop {k['sl']:.4g}, {tgt_txt(k)}; herd {round(100 * (ev.get('herd_p_long') or 0))}% long of {ev.get('herd_voters')} voters, hourly funding {100 * (ev.get('funding_hourly') or 0):+.4f}%. Status: {stt.replace('_', ' ')}.", "live paper call, not advice", int(k["created_ms"]), th)
     status = {}
     try: status = (json.loads((ROOT / "data/call_status.json").read_text()).get("coins") or {})
     except Exception:  # noqa: BLE001
@@ -389,7 +394,7 @@ def log_signals(out: dict, calls: list, now: int, st: dict) -> None:
     for k in calls:
         ev = k.get("why") or {}
         if True:
-            push("live_call", k["coin"], k["side"], f"Live call: limit {k['entry']:.4g}, stop {k['sl']:.4g}, targets {k['tp1']:.4g} and {k['tp2']:.4g}; herd {round(100 * (ev.get('herd_p_long') or 0))}% long of {ev.get('herd_voters')} voters, hourly funding {100 * (ev.get('funding_hourly') or 0):+.4f}%.", int(k["created_ms"]), float(k["ref"]), key=f"live_call-{k['id']}")
+            push("live_call", k["coin"], k["side"], f"Live call: limit {k['entry']:.4g}, stop {k['sl']:.4g}, {tgt_txt(k)}; herd {round(100 * (ev.get('herd_p_long') or 0))}% long of {ev.get('herd_voters')} voters, hourly funding {100 * (ev.get('funding_hourly') or 0):+.4f}%.", int(k["created_ms"]), float(k["ref"]), key=f"live_call-{k['id']}")
     for c in COINS:
         for e in out["coins"][c]["fresh_entries_60m"]:
             if now - e["t_ms"] <= 20 * 60000:
