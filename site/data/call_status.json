@@ -1,6 +1,6 @@
 {
- "updated_ms": 1796095761835,
- "updated_ist": "01 Dec 2026, 08:59 IST",
+ "updated_ms": 1796099381662,
+ "updated_ist": "01 Dec 2026, 09:59 IST",
  "coins": {
   "HYPE": {
    "call": null,
@@ -20,11 +20,11 @@
    "FZE": {
     "HYPE": {
      "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+     "reason": "funding z-score is -0.58; the rule needs 1.5 or more either way"
     },
     "SOL": {
      "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+     "reason": "funding z-score is +0.91; the rule needs 1.5 or more either way"
     }
    }
   },
