@@ -1,21 +1,22 @@
 {
- "total": 1855422,
+ "total": 1855521,
  "by_status": {
-  "A_tiny": 192980,
+  "A_pass": 1,
+  "A_tiny": 205779,
   "B_fail": 2281,
-  "C_fail": 16696,
+  "C_fail": 16697,
   "av_dormant": 12805,
   "hf_screened": 198861,
-  "lb_basic_fail": 30945,
-  "new": 1398976,
+  "lb_basic_fail": 30946,
+  "new": 1386273,
   "probable": 1082,
   "real_human": 796
  },
  "by_source": {
   "hf:hub": 1689088,
   "hf:reservoir": 941174,
-  "trades": 62491,
-  "leaderboard": 47466,
+  "trades": 62771,
+  "leaderboard": 47469,
   "hf:account_values": 42397,
   "holders:HYPE": 18238,
   "lb:week": 14211,
@@ -23,7 +24,7 @@
   "vault_depositor": 6976,
   "vault_leader": 6846,
   "holders:UBTC": 6843,
-  "explorer": 5871,
+  "explorer": 5890,
   "intake": 5013,
   "social:github": 4325,
   "social:harvest": 2141,
@@ -54,13 +55,13 @@
  "meta": {
   "hf_last": "1796017928.9564383",
   "hf_seed_last": "1796051880.090847",
-  "prio_applied_unix": "1796065698.7736576",
   "requeue_last": "1796068847.6682084",
   "requeue_counts": "{\"B_fail\": 457, \"C_recheck\": 2696, \"A_tiny\": 11849}",
   "fastbt_n": "794",
   "rate_B_per_min": "51.5",
-  "rate_C_per_min": "53.8",
-  "rate_A_per_min": "640.8"
+  "prio_applied_unix": "1796087839.0370698",
+  "rate_C_per_min": "104.0",
+  "rate_A_per_min": "294.0"
  },
- "updated_unix": 1796086469.7469466
+ "updated_unix": 1796088824.2324104
 }
