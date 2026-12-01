@@ -43,7 +43,43 @@
       "tp2": 62.4184,
       "time_stop_h": 48,
       "merges": "meter",
-      "note": "Levels from the meter reading that was sent. The same SELL first switched on at 17:44 IST at 71.026."
+      "note": "Levels from the meter reading that was sent. The same SELL first switched on at 17:44 IST at 71.026. Stood aside when the meter moved to NEUTRAL at 19:34 IST; exit is that meter mark.",
+      "exit": 70.536,
+      "exit_t_ms": 1796047468977,
+      "status": "closed"
+    },
+    {
+      "id": "chat-SOL-SELL-20261130-2053",
+      "t_ms": 1796052208977,
+      "coin": "SOL",
+      "side": "SHORT",
+      "source": "chat: meter SELL (score -33.7, 20:53 IST reading)",
+      "entry": 70.686,
+      "stop": 72.9051,
+      "tp1": 66.2477,
+      "tp2": 61.8094,
+      "time_stop_h": 48,
+      "note": "New SELL after the 18:20 signal was stood aside at 19:34 IST. Levels from the 20:53 IST meter reading. Stood aside when the meter moved to NEUTRAL at 21:06 IST; exit is that meter mark.",
+      "exit": 70.19,
+      "exit_t_ms": 1796052994887,
+      "status": "closed"
+    },
+    {
+      "id": "chat-SOL-SELL-20261201-0454",
+      "t_ms": 1796081040000,
+      "coin": "SOL",
+      "side": "SHORT",
+      "source": "chat: meter SELL (score -34.6, 04:54 IST reading)",
+      "entry": 72.051,
+      "stop": 74.3199,
+      "tp1": 67.5133,
+      "tp2": 62.9756,
+      "time_stop_h": 48,
+      "merges": "meter",
+      "status": "closed",
+      "note": "Levels from the 04:54 IST meter reading sent in chat. Mark around send time was about 72.39. Meter went NEUTRAL (-5.9) on the 10:06 IST rebuild after a stale-data bug was fixed; exit is that meter mark.",
+      "exit": 73.778,
+      "exit_t_ms": 1796097360000
     }
   ]
 }
