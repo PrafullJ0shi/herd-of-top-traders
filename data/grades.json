@@ -33,19 +33,19 @@
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1796055083343,
-   "graded_ms": 1796088152488,
+   "graded_ms": 1796092511691,
    "status": "open",
    "final": false,
-   "phase": "open",
+   "phase": "tp1_be",
    "ret": null,
    "roi_usd": null,
-   "tp_hits": 0,
-   "r_multiple": 1.416789172483072,
+   "tp_hits": 1,
+   "r_multiple": 2.080686197861688,
    "t_in": 1796056200000,
-   "t_out": 1796087700000,
-   "exit": 67.2708127,
+   "t_out": 1796092200000,
+   "exit": 68.73337380000001,
    "exit_reason": "time stop",
-   "fees_usd": 0.0004000000000000001,
+   "fees_usd": 0.00030000000000000003,
    "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
   },
   "BBC-HYPE-20261201-0033": {
@@ -53,28 +53,32 @@
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1796085225912,
-   "graded_ms": 1796088152488,
+   "graded_ms": 1796092511691,
    "rule": "BBC",
    "status": "open",
    "final": false,
-   "phase": "waiting",
-   "roi_usd": null,
+   "phase": "open",
+   "t_in": 1796087700000,
+   "entry_px": 67.096,
+   "note": "filled, trade still running; only closed results are scored",
    "ret": null,
-   "note": "limit order still live"
+   "roi_usd": null
   },
   "BBC-SOL-20261201-0033": {
    "id": "BBC-SOL-20261201-0033",
    "coin": "SOL",
    "side": "LONG",
    "created_ms": 1796085225912,
-   "graded_ms": 1796088152488,
+   "graded_ms": 1796092511691,
    "rule": "BBC",
    "status": "open",
    "final": false,
-   "phase": "waiting",
-   "roi_usd": null,
+   "phase": "open",
+   "t_in": 1796088600000,
+   "entry_px": 71.989,
+   "note": "filled, trade still running; only closed results are scored",
    "ret": null,
-   "note": "limit order still live"
+   "roi_usd": null
   }
  },
  "stats": {
@@ -93,7 +97,7 @@
   "max_drawdown_pct": 0.0,
   "curve": []
  },
- "updated_ms": 1796088152488,
+ "updated_ms": 1796092511691,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
