@@ -1,11 +1,11 @@
 {
- "built_at_ist": "02 Dec 2026, 02:40 IST",
+ "built_at_ist": "02 Dec 2026, 02:57 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
-  "signals": 13,
+  "signals": 14,
   "void": 2,
-  "open": 5,
+  "open": 6,
   "closed": 6,
   "wins": 5,
   "losses": 1,
@@ -325,7 +325,7 @@
    "t_ms": 1796085225912,
    "status": "open",
    "result_r": 0.21,
-   "result_pct": 1.63
+   "result_pct": 1.65
   },
   {
    "id": "BBC-SOL-20261201-0033",
@@ -342,8 +342,8 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "open",
-   "result_r": 0.36,
-   "result_pct": 1.75
+   "result_r": 0.37,
+   "result_pct": 1.79
   },
   {
    "id": "SOL-20261201-0757",
@@ -360,8 +360,8 @@
    "time_ist": "01 Dec 2026, 13:27 IST",
    "t_ms": 1796111835638,
    "status": "open",
-   "result_r": -0.01,
-   "result_pct": -0.04
+   "result_r": -0.03,
+   "result_pct": -0.08
   },
   {
    "id": "scalp-SOL-SP-C-1796114700000",
@@ -396,8 +396,8 @@
    "time_ist": "01 Dec 2026, 20:41 IST",
    "t_ms": 1796137884260,
    "status": "open",
-   "result_r": -0.02,
-   "result_pct": -0.06
+   "result_r": -0.04,
+   "result_pct": -0.09
   },
   {
    "id": "FZE-SOL-20261201-1630",
@@ -414,8 +414,26 @@
    "time_ist": "01 Dec 2026, 22:00 IST",
    "t_ms": 1796142619404,
    "status": "open",
-   "result_r": 0.01,
-   "result_pct": 0.06
+   "result_r": 0.0,
+   "result_pct": 0.02
+  },
+  {
+   "id": "HYPE-1796160436943",
+   "group": "meter",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "source": "meter SELL (score -30.3)",
+   "entry": 68.125,
+   "stop": 70.1688,
+   "tp1": 64.0375,
+   "tp2": 59.95,
+   "exit": null,
+   "note": null,
+   "time_ist": "02 Dec 2026, 02:57 IST",
+   "t_ms": 1796160436943,
+   "status": "open",
+   "result_r": null,
+   "result_pct": null
   }
  ]
 }
