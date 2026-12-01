@@ -1,5 +1,5 @@
 {
- "built_at_ist": "01 Dec 2026, 14:28 IST",
+ "built_at_ist": "01 Dec 2026, 14:45 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
@@ -17,17 +17,17 @@
   "wins_after_costs": 4
  },
  "totals_scalp": {
-  "signals": 6,
+  "signals": 7,
   "void": 0,
   "open": 0,
-  "closed": 6,
+  "closed": 7,
   "wins": 0,
-  "losses": 6,
-  "net_r": -6.0,
-  "r_counted": 6,
-  "net_pct": -3.58,
+  "losses": 7,
+  "net_r": -7.0,
+  "r_counted": 7,
+  "net_pct": -3.84,
   "net_r_after_costs": -7.49,
-  "net_pct_after_costs": -4.36,
+  "net_pct_after_costs": -4.62,
   "wins_after_costs": 0
  },
  "rows": [
@@ -288,7 +288,7 @@
    "t_ms": 1796055083343,
    "status": "open, TP1 hit",
    "result_r": 2.18,
-   "result_pct": 6.54
+   "result_pct": 6.55
   },
   {
    "id": "chat-SOL-SELL-20261201-0454",
@@ -325,7 +325,7 @@
    "t_ms": 1796085225912,
    "status": "open",
    "result_r": 0.38,
-   "result_pct": 2.92
+   "result_pct": 2.95
   },
   {
    "id": "BBC-SOL-20261201-0033",
@@ -342,8 +342,8 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "open",
-   "result_r": 0.37,
-   "result_pct": 1.82
+   "result_r": 0.38,
+   "result_pct": 1.87
   },
   {
    "id": "SOL-20261201-0757",
@@ -360,8 +360,26 @@
    "time_ist": "01 Dec 2026, 13:27 IST",
    "t_ms": 1796111835638,
    "status": "open",
-   "result_r": -0.04,
-   "result_pct": -0.11
+   "result_r": -0.05,
+   "result_pct": -0.16
+  },
+  {
+   "id": "scalp-SOL-SP-C-1796114700000",
+   "group": "scalp",
+   "coin": "SOL",
+   "side": "SHORT",
+   "source": "automatic scalp setup SP-C",
+   "entry": 73.289,
+   "stop": 73.479629,
+   "tp1": 73.003057,
+   "tp2": null,
+   "exit": null,
+   "note": null,
+   "time_ist": "01 Dec 2026, 14:30 IST",
+   "t_ms": 1796115600000,
+   "status": "stopped",
+   "result_r": -1.0,
+   "result_pct": -0.26
   }
  ]
 }
