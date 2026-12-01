@@ -1,5 +1,5 @@
 {
- "ts": 1796146040.6905327,
+ "ts": 1796147867.4272711,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,13 +355,13 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 18675,
+  "wallets_with_cached_fills": 18676,
   "old_pass_approx": 567,
   "new_pass": 2169,
   "old_first_reason": {
    "fill_rate>100": 704,
    "market_maker": 3747,
-   "too_few_trades": 9362,
+   "too_few_trades": 9363,
    "maker_share>0.5": 1095,
    "pass": 567,
    "api_sizes": 173,
@@ -373,7 +373,7 @@
    "regular_timing": 23
   },
   "new_reason": {
-   "low_quality": 3433,
+   "low_quality": 3434,
    "pass": 2169,
    "not_profitable": 12142,
    "scheduled_bot": 103,
@@ -385,14 +385,14 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1568,
-   "cash_flow": 3073,
+   "cash_flow": 3074,
    "market_maker": 3747,
    "maker_share>0.5": 4444,
-   "too_few_trades": 11441,
-   "short_record": 12195,
+   "too_few_trades": 11442,
+   "short_record": 12196,
    "not_profitable": 12548,
    "no_sleep_gap": 1693,
-   "one_hit": 4754,
+   "one_hit": 4755,
    "api_sizes": 338,
    "regular_timing": 48
   },
@@ -414,7 +414,7 @@
     "old_pass": 435
    },
    "hf:hub": {
-    "screened": 15580,
+    "screened": 15581,
     "new_pass": 1917,
     "old_pass": 518
    },
@@ -424,7 +424,7 @@
     "old_pass": 364
    },
    "hf:reservoir": {
-    "screened": 13318,
+    "screened": 13319,
     "new_pass": 1946,
     "old_pass": 529
    },
@@ -439,7 +439,7 @@
     "old_pass": 329
    },
    "trades": {
-    "screened": 5607,
+    "screened": 5611,
     "new_pass": 1331,
     "old_pass": 358
    },
@@ -454,8 +454,8 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 1502,
-    "new_pass": 340,
+    "screened": 1504,
+    "new_pass": 341,
     "old_pass": 47
    },
    "holders:UBTC": {
@@ -533,12 +533,12 @@
     "new_pass": 24,
     "old_pass": 4
    },
-   "social:hypurrscan": {
+   "hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
    },
-   "hypurrscan": {
+   "social:hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
