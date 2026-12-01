@@ -27,8 +27,8 @@ Updated 01 Dec, 05:58 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,855,715 |
-| Screened so far | 493,246 (1,362,469 still in the queue) |
+| Addresses collected | 1,855,881 |
+| Screened so far | 511,670 (1,344,211 still in the queue) |
 | Real traders (strict + probable) | **1,878** (796 strict, 1,082 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
@@ -44,12 +44,12 @@ Updated 01 Dec, 05:58 IST. Refreshed from `site/data/` on every publish.
 One reading per coin, BUY, SELL or NEUTRAL, built from every input the project has: the three trader tiers by count and by size, fresh and $100k+ entries, where the herd entered against the mark, their stop clusters, funding, open interest, liquidations, the 1h and 4h trend, and the named public wallets. Each input is scaled from -1 (short) to +1 (long) and the inputs are averaged with equal weights, fixed in [docs/meter-prereg.md](docs/meter-prereg.md) before any test. BUY at +30 or more, SELL at -30 or less. When it is not neutral, it prints a plan: stop 3 × the 1-hour ATR, TP1 at 2R (take half, stop to entry), TP2 at 4R. Results: [docs/meter.md](docs/meter.md).
 
 <!--METER-->
-Built 01 Dec, 08:09 IST. Label: **paper / untested, not advice**.
+Built 01 Dec, 08:59 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | +2.0 | 13 of 16 | Entries of $100k+, last 60 min: long $151k by a verified wallet at 01 Dec, 05:01 IST (points long, +6) | none (neutral band) |
-| SOL | **SELL** | -37.7 | 14 of 16 | Herd entry vs mark: persistent traders lean short from 84.74, +15.0% in profit (points short, -7) | short at 72.02, stop 74.32, TP1 67.42, TP2 62.83 |
+| HYPE | **NEUTRAL** | +1.3 | 13 of 16 | Entries of $100k+, last 60 min: long $151k by a verified wallet at 01 Dec, 05:01 IST (points long, +6) | none (neutral band) |
+| SOL | **SELL** | -36.4 | 14 of 16 | Herd entry vs mark: persistent traders lean short from 84.74, +15.0% in profit (points short, -7) | short at 72.02, stop 74.52, TP1 67.03, TP2 62.05 |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 1 calls logged, 1 resolved, average -1.03R.
 <!--/METER-->
