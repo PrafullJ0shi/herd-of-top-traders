@@ -28,7 +28,7 @@ def public_wallets():
         o["a"] = short(r.get("address"))
         o["positions"] = {c: {k: p.get(k) for k in POS} for c, p in (r.get("positions") or {}).items() if c in ("HYPE", "SOL")}
         rows.append(o)
-    out = {"updated_ist": d.get("updated_ist"), "updated_unix": d.get("updated_unix"), "note": "Public attributions only; ownership is not verified here. Account value and positions are live; 30-day figures as described in docs/public-wallets.md. No edge is claimed.", "rows": rows}
+    out = {"updated_ist": d.get("updated_ist"), "updated_unix": d.get("updated_unix"), "positions_updated_ist": d.get("positions_updated_ist"), "positions_updated_unix": d.get("positions_updated_unix"), "note": "Public attributions only; ownership is not verified here. Account value and positions are live; 30-day figures as described in docs/public-wallets.md. No edge is claimed.", "rows": rows}
     (ROOT / "site" / "data" / "public_wallets.json").write_text(json.dumps(out, separators=(",", ":")))
 
 

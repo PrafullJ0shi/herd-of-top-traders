@@ -446,6 +446,10 @@ def live():
                        "atr_1h": round(atr, 4), "reasons_for": agree, "reasons_against": against, "inputs": inputs, "plan": _plan(c, lab, mk, atr),
                        "version": live_v.split("-30")[0], "shadow_v2": {"score": round(s2, 1), "label": label(s2), "inputs_used": len(cb2), "inputs_total": len(all_keys), "label_note": LABEL_UNTESTED}}
     sc = scorecard(readings, mkt, now); btsum = None
+    try:                       # v3 (docs/meter-v3-prereg.md): real human traders only, shown beside v1, never the live meter until its forward test passes
+        import research.meter_v3 as V3; v3 = V3.build(now, sn["marks"], {c: readings[c]["atr_1h"] for c in COINS}, mkt)
+    except Exception as e:  # noqa: BLE001
+        v3 = {"error": f"{type(e).__name__}: {e}", "label": LABEL_UNTESTED}
     if bt:
         p = bt["variants"][bt["primary"]]
         btsum = {"period": bt["period"], "holdout_from": bt["holdout_from"], "all": p["all"], "holdout": p["holdout"], "thirds_R": p["thirds_R"], "random_p95_total_R": bt["random_direction"]["p95_total_R"],
@@ -454,9 +458,10 @@ def live():
                  "costs": bt["costs"], "input_info": bt["input_info"]}
     out = {"built_at_unix": now / 1000, "built_at_ist": ist(now), "label": "paper signal, not advice" if passed else LABEL_UNTESTED, "prereg": PREREG,
            "thresholds": {"buy": BUY, "sell": SELL}, "method": ("Equal-weight mean of every v1 input that has data this cycle, times 100; times 0.75 when 1h volatility is in its top 20% of the last 30 days. The v2 inputs are shown but not in the score (v2 did not pass its preregistered test)." if live_v.startswith("v1") else f"{live_v}: see docs/meter-v2-prereg.md."),
-           "coins": readings, "backtest": btsum, "scorecard": sc, "live_version": live_v, "v2": _v2_summary(v2bt)}
+           "coins": readings, "backtest": btsum, "scorecard": sc, "live_version": live_v, "v2": _v2_summary(v2bt), "v3": v3}
     (ROOT / "data/meter.json").write_text(json.dumps(out, indent=1)); (ROOT / "site/data/meter.json").write_text(json.dumps(out, separators=(",", ":")))
     print("meter", {c: (readings[c]["score"], readings[c]["label"]) for c in COINS})
+    print("meter v3", {c: ((v3.get("coins") or {}).get(c) or {}).get("score") for c in COINS})
 
 
 if __name__ == "__main__":

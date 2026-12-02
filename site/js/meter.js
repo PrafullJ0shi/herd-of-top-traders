@@ -98,10 +98,22 @@ function testsBlock(b, sc) {
   }
   if (sc) {
     const rec = (sc.recent || []).map((e) => `<tr><td>${esc(e.time_ist)}</td><td>${esc(e.coin)}</td><td>${esc(e.side)}</td><td class="r">${num(e.score)}</td><td class="r">${pxf(e.mark)}</td><td class="r">${pxf(e.stop)}</td><td class="r">${pxf(e.tp1)}</td><td>${e.status === "closed" ? `${esc(e.exit)}, ${num(e.R, 2)}R` : e.tp1_hit ? "open, TP1 reached" : "open"}</td></tr>`).join("");
-    h += `<p class="mt-sub">Live scorecard</p><p class="mt-cap" style="margin-top:0">${sc.logged} calls logged, ${sc.closed} resolved, ${sc.open} open${sc.closed ? `; hit rate ${pct(sc.hit_rate)}, average ${num(sc.avg_R, 2)}R, total ${num(sc.total_R, 1)}R` : ""}. Each BUY or SELL is logged at the mark and resolved on later 15-minute candles with the same costs.</p>`
+    h += `<p class="mt-sub">Live scorecard</p><p class="mt-cap" style="margin-top:0">${sc.logged} calls logged, ${sc.closed} resolved, ${sc.open} open${sc.closed ? `; hit rate ${pct(sc.hit_rate)}, average ${num(sc.avg_R, 2)}R, total ${num(sc.total_R, 1)}R` : ""}. Each BUY or SELL is logged at the mark and resolved on later 15-minute candles with the same costs. Like the backtest, the scorecard holds one open call per coin and pauses 4 hours after an exit, so a new reading on a coin that already has an open call is shown above but not logged again.</p>`
       + (rec ? `<div class="mt-tw"><table><thead><tr><th>Logged</th><th>Coin</th><th>Side</th><th class="r">Score</th><th class="r">Entry</th><th class="r">Stop</th><th class="r">TP1</th><th>Result</th></tr></thead><tbody>${rec}</tbody></table></div>` : "");
   }
   return h;
+}
+
+function v3Block(v) {
+  if (!v) return "";
+  if (v.error) return `<p class="mt-sub">Meter v3, real human traders only</p><p class="mt-cap">Not built this cycle.</p>`;
+  const u = v.universe || {}, n = (x) => (x == null ? "–" : Number(x).toLocaleString("en-IN"));
+  const rows = Object.entries(v.coins || {}).map(([c, r]) => `<tr><td>${esc(c)}</td><td class="r">${r.score == null ? "–" : num(r.score)}</td><td>${r.score == null ? esc(r.why_none || "no score") : esc(r.label)}</td><td class="r">${r.long} / ${r.short}</td><td class="r">${num(r.inputs.count, 2)}</td><td class="r">${num(r.inputs.size_capped, 2)}</td><td class="r">${num(r.inputs.quality_count, 2)}</td></tr>`).join("");
+  const sc = v.scorecard || {};
+  return `<p class="mt-sub">Meter v3, real human traders only (${esc(v.label)})</p>`
+    + `<p class="mt-cap" style="margin-top:0">Of ${n(u.universe)} wallets scanned, ${n(u.unscreened)} are still waiting in the queue, ${n(u.excluded_mm)} were taken out as market-maker or hedging accounts, ${n(u.excluded_fake)} as fake or automated accounts, and ${n(u.not_qualified_other)} did not qualify for other reasons (dust, too few trades, not profitable). ${n(u.voters)} real human traders vote. ${n(v.reads && v.reads.fresh_reads)} of them were read in the last 90 minutes.</p>`
+    + `<div class="mt-tw"><table><thead><tr><th>Coin</th><th class="r">v3 score</th><th>Reading</th><th class="r">Long / short</th><th class="r">Count</th><th class="r">Size (capped)</th><th class="r">Quality count</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    + `<p class="mt-cap">${esc(v.method)} v1 above stays the live meter. v3 calls are logged separately (${sc.logged || 0} so far); first honest read on ${esc(v.first_read)} with at least ${v.min_closed_calls} closed calls. Rules: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/${esc(v.prereg)}">${esc(v.prereg)}</a>.</p>`;
 }
 
 async function renderMeter() {
@@ -117,7 +129,7 @@ async function renderMeter() {
     + `<div class="sheet mt-sheet"><p class="mt-paper">${esc(d.label)}</p>`
     + `<div class="mt-grid">${Object.entries(d.coins).map(([c, r]) => coinBlock(c, r, th)).join("")}</div>`
     + `<p class="mt-cap">${esc(d.method)} Inputs and weights were fixed before any test, in <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/${esc(d.prereg)}">${esc(d.prereg)}</a>.</p>`
-    + testsBlock(d.backtest, d.scorecard) + `</div>`;
+    + testsBlock(d.backtest, d.scorecard) + v3Block(d.v3) + `</div>`;
   sec.hidden = false;
   document.querySelectorAll('a[href="#meter"]').forEach((a) => { a.hidden = false; });
 }

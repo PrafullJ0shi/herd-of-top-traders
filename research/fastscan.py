@@ -155,6 +155,11 @@ def ingest(c) -> None:
             log.info("prio: scored %s, promoted %s hf_screened into the official funnel", info.get("scored"), info.get("promoted_from_hf_screened"))
     except Exception as exc:  # noqa: BLE001
         log.warning("prio_active: %s", exc)
+    try:                                               # order stage A by each source's measured yield of real traders (order only, no screen changes)
+        from research.source_prio import apply_source_prio
+        log.info("source_prio: raised %s", apply_source_prio(c).get("rows_raised"))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("source_prio: %s", exc)
 
 
 def requeue_stale(c, hours: float = 24.0) -> dict:

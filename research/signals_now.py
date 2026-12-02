@@ -31,7 +31,8 @@ LABEL = "paper / untested, not advice"
 FRESH_MS = 12 * 60 * 1000  # refresh the preregistered tracked set at least this often
 STALE_MS = 15 * 60 * 1000  # rotate the rest of the all-verified cache on this cycle
 SNAP_PER_MIN = 300  # leave the rest of the 1,200/min public budget for fastscan and the herd sweep
-SNAP_DEADLINE_SEC = 240  # stay inside the signals_loop timeout
+SNAP_DEADLINE_SEC = 270  # stay inside the signals_loop timeout (480 s)
+FULL_MS = 75 * 60 * 1000  # oldest-first refresh of every all-verified wallet before the 15-minute holder refresh
 MAX_FETCH = 800
 
 
@@ -203,6 +204,7 @@ def plan_fetch(ver: list[str], all_v: list[str], pos: dict, fetched_at: dict, no
 
     add(list(ver), lambda a: age(a) >= FRESH_MS)
     add(list(all_v), lambda a: a not in fetched_at)
+    add(sorted(all_v, key=lambda a: (int(fetched_at.get(a, 0)), a)), lambda a: age(a) >= FULL_MS)   # every verified wallet at least every ~75 min (meter v3 needs 70% under 90 min)
     add(holders, lambda a: age(a) >= STALE_MS)
     add(sorted(all_v, key=lambda a: (int(fetched_at.get(a, 0)), a)), lambda a: age(a) >= STALE_MS)
     return ordered[:max_n]
