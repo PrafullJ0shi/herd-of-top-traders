@@ -23,6 +23,11 @@ data/smart_flow/log.jsonl
 data/universe/*.parquet
 data/universe/*.duckdb
 data/universe/*.duckdb.wal
+
+# full wallet-scan database (do not commit the 1.8M address list)
+data/universe/fastscan.sqlite
+data/universe/fastscan.sqlite-shm
+data/universe/fastscan.sqlite-wal
 data/universe/hf_year_addrs.txt
 data/universe/hf_hub_addrs.txt
 
