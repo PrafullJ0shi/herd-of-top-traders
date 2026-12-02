@@ -255,7 +255,7 @@ async function renderPublic() {
     const kinds = [["all", "All"], ["person", "Traders"], ["org_fund", "Funds"], ["org_mm", "Market makers"], ["org_protocol", "Protocols"]].filter(([k]) => k === "all" || rows.some((r) => r.kind === k));
     el.innerHTML = `<div class="filters" role="group" aria-label="Filter public wallets">${kinds.map(([k, n], i) => `<button type="button" data-k="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
       <div class="cards3">${rows.map(pwCard).join("")}</div>
-      <p class="sec-foot">${rows.length} wallets: ${people} named traders and ${rows.length - people} firms, funds and protocols; ${holding} hold HYPE or SOL right now. ${esc(d.note || "")} Updated ${esc(d.updated_ist || "")}. Write-up: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/public-wallets.md">public wallets</a>.</p>`;
+      <p class="sec-foot">${rows.length} wallets: ${people} named traders and ${rows.length - people} firms, funds and protocols; ${holding} hold HYPE or SOL right now. ${esc(d.note || "")} Names and figures updated ${esc(d.updated_ist || "")}${d.positions_updated_ist ? `; positions and account values read ${esc(d.positions_updated_ist)}` : ""}. Write-up: <a href="https://github.com/PrafullJ0shi/herd-of-top-traders/blob/main/docs/public-wallets.md">public wallets</a>.</p>`;
     el.removeAttribute("aria-busy");
     el.querySelectorAll(".filters button").forEach((b) => b.addEventListener("click", () => {
       el.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
