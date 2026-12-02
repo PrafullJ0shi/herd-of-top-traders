@@ -1,10 +1,10 @@
 {
- "updated_ms": 1796212254157,
- "updated_ist": "02 Dec 2026, 17:20 IST",
+ "updated_ms": 1796215865051,
+ "updated_ist": "02 Dec 2026, 18:21 IST",
  "coins": {
   "HYPE": {
-   "call": null,
-   "reason": "funding is not at an extreme (it sits at the 14th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
+   "call": "HYPE-20261202-1251",
+   "reason": "call made"
   },
   "rules": {
    "BBC": {
@@ -20,7 +20,7 @@
    "FZE": {
     "HYPE": {
      "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+     "reason": "funding z-score is +0.44; the rule needs 1.5 or more either way"
     },
     "SOL": {
      "call": null,
@@ -30,7 +30,7 @@
   },
   "SOL": {
    "call": null,
-   "reason": "funding is not at an extreme (it sits at the 45th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
+   "reason": "funding is not at an extreme (it sits at the 44th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
   }
  },
  "spec": {
