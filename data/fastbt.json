@@ -1,5 +1,5 @@
 {
- "built_at_unix": 1796085242.9012792,
+ "built_at_unix": 1796173886.0325792,
  "spec": {
   "stop": 3.0,
   "tps": [
@@ -35,13 +35,13 @@
   ],
   "FRESH": [
    "18 Nov 00:00",
-   "01 Dec 01:00"
+   "02 Dec 00:45"
   ]
  },
  "herd_sizes": {
-  "v1": 503,
-  "v2": 796,
-  "expanded": 1878
+  "v1": 508,
+  "v2": 803,
+  "expanded": 1893
  },
  "herd_note": "v1/v2 are the live filters (maker-based / maker-neutral) applied to today's universe, so the sizes differ from the 44 and 123 that were live on 29 Nov 2026. expanded = verified plus probable.",
  "lookahead_note": "Herd members were chosen with the whole 19 Oct - 17 Nov window in view, so IS and OOS both carry selection look-ahead; FRESH (after 17 Nov, positions from the API) is the only clean segment.",
@@ -84,22 +84,22 @@
     "gross": 6.06
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 12,
+    "signals": 14,
+    "filled": 13,
     "void": 1,
-    "void_rate": 0.077,
-    "mean_usd": -0.038,
-    "total_usd": -0.45,
-    "win_rate": 0.417,
-    "pf": 0.97,
-    "max_dd_usd": 9.55,
-    "t": -0.04,
+    "void_rate": 0.071,
+    "mean_usd": -0.193,
+    "total_usd": -2.5,
+    "win_rate": 0.385,
+    "pf": 0.87,
+    "max_dd_usd": 11.6,
+    "t": -0.2,
     "tp2": 0,
-    "stop": 5,
+    "stop": 6,
     "breakeven": 1,
     "time": 5,
     "open": 1,
-    "gross": 0.0
+    "gross": -2.0
    }
   },
   "HYPE|v2|live": {
@@ -140,22 +140,22 @@
     "gross": 6.06
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 12,
+    "signals": 14,
+    "filled": 13,
     "void": 1,
-    "void_rate": 0.077,
-    "mean_usd": -0.038,
-    "total_usd": -0.45,
-    "win_rate": 0.417,
-    "pf": 0.97,
-    "max_dd_usd": 9.55,
-    "t": -0.04,
+    "void_rate": 0.071,
+    "mean_usd": -0.193,
+    "total_usd": -2.5,
+    "win_rate": 0.385,
+    "pf": 0.87,
+    "max_dd_usd": 11.6,
+    "t": -0.2,
     "tp2": 0,
-    "stop": 5,
+    "stop": 6,
     "breakeven": 1,
     "time": 5,
     "open": 1,
-    "gross": 0.0
+    "gross": -2.0
    }
   },
   "HYPE|expanded|live": {
@@ -196,22 +196,22 @@
     "gross": 6.06
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 12,
+    "signals": 14,
+    "filled": 13,
     "void": 1,
-    "void_rate": 0.077,
-    "mean_usd": -0.038,
-    "total_usd": -0.45,
-    "win_rate": 0.417,
-    "pf": 0.97,
-    "max_dd_usd": 9.55,
-    "t": -0.04,
+    "void_rate": 0.071,
+    "mean_usd": -0.193,
+    "total_usd": -2.5,
+    "win_rate": 0.385,
+    "pf": 0.87,
+    "max_dd_usd": 11.6,
+    "t": -0.2,
     "tp2": 0,
-    "stop": 5,
+    "stop": 6,
     "breakeven": 1,
     "time": 5,
     "open": 1,
-    "gross": 0.0
+    "gross": -2.0
    }
   },
   "HYPE|none|fund_only": {
@@ -252,22 +252,22 @@
     "gross": 6.48
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 12,
+    "signals": 14,
+    "filled": 13,
     "void": 1,
-    "void_rate": 0.077,
-    "mean_usd": -0.465,
-    "total_usd": -5.58,
-    "win_rate": 0.333,
-    "pf": 0.71,
-    "max_dd_usd": 10.87,
-    "t": -0.5,
+    "void_rate": 0.071,
+    "mean_usd": -0.587,
+    "total_usd": -7.63,
+    "win_rate": 0.308,
+    "pf": 0.64,
+    "max_dd_usd": 11.21,
+    "t": -0.68,
     "tp2": 0,
-    "stop": 5,
+    "stop": 6,
     "breakeven": 1,
     "time": 5,
     "open": 1,
-    "gross": -5.06
+    "gross": -7.06
    }
   },
   "HYPE|v1|herd_follow": {
@@ -364,22 +364,22 @@
     "gross": -19.82
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 13,
+    "signals": 14,
+    "filled": 14,
     "void": 0,
     "void_rate": 0.0,
-    "mean_usd": -0.68,
-    "total_usd": -8.84,
-    "win_rate": 0.231,
-    "pf": 0.5,
+    "mean_usd": -0.639,
+    "total_usd": -8.95,
+    "win_rate": 0.214,
+    "pf": 0.49,
     "max_dd_usd": 12.45,
-    "t": -1.14,
+    "t": -1.15,
     "tp2": 0,
     "stop": 8,
     "breakeven": 0,
-    "time": 5,
+    "time": 6,
     "open": 1,
-    "gross": -8.0
+    "gross": -8.03
    }
   },
   "HYPE|expanded|herd_follow": {
@@ -415,22 +415,22 @@
     "gross": -4.0
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 13,
+    "signals": 14,
+    "filled": 14,
     "void": 0,
     "void_rate": 0.0,
-    "mean_usd": -0.68,
-    "total_usd": -8.84,
-    "win_rate": 0.231,
-    "pf": 0.5,
+    "mean_usd": -0.639,
+    "total_usd": -8.95,
+    "win_rate": 0.214,
+    "pf": 0.49,
     "max_dd_usd": 12.45,
-    "t": -1.14,
+    "t": -1.15,
     "tp2": 0,
     "stop": 8,
     "breakeven": 0,
-    "time": 5,
+    "time": 6,
     "open": 1,
-    "gross": -8.0
+    "gross": -8.03
    }
   },
   "HYPE|v1|herd_fade": {
@@ -527,22 +527,22 @@
     "gross": -2.53
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 12,
+    "signals": 14,
+    "filled": 13,
     "void": 1,
-    "void_rate": 0.077,
-    "mean_usd": -0.19,
-    "total_usd": -2.28,
-    "win_rate": 0.417,
-    "pf": 0.87,
-    "max_dd_usd": 10.73,
-    "t": -0.19,
+    "void_rate": 0.071,
+    "mean_usd": -0.333,
+    "total_usd": -4.33,
+    "win_rate": 0.385,
+    "pf": 0.78,
+    "max_dd_usd": 12.78,
+    "t": -0.37,
     "tp2": 0,
-    "stop": 5,
+    "stop": 6,
     "breakeven": 1,
     "time": 5,
     "open": 1,
-    "gross": -1.83
+    "gross": -3.83
    }
   },
   "HYPE|expanded|herd_fade": {
@@ -578,22 +578,22 @@
     "gross": -0.0
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 12,
+    "signals": 14,
+    "filled": 13,
     "void": 1,
-    "void_rate": 0.077,
-    "mean_usd": -0.19,
-    "total_usd": -2.28,
-    "win_rate": 0.417,
-    "pf": 0.87,
-    "max_dd_usd": 10.73,
-    "t": -0.19,
+    "void_rate": 0.071,
+    "mean_usd": -0.333,
+    "total_usd": -4.33,
+    "win_rate": 0.385,
+    "pf": 0.78,
+    "max_dd_usd": 12.78,
+    "t": -0.37,
     "tp2": 0,
-    "stop": 5,
+    "stop": 6,
     "breakeven": 1,
     "time": 5,
     "open": 1,
-    "gross": -1.83
+    "gross": -3.83
    }
   },
   "SOL|v1|live": {
@@ -802,22 +802,22 @@
     "gross": 7.06
    },
    "FRESH": {
-    "signals": 11,
-    "filled": 10,
+    "signals": 13,
+    "filled": 12,
     "void": 1,
-    "void_rate": 0.091,
-    "mean_usd": -0.707,
-    "total_usd": -7.07,
+    "void_rate": 0.077,
+    "mean_usd": -0.695,
+    "total_usd": -8.34,
     "win_rate": 0.5,
-    "pf": 0.54,
+    "pf": 0.5,
     "max_dd_usd": 13.37,
-    "t": -0.65,
+    "t": -0.78,
     "tp2": 0,
     "stop": 3,
     "breakeven": 0,
-    "time": 6,
-    "open": 2,
-    "gross": -6.69
+    "time": 8,
+    "open": 0,
+    "gross": -7.9
    }
   },
   "SOL|v1|herd_follow": {
@@ -858,22 +858,22 @@
     "gross": 11.13
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 12,
+    "signals": 14,
+    "filled": 13,
     "void": 1,
-    "void_rate": 0.077,
-    "mean_usd": -0.071,
-    "total_usd": -0.85,
-    "win_rate": 0.417,
+    "void_rate": 0.071,
+    "mean_usd": -0.065,
+    "total_usd": -0.84,
+    "win_rate": 0.462,
     "pf": 0.9,
     "max_dd_usd": 5.85,
     "t": -0.15,
     "tp2": 0,
     "stop": 2,
     "breakeven": 0,
-    "time": 10,
+    "time": 11,
     "open": 1,
-    "gross": -0.3
+    "gross": -0.26
    }
   },
   "SOL|v2|herd_follow": {
@@ -914,22 +914,22 @@
     "gross": 14.89
    },
    "FRESH": {
-    "signals": 12,
-    "filled": 11,
+    "signals": 13,
+    "filled": 12,
     "void": 1,
-    "void_rate": 0.083,
-    "mean_usd": 0.558,
+    "void_rate": 0.077,
+    "mean_usd": 0.512,
     "total_usd": 6.14,
-    "win_rate": 0.545,
+    "win_rate": 0.583,
     "pf": 2.1,
     "max_dd_usd": 3.72,
-    "t": 0.92,
+    "t": 0.93,
     "tp2": 0,
     "stop": 1,
     "breakeven": 0,
-    "time": 10,
+    "time": 11,
     "open": 1,
-    "gross": 6.59
+    "gross": 6.62
    }
   },
   "SOL|expanded|herd_follow": {
@@ -970,22 +970,22 @@
     "gross": 11.13
    },
    "FRESH": {
-    "signals": 12,
-    "filled": 11,
+    "signals": 13,
+    "filled": 12,
     "void": 1,
-    "void_rate": 0.083,
-    "mean_usd": 0.558,
+    "void_rate": 0.077,
+    "mean_usd": 0.512,
     "total_usd": 6.14,
-    "win_rate": 0.545,
+    "win_rate": 0.583,
     "pf": 2.1,
     "max_dd_usd": 3.72,
-    "t": 0.92,
+    "t": 0.93,
     "tp2": 0,
     "stop": 1,
     "breakeven": 0,
-    "time": 10,
+    "time": 11,
     "open": 1,
-    "gross": 6.59
+    "gross": 6.62
    }
   },
   "SOL|v1|herd_fade": {
@@ -1026,22 +1026,22 @@
     "gross": -6.39
    },
    "FRESH": {
-    "signals": 13,
-    "filled": 13,
+    "signals": 14,
+    "filled": 14,
     "void": 0,
     "void_rate": 0.0,
-    "mean_usd": -0.354,
-    "total_usd": -4.6,
-    "win_rate": 0.385,
+    "mean_usd": -0.336,
+    "total_usd": -4.71,
+    "win_rate": 0.357,
     "pf": 0.64,
     "max_dd_usd": 6.21,
-    "t": -0.58,
+    "t": -0.59,
     "tp2": 1,
     "stop": 5,
     "breakeven": 0,
-    "time": 7,
+    "time": 8,
     "open": 1,
-    "gross": -3.95
+    "gross": -3.99
    }
   },
   "SOL|v2|herd_fade": {
@@ -1082,22 +1082,22 @@
     "gross": -11.72
    },
    "FRESH": {
-    "signals": 12,
-    "filled": 12,
+    "signals": 13,
+    "filled": 13,
     "void": 0,
     "void_rate": 0.0,
-    "mean_usd": -1.087,
-    "total_usd": -13.04,
-    "win_rate": 0.25,
+    "mean_usd": -1.011,
+    "total_usd": -13.14,
+    "win_rate": 0.231,
     "pf": 0.12,
     "max_dd_usd": 13.77,
-    "t": -3.23,
+    "t": -3.18,
     "tp2": 0,
     "stop": 6,
     "breakeven": 0,
-    "time": 6,
+    "time": 7,
     "open": 1,
-    "gross": -12.43
+    "gross": -12.47
    }
   },
   "SOL|expanded|herd_fade": {
@@ -1138,22 +1138,22 @@
     "gross": -12.54
    },
    "FRESH": {
-    "signals": 12,
-    "filled": 12,
+    "signals": 13,
+    "filled": 13,
     "void": 0,
     "void_rate": 0.0,
-    "mean_usd": -1.087,
-    "total_usd": -13.04,
-    "win_rate": 0.25,
+    "mean_usd": -1.011,
+    "total_usd": -13.14,
+    "win_rate": 0.231,
     "pf": 0.12,
     "max_dd_usd": 13.77,
-    "t": -3.23,
+    "t": -3.18,
     "tp2": 0,
     "stop": 6,
     "breakeven": 0,
-    "time": 6,
+    "time": 7,
     "open": 1,
-    "gross": -12.43
+    "gross": -12.47
    }
   }
  },
@@ -1173,13 +1173,13 @@
    "best_variant": "SOL|v2|herd_follow"
   },
   "FRESH": {
-   "p": 0.7491,
-   "best_mean_usd_per_day": 0.439,
-   "n_days": 14,
+   "p": 0.7646,
+   "best_mean_usd_per_day": 0.41,
+   "n_days": 15,
    "variants": 20,
    "best_variant": "SOL|v2|herd_follow"
   }
  },
  "verdict": "EDGE NOT SHOWN: the best variant does not beat the reality check out of sample",
- "seconds": 9.85
+ "seconds": 20.56
 }
