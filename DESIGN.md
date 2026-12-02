@@ -118,3 +118,13 @@ Text at least 4.5:1 on its ground. Glossary terms are focusable and show their t
   - graded on public Hyperliquid candles; after-cost results come from `data/own_calls_grade.json`;
   - prices, R and % only. No sizes, balances or account details.
   - headline totals for sent signals sit beside a second row for automatic scalp setups (logged, not sent); a status of void is shown as "order never filled".
+
+## Funnel fold ("Who gets left out, and why?")
+
+A closed fold in More detail, after "How far has the scan got?". It answers one question: how is the whole wallet database sorted, and what do the groups look like. It uses the existing tokens only: paper and ink, the one accent (`--accent`) and IBM Plex Sans. No new colour, no gradient, no glow, no emoji, no cards.
+
+- **Stage bars.** One horizontal bar per outcome, widths in proportion to wallets; only the two real-trader bars use the accent, the rest are muted ink. Count at the end of each bar. Right-angle geometry only, no arrows, no shadows, corner radius 2.
+- **Coin mix.** One stacked bar per group, the three biggest coins by traded value and the rest in ink tones; HYPE, when it is one of the three, takes the accent. Labels sit inside a segment only when it is wide enough to hold them.
+- **Tables.** The existing `.tbl` style: reasons (kind and outcome) and hold time, fills a day and resting-order share per group.
+- **What it never shows.** No address, no short address, no per-wallet row, no account value of Prafull's. Groups under 20 wallets are not shown. Resting (limit) orders are described and never used to exclude a wallet. The wording stays neutral and makes no claim that any group will win.
+- Both SVGs carry `role="img"`, a title and a description, and sit in a horizontal scroller so a phone does not scroll the page.

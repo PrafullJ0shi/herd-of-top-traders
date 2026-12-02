@@ -22,6 +22,8 @@ timeout 60 $PY -m research.source_prio --quiet >/dev/null 2>&1 || true
 python3 scripts/apply_flags.py
 # Named public wallets: positions and equity re-read at most every 10 minutes (the meter reads them live).
 timeout 60 $PY -m research.public_positions >/dev/null 2>&1 || true
+# Forward test (docs/copy-forward-prereg.md): log position changes of the frozen copy set from the live snapshots. Logging only, no simulation.
+timeout 60 $PY -m research.copy_forward --log >/dev/null 2>&1 || true
 # The meter (research/meter.py) reads data/signals_now.json, so it runs here, once per signals cycle, before the README numbers.
 timeout 150 $PY -m research.meter >/dev/null 2>&1 || true
 # Live numbers in the README come from the same data files (committed with the next data commit).
