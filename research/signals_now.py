@@ -33,6 +33,7 @@ STALE_MS = 15 * 60 * 1000  # rotate the rest of the all-verified cache on this c
 SNAP_PER_MIN = 300  # leave the rest of the 1,200/min public budget for fastscan and the herd sweep
 SNAP_DEADLINE_SEC = 270  # stay inside the signals_loop timeout (480 s)
 FULL_MS = 75 * 60 * 1000  # oldest-first refresh of every all-verified wallet before the 15-minute holder refresh
+V3_MS = 60 * 60 * 1000  # refresh meter-v3 voters at least every 60 min so they stay inside the 90-minute score window
 MAX_FETCH = 800
 
 
@@ -185,8 +186,13 @@ def all_verified() -> tuple[list[str], dict[str, int]]:
     return addrs, counts
 
 
-def plan_fetch(ver: list[str], all_v: list[str], pos: dict, fetched_at: dict, now: int, max_n: int = MAX_FETCH) -> list[str]:
-    """Refresh the preregistered set first, then wallets never read, then known holders, then the oldest cache."""
+def plan_fetch(ver: list[str], all_v: list[str], pos: dict, fetched_at: dict, now: int, max_n: int = MAX_FETCH, v3_voters: set[str] | None = None) -> list[str]:
+    """Unread first, then meter-v3 voters older than 60 min, then the preregistered set, then the rest of the cache.
+
+    v3 is scored only when at least 70% of its voters were read in the last 90 minutes (docs/meter-v3-prereg.md,
+    unchanged). This only changes the order of live reads so that window is kept, and does not change who is a voter.
+    The preregistered set is still refreshed every 12 minutes once those v3 voters have been queued.
+    """
     def age(a: str) -> int:
         t = fetched_at.get(a)
         return 10**18 if t is None else now - int(t)
@@ -194,6 +200,7 @@ def plan_fetch(ver: list[str], all_v: list[str], pos: dict, fetched_at: dict, no
     holders = [a for a in all_v if a in pos and any(abs(pos[a].get(c, 0.0)) >= DUST for c in COINS)]
     ordered: list[str] = []
     seen: set[str] = set()
+    v3 = [a for a in (v3_voters or set()) if a]
 
     def add(addrs: list[str], pred) -> None:
         for a in addrs:
@@ -202,9 +209,10 @@ def plan_fetch(ver: list[str], all_v: list[str], pos: dict, fetched_at: dict, no
             seen.add(a)
             ordered.append(a)
 
-    add(list(ver), lambda a: age(a) >= FRESH_MS)
     add(list(all_v), lambda a: a not in fetched_at)
-    add(sorted(all_v, key=lambda a: (int(fetched_at.get(a, 0)), a)), lambda a: age(a) >= FULL_MS)   # every verified wallet at least every ~75 min (meter v3 needs 70% under 90 min)
+    add(sorted(v3, key=lambda a: (int(fetched_at.get(a, 0)), a)), lambda a: age(a) >= V3_MS)
+    add(list(ver), lambda a: age(a) >= FRESH_MS)
+    add(sorted(all_v, key=lambda a: (int(fetched_at.get(a, 0)), a)), lambda a: age(a) >= FULL_MS)
     add(holders, lambda a: age(a) >= STALE_MS)
     add(sorted(all_v, key=lambda a: (int(fetched_at.get(a, 0)), a)), lambda a: age(a) >= STALE_MS)
     return ordered[:max_n]
@@ -448,7 +456,13 @@ def main(fill_only: bool = False, per_min: int = SNAP_PER_MIN, deadline_sec: flo
     st = json.loads(STATE.read_text()) if STATE.exists() else {"pos": {}, "events": []}
     prev = st.get("pos", {})
     fetched_at = fetched_times(st, prev)
-    want = plan_fetch(ver, all_v, prev, fetched_at, now, max_n=len(all_v) if fill_only else MAX_FETCH)
+    v3_voters: set[str] = set()
+    try:
+        from research.meter_v3 import voters_and_counts
+        v3_voters = set(voters_and_counts()[0])
+    except Exception:  # noqa: BLE001
+        pass
+    want = plan_fetch(ver, all_v, prev, fetched_at, now, max_n=len(all_v) if fill_only else MAX_FETCH, v3_voters=v3_voters)
     pos, marks, det, funding, atr1h = asyncio.run(snapshot(want, per_min=per_min, deadline=time.monotonic() + deadline_sec))
     events = [e for e in st.get("events", []) if now - e["t"] <= 6 * HOUR]
     for a, p in pos.items():

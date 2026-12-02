@@ -92,9 +92,26 @@ def test_plan_fetch_prefers_unseen_then_oldest():
         # n1 never fetched
     }
     got = plan_fetch(ver, all_v, pos, fetched_at, now, max_n=10)
-    assert got[0] == "v1"
-    assert got[1] == "n1"
+    assert got[0] == "n1"
+    assert got[1] == "v1"
     assert "h1" in got and got.index("h1") < got.index("o1")
+
+
+def test_plan_fetch_puts_stale_v3_voters_before_tracked_and_other_old_wallets():
+    from research.signals_now import FRESH_MS, STALE_MS, V3_MS, plan_fetch
+    now = 1_000_000_000_000
+    ver = ["v1"]
+    all_v = ["v1", "voter", "other"]
+    pos = {a: {"HYPE": 0.0, "SOL": 0.0} for a in all_v}
+    fetched_at = {
+        "v1": now - (FRESH_MS + 1),
+        "voter": now - (V3_MS + 1),
+        "other": now - (V3_MS + 3_600_000),
+    }
+    got = plan_fetch(ver, all_v, pos, fetched_at, now, max_n=10, v3_voters={"voter"})
+    assert got[0] == "voter"
+    assert got[1] == "v1"
+    assert "other" in got and got.index("other") > got.index("v1")
 
 
 def test_plan_fetch_skips_fresh_tracked_wallets():
