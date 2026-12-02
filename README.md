@@ -23,12 +23,12 @@ It reads public data only. No keys, no wallet connection, no orders. Python rese
 ## Live numbers
 
 <!--STATS-->
-Updated 02 Dec, 18:44 IST. Refreshed from `site/data/` on every publish.
+Updated 02 Dec, 19:22 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,862,071 |
-| Screened so far | 1,419,769 (442,302 still in the queue) |
+| Addresses collected | 1,862,176 |
+| Screened so far | 1,436,369 (425,807 still in the queue) |
 | Real traders (strict + probable) | **1,901** (805 strict, 1,096 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
@@ -44,12 +44,12 @@ Updated 02 Dec, 18:44 IST. Refreshed from `site/data/` on every publish.
 One reading per coin, BUY, SELL or NEUTRAL, built from every input the project has: the three trader tiers by count and by size, fresh and $100k+ entries, where the herd entered against the mark, their stop clusters, funding, open interest, liquidations, the 1h and 4h trend, and the named public wallets. Each input is scaled from -1 (short) to +1 (long) and the inputs are averaged with equal weights, fixed in [docs/meter-prereg.md](docs/meter-prereg.md) before any test. BUY at +30 or more, SELL at -30 or less. When it is not neutral, it prints a plan: stop 3 × the 1-hour ATR, TP1 at 2R (take half, stop to entry), TP2 at 4R. Results: [docs/meter.md](docs/meter.md).
 
 <!--METER-->
-Built 02 Dec, 18:50 IST. Label: **paper / untested, not advice**.
+Built 02 Dec, 19:27 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | -9.7 | 12 of 16 | Named public wallets: 2 named people hold HYPE: $15 long vs $12.75M short (points short, -8) | none (neutral band) |
-| SOL | **NEUTRAL** | -25.0 | 11 of 16 | Named public wallets: 2 named people hold SOL: $0 long vs $8.08M short (points short, -9) | none (neutral band) |
+| HYPE | **NEUTRAL** | -17.2 | 11 of 16 | Named public wallets: 2 named people hold HYPE: $15 long vs $12.78M short (points short, -9) | none (neutral band) |
+| SOL | **SELL** | -32.5 | 12 of 16 | Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $6k in total (points short, -8) | short at 72.44, stop 74.01, TP1 69.30, TP2 66.16 |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 3 calls logged, 1 resolved, average -1.03R.
 <!--/METER-->
