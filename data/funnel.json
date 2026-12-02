@@ -1,0 +1,507 @@
+{
+ "updated_unix": 1796208039.7318046,
+ "updated_ist": "02 Dec 2026, 16:10 IST (UTC+5:30)",
+ "universe": 1861683,
+ "stages": [
+  {
+   "label": "Waiting in the scan queue",
+   "wallets": 511920
+  },
+  {
+   "label": "Account too small (under $2,000)",
+   "wallets": 1085675
+  },
+  {
+   "label": "Failed bulk fill-file checks",
+   "wallets": 198861
+  },
+  {
+   "label": "Failed the leaderboard basic screen",
+   "wallets": 31032
+  },
+  {
+   "label": "No trading in the 30-day window",
+   "wallets": 12805
+  },
+  {
+   "label": "Failed a fill-level screen",
+   "wallets": 19489
+  },
+  {
+   "label": "Probable real trader",
+   "wallets": 1096
+  },
+  {
+   "label": "Real trader (strict)",
+   "wallets": 805
+  }
+ ],
+ "v3": {
+  "passed_funnel": 1901,
+  "passed_but_mm": 99,
+  "passed_but_fake": 521,
+  "voters": 1281
+ },
+ "reasons": [
+  {
+   "outcome": "failed bulk fill-file checks",
+   "reason": "not enough profit, days or volume",
+   "kind": "other",
+   "wallets": 196280
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "not profitable in the window",
+   "kind": "loss",
+   "wallets": 11917
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "too few trades",
+   "kind": "thin record",
+   "wallets": 2590
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "trades at fixed hours of the day",
+   "kind": "fake or automated",
+   "wallets": 1948
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "deposits or withdrawals distort the PnL",
+   "kind": "fake or automated",
+   "wallets": 714
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "profit sits in one hour of trading",
+   "kind": "thin record",
+   "wallets": 546
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "too few active days",
+   "kind": "thin record",
+   "wallets": 443
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "very high rate with almost no edge per fill",
+   "kind": "market maker or hedger",
+   "wallets": 364
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "offsetting or hedged positions",
+   "kind": "market maker or hedger",
+   "wallets": 354
+  },
+  {
+   "outcome": "passed then left out",
+   "reason": "deposits or withdrawals distort the PnL",
+   "kind": "fake or automated",
+   "wallets": 290
+  },
+  {
+   "outcome": "passed then left out",
+   "reason": "no quiet stretch of 4 hours in the day",
+   "kind": "fake or automated",
+   "wallets": 204
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "over 1,000 fills a day",
+   "kind": "market maker or hedger",
+   "wallets": 184
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "over 100 fills a day",
+   "kind": "market maker or hedger",
+   "wallets": 183
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "market-maker pace or economics",
+   "kind": "market maker or hedger",
+   "wallets": 155
+  },
+  {
+   "outcome": "passed then left out",
+   "reason": "over 100 fills a day",
+   "kind": "market maker or hedger",
+   "wallets": 99
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "two-sided quoting at a high rate",
+   "kind": "market maker or hedger",
+   "wallets": 85
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "no quiet stretch of 4 hours in the day",
+   "kind": "fake or automated",
+   "wallets": 61
+  },
+  {
+   "outcome": "passed then left out",
+   "reason": "repeated identical order sizes",
+   "kind": "fake or automated",
+   "wallets": 18
+  },
+  {
+   "outcome": "passed then left out",
+   "reason": "trades at fixed hours of the day",
+   "kind": "fake or automated",
+   "wallets": 9
+  },
+  {
+   "outcome": "failed a screen",
+   "reason": "repeated identical order sizes",
+   "kind": "fake or automated",
+   "wallets": 4
+  }
+ ],
+ "groups": [
+  {
+   "id": "real",
+   "label": "Real traders that vote in meter v3",
+   "wallets_in_group_with_fills": 974,
+   "sampled": 250,
+   "closed_trips": 7112,
+   "hold_hours": {
+    "p25": 0.0,
+    "median": 0.28,
+    "p75": 5.91
+   },
+   "median_fills_per_day": 13.0,
+   "median_resting_order_share": 0.176,
+   "coin_mix_by_notional": [
+    [
+     "BTC",
+     0.4988
+    ],
+    [
+     "ETH",
+     0.218
+    ],
+    [
+     "ZEC",
+     0.0783
+    ],
+    [
+     "HYPE",
+     0.0431
+    ],
+    [
+     "SOL",
+     0.0365
+    ],
+    [
+     "kPEPE",
+     0.015
+    ],
+    [
+     "LIT",
+     0.0128
+    ],
+    [
+     "all other coins",
+     0.0975
+    ]
+   ]
+  },
+  {
+   "id": "pass_mm",
+   "label": "Passed, then left out as market maker or hedger",
+   "wallets_in_group_with_fills": 80,
+   "sampled": 80,
+   "closed_trips": 8354,
+   "hold_hours": {
+    "p25": 0.01,
+    "median": 0.03,
+    "p75": 0.48
+   },
+   "median_fills_per_day": 149.6,
+   "median_resting_order_share": 0.29,
+   "coin_mix_by_notional": [
+    [
+     "BTC",
+     0.5755
+    ],
+    [
+     "ETH",
+     0.1876
+    ],
+    [
+     "ZEC",
+     0.0667
+    ],
+    [
+     "HYPE",
+     0.0388
+    ],
+    [
+     "SOL",
+     0.0268
+    ],
+    [
+     "NEAR",
+     0.013
+    ],
+    [
+     "XMR",
+     0.0113
+    ],
+    [
+     "all other coins",
+     0.0803
+    ]
+   ]
+  },
+  {
+   "id": "pass_fake",
+   "label": "Passed, then left out as fake or automated",
+   "wallets_in_group_with_fills": 437,
+   "sampled": 250,
+   "closed_trips": 9521,
+   "hold_hours": {
+    "p25": 0.04,
+    "median": 0.85,
+    "p75": 10.57
+   },
+   "median_fills_per_day": 18.8,
+   "median_resting_order_share": 0.228,
+   "coin_mix_by_notional": [
+    [
+     "BTC",
+     0.4517
+    ],
+    [
+     "ETH",
+     0.2075
+    ],
+    [
+     "ZEC",
+     0.1292
+    ],
+    [
+     "HYPE",
+     0.0719
+    ],
+    [
+     "SOL",
+     0.0404
+    ],
+    [
+     "NEAR",
+     0.009
+    ],
+    [
+     "LIT",
+     0.0071
+    ],
+    [
+     "all other coins",
+     0.0832
+    ]
+   ]
+  },
+  {
+   "id": "fail_mm",
+   "label": "Failed as market maker or hedger",
+   "wallets_in_group_with_fills": 1282,
+   "sampled": 250,
+   "closed_trips": 55143,
+   "hold_hours": {
+    "p25": 0.0,
+    "median": 0.05,
+    "p75": 1.16
+   },
+   "median_fills_per_day": 199.1,
+   "median_resting_order_share": 0.179,
+   "coin_mix_by_notional": [
+    [
+     "BTC",
+     0.467
+    ],
+    [
+     "ETH",
+     0.1615
+    ],
+    [
+     "HYPE",
+     0.1152
+    ],
+    [
+     "ZEC",
+     0.0714
+    ],
+    [
+     "SOL",
+     0.0405
+    ],
+    [
+     "XMR",
+     0.0127
+    ],
+    [
+     "NEAR",
+     0.0114
+    ],
+    [
+     "all other coins",
+     0.1203
+    ]
+   ]
+  },
+  {
+   "id": "fail_fake",
+   "label": "Failed as fake or automated",
+   "wallets_in_group_with_fills": 2601,
+   "sampled": 250,
+   "closed_trips": 3161,
+   "hold_hours": {
+    "p25": 0.04,
+    "median": 24.0,
+    "p75": 72.0
+   },
+   "median_fills_per_day": 6.8,
+   "median_resting_order_share": 0.183,
+   "coin_mix_by_notional": [
+    [
+     "HYPE",
+     0.4202
+    ],
+    [
+     "BTC",
+     0.3231
+    ],
+    [
+     "ETH",
+     0.1365
+    ],
+    [
+     "SOL",
+     0.0219
+    ],
+    [
+     "ZEC",
+     0.0171
+    ],
+    [
+     "XRP",
+     0.0085
+    ],
+    [
+     "XMR",
+     0.0075
+    ],
+    [
+     "all other coins",
+     0.0652
+    ]
+   ]
+  },
+  {
+   "id": "fail_loss",
+   "label": "Failed for losing money",
+   "wallets_in_group_with_fills": 4398,
+   "sampled": 250,
+   "closed_trips": 3652,
+   "hold_hours": {
+    "p25": 0.03,
+    "median": 0.32,
+    "p75": 4.76
+   },
+   "median_fills_per_day": 10.1,
+   "median_resting_order_share": 0.13,
+   "coin_mix_by_notional": [
+    [
+     "BTC",
+     0.4725
+    ],
+    [
+     "HYPE",
+     0.0998
+    ],
+    [
+     "ETH",
+     0.0911
+    ],
+    [
+     "ZEC",
+     0.0665
+    ],
+    [
+     "LIT",
+     0.0446
+    ],
+    [
+     "SOL",
+     0.0442
+    ],
+    [
+     "XMR",
+     0.0409
+    ],
+    [
+     "all other coins",
+     0.1404
+    ]
+   ]
+  },
+  {
+   "id": "fail_thin",
+   "label": "Failed for a thin record",
+   "wallets_in_group_with_fills": 2173,
+   "sampled": 250,
+   "closed_trips": 11629,
+   "hold_hours": {
+    "p25": 0.0,
+    "median": 0.0,
+    "p75": 0.07
+   },
+   "median_fills_per_day": 3.6,
+   "median_resting_order_share": 0.179,
+   "coin_mix_by_notional": [
+    [
+     "BTC",
+     0.5234
+    ],
+    [
+     "HYPE",
+     0.1048
+    ],
+    [
+     "ZEC",
+     0.0998
+    ],
+    [
+     "ETH",
+     0.0946
+    ],
+    [
+     "NEAR",
+     0.0521
+    ],
+    [
+     "SOL",
+     0.0307
+    ],
+    [
+     "XRP",
+     0.0177
+    ],
+    [
+     "all other coins",
+     0.0769
+    ]
+   ]
+  }
+ ],
+ "window": "19 Oct to 17 Nov 2026 public fill files",
+ "note": "Aggregates only. Hold times are for positions opened and closed inside the window. Resting-order share is shown for information; it is never a reason to exclude a wallet. Paper and untested, no edge is claimed."
+}
