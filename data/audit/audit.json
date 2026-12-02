@@ -1,5 +1,5 @@
 {
- "ts": 1796246425.451906,
+ "ts": 1796248945.5677571,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,27 +355,27 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 18918,
+  "wallets_with_cached_fills": 18921,
   "old_pass_approx": 573,
   "new_pass": 2192,
   "old_first_reason": {
    "fill_rate>100": 704,
    "market_maker": 3805,
-   "too_few_trades": 9481,
-   "maker_share>0.5": 1119,
+   "too_few_trades": 9482,
+   "maker_share>0.5": 1120,
    "pass": 573,
    "api_sizes": 176,
    "not_profitable": 743,
    "short_record": 368,
    "no_sleep_gap": 680,
    "one_hit": 877,
-   "cash_flow": 369,
+   "cash_flow": 370,
    "regular_timing": 23
   },
   "new_reason": {
-   "low_quality": 3534,
+   "low_quality": 3536,
    "pass": 2192,
-   "not_profitable": 12259,
+   "not_profitable": 12260,
    "scheduled_bot": 104,
    "low_human_prob": 416,
    "mm_tiny_edge": 118,
@@ -385,14 +385,14 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1568,
-   "cash_flow": 3282,
+   "cash_flow": 3285,
    "market_maker": 3805,
-   "maker_share>0.5": 4526,
-   "too_few_trades": 11622,
-   "short_record": 12391,
-   "not_profitable": 12665,
+   "maker_share>0.5": 4527,
+   "too_few_trades": 11624,
+   "short_record": 12393,
+   "not_profitable": 12666,
    "no_sleep_gap": 1701,
-   "one_hit": 4852,
+   "one_hit": 4854,
    "api_sizes": 344,
    "regular_timing": 48
   },
@@ -414,7 +414,7 @@
     "old_pass": 435
    },
    "hf:hub": {
-    "screened": 15616,
+    "screened": 15617,
     "new_pass": 1919,
     "old_pass": 519
    },
@@ -439,8 +439,8 @@
     "old_pass": 329
    },
    "trades": {
-    "screened": 6131,
-    "new_pass": 1421,
+    "screened": 6150,
+    "new_pass": 1424,
     "old_pass": 382
    },
    "holders:HYPE": {
@@ -454,9 +454,9 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 1680,
-    "new_pass": 389,
-    "old_pass": 58
+    "screened": 1687,
+    "new_pass": 391,
+    "old_pass": 59
    },
    "holders:UBTC": {
     "screened": 1067,
