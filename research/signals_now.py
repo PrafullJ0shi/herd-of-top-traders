@@ -474,6 +474,11 @@ def main(fill_only: bool = False, per_min: int = SNAP_PER_MIN, deadline_sec: flo
         fetched_at[a] = now
     av = build_all_verified(all_v, av_counts, pos_all, fetched_at, now, len(pos), marks)
     publish_all_verified(av)
+    try:
+        from research.verified_meter import publish as publish_verified_meter
+        publish_verified_meter(av)
+    except Exception:  # noqa: BLE001
+        pass
     if fill_only:
         CACHE.mkdir(parents=True, exist_ok=True)
         STATE.write_text(json.dumps({"pos": pos_all, "events": st.get("events", []), "t": now, "active": st.get("active", {}), "fetched_at": fetched_at}, separators=(",", ":")))

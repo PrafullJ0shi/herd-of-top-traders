@@ -26,6 +26,8 @@ timeout 60 $PY -m research.public_positions >/dev/null 2>&1 || true
 timeout 60 $PY -m research.copy_forward --log >/dev/null 2>&1 || true
 # The meter (research/meter.py) reads data/signals_now.json, so it runs here, once per signals cycle, before the README numbers.
 timeout 150 $PY -m research.meter >/dev/null 2>&1 || true
+# Verified traders meter: counts only, no API; separate from live meter v1-30.
+timeout 30 $PY -m research.verified_meter >/dev/null 2>&1 || true
 # Live numbers in the README come from the same data files (committed with the next data commit).
 timeout 60 python3 scripts/signal_record.py >/dev/null 2>&1 || true
 python3 scripts/readme_stats.py >/dev/null 2>&1 || true

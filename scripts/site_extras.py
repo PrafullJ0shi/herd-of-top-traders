@@ -68,7 +68,14 @@ def research_sources():
     (ROOT / "site" / "data" / "research_sources.json").write_text(json.dumps(out, separators=(",", ":")))
 
 
+def verified_meter():
+    src = ROOT / "data" / "verified_meter.json"
+    if src.exists():
+        shutil.copyfile(src, ROOT / "site" / "data" / "verified_meter.json")
+
+
 if __name__ == "__main__":
     public_wallets()
     research_sources()
+    verified_meter()
     print("site extras written")

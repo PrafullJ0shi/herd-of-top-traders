@@ -74,6 +74,7 @@ In the 3D herd, shorts are the accent, longs are cream and wallets not holding t
    - How many traders actually make money? (`hl_active_30d.json`: every wallet active in 30 days, share profitable after fees)
    - How do we find the real traders, and what do they earn? (`universe.json`, `profitability_study.json`, `trader_pnl.json`, `active_baseline.json`)
    - How far has the scan got? (`universe.json`: stages, speed, address sources)
+   - Verified traders meter (`verified_meter.json`: long, short and doing nothing across every verified wallet; separate from the live meter v1-30)
    - Where do the top traders stand right now? (`signals_now.json` gauges and tier tables)
    - How is the call made? (`meter.json` via `site/js/meter.js`: all inputs, backtest, live scorecard)
    - Does copying them work? (every result file, failed tests included: copy tests, herd lean, walk-forwards, OI and funding, PBO, weekly persistence, the meter)
