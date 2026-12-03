@@ -2,8 +2,8 @@
  "name": "Live feed",
  "label": "paper / untested, not advice",
  "note": "Opens, closes, flips, adds and cuts among wallets in our database, by change in position size, not by a change in mark-to-market value. Verified traders and wallets that passed a profit screen are polled most often. The rest of the universe is rotated only in leftover public API weight, so it is not a live tape of every wallet. Paper and untested, not advice.",
- "updated_ist": "03 Dec, 20:23 IST",
- "updated_unix": 1796309592.0633214,
+ "updated_ist": "03 Dec, 20:30 IST",
+ "updated_unix": 1796310055.8773324,
  "explorer": "https://app.hyperliquid.xyz/explorer/address/",
  "coins": [
   "BTC",
@@ -12,38 +12,38 @@
   "ETH"
  ],
  "coverage": {
-  "universe_total": 1870330,
-  "watched": 1095,
+  "universe_total": 1870414,
+  "watched": 1503,
   "tiers": {
    "verified": {
     "wallets": 1905,
-    "watched": 265,
-    "cached": 265,
-    "fresh": 265,
-    "pending": 1640,
+    "watched": 517,
+    "cached": 517,
+    "fresh": 517,
+    "pending": 1388,
     "target_refresh": "15 min",
-    "est_cycle": "about 1 min at this job's cap",
+    "est_cycle": "about 30 min at this job's cap",
     "last_full_pass_ist": null,
     "last_full_pass_unix": null,
     "oldest_ist": "03 Dec, 20:19 IST"
    },
    "good": {
-    "wallets": 6327,
-    "watched": 197,
-    "cached": 197,
-    "fresh": 192,
-    "pending": 6130,
+    "wallets": 6334,
+    "watched": 275,
+    "cached": 275,
+    "fresh": 270,
+    "pending": 6059,
     "target_refresh": "45 min",
-    "est_cycle": "about 6 min at this job's cap",
+    "est_cycle": "about 6 h at this job's cap",
     "last_full_pass_ist": null,
     "last_full_pass_unix": null,
     "oldest_ist": "03 Dec, 19:26 IST"
    },
    "universe": {
-    "wallets": 1862138,
-    "watched": 633,
-    "cached": 633,
-    "fresh": 633,
+    "wallets": 1862216,
+    "watched": 711,
+    "cached": 711,
+    "fresh": 711,
     "pending": 1861505,
     "target_refresh": "leftover only",
     "est_cycle": "weeks to months on leftover weight; not live",
@@ -53,13 +53,13 @@
    }
   },
   "last_full_pass_ist": null,
-  "cannot_cover": "The 1,862,138 remaining wallets cannot be kept live on the public info API. clearinghouseState costs weight 2 each, and the official cap is 1,200/min, already shared with the 10 to 15 minute herd refresh (300/min reserved for the all-verified rotation). This job caps itself at 180 weight/min (90 wallets/min). At that rate a full pass of the universe would take months. Those wallets are rotated in leftover slots and any fresh official cache rows, and the feed tags them universe so the lag is visible.",
+  "cannot_cover": "The 1,862,216 remaining wallets cannot be kept live on the public info API. clearinghouseState costs weight 2 each, and the official cap is 1,200/min, already shared with the 10 to 15 minute herd refresh (300/min reserved for the all-verified rotation). This job caps itself at 180 weight/min (90 wallets/min). At that rate a full pass of the universe would take months. Those wallets are rotated in leftover slots and any fresh official cache rows, and the feed tags them universe so the lag is visible.",
   "budget": {
    "weight_per_min": 180,
    "weight_this_run": 722.0,
    "fetched_this_run": 360,
    "cache_events_this_run": 0,
-   "duration_sec": 181.6
+   "duration_sec": 211.34
   },
   "ttl_sec": {
    "verified": 900,
@@ -94,18 +94,18 @@
     "close": 3,
     "flip": 0,
     "add": 3,
-    "cut": 6,
+    "cut": 7,
     "long": 7,
-    "short": 7
+    "short": 8
    },
    "24h": {
     "open": 2,
     "close": 3,
     "flip": 0,
     "add": 3,
-    "cut": 6,
+    "cut": 7,
     "long": 7,
-    "short": 7
+    "short": 8
    }
   },
   "SOL": {
@@ -150,6 +150,22 @@
   }
  },
  "events": [
+  {
+   "ts_unix": 1796310055.8773324,
+   "ts_ist": "03 Dec, 20:30 IST",
+   "wallet": "0x03ef8f736498047c3349bb2c18311d1bb4a79054",
+   "short": "0x03ef…9054",
+   "tier": "good",
+   "coin": "HYPE",
+   "action": "cut",
+   "side": "short",
+   "side_from": "short",
+   "size": -137693.43,
+   "size_from": -138200.65,
+   "notional": 8672717.074,
+   "entry": 82.4667,
+   "price": 63.34
+  },
   {
    "ts_unix": 1796309592.0633214,
    "ts_ist": "03 Dec, 20:23 IST",
@@ -792,28 +808,28 @@
   }
  ],
  "run": {
-  "events": 3,
+  "events": 1,
   "by_action": {
    "open": 0,
-   "close": 2,
+   "close": 0,
    "flip": 0,
-   "add": 1,
-   "cut": 0
+   "add": 0,
+   "cut": 1
   },
   "by_tier": {
    "verified": 0,
-   "good": 0,
-   "universe": 3
+   "good": 1,
+   "universe": 0
   },
   "by_coin": {
-   "BTC": 1,
-   "HYPE": 0,
-   "SOL": 1,
-   "ETH": 1
+   "BTC": 0,
+   "HYPE": 1,
+   "SOL": 0,
+   "ETH": 0
   },
   "fetched": 360,
   "failed": 0,
   "weight": 722.0,
-  "duration_sec": 181.6
+  "duration_sec": 211.34
  }
 }
