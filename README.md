@@ -27,9 +27,9 @@ Updated 03 Dec, 15:50 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,870,330 |
-| Screened so far | 1,870,330 (0 still in the queue) |
-| Real traders (strict + probable) | **1,905** (806 strict, 1,099 probable), 0.10% of all addresses |
+| Addresses collected | 1,870,673 |
+| Screened so far | 1,870,673 (0 still in the queue) |
+| Real traders (strict + probable) | **1,906** (806 strict, 1,100 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
 | Same window, all published venues (perps, spot, HIP-4) | 376,951 with ≥1 fill, 255,520 with ≥5 fills |
@@ -46,12 +46,12 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 03 Dec, 20:26 IST. Label: **paper / untested, not advice**.
+Built 03 Dec, 21:01 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | -9.4 | 13 of 16 | Named public wallets: 2 named people hold HYPE: $14 long vs $8.77M short (points short, -6) | none (neutral band) |
-| SOL | **NEUTRAL** | -12.8 | 15 of 16 | Herd entry vs mark: persistent traders lean short from 109.50, +40.2% in profit (points short, -5) | none (neutral band) |
+| HYPE | **NEUTRAL** | +2.2 | 13 of 16 | Entries of $100k+, last 60 min: long $120k by a verified wallet at 03 Dec, 15:15 IST (points long, +6) | none (neutral band) |
+| SOL | **NEUTRAL** | -12.6 | 15 of 16 | Herd entry vs mark: persistent traders lean short from 109.50, +40.2% in profit (points short, -5) | none (neutral band) |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 3 calls logged, 3 resolved, average +1.63R.
 <!--/METER-->
