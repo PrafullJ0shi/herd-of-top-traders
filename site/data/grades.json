@@ -168,7 +168,7 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796142619404,
-   "graded_ms": 1796284781341,
+   "graded_ms": 1796288062333,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -178,15 +178,27 @@
    "note": "filled, trade still running; only closed results are scored",
    "ret": null,
    "roi_usd": null
+  },
+  "BBC-SOL-20261203-0854": {
+   "id": "BBC-SOL-20261203-0854",
+   "coin": "SOL",
+   "side": "SHORT",
+   "created_ms": 1796288062333,
+   "graded_ms": 1796288062333,
+   "rule": "BBC",
+   "status": "open",
+   "final": false,
+   "phase": "waiting",
+   "note": "waiting for the first candle after the call"
   }
  },
  "stats": {
   "rule": null,
-  "calls": 10,
+  "calls": 11,
   "graded": 9,
   "traded": 7,
   "no_fill": 2,
-  "open": 1,
+  "open": 2,
   "wins": 1,
   "losses": 6,
   "win_rate": 0.14285714285714285,
@@ -225,7 +237,7 @@
    ]
   ]
  },
- "updated_ms": 1796284781341,
+ "updated_ms": 1796288062333,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
@@ -268,11 +280,11 @@
   },
   "BBC": {
    "rule": "BBC",
-   "calls": 2,
+   "calls": 3,
    "graded": 2,
    "traded": 2,
    "no_fill": 0,
-   "open": 0,
+   "open": 1,
    "wins": 0,
    "losses": 2,
    "win_rate": 0.0,
