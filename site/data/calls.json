@@ -2037,6 +2037,288 @@
     "note": "A tag on signal quality from the checks above. It is not a win probability: neither rule is a proven edge."
    },
    "headline": true
+  },
+  {
+   "id": "SOL-20261203-0111",
+   "coin": "SOL",
+   "herd_version": 2,
+   "created_ms": 1796260283979,
+   "created_ist": "03 Dec 2026, 06:41 IST",
+   "day_utc": 20790,
+   "side": "LONG",
+   "leverage": 10,
+   "account_usd": 100.0,
+   "ref": 70.916,
+   "atr_1h": 0.650428571428569,
+   "entry": 70.916,
+   "entry_zone": [
+    70.916,
+    70.85095714285714
+   ],
+   "sl": 68.9647142857143,
+   "tp1": 74.8185714285714,
+   "tp2": 78.72114285714282,
+   "split": [
+    0.5,
+    0.5
+   ],
+   "breakeven_after_tp1": true,
+   "stop_pct": 0.02751545087548236,
+   "notional_usd": 72.68643385313739,
+   "margin_usd": 7.268643385313739,
+   "risk_usd": 1.9999999999999998,
+   "reward_tp1_usd": 1.9999999999999998,
+   "reward_tp2_usd": 3.9999999999999996,
+   "reward_if_all_usd": 5.999999999999999,
+   "rr": 3.0,
+   "fees_usd_worst": 0.04361186031188243,
+   "entry_valid_until_ms": 1796264783979,
+   "expires_ms": 1796346683979,
+   "validity": "The limit order stays live for 1 hour. If it is not filled by then the call is void and is not graded as a win or a loss. A filled trade is closed at market after 24 hours if neither TP nor SL was hit.",
+   "invalidation": "Invalid if price reaches the stop before the entry fills, or if the entry is not filled within 1 hour. After a fill, the stop is the only invalidation; after TP1 it moves to breakeven.",
+   "why": {
+    "funding_hourly": -1.57109e-05,
+    "funding_pct": 0.005952380952380952,
+    "herd_p_long": 0.3512719838654357,
+    "herd_voters": 20,
+    "herd_version": 2
+   },
+   "evidence": {
+    "source": "backtest of this call format, second half of 39 days, 6 cells, after fees and slippage",
+    "n": 75,
+    "win_rate": 0.3333333333333333,
+    "avg_trade_pct_of_account": -0.0029857840006557584,
+    "payoff": 1.5382006891276852,
+    "p_tp1": 0.2,
+    "p_stop": 0.6266666666666667,
+    "p_expired": 0.30666666666666664,
+    "caveat": "20 days, one market regime, picked after looking. A prior, not a forecast."
+   },
+   "expected_roi_usd": -0.29857840006557584,
+   "probability_win": 0.3333333333333333,
+   "spec": {
+    "entry": "one limit order at the last close, valid for 1 hour",
+    "stop_atr": 3.0,
+    "tp1_r": 2.0,
+    "tp2_r": 4.0,
+    "split": [
+     0.5,
+     0.5
+    ],
+    "breakeven_after_tp1": true,
+    "expiry_hours": 24,
+    "leverage": 10,
+    "risk_usd": 2.0,
+    "account": 100.0,
+    "max_calls_per_day_per_coin": 1
+   },
+   "context": {
+    "ema": {
+     "aligned": false,
+     "ema200_4h": 78.91996612366295,
+     "text": "price 70.9 is below the 4h EMA 200 at 78.92: this trade is against the trend"
+    },
+    "trap": {
+     "flag": true,
+     "pool": "today's high",
+     "px": 71.087,
+     "why": "price is 0.26% short of the today's high at 71.09 in the trade direction; that pool is often swept before the move continues"
+    },
+    "pools": [
+     {
+      "px": 70.891,
+      "label": "resting bids wall (20.1x median)",
+      "kind": "wall",
+      "dist_pct": -0.012693935119889588
+     },
+     {
+      "px": 70.935,
+      "label": "resting asks wall (12.5x median)",
+      "kind": "wall",
+      "dist_pct": 0.04936530324399779
+     },
+     {
+      "px": 71.087,
+      "label": "today's high",
+      "kind": "stops",
+      "dist_pct": 0.263751763046538
+     },
+     {
+      "px": 70.378,
+      "label": "today's low",
+      "kind": "stops",
+      "dist_pct": -0.7362482369534629
+     },
+     {
+      "px": 70.343,
+      "label": "prior-day low",
+      "kind": "stops",
+      "dist_pct": -0.7856135401974607
+     },
+     {
+      "px": 70.0,
+      "label": "round number",
+      "kind": "stops",
+      "dist_pct": -1.2693935119887256
+     },
+     {
+      "px": 69.727,
+      "label": "4h swing low (equal lows)",
+      "kind": "stops",
+      "dist_pct": -1.6544428772919617
+     },
+     {
+      "px": 73.708,
+      "label": "prior-day high",
+      "kind": "stops",
+      "dist_pct": 3.9605077574047742
+     }
+    ],
+    "walls": {
+     "bid": [
+      {
+       "px": 70.891,
+       "ntl": 116665,
+       "x_median": 20.1
+      },
+      {
+       "px": 70.884,
+       "ntl": 50294,
+       "x_median": 8.7
+      }
+     ],
+     "ask": [
+      {
+       "px": 70.935,
+       "ntl": 251650,
+       "x_median": 12.5
+      },
+      {
+       "px": 70.926,
+       "ntl": 141398,
+       "x_median": 7.0
+      }
+     ]
+    },
+    "liq_map": {
+     "long": [
+      {
+       "px": 62.136648,
+       "ntl": 1038287,
+       "n": 1
+      },
+      {
+       "px": 45.242352,
+       "ntl": 229075,
+       "n": 1
+      },
+      {
+       "px": 55.83708,
+       "ntl": 180506,
+       "n": 1
+      },
+      {
+       "px": 56.696112,
+       "ntl": 167445,
+       "n": 2
+      },
+      {
+       "px": 49.537512,
+       "ntl": 122418,
+       "n": 1
+      },
+      {
+       "px": 64.4274,
+       "ntl": 89482,
+       "n": 1
+      }
+     ],
+     "short": [
+      {
+       "px": 175.242528,
+       "ntl": 15748934,
+       "n": 1
+      },
+      {
+       "px": 185.264568,
+       "ntl": 9234326,
+       "n": 1
+      },
+      {
+       "px": 241.101648,
+       "ntl": 8682916,
+       "n": 1
+      },
+      {
+       "px": 109.669752,
+       "ntl": 4808895,
+       "n": 1
+      },
+      {
+       "px": 237.092832,
+       "ntl": 4771825,
+       "n": 1
+      },
+      {
+       "px": 82.180728,
+       "ntl": 3614417,
+       "n": 1
+      }
+     ],
+     "wallets": 237,
+     "bin_pct": 0.4
+    },
+    "levels": {
+     "prev_day_high": 73.708,
+     "prev_day_low": 70.343,
+     "today_high": 71.087,
+     "today_low": 70.378,
+     "swing_high_1h": 73.708,
+     "swing_low_1h": 70.343,
+     "price": 70.9,
+     "round_below": 70.0,
+     "round_above": 75.0,
+     "ema": {
+      "1h": {
+       "20": 71.90332840398246,
+       "50": 72.19062281923435,
+       "200": 71.52621578132187
+      },
+      "4h": {
+       "20": 72.03731578333695,
+       "50": 71.86669243036339,
+       "200": 78.91996612366295
+      }
+     },
+     "swing_high_4h": 74.227,
+     "swing_low_4h": 69.727,
+     "atr_4h": 1.4139285714285716
+    }
+   },
+   "confidence": {
+    "level": "Weak",
+    "score": "2 of 4",
+    "reasons": [
+     {
+      "ok": true,
+      "text": "funding is in its extreme 5%"
+     },
+     {
+      "ok": true,
+      "text": "the herd leans hard (60/40 or more) to the paying side"
+     },
+     {
+      "ok": false,
+      "text": "against the 4h EMA 200 trend"
+     },
+     {
+      "ok": false,
+      "text": "trap risk: a big pool sits right ahead"
+     }
+    ],
+    "note": "A tag on signal quality from the checks above. It is not a win probability: neither rule is a proven edge."
+   },
+   "headline": true
   }
  ]
 }

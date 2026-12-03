@@ -1,10 +1,10 @@
 {
- "updated_ms": 1796254564822,
- "updated_ist": "03 Dec 2026, 05:06 IST",
+ "updated_ms": 1796260283979,
+ "updated_ist": "03 Dec 2026, 06:41 IST",
  "coins": {
   "HYPE": {
-   "call": "HYPE-20261202-1251",
-   "reason": "already called today: one call a day per coin per rule"
+   "call": null,
+   "reason": "funding is not at an extreme (it sits at the 14th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
   },
   "rules": {
    "BBC": {
@@ -29,8 +29,8 @@
    }
   },
   "SOL": {
-   "call": null,
-   "reason": "funding is not at an extreme (it sits at the 36th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
+   "call": "SOL-20261203-0111",
+   "reason": "call made"
   }
  },
  "spec": {
