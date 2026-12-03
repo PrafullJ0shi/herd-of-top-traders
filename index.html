@@ -108,6 +108,12 @@
     </details>
   </section>
 
+  <section id="x-verified-meter" class="sec" aria-labelledby="h-verified-meter">
+    <details class="fold"><summary class="sec-head"><h2 id="h-verified-meter">Verified traders meter</h2><p>How many of every verified wallet are long, short or doing nothing in HYPE and SOL. Separate from the live BUY or SELL meter.</p></summary>
+    <div id="verified-meter" aria-busy="true"><p class="cap">Loading…</p></div>
+    </details>
+  </section>
+
   <section id="x-now" class="sec" aria-labelledby="h-now">
     <details class="fold"><summary class="sec-head"><h2 id="h-now">Where do the top traders stand right now?</h2><p>Long and short counts for HYPE and SOL by group of traders.</p></summary>
     <div id="now-body" class="coins" aria-busy="true"><p class="cap">Loading the herd…</p></div>
@@ -209,12 +215,13 @@
 <footer class="foot">
   <svg class="kiss end" aria-hidden="true"><use href="#kiss"/></svg>
   <p>Herd of Top Traders reads public Hyperliquid data and places no orders. Past profit of any wallet does not predict its future profit, and no test here has shown an edge. <strong>Not financial advice.</strong></p>
-  <p><a href="https://github.com/PrafullJ0shi/herd-of-top-traders">Source on GitHub</a> · <a href="https://youtu.be/7sDw-0JPlyU">Intro video</a> · Raw data: <a href="data/signals_now.json">signals_now</a>, <a href="data/universe.json">universe</a>, <a href="data/trader_pnl.json">trader_pnl</a>, <a href="data/public_wallets.json">public_wallets</a>, <a href="data/meter.json">meter</a>, <a href="data/hl_active_30d.json">hl_active_30d</a>, <a href="data/profitability_study.json">profitability_study</a>, <a href="data/grades.json">grades</a>, <a href="data/research_sources.json">research_sources</a> · <button type="button" id="memes-on" class="linkbtn" hidden>Turn meme cards back on</button></p>
+  <p><a href="https://github.com/PrafullJ0shi/herd-of-top-traders">Source on GitHub</a> · <a href="https://youtu.be/7sDw-0JPlyU">Intro video</a> · Raw data: <a href="data/signals_now.json">signals_now</a>, <a href="data/universe.json">universe</a>, <a href="data/trader_pnl.json">trader_pnl</a>, <a href="data/public_wallets.json">public_wallets</a>, <a href="data/meter.json">meter</a>, <a href="data/verified_meter.json">verified_meter</a>, <a href="data/hl_active_30d.json">hl_active_30d</a>, <a href="data/profitability_study.json">profitability_study</a>, <a href="data/grades.json">grades</a>, <a href="data/research_sources.json">research_sources</a> · <button type="button" id="memes-on" class="linkbtn" hidden>Turn meme cards back on</button></p>
 </footer>
 <noscript><p class="foot">The numbers on this page are read from the data files linked above.</p></noscript>
 <script src="vendor/lightweight-charts.standalone.production.js" defer></script>
 <script type="module" src="js/answer.js"></script>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/verified_meter.js"></script>
 <script type="module" src="js/more.js"></script>
 <script type="module" src="js/funnel.js"></script>
 <script type="module" src="js/signals.js"></script>

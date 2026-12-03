@@ -1,0 +1,47 @@
+{
+ "name": "Verified traders meter",
+ "label": "paper / untested, not advice",
+ "note": "Counts every fastscan real_human and probable wallet (the all_verified_holders set), not only the preregistered HYPE or SOL set used by the live meter. This is not a BUY or SELL call and is not an input to the live meter v1-30 or the preregistered v3 meter. Wallets not yet read are pending, not flat. Paper and untested, not advice.",
+ "built_at_ist": "03 Dec, 10:48 IST",
+ "built_at_unix": 1796275130.03,
+ "wallets": 1902,
+ "strict": 805,
+ "probable": 1097,
+ "cached": 1902,
+ "pending": 0,
+ "source": "all_verified_holders",
+ "coins": {
+  "HYPE": {
+   "long": 166,
+   "short": 151,
+   "flat": 1585,
+   "pending": 0,
+   "long_usd": 7386437,
+   "short_usd": 20496674,
+   "net_usd": -13110237,
+   "long_share": 0.0873,
+   "short_share": 0.0794,
+   "flat_share": 0.8333,
+   "pending_share": 0.0,
+   "holders": 317,
+   "share_of_holders_long": 0.524,
+   "cached": 1902
+  },
+  "SOL": {
+   "long": 54,
+   "short": 93,
+   "flat": 1755,
+   "pending": 0,
+   "long_usd": 1974754,
+   "short_usd": 7882299,
+   "net_usd": -5907544,
+   "long_share": 0.0284,
+   "short_share": 0.0489,
+   "flat_share": 0.9227,
+   "pending_share": 0.0,
+   "holders": 147,
+   "share_of_holders_long": 0.367,
+   "cached": 1902
+  }
+ }
+}
