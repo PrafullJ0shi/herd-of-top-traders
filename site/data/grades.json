@@ -102,31 +102,35 @@
    "exit": 63.763,
    "exit_reason": "time stop",
    "fees_usd": 0.01567151367696639
-  }
- },
- "open": {
+  },
   "BBC-SOL-20261201-0033": {
    "id": "BBC-SOL-20261201-0033",
    "coin": "SOL",
    "side": "LONG",
    "created_ms": 1796085225912,
-   "graded_ms": 1796260283979,
+   "graded_ms": 1796264471636,
    "rule": "BBC",
-   "status": "open",
-   "final": false,
-   "phase": "open",
+   "status": "expired",
+   "final": true,
+   "phase": "closed",
+   "ret": -0.003811593048615611,
+   "roi_usd": -0.3811593048615611,
+   "tp_hits": 0,
+   "r_multiple": -0.19057965243078054,
    "t_in": 1796088600000,
-   "entry_px": 71.989,
-   "note": "filled, trade still running; only closed results are scored",
-   "ret": null,
-   "roi_usd": null
-  },
+   "t_out": 1796261400000,
+   "exit": 71.403,
+   "exit_reason": "time stop",
+   "fees_usd": 0.02466181076672106
+  }
+ },
+ "open": {
   "FZE-SOL-20261201-1630": {
    "id": "FZE-SOL-20261201-1630",
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796142619404,
-   "graded_ms": 1796260283979,
+   "graded_ms": 1796264471636,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -142,27 +146,36 @@
    "coin": "SOL",
    "side": "LONG",
    "created_ms": 1796260283979,
-   "graded_ms": 1796260283979,
+   "graded_ms": 1796264471636,
    "status": "open",
    "final": false,
-   "phase": "waiting",
-   "note": "waiting for the first candle after the call"
+   "phase": "open",
+   "ret": null,
+   "roi_usd": null,
+   "tp_hits": 0,
+   "r_multiple": 0.0883500309972386,
+   "t_in": 1796260500000,
+   "t_out": 1796264100000,
+   "exit": 71.12977120000001,
+   "exit_reason": "time stop",
+   "fees_usd": 0.0004361186031188252,
+   "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
   }
  },
  "stats": {
   "rule": null,
   "calls": 9,
-  "graded": 6,
-  "traded": 4,
+  "graded": 7,
+  "traded": 5,
   "no_fill": 2,
-  "open": 3,
+  "open": 2,
   "wins": 1,
-  "losses": 3,
-  "win_rate": 0.25,
-  "roi_total_pct": 0.5937550638176914,
-  "final_balance": 100.59375506381768,
-  "avg_roi_usd": 0.17789321002845565,
-  "max_drawdown_pct": 3.528182129013946,
+  "losses": 4,
+  "win_rate": 0.2,
+  "roi_total_pct": 0.210332606282293,
+  "final_balance": 100.2103326062823,
+  "avg_roi_usd": 0.0660827070504523,
+  "max_drawdown_pct": 3.8958934393983013,
   "curve": [
    [
     1796142600000,
@@ -179,10 +192,14 @@
    [
     1796259600000,
     100.5938
+   ],
+   [
+    1796261400000,
+    100.2103
    ]
   ]
  },
- "updated_ms": 1796260283979,
+ "updated_ms": 1796264471636,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
@@ -218,21 +235,25 @@
   "BBC": {
    "rule": "BBC",
    "calls": 2,
-   "graded": 1,
-   "traded": 1,
+   "graded": 2,
+   "traded": 2,
    "no_fill": 0,
-   "open": 1,
+   "open": 0,
    "wins": 0,
-   "losses": 1,
+   "losses": 2,
    "win_rate": 0.0,
-   "roi_total_pct": -1.33532003768706,
-   "final_balance": 98.66467996231295,
-   "avg_roi_usd": -1.3353200376870613,
-   "max_drawdown_pct": 1.33532003768706,
+   "roi_total_pct": -1.711389645975292,
+   "final_balance": 98.28861035402471,
+   "avg_roi_usd": -0.8582396712743112,
+   "max_drawdown_pct": 1.711389645975292,
    "curve": [
     [
      1796259600000,
      98.6647
+    ],
+    [
+     1796261400000,
+     98.2886
     ]
    ],
    "name": "Big-bar continuation",
