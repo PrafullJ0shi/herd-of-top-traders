@@ -1,11 +1,11 @@
 {
- "built_at_ist": "03 Dec 2026, 09:07 IST",
+ "built_at_ist": "03 Dec 2026, 09:25 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
-  "signals": 16,
+  "signals": 17,
   "void": 2,
-  "open": 3,
+  "open": 4,
   "closed": 11,
   "wins": 9,
   "losses": 2,
@@ -396,8 +396,8 @@
    "time_ist": "01 Dec 2026, 20:41 IST",
    "t_ms": 1796137884260,
    "status": "open",
-   "result_r": 1.11,
-   "result_pct": 2.94
+   "result_r": 1.03,
+   "result_pct": 2.74
   },
   {
    "id": "FZE-SOL-20261201-1630",
@@ -432,8 +432,8 @@
    "time_ist": "02 Dec 2026, 02:57 IST",
    "t_ms": 1796160436943,
    "status": "open, TP1 hit",
-   "result_r": 1.99,
-   "result_pct": 5.98
+   "result_r": 1.84,
+   "result_pct": 5.52
   },
   {
    "id": "HYPE-20261202-1251",
@@ -468,8 +468,26 @@
    "time_ist": "03 Dec 2026, 06:41 IST",
    "t_ms": 1796260283979,
    "status": "open",
-   "result_r": 0.07,
-   "result_pct": 0.19
+   "result_r": 0.15,
+   "result_pct": 0.41
+  },
+  {
+   "id": "HYPE-20261203-0354",
+   "group": "call",
+   "coin": "HYPE",
+   "side": "LONG",
+   "source": "live call (1-hour limit order)",
+   "entry": 64.267,
+   "stop": 62.338989999999995,
+   "tp1": 68.12302,
+   "tp2": 71.97904,
+   "exit": null,
+   "note": null,
+   "time_ist": "03 Dec 2026, 09:24 IST",
+   "t_ms": 1796270067875,
+   "status": "open",
+   "result_r": null,
+   "result_pct": null
   }
  ]
 }
