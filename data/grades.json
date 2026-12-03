@@ -160,31 +160,35 @@
    "exit": 68.95092134285716,
    "exit_reason": "stop",
    "fees_usd": 0.0004361186031188252
-  }
- },
- "open": {
+  },
   "FZE-SOL-20261201-1630": {
    "id": "FZE-SOL-20261201-1630",
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796142619404,
-   "graded_ms": 1796314357857,
+   "graded_ms": 1796317984408,
    "rule": "FZE",
-   "status": "open",
-   "final": false,
-   "phase": "open",
+   "status": "expired",
+   "final": true,
+   "phase": "closed",
+   "ret": 0.023861755964038802,
+   "roi_usd": 2.38617559640388,
+   "tp_hits": 0,
+   "r_multiple": 1.19308779820194,
    "t_in": 1796143500000,
-   "entry_px": 73.292,
-   "note": "filled, trade still running; only closed results are scored",
-   "ret": null,
-   "roi_usd": null
-  },
+   "t_out": 1796316300000,
+   "exit": 68.463,
+   "exit_reason": "time stop",
+   "fees_usd": 0.021994473272897778
+  }
+ },
+ "open": {
   "BBC-SOL-20261203-0854": {
    "id": "BBC-SOL-20261203-0854",
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796288062333,
-   "graded_ms": 1796314357857,
+   "graded_ms": 1796317984408,
    "rule": "BBC",
    "status": "open",
    "final": false,
@@ -200,27 +204,31 @@
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1796314357857,
-   "graded_ms": 1796314357857,
+   "graded_ms": 1796317984408,
    "rule": "BBC",
    "status": "open",
    "final": false,
-   "phase": "waiting",
-   "note": "waiting for the first candle after the call"
+   "phase": "open",
+   "t_in": 1796314500000,
+   "entry_px": 65.503,
+   "note": "filled, trade still running; only closed results are scored",
+   "ret": null,
+   "roi_usd": null
   }
  },
  "stats": {
   "rule": null,
   "calls": 12,
-  "graded": 9,
-  "traded": 7,
+  "graded": 10,
+  "traded": 8,
   "no_fill": 2,
-  "open": 3,
-  "wins": 1,
+  "open": 2,
+  "wins": 2,
   "losses": 6,
-  "win_rate": 0.14285714285714285,
-  "roi_total_pct": -3.8692817034519433,
-  "final_balance": 96.13071829654805,
-  "avg_roi_usd": -0.5404195758915507,
+  "win_rate": 0.25,
+  "roi_total_pct": -1.5754339628119562,
+  "final_balance": 98.42456603718804,
+  "avg_roi_usd": -0.17459517935462185,
   "max_drawdown_pct": 7.80834116960648,
   "curve": [
    [
@@ -250,10 +258,14 @@
    [
     1796275800000,
     96.1307
+   ],
+   [
+    1796316300000,
+    98.4246
    ]
   ]
  },
- "updated_ms": 1796314357857,
+ "updated_ms": 1796317984408,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
@@ -324,18 +336,23 @@
   "FZE": {
    "rule": "FZE",
    "calls": 1,
-   "graded": 0,
-   "traded": 0,
+   "graded": 1,
+   "traded": 1,
    "no_fill": 0,
-   "open": 1,
-   "wins": 0,
+   "open": 0,
+   "wins": 1,
    "losses": 0,
-   "win_rate": null,
-   "roi_total_pct": 0.0,
-   "final_balance": 100.0,
-   "avg_roi_usd": null,
+   "win_rate": 1.0,
+   "roi_total_pct": 2.3861755964038833,
+   "final_balance": 102.38617559640389,
+   "avg_roi_usd": 2.38617559640388,
    "max_drawdown_pct": 0.0,
-   "curve": [],
+   "curve": [
+    [
+     1796316300000,
+     102.3862
+    ]
+   ],
    "name": "Funding-extreme fade with the 4h EMA 200",
    "frozen": "funding z-score of at least 1.5 (24h mean funding against the prior 30 days of the same series) on a just-closed 4h bar: fade it, only WITH the 4h EMA 200 trend (short below it, long above it). Post-only limit at the last close, valid 24h, unfilled = no trade. Stop 2.5 ATR(14, 4h), single target 3R, 48h time limit, 2% risk, notional capped at 3x. Frozen 29 Nov 2026 after a 2-year backtest on 20 coins that did NOT pass the reality check; this is its forward test, starting from zero."
   }
