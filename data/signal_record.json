@@ -1,5 +1,5 @@
 {
- "built_at_ist": "04 Dec 2026, 00:13 IST",
+ "built_at_ist": "04 Dec 2026, 00:21 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
@@ -19,15 +19,15 @@
  "totals_scalp": {
   "signals": 9,
   "void": 0,
-  "open": 1,
-  "closed": 8,
+  "open": 0,
+  "closed": 9,
   "wins": 0,
-  "losses": 8,
-  "net_r": -8.0,
-  "r_counted": 8,
-  "net_pct": -4.66,
+  "losses": 9,
+  "net_r": -9.0,
+  "r_counted": 9,
+  "net_pct": -6.03,
   "net_r_after_costs": -7.49,
-  "net_pct_after_costs": -5.44,
+  "net_pct_after_costs": -6.81,
   "wins_after_costs": 0
  },
  "rows": [
@@ -504,8 +504,8 @@
    "time_ist": "03 Dec 2026, 14:24 IST",
    "t_ms": 1796288062333,
    "status": "open",
-   "result_r": -0.1,
-   "result_pct": -0.58
+   "result_r": 0.03,
+   "result_pct": 0.2
   },
   {
    "id": "SOL-1796314111524",
@@ -522,8 +522,8 @@
    "time_ist": "03 Dec 2026, 21:38 IST",
    "t_ms": 1796314111524,
    "status": "open",
-   "result_r": 0.35,
-   "result_pct": 1.6
+   "result_r": 0.52,
+   "result_pct": 2.36
   },
   {
    "id": "BBC-HYPE-20261203-1612",
@@ -540,8 +540,8 @@
    "time_ist": "03 Dec 2026, 21:42 IST",
    "t_ms": 1796314357857,
    "status": "open",
-   "result_r": -0.04,
-   "result_pct": -0.45
+   "result_r": -0.11,
+   "result_pct": -1.14
   },
   {
    "id": "scalp-SOL-SP-A-1796321700000",
@@ -557,9 +557,9 @@
    "note": null,
    "time_ist": "04 Dec 2026, 00:00 IST",
    "t_ms": 1796322600000,
-   "status": "open",
-   "result_r": -0.91,
-   "result_pct": -1.24
+   "status": "stopped",
+   "result_r": -1.0,
+   "result_pct": -1.37
   },
   {
    "id": "asym-SOL-AS-1-1796322600000",
