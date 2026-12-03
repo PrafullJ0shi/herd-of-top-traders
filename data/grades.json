@@ -122,6 +122,44 @@
    "exit": 71.403,
    "exit_reason": "time stop",
    "fees_usd": 0.02466181076672106
+  },
+  "HYPE-20261203-0354": {
+   "id": "HYPE-20261203-0354",
+   "coin": "HYPE",
+   "side": "LONG",
+   "created_ms": 1796270067875,
+   "graded_ms": 1796275891072,
+   "status": "sl",
+   "final": true,
+   "phase": "closed",
+   "ret": -0.020602333333333306,
+   "roi_usd": -2.0602333333333305,
+   "tp_hits": 0,
+   "r_multiple": -1.0301166666666652,
+   "t_in": 1796273100000,
+   "t_out": 1796275800000,
+   "exit": 62.320288303,
+   "exit_reason": "stop",
+   "fees_usd": 0.00039999999999999986
+  },
+  "SOL-20261203-0111": {
+   "id": "SOL-20261203-0111",
+   "coin": "SOL",
+   "side": "LONG",
+   "created_ms": 1796260283979,
+   "graded_ms": 1796275891072,
+   "status": "sl",
+   "final": true,
+   "phase": "closed",
+   "ret": -0.02053117233159786,
+   "roi_usd": -2.053117233159786,
+   "tp_hits": 0,
+   "r_multiple": -1.026558616579893,
+   "t_in": 1796260500000,
+   "t_out": 1796275800000,
+   "exit": 68.95092134285716,
+   "exit_reason": "stop",
+   "fees_usd": 0.0004361186031188252
   }
  },
  "open": {
@@ -130,7 +168,7 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796142619404,
-   "graded_ms": 1796272633212,
+   "graded_ms": 1796275891072,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -140,55 +178,22 @@
    "note": "filled, trade still running; only closed results are scored",
    "ret": null,
    "roi_usd": null
-  },
-  "SOL-20261203-0111": {
-   "id": "SOL-20261203-0111",
-   "coin": "SOL",
-   "side": "LONG",
-   "created_ms": 1796260283979,
-   "graded_ms": 1796272633212,
-   "status": "open",
-   "final": false,
-   "phase": "open",
-   "ret": null,
-   "roi_usd": null,
-   "tp_hits": 0,
-   "r_multiple": -0.05663230057503608,
-   "t_in": 1796260500000,
-   "t_out": 1796272200000,
-   "exit": 70.8448282,
-   "exit_reason": "time stop",
-   "fees_usd": 0.0004361186031188252,
-   "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
-  },
-  "HYPE-20261203-0354": {
-   "id": "HYPE-20261203-0354",
-   "coin": "HYPE",
-   "side": "LONG",
-   "created_ms": 1796270067875,
-   "graded_ms": 1796272633212,
-   "status": "open",
-   "final": false,
-   "phase": "waiting",
-   "roi_usd": null,
-   "ret": null,
-   "note": "limit order still live"
   }
  },
  "stats": {
   "rule": null,
   "calls": 10,
-  "graded": 7,
-  "traded": 5,
+  "graded": 9,
+  "traded": 7,
   "no_fill": 2,
-  "open": 3,
+  "open": 1,
   "wins": 1,
-  "losses": 4,
-  "win_rate": 0.2,
-  "roi_total_pct": 0.210332606282293,
-  "final_balance": 100.2103326062823,
-  "avg_roi_usd": 0.0660827070504523,
-  "max_drawdown_pct": 3.8958934393983013,
+  "losses": 6,
+  "win_rate": 0.14285714285714285,
+  "roi_total_pct": -3.8692817034519433,
+  "final_balance": 96.13071829654805,
+  "avg_roi_usd": -0.5404195758915507,
+  "max_drawdown_pct": 7.80834116960648,
   "curve": [
    [
     1796142600000,
@@ -209,25 +214,33 @@
    [
     1796261400000,
     100.2103
+   ],
+   [
+    1796275800000,
+    98.1529
+   ],
+   [
+    1796275800000,
+    96.1307
    ]
   ]
  },
- "updated_ms": 1796272633212,
+ "updated_ms": 1796275891072,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
    "calls": 7,
-   "graded": 5,
-   "traded": 3,
+   "graded": 7,
+   "traded": 5,
    "no_fill": 2,
-   "open": 2,
+   "open": 0,
    "wins": 1,
-   "losses": 2,
-   "win_rate": 0.3333333333333333,
-   "roi_total_pct": 1.9551830525792901,
-   "final_balance": 101.9551830525793,
-   "avg_roi_usd": 0.6822976259336279,
-   "max_drawdown_pct": 2.2225401148257773,
+   "losses": 4,
+   "win_rate": 0.2,
+   "roi_total_pct": -2.1954650184839997,
+   "final_balance": 97.804534981516,
+   "avg_roi_usd": -0.41329153773844657,
+   "max_drawdown_pct": 6.20311092167306,
    "curve": [
     [
      1796142600000,
@@ -240,6 +253,14 @@
     [
      1796253300000,
      101.9552
+    ],
+    [
+     1796275800000,
+     99.8619
+    ],
+    [
+     1796275800000,
+     97.8045
     ]
    ],
    "name": "Funding + herd fade",
