@@ -23,18 +23,18 @@ It reads public data only. No keys, no wallet connection, no orders. Python rese
 ## Live numbers
 
 <!--STATS-->
-Updated 03 Dec, 22:24 IST. Refreshed from `site/data/` on every publish.
+Updated 03 Dec, 22:59 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,871,258 |
-| Screened so far | 1,871,258 (0 still in the queue) |
+| Addresses collected | 1,871,426 |
+| Screened so far | 1,871,426 (0 still in the queue) |
 | Real traders (strict + probable) | **1,906** (806 strict, 1,100 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
 | Same window, all published venues (perps, spot, HIP-4) | 376,951 with ≥1 fill, 255,520 with ≥5 fills |
 | Live tiers | 450 tracked, 196 persistent, 34 on the current live-herd sweep |
-| HYPE, persistent traders | no lean: 21 long / 39 short of 60 holders (35% long) |
+| HYPE, persistent traders | no lean: 21 long / 40 short of 61 holders (34% long) |
 | SOL, persistent traders | no lean: 7 long / 16 short of 23 holders (30% long) |
 | Copying them | No test has shown an edge (latest copy test: permutation p 0.9441, passed: no) |
 <!--/STATS-->
@@ -46,12 +46,12 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 03 Dec, 22:29 IST. Label: **paper / untested, not advice**.
+Built 03 Dec, 23:04 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | -7.9 | 13 of 16 | Named public wallets: 2 named people hold HYPE: $14 long vs $8.21M short (points short, -6) | none (neutral band) |
-| SOL | **SELL** | -36.2 | 13 of 16 | Entries of $100k+, last 60 min: short $803k by a verified wallet at 03 Dec, 21:50 IST; short $412k by a persistent wallet at 03 Dec, 21:32 IST (points short, -6) | short at 68.55, stop 71.63, TP1 62.38, TP2 56.21 |
+| HYPE | **NEUTRAL** | -2.5 | 13 of 16 | Named public wallets: 2 named people hold HYPE: $14 long vs $7.88M short (points short, -6) | none (neutral band) |
+| SOL | **SELL** | -32.9 | 12 of 16 | Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $7k in total (points short, -6) | short at 68.18, stop 71.25, TP1 62.04, TP2 55.91 |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 4 calls logged, 3 resolved, average +1.63R.
 <!--/METER-->
