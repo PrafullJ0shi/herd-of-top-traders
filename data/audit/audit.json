@@ -1,5 +1,5 @@
 {
- "ts": 1796304797.0676775,
+ "ts": 1796306629.069436,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,13 +355,13 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 19090,
+  "wallets_with_cached_fills": 19098,
   "old_pass_approx": 573,
   "new_pass": 2194,
   "old_first_reason": {
    "fill_rate>100": 704,
-   "market_maker": 3839,
-   "too_few_trades": 9603,
+   "market_maker": 3840,
+   "too_few_trades": 9610,
    "maker_share>0.5": 1128,
    "pass": 573,
    "api_sizes": 176,
@@ -373,9 +373,9 @@
    "regular_timing": 23
   },
   "new_reason": {
-   "low_quality": 3589,
+   "low_quality": 3590,
    "pass": 2194,
-   "not_profitable": 12373,
+   "not_profitable": 12380,
    "scheduled_bot": 105,
    "low_human_prob": 416,
    "mm_tiny_edge": 118,
@@ -385,14 +385,14 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1568,
-   "cash_flow": 3425,
-   "market_maker": 3839,
-   "maker_share>0.5": 4569,
-   "too_few_trades": 11781,
-   "short_record": 12550,
-   "not_profitable": 12779,
+   "cash_flow": 3432,
+   "market_maker": 3840,
+   "maker_share>0.5": 4570,
+   "too_few_trades": 11789,
+   "short_record": 12558,
+   "not_profitable": 12786,
    "no_sleep_gap": 1701,
-   "one_hit": 4909,
+   "one_hit": 4910,
    "api_sizes": 344,
    "regular_timing": 48
   },
@@ -401,10 +401,10 @@
   "old_only": 79,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 3839,
+   "n": 3840,
    "median_fills_per_day": 8.233333333333333,
-   "share_below_300_fills_per_day": 0.9596249023183121,
-   "share_below_100_fills_per_day": 0.7944777285751498
+   "share_below_300_fills_per_day": 0.9596354166666666,
+   "share_below_100_fills_per_day": 0.79453125
   },
   "strict_checks_with_maker_neutral": 905,
   "per_source_screened_new_old": {
@@ -434,9 +434,9 @@
     "old_pass": 312
    },
    "trades": {
-    "screened": 7498,
-    "new_pass": 1617,
-    "old_pass": 434
+    "screened": 7555,
+    "new_pass": 1621,
+    "old_pass": 435
    },
    "hf:account_values": {
     "screened": 7306,
@@ -454,8 +454,8 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 1813,
-    "new_pass": 423,
+    "screened": 1817,
+    "new_pass": 424,
     "old_pass": 65
    },
    "holders:UBTC": {
