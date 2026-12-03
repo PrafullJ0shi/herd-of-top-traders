@@ -40,13 +40,20 @@
 </header>
 
 <nav class="dock" aria-label="Contents"><div class="dock-in">
-  <a href="#top">Now</a><a href="#x-signals">Signals</a><a href="#hero">The herd</a><a href="#x-board">Leaderboard</a><a href="#more">More detail</a>
+  <a href="#top">Now</a><a href="#x-signals">Signals</a><a href="#x-live-feed">Live feed</a><a href="#hero">The herd</a><a href="#x-board">Leaderboard</a><a href="#more">More detail</a>
 </div></nav>
 
 <div class="stage sigstage">
   <section id="x-signals" class="sec" aria-labelledby="h-signals">
     <div class="sec-head"><h2 id="h-signals">Our signals</h2><p>Every signal we sent, every meter BUY or SELL and every live call, graded on public Hyperliquid prices. Losses and orders that never filled stay in.</p></div>
     <div id="sig-body" aria-busy="true" aria-live="polite"><p class="cap">Loading the record…</p></div>
+  </section>
+</div>
+
+<div class="stage sigstage">
+  <section id="x-live-feed" class="sec" aria-labelledby="h-live-feed">
+    <div class="sec-head"><h2 id="h-live-feed">Live feed</h2><p>Opens, closes, flips, adds and cuts among wallets in our database, newest first. Paper / untested, not advice.</p></div>
+    <div id="live-feed" aria-busy="true" aria-live="polite"><p class="cap">Loading the feed…</p></div>
   </section>
 </div>
 
@@ -215,13 +222,14 @@
 <footer class="foot">
   <svg class="kiss end" aria-hidden="true"><use href="#kiss"/></svg>
   <p>Herd of Top Traders reads public Hyperliquid data and places no orders. Past profit of any wallet does not predict its future profit, and no test here has shown an edge. <strong>Not financial advice.</strong></p>
-  <p><a href="https://github.com/PrafullJ0shi/herd-of-top-traders">Source on GitHub</a> · <a href="https://youtu.be/7sDw-0JPlyU">Intro video</a> · Raw data: <a href="data/signals_now.json">signals_now</a>, <a href="data/universe.json">universe</a>, <a href="data/trader_pnl.json">trader_pnl</a>, <a href="data/public_wallets.json">public_wallets</a>, <a href="data/meter.json">meter</a>, <a href="data/verified_meter.json">verified_meter</a>, <a href="data/hl_active_30d.json">hl_active_30d</a>, <a href="data/profitability_study.json">profitability_study</a>, <a href="data/grades.json">grades</a>, <a href="data/research_sources.json">research_sources</a> · <button type="button" id="memes-on" class="linkbtn" hidden>Turn meme cards back on</button></p>
+  <p><a href="https://github.com/PrafullJ0shi/herd-of-top-traders">Source on GitHub</a> · <a href="https://youtu.be/7sDw-0JPlyU">Intro video</a> · Raw data: <a href="data/signals_now.json">signals_now</a>, <a href="data/universe.json">universe</a>, <a href="data/trader_pnl.json">trader_pnl</a>, <a href="data/public_wallets.json">public_wallets</a>, <a href="data/meter.json">meter</a>, <a href="data/verified_meter.json">verified_meter</a>, <a href="data/live_feed.json">live_feed</a>, <a href="data/hl_active_30d.json">hl_active_30d</a>, <a href="data/profitability_study.json">profitability_study</a>, <a href="data/grades.json">grades</a>, <a href="data/research_sources.json">research_sources</a> · <button type="button" id="memes-on" class="linkbtn" hidden>Turn meme cards back on</button></p>
 </footer>
 <noscript><p class="foot">The numbers on this page are read from the data files linked above.</p></noscript>
 <script src="vendor/lightweight-charts.standalone.production.js" defer></script>
 <script type="module" src="js/answer.js"></script>
 <script type="module" src="js/main.js"></script>
 <script type="module" src="js/verified_meter.js"></script>
+<script type="module" src="js/live_feed.js"></script>
 <script type="module" src="js/more.js"></script>
 <script type="module" src="js/funnel.js"></script>
 <script type="module" src="js/signals.js"></script>

@@ -441,3 +441,31 @@ html, body { overflow-x: clip; }
   .sigtbl .nw, .sigtbl td.r { white-space: normal; }
   .sigtbl td:nth-child(8) { grid-column: 1 / -1; }
 }
+
+/* live feed: same paper tokens, one accent, no new colour */
+.lf-paper { margin: 0 0 8px; font: 600 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lf-lead { margin: 0 0 18px; max-width: 70ch; }
+.lf-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.lf-coin { background: var(--paper-2); border-radius: 10px; padding: 12px 14px; }
+.lf-coin h3 { margin: 0 0 8px; font: 600 18px/1.2 var(--serif); }
+.lf-win { margin: 0 0 8px; }
+.lf-win b { display: block; font: 600 12px/1.3 var(--sans); color: var(--muted); margin: 0 0 2px; }
+.lf-k { margin: 0; font: 400 13px/1.4 var(--sans); color: var(--ink); }
+.lf-cov { margin: 0 0 16px; font: 400 14px/1.45 var(--sans); color: var(--ink); max-width: 80ch; }
+.lf-cannot { margin: 16px 0 8px; }
+.lf-tier { margin-left: 8px; vertical-align: middle; }
+.lf-tier-verified { color: var(--accent); border: 1px solid var(--accent); background: transparent; }
+.lf-tier-good { color: var(--ink); border: 1px solid var(--rule); background: var(--paper-2); }
+.lf-tier-universe { color: var(--muted); border: 1px solid var(--rule); background: transparent; }
+.lf-act { font-weight: 600; }
+.lf-tbl td:first-child { min-width: 0; }
+@media (max-width: 900px) { .lf-coins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .lf-coins { grid-template-columns: 1fr 1fr; }
+  .lf-tbl thead { display: none; }
+  .lf-tbl, .lf-tbl tbody, .lf-tbl tr, .lf-tbl td { display: block; width: 100%; }
+  .lf-tbl tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding: 14px 10px; border-bottom: 1px solid var(--rule); }
+  .lf-tbl td { border: 0; padding: 0 !important; text-align: left !important; min-width: 0 !important; }
+  .lf-tbl td:nth-child(1), .lf-tbl td:nth-child(2), .lf-tbl td:nth-child(4) { grid-column: 1 / -1; }
+  .lf-tbl td[data-l]::before { content: attr(data-l); display: block; font: 500 11px/1.3 var(--sans); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+}
