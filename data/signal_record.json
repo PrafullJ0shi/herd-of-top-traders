@@ -1,19 +1,19 @@
 {
- "built_at_ist": "03 Dec 2026, 10:36 IST",
+ "built_at_ist": "03 Dec 2026, 10:53 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 17,
   "void": 2,
-  "open": 4,
-  "closed": 11,
+  "open": 3,
+  "closed": 12,
   "wins": 9,
-  "losses": 2,
-  "net_r": 1.53,
-  "r_counted": 9,
-  "net_pct": 10.39,
+  "losses": 3,
+  "net_r": 0.53,
+  "r_counted": 10,
+  "net_pct": 7.39,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 10.11,
+  "net_pct_after_costs": 7.11,
   "wins_after_costs": 9
  },
  "totals_scalp": {
@@ -395,9 +395,9 @@
    "note": null,
    "time_ist": "01 Dec 2026, 20:41 IST",
    "t_ms": 1796137884260,
-   "status": "open",
-   "result_r": 1.44,
-   "result_pct": 3.82
+   "status": "open, TP1 hit",
+   "result_r": 1.98,
+   "result_pct": 5.24
   },
   {
    "id": "FZE-SOL-20261201-1630",
@@ -432,8 +432,8 @@
    "time_ist": "02 Dec 2026, 02:57 IST",
    "t_ms": 1796160436943,
    "status": "open, TP1 hit",
-   "result_r": 2.21,
-   "result_pct": 6.62
+   "result_r": 2.48,
+   "result_pct": 7.43
   },
   {
    "id": "HYPE-20261202-1251",
@@ -468,8 +468,8 @@
    "time_ist": "03 Dec 2026, 06:41 IST",
    "t_ms": 1796260283979,
    "status": "open",
-   "result_r": -0.26,
-   "result_pct": -0.71
+   "result_r": -0.77,
+   "result_pct": -2.13
   },
   {
    "id": "HYPE-20261203-0354",
@@ -485,9 +485,9 @@
    "note": null,
    "time_ist": "03 Dec 2026, 09:24 IST",
    "t_ms": 1796270067875,
-   "status": "open",
-   "result_r": -0.56,
-   "result_pct": -1.67
+   "status": "stopped",
+   "result_r": -1.0,
+   "result_pct": -3.0
   }
  ]
 }
