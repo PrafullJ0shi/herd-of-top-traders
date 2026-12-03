@@ -168,7 +168,7 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796142619404,
-   "graded_ms": 1796308746194,
+   "graded_ms": 1796311840735,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -184,14 +184,16 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796288062333,
-   "graded_ms": 1796308746194,
+   "graded_ms": 1796311840735,
    "rule": "BBC",
    "status": "open",
    "final": false,
-   "phase": "waiting",
-   "roi_usd": null,
+   "phase": "open",
+   "t_in": 1796310900000,
+   "entry_px": 67.235,
+   "note": "filled, trade still running; only closed results are scored",
    "ret": null,
-   "note": "limit order still live"
+   "roi_usd": null
   }
  },
  "stats": {
@@ -239,7 +241,7 @@
    ]
   ]
  },
- "updated_ms": 1796308746194,
+ "updated_ms": 1796311840735,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
