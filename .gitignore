@@ -49,3 +49,7 @@ data/xex/
 
 # local exclude list (never publish)
 private/exclude_addrs.txt
+
+# live move-watch private state and full event log (public snapshot is data/live_feed.json)
+data/live_feed_state.json
+data/live_feed.jsonl

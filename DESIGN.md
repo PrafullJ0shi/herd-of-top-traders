@@ -1,6 +1,6 @@
 # Design
 
-Herd of Top Traders tells a beginner what to do with HYPE and SOL right now, and lets anyone who wants more dig into how that call is made. This file describes the version that ships: a first screen that answers the question in plain words, a live 3D herd under it, a leaderboard, and everything else folded away under "More detail".
+Herd of Top Traders tells a beginner what to do with HYPE and SOL right now, and lets anyone who wants more dig into how that call is made. This file describes the version that ships: a first screen that answers the question in plain words, the signal record and a live move feed under it, a live 3D herd, a leaderboard, and everything else folded away under "More detail".
 
 ## Direction
 
@@ -62,15 +62,16 @@ In the 3D herd, shorts are the accent, longs are cream and wallets not holding t
 ## Layout
 
 - Page measure 1160 px with padding that clears the fur frame. Sheets have a 14 px radius and the `--depth` shadow.
-- A sticky dock under the first screen with four links.
+- A sticky dock under the first screen (Now, Signals, Live feed, The herd, Leaderboard, More detail).
 - Breakpoints at 900, 560 and 480 px. Under 900 px the cards stack, the verdict chips appear and the how-to strip sits above the cards; under 560 px the WAIT card drops its chart and the plan becomes a 2 × 2 grid. In the herd section the globe takes the top half and the words sit under it. Tables scroll sideways inside their own wrapper.
 
 ## Page order
 
 1. **Now** (`#top`): the answer cards from `data/meter.json` (labels BUY, SELL, NEUTRAL shown as BUY, SELL, WAIT), the why line from `data/signals_now.json` (persistent tier), the charts from Hyperliquid's `candleSnapshot`, the how-to strip, the paper tag and the glossary. Built by `site/js/answer.js`.
-2. **The herd** (`#hero`): the three.js field, coin switch with the lava logos, counters (addresses checked, looked at closely, real traders found) with "updated X min ago" from `universe.json`'s `updated_unix`, and a plain text key.
-3. **Leaderboard** (`#x-board`): the ten tracked traders with the most 30-day profit after fees. Plain column names; phones drop two columns.
-4. **More detail** (`#more`), each a closed `<details>` fold with a plain one-line summary, in this order:
+2. **Live feed** (`#x-live-feed`): opens, closes, flips, adds and cuts among wallets in our database, from `data/live_feed.json`. Newest first, time in IST, wallet shortened and linked to the public Hyperliquid explorer, with a tier tag (verified, good, universe) and per-coin open/close and long/short counts for the last 1 hour and 24 hours. A coverage line states how many wallets are watched and when the last full verified pass ran. The browser re-reads the file every minute. Paper / untested, not advice. Built by `site/js/live_feed.js`.
+3. **The herd** (`#hero`): the three.js field, coin switch with the lava logos, counters (addresses checked, looked at closely, real traders found) with "updated X min ago" from `universe.json`'s `updated_unix`, and a plain text key.
+4. **Leaderboard** (`#x-board`): the ten tracked traders with the most 30-day profit after fees. Plain column names; phones drop two columns.
+5. **More detail** (`#more`), each a closed `<details>` fold with a plain one-line summary, in this order:
    - How many traders actually make money? (`hl_active_30d.json`: every wallet active in 30 days, share profitable after fees)
    - How do we find the real traders, and what do they earn? (`universe.json`, `profitability_study.json`, `trader_pnl.json`, `active_baseline.json`)
    - How far has the scan got? (`universe.json`: stages, speed, address sources)
@@ -86,7 +87,7 @@ In the 3D herd, shorts are the accent, longs are cream and wallets not holding t
    - Where does the data come from?
    The folds added for the census, scan, calls and sources are rendered by `site/js/more.js`.
 
-The dock has four links: Now, The herd, Leaderboard, More detail. Any link to a folded section opens the fold.
+The dock links are Now, Signals, Live feed, The herd, Leaderboard and More detail. Any link to a folded section opens the fold.
 
 ## Motion and 3D
 
