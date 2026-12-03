@@ -2,8 +2,8 @@
  "name": "Live feed",
  "label": "paper / untested, not advice",
  "note": "Opens, closes, flips, adds and cuts among wallets in our database, by change in position size, not by a change in mark-to-market value. Verified traders and wallets that passed a profit screen are polled most often. The rest of the universe is rotated only in leftover public API weight, so it is not a live tape of every wallet. Paper and untested, not advice.",
- "updated_ist": "03 Dec, 20:59 IST",
- "updated_unix": 1796311799.2181315,
+ "updated_ist": "03 Dec, 21:10 IST",
+ "updated_unix": 1796312456.2073896,
  "explorer": "https://app.hyperliquid.xyz/explorer/address/",
  "coins": [
   "BTC",
@@ -12,15 +12,15 @@
   "ETH"
  ],
  "coverage": {
-  "universe_total": 1870605,
-  "watched": 2663,
+  "universe_total": 1870673,
+  "watched": 3055,
   "tiers": {
    "verified": {
     "wallets": 1906,
-    "watched": 1274,
-    "cached": 1274,
-    "fresh": 505,
-    "pending": 632,
+    "watched": 1526,
+    "cached": 1526,
+    "fresh": 504,
+    "pending": 380,
     "target_refresh": "15 min",
     "est_cycle": "about 30 min at this job's cap",
     "last_full_pass_ist": null,
@@ -28,11 +28,11 @@
     "oldest_ist": "03 Dec, 20:19 IST"
    },
    "good": {
-    "wallets": 6342,
-    "watched": 499,
-    "cached": 499,
-    "fresh": 480,
-    "pending": 5843,
+    "wallets": 6345,
+    "watched": 574,
+    "cached": 574,
+    "fresh": 377,
+    "pending": 5771,
     "target_refresh": "45 min",
     "est_cycle": "about 6 h at this job's cap",
     "last_full_pass_ist": null,
@@ -40,10 +40,10 @@
     "oldest_ist": "03 Dec, 19:26 IST"
    },
    "universe": {
-    "wallets": 1862398,
-    "watched": 890,
-    "cached": 890,
-    "fresh": 890,
+    "wallets": 1862463,
+    "watched": 955,
+    "cached": 955,
+    "fresh": 955,
     "pending": 1861508,
     "target_refresh": "leftover only",
     "est_cycle": "weeks to months on leftover weight; not live",
@@ -53,13 +53,13 @@
    }
   },
   "last_full_pass_ist": null,
-  "cannot_cover": "The 1,862,398 remaining wallets cannot be kept live on the public info API. clearinghouseState costs weight 2 each, and the official cap is 1,200/min, already shared with the 10 to 15 minute herd refresh (300/min reserved for the all-verified rotation). This job caps itself at 180 weight/min (90 wallets/min). At that rate a full pass of the universe would take months. Those wallets are rotated in leftover slots and any fresh official cache rows, and the feed tags them universe so the lag is visible.",
+  "cannot_cover": "The 1,862,463 remaining wallets cannot be kept live on the public info API. clearinghouseState costs weight 2 each, and the official cap is 1,200/min, already shared with the 10 to 15 minute herd refresh (300/min reserved for the all-verified rotation). This job caps itself at 180 weight/min (90 wallets/min). At that rate a full pass of the universe would take months. Those wallets are rotated in leftover slots and any fresh official cache rows, and the feed tags them universe so the lag is visible.",
   "budget": {
    "weight_per_min": 180,
    "weight_this_run": 722.0,
    "fetched_this_run": 360,
    "cache_events_this_run": 0,
-   "duration_sec": 211.31
+   "duration_sec": 211.7
   },
   "ttl_sec": {
    "verified": 900,
@@ -904,28 +904,28 @@
   }
  ],
  "run": {
-  "events": 3,
+  "events": 0,
   "by_action": {
    "open": 0,
    "close": 0,
    "flip": 0,
    "add": 0,
-   "cut": 3
+   "cut": 0
   },
   "by_tier": {
    "verified": 0,
-   "good": 3,
+   "good": 0,
    "universe": 0
   },
   "by_coin": {
-   "BTC": 1,
-   "HYPE": 1,
-   "SOL": 1,
+   "BTC": 0,
+   "HYPE": 0,
+   "SOL": 0,
    "ETH": 0
   },
   "fetched": 360,
   "failed": 0,
   "weight": 722.0,
-  "duration_sec": 211.31
+  "duration_sec": 211.7
  }
 }
