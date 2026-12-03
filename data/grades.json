@@ -82,31 +82,35 @@
    "exit": 64.762015565,
    "exit_reason": "stop",
    "fees_usd": 0.0003999999999999991
-  }
- },
- "open": {
+  },
   "BBC-HYPE-20261201-0033": {
    "id": "BBC-HYPE-20261201-0033",
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1796085225912,
-   "graded_ms": 1796254564822,
+   "graded_ms": 1796260283979,
    "rule": "BBC",
-   "status": "open",
-   "final": false,
-   "phase": "open",
+   "status": "expired",
+   "final": true,
+   "phase": "closed",
+   "ret": -0.013353200376870614,
+   "roi_usd": -1.3353200376870613,
+   "tp_hits": 0,
+   "r_multiple": -0.6676600188435307,
    "t_in": 1796087700000,
-   "entry_px": 67.096,
-   "note": "filled, trade still running; only closed results are scored",
-   "ret": null,
-   "roi_usd": null
-  },
+   "t_out": 1796259600000,
+   "exit": 63.763,
+   "exit_reason": "time stop",
+   "fees_usd": 0.01567151367696639
+  }
+ },
+ "open": {
   "BBC-SOL-20261201-0033": {
    "id": "BBC-SOL-20261201-0033",
    "coin": "SOL",
    "side": "LONG",
    "created_ms": 1796085225912,
-   "graded_ms": 1796254564822,
+   "graded_ms": 1796260283979,
    "rule": "BBC",
    "status": "open",
    "final": false,
@@ -122,7 +126,7 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796142619404,
-   "graded_ms": 1796254564822,
+   "graded_ms": 1796260283979,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -132,22 +136,33 @@
    "note": "filled, trade still running; only closed results are scored",
    "ret": null,
    "roi_usd": null
+  },
+  "SOL-20261203-0111": {
+   "id": "SOL-20261203-0111",
+   "coin": "SOL",
+   "side": "LONG",
+   "created_ms": 1796260283979,
+   "graded_ms": 1796260283979,
+   "status": "open",
+   "final": false,
+   "phase": "waiting",
+   "note": "waiting for the first candle after the call"
   }
  },
  "stats": {
   "rule": null,
-  "calls": 8,
-  "graded": 5,
-  "traded": 3,
+  "calls": 9,
+  "graded": 6,
+  "traded": 4,
   "no_fill": 2,
   "open": 3,
   "wins": 1,
-  "losses": 2,
-  "win_rate": 0.3333333333333333,
-  "roi_total_pct": 1.9551830525792901,
-  "final_balance": 101.9551830525793,
-  "avg_roi_usd": 0.6822976259336279,
-  "max_drawdown_pct": 2.2225401148257773,
+  "losses": 3,
+  "win_rate": 0.25,
+  "roi_total_pct": 0.5937550638176914,
+  "final_balance": 100.59375506381768,
+  "avg_roi_usd": 0.17789321002845565,
+  "max_drawdown_pct": 3.528182129013946,
   "curve": [
    [
     1796142600000,
@@ -160,18 +175,22 @@
    [
     1796253300000,
     101.9552
+   ],
+   [
+    1796259600000,
+    100.5938
    ]
   ]
  },
- "updated_ms": 1796254564822,
+ "updated_ms": 1796260283979,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
-   "calls": 5,
+   "calls": 6,
    "graded": 5,
    "traded": 3,
    "no_fill": 2,
-   "open": 0,
+   "open": 1,
    "wins": 1,
    "losses": 2,
    "win_rate": 0.3333333333333333,
@@ -199,18 +218,23 @@
   "BBC": {
    "rule": "BBC",
    "calls": 2,
-   "graded": 0,
-   "traded": 0,
+   "graded": 1,
+   "traded": 1,
    "no_fill": 0,
-   "open": 2,
+   "open": 1,
    "wins": 0,
-   "losses": 0,
-   "win_rate": null,
-   "roi_total_pct": 0.0,
-   "final_balance": 100.0,
-   "avg_roi_usd": null,
-   "max_drawdown_pct": 0.0,
-   "curve": [],
+   "losses": 1,
+   "win_rate": 0.0,
+   "roi_total_pct": -1.33532003768706,
+   "final_balance": 98.66467996231295,
+   "avg_roi_usd": -1.3353200376870613,
+   "max_drawdown_pct": 1.33532003768706,
+   "curve": [
+    [
+     1796259600000,
+     98.6647
+    ]
+   ],
    "name": "Big-bar continuation",
    "frozen": "a closed 4h bar whose body is at least 1.5 ATR(14, 4h): trade the same way. Stop 2.5 ATR, single target 3R, 48h time limit, 2% risk, notional capped at 3x the account. Entry is a post-only limit at the last close, valid 8 hours, then cancelled (unfilled = no trade)."
   },
