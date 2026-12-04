@@ -8,7 +8,7 @@ const age = (min) => (min < 1 ? "under a minute" : min < 90 ? `${Math.round(min)
 const longDate = (iso) => { const d = new Date(`${iso}T00:00:00Z`); return isNaN(d) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
 
 const CSS = `
-.rbeta{margin:18px 0 0;max-width:760px;border-top:1px solid var(--muted-d,#A9A398);padding-top:12px;font:400 13px/1.5 var(--sans,"IBM Plex Sans",sans-serif);color:var(--muted-d,#A9A398)}
+.rbeta{order:5;margin:18px 0 0;max-width:760px;border-top:1px solid var(--muted-d,#A9A398);padding-top:12px;font:400 13px/1.5 var(--sans,"IBM Plex Sans",sans-serif);color:var(--muted-d,#A9A398)}
 .rbeta h2{margin:0 0 6px;font:600 11px/1.4 var(--sans,"IBM Plex Sans",sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--text-d,#EFEAE0)}
 .rbeta table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:0 0 8px}
 .rbeta th,.rbeta td{text-align:left;padding:3px 14px 3px 0;border-bottom:1px solid rgba(169,163,152,.25);font-weight:400;vertical-align:top}
