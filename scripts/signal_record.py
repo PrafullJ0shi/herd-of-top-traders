@@ -145,6 +145,8 @@ def main():
             stat = "closed"
             sgn = 1 if s["side"] in ("LONG", "BUY") else -1
             pct = 100 * sgn * (s["exit"] - s["entry"]) / s["entry"]
+            if s.get("stop"):
+                r = sgn * (s["exit"] - s["entry"]) / abs(s["entry"] - s["stop"])
             row["exit_time_ist"] = ist(s["exit_t_ms"])
         else:
             try:
@@ -154,7 +156,15 @@ def main():
         row.update(status=stat, result_r=None if r is None else round(r, 2), result_pct=None if pct is None else round(pct, 2))
         # after-cost grade (taker fees, slippage, real funding; 5-minute candles) from research/edge_v3/own_calls.py, when it has this signal
         g = own.get(s["id"]) or {}
-        if g.get("actual"):
+        if s.get("status") in ("closed", "void"):
+            # keep the manual close or void; still copy after-cost figures when they exist
+            if g.get("actual"):
+                row["net_pct"] = round(g["actual"]["net_pct_est"], 2)
+            elif g.get("result") and g["result"].get("status") not in (None, "void", "open"):
+                gr = g["result"]
+                row["net_r"] = _r(gr.get("net_R"))
+                row["net_pct"] = _r(gr.get("net_pct"))
+        elif g.get("actual"):
             row["net_pct"] = round(g["actual"]["net_pct_est"], 2)
         elif g.get("result") and g["result"].get("status") not in (None, "void"):
             gr = g["result"]
