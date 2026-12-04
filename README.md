@@ -23,18 +23,18 @@ It reads public data only. No keys, no wallet connection, no orders. Python rese
 ## Live numbers
 
 <!--STATS-->
-Updated 03 Dec, 23:51 IST. Refreshed from `site/data/` on every publish.
+Updated 04 Dec, 21:05 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,871,757 |
-| Screened so far | 1,871,757 (0 still in the queue) |
-| Real traders (strict + probable) | **1,906** (806 strict, 1,100 probable), 0.10% of all addresses |
+| Addresses collected | 1,873,907 |
+| Screened so far | 1,873,907 (0 still in the queue) |
+| Real traders (strict + probable) | **1,908** (806 strict, 1,102 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
 | Same window, all published venues (perps, spot, HIP-4) | 376,951 with ≥1 fill, 255,520 with ≥5 fills |
-| Live tiers | 450 tracked, 196 persistent, 34 on the current live-herd sweep |
-| HYPE, persistent traders | no lean: 20 long / 41 short of 61 holders (33% long) |
+| Live tiers | 450 tracked, 196 persistent, 33 on the current live-herd sweep |
+| HYPE, persistent traders | no lean: 17 long / 39 short of 56 holders (30% long) |
 | SOL, persistent traders | short lean: 7 long / 17 short of 24 holders (29% long) |
 | Copying them | No test has shown an edge (latest copy test: permutation p 0.9441, passed: no) |
 <!--/STATS-->
@@ -46,12 +46,12 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 03 Dec, 23:56 IST. Label: **paper / untested, not advice**.
+Built 04 Dec, 21:12 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | -22.5 | 13 of 16 | Entries of $100k+, last 60 min: short $200k by a verified wallet at 03 Dec, 23:33 IST (points short, -6) | none (neutral band) |
-| SOL | **SELL** | -33.8 | 14 of 16 | Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $20k in total (points short, -5) | short at 66.45, stop 69.45, TP1 60.47, TP2 54.49 |
+| HYPE | **NEUTRAL** | -10.6 | 13 of 16 | Named public wallets: 2 named people hold HYPE: $14 long vs $2.85M short (points short, -6) | none (neutral band) |
+| SOL | **NEUTRAL** | -14.7 | 14 of 16 | Herd entry vs mark: persistent traders lean short from 77.54, +17.0% in profit (points short, -5) | none (neutral band) |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 4 calls logged, 3 resolved, average +1.63R.
 <!--/METER-->
@@ -111,7 +111,7 @@ Copying them has not worked. Each row is one test with its pass rule fixed in ad
 | Picked traders against rejected profitable ones, from 18 Nov | median difference -16.7%, p 0.9996 for picked being better | no edge | [write-up](docs/fastscan.md) |
 | Follow the herd lean (450 wallets, 38 days, 8 cells) | 0 of 8 cells pass | no edge | [write-up](docs/backtest-candidates.md) |
 | Re-test the two best cells on 335 days | HYPE 1h: 155 trades, $100 to $0.00; SOL 1d: 28 trades, $100 to $0.03 | no edge | [write-up](docs/backtest-candidates.md) |
-| Replay of the live call | fresh-data reality-check p 0.6131 | no edge | [write-up](docs/fastbt.md) |
+| Replay of the live call | fresh-data reality-check p 0.7626 | no edge | [write-up](docs/fastbt.md) |
 | A year of public fills, walked forward | No variant passes the preregistered walk-forward rule | no edge | [write-up](docs/fastbt-walkforward.md) |
 | Order flow and liquidations | No variant passes the preregistered rule | no edge | [write-up](docs/fastbt-hf2.md) |
 | Ideas on the clean window | No variant passes the preregistered rule | no edge | [write-up](docs/fastbt-ideas.md) |

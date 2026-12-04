@@ -1,20 +1,20 @@
 {
- "updated_ms": 1796323859967,
- "updated_ist": "04 Dec 2026, 00:20 IST",
+ "updated_ms": 1796398512470,
+ "updated_ist": "04 Dec 2026, 21:05 IST",
  "coins": {
   "HYPE": {
-   "call": "HYPE-20261203-0354",
-   "reason": "already called today: one call a day per coin per rule"
+   "call": null,
+   "reason": "funding is extreme (longs pay) but the herd is on the other side (48% long), so the crowd is not stacked"
   },
   "rules": {
    "BBC": {
     "HYPE": {
-     "call": "BBC-HYPE-20261203-1612",
-     "reason": "already called today: one call a day per coin per rule"
+     "call": null,
+     "reason": "a call from an earlier day is still open: one position at a time"
     },
     "SOL": {
-     "call": "BBC-SOL-20261203-0854",
-     "reason": "already called today: one call a day per coin per rule"
+     "call": null,
+     "reason": "a call from an earlier day is still open: one position at a time"
     }
    },
    "FZE": {
@@ -23,13 +23,13 @@
      "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
     },
     "SOL": {
-     "call": null,
-     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
+     "call": "FZE-SOL-20261204-1229",
+     "reason": "already called today: one call a day per coin per rule"
     }
    }
   },
   "SOL": {
-   "call": "SOL-20261203-0111",
+   "call": "SOL-20261204-1229",
    "reason": "already called today: one call a day per coin per rule"
   }
  },

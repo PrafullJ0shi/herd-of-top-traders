@@ -1,7 +1,7 @@
 time_ist,group,coin,side,source,entry,stop,tp1,tp2,exit,status,result_r,result_pct,net_r,net_pct,note,id
-"28 Nov 2026, 23:46 IST",call,HYPE,LONG,live call (1-hour limit order),62.022,60.161339999999996,65.74332,69.46464,,void,,,,,"The limit price was not reached within the hour, so no trade (void, not a win or a loss).",HYPE-20261128-1816
+"28 Nov 2026, 23:46 IST",call,HYPE,LONG,live call (1-hour limit order),62.022,60.161339999999996,65.74332,69.46464,,void,,,,,"The limit price was not reached within the hour, so no trade (order never filled, not a win or a loss).",HYPE-20261128-1816
 "29 Nov 2026, 13:08 IST",chat,SOL,SHORT,chat: persistent-herd short (13 of 15 persistent traders short),70.959,,,,69.976,closed,,1.39,,1.26,"Traded: entry and exit are the actual fill prices. No stop or targets were recorded, so no R.",chat-SOL-SHORT-20261129
-"29 Nov 2026, 13:23 IST",call,HYPE,SHORT,live call (1-hour limit order),63.053,64.75185714285713,59.655285714285704,56.257571428571424,,void,,,,,"The limit price was not reached within the hour, so no trade (void, not a win or a loss).",HYPE-20261129-0753
+"29 Nov 2026, 13:23 IST",call,HYPE,SHORT,live call (1-hour limit order),63.053,64.75185714285713,59.655285714285704,56.257571428571424,,void,,,,,"The limit price was not reached within the hour, so no trade (order never filled, not a win or a loss).",HYPE-20261129-0753
 "29 Nov 2026, 18:15 IST",scalp,SOL,SHORT,automatic scalp setup SP-C,70.444,70.715371,70.036943,,,stopped,-1.0,-0.39,-1.34,-0.52,,scalp-SOL-SP-C-1795955400000
 "29 Nov 2026, 18:45 IST",scalp,SOL,SHORT,automatic scalp setup SP-C,70.557,70.833571,70.142143,,,stopped,-1.0,-0.39,-1.33,-0.52,,scalp-SOL-SP-C-1795957200000
 "30 Nov 2026, 07:00 IST",scalp,SOL,SHORT,automatic scalp setup SP-C,71.28,72.0087,70.18695,,,stopped,-1.0,-1.02,-1.13,-1.15,,scalp-SOL-SP-C-1796001300000
@@ -9,4 +9,24 @@ time_ist,group,coin,side,source,entry,stop,tp1,tp2,exit,status,result_r,result_p
 "30 Nov 2026, 07:15 IST",scalp,SOL,SHORT,automatic scalp setup AS-1,71.162,71.504857,70.133429,,,stopped,-1.0,-0.48,-1.27,-0.61,,asym-SOL-AS-1-1796003100000
 "30 Nov 2026, 07:45 IST",scalp,SOL,SHORT,automatic scalp setup AS-1,71.21,71.56775,70.13675,,,stopped,-1.0,-0.5,-1.26,-0.63,,asym-SOL-AS-1-1796004900000
 "30 Nov 2026, 09:16 IST",chat,HYPE,SHORT,"chat: HYPE short, held and closed on 30 Nov",67.654,,,,65.365,closed,,3.38,,3.23,"Traded: entry and exit are the actual fill prices. No stop or targets were recorded, so no R.",chat-HYPE-SHORT-20261130
-"30 Nov 2026, 18:20 IST",chat,SOL,SHORT,"chat: meter SELL (score -43.8, 18:20 IST reading)",71.259,73.4691,66.8387,62.4184,,open,-0.02,-0.06,-0.04,-0.12,Levels from the meter reading that was sent. The same SELL first switched on at 17:44 IST at 71.026.,chat-SOL-SELL-20261130
+"30 Nov 2026, 18:20 IST",chat,SOL,SHORT,"chat: meter SELL (score -43.8, 18:20 IST reading)",71.259,73.4691,66.8387,62.4184,70.536,closed,0.33,1.01,,,Levels from the meter reading that was sent. The same SELL first switched on at 17:44 IST at 71.026. Stood aside when the meter moved to NEUTRAL at 19:34 IST; exit is that meter mark.,chat-SOL-SELL-20261130
+"30 Nov 2026, 20:53 IST",chat,SOL,SHORT,"chat: meter SELL (score -33.7, 20:53 IST reading)",70.686,72.9051,66.2477,61.8094,70.19,closed,0.22,0.7,,,New SELL after the 18:20 signal was stood aside at 19:34 IST. Levels from the 20:53 IST meter reading. Stood aside when the meter moved to NEUTRAL at 21:06 IST; exit is that meter mark.,chat-SOL-SELL-20261130-2053
+"30 Nov 2026, 21:41 IST",call,HYPE,LONG,live call (1-hour limit order),64.49,62.555299999999995,68.3594,72.2288,,"TP1 hit, time stop",2.11,6.32,,,,HYPE-20261130-1611
+"01 Dec 2026, 04:54 IST",chat,SOL,SHORT,"chat: meter SELL (score -34.6, 04:54 IST reading)",72.051,74.3199,67.5133,62.9756,73.778,closed,-0.76,-2.4,,,Levels from the 04:54 IST meter reading sent in chat. Mark around send time was about 72.39. Meter went NEUTRAL (-5.9) on the 10:06 IST rebuild after a stale-data bug was fixed; exit is that meter mark.,chat-SOL-SELL-20261201-0454
+"01 Dec 2026, 06:03 IST",call,HYPE,LONG,live call (1-hour limit order),67.096,61.95832142857143,82.50903571428573,,,time stop,0.06,0.46,,,,BBC-HYPE-20261201-0033
+"01 Dec 2026, 06:03 IST",call,SOL,LONG,live call (1-hour limit order),71.989,68.48614285714287,82.49757142857142,,,time stop,0.17,0.82,,,,BBC-SOL-20261201-0033
+"01 Dec 2026, 13:27 IST",call,SOL,SHORT,live call (1-hour limit order),73.22,75.39264285714286,68.87471428571428,64.52942857142857,,time stop,0.2,0.6,,,,SOL-20261201-0757
+"01 Dec 2026, 14:30 IST",scalp,SOL,SHORT,automatic scalp setup SP-C,73.289,73.479629,73.003057,,,stopped,-1.0,-0.26,,,,scalp-SOL-SP-C-1796114700000
+"01 Dec 2026, 20:41 IST",meter,SOL,SHORT,meter SELL (score -33.2),73.209,75.1476,69.3317,65.4544,,TP2 hit,3.0,7.94,,,,SOL-1796137884260
+"01 Dec 2026, 22:00 IST",call,SOL,SHORT,live call (1-hour limit order),73.292,77.29075,61.29575,,,time stop,0.2,1.11,,,,FZE-SOL-20261201-1630
+"02 Dec 2026, 02:57 IST",meter,HYPE,SHORT,meter SELL (score -30.3),68.125,70.1688,64.0375,59.95,,TP2 hit,3.0,9.0,,,,HYPE-1796160436943
+"02 Dec 2026, 18:21 IST",call,HYPE,LONG,live call (1-hour limit order),66.785,64.78144999999999,70.7921,74.7992,,stopped,-1.0,-3.0,,,,HYPE-20261202-1251
+"03 Dec 2026, 06:41 IST",call,SOL,LONG,live call (1-hour limit order),70.916,68.9647142857143,74.8185714285714,78.72114285714282,,stopped,-1.0,-2.75,,,,SOL-20261203-0111
+"03 Dec 2026, 09:24 IST",call,HYPE,LONG,live call (1-hour limit order),64.267,62.338989999999995,68.12302,71.97904,,stopped,-1.0,-3.0,,,,HYPE-20261203-0354
+"03 Dec 2026, 14:24 IST",call,SOL,SHORT,live call (1-hour limit order),67.235,71.3075,55.0175,,,time stop,0.06,0.37,,,,BBC-SOL-20261203-0854
+"03 Dec 2026, 21:38 IST",meter,SOL,SHORT,meter SELL (score -33.8),68.722,71.8145,62.537,56.352,,open,1.44,6.48,,,,SOL-1796314111524
+"03 Dec 2026, 21:42 IST",call,HYPE,LONG,live call (1-hour limit order),65.503,58.46925000000001,86.60424999999998,,,time stop,-0.47,-5.02,,,,BBC-HYPE-20261203-1612
+"04 Dec 2026, 00:00 IST",scalp,SOL,SHORT,automatic scalp setup SP-A,66.796,67.710911,65.423634,,,stopped,-1.0,-1.37,,,,scalp-SOL-SP-A-1796321700000
+"04 Dec 2026, 00:00 IST",scalp,SOL,SHORT,automatic scalp setup AS-1,66.796,67.344946,65.149161,,,stopped,-1.0,-0.82,,,,asym-SOL-AS-1-1796322600000
+"04 Dec 2026, 17:59 IST",call,SOL,SHORT,live call (1-hour limit order),66.56,69.5552,60.5696,54.5792,,open,0.77,3.45,,,,SOL-20261204-1229
+"04 Dec 2026, 17:59 IST",call,SOL,SHORT,live call (1-hour limit order),66.56,73.02892857142857,47.153214285714306,,,open,0.35,3.45,,,,FZE-SOL-20261204-1229
