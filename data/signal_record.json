@@ -1,34 +1,34 @@
 {
- "built_at_ist": "05 Dec 2026, 04:06 IST",
+ "built_at_ist": "05 Dec 2026, 04:24 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 24,
   "void": 2,
-  "open": 5,
-  "closed": 17,
-  "wins": 12,
+  "open": 3,
+  "closed": 19,
+  "wins": 14,
   "losses": 5,
-  "net_r": 5.11,
-  "r_counted": 15,
-  "net_pct": 16.8,
+  "net_r": 11.11,
+  "r_counted": 17,
+  "net_pct": 43.8,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 16.52,
-  "wins_after_costs": 12
+  "net_pct_after_costs": 43.52,
+  "wins_after_costs": 14
  },
  "totals_scalp": {
   "signals": 11,
   "void": 0,
-  "open": 1,
-  "closed": 10,
-  "wins": 1,
+  "open": 0,
+  "closed": 11,
+  "wins": 2,
   "losses": 9,
-  "net_r": -7.0,
-  "r_counted": 10,
-  "net_pct": -3.35,
+  "net_r": -5.0,
+  "r_counted": 11,
+  "net_pct": 2.02,
   "net_r_after_costs": -7.49,
-  "net_pct_after_costs": -4.13,
-  "wins_after_costs": 1
+  "net_pct_after_costs": 1.24,
+  "wins_after_costs": 2
  },
  "rows": [
   {
@@ -521,9 +521,9 @@
    "note": null,
    "time_ist": "03 Dec 2026, 21:38 IST",
    "t_ms": 1796314111524,
-   "status": "open, TP1 hit",
-   "result_r": 2.3,
-   "result_pct": 10.33
+   "status": "TP2 hit",
+   "result_r": 3.0,
+   "result_pct": 13.5
   },
   {
    "id": "BBC-HYPE-20261203-1612",
@@ -593,9 +593,9 @@
    "note": null,
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
-   "status": "open, TP1 hit",
-   "result_r": 1.98,
-   "result_pct": 8.9
+   "status": "TP2 hit",
+   "result_r": 3.0,
+   "result_pct": 13.5
   },
   {
    "id": "FZE-SOL-20261204-1229",
@@ -612,8 +612,8 @@
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
    "status": "open",
-   "result_r": 0.9,
-   "result_pct": 8.79
+   "result_r": 1.58,
+   "result_pct": 15.39
   },
   {
    "id": "HYPE-20261204-1636",
@@ -629,9 +629,9 @@
    "note": null,
    "time_ist": "04 Dec 2026, 22:06 IST",
    "t_ms": 1796402215985,
-   "status": "open",
-   "result_r": 0.02,
-   "result_pct": 0.06
+   "status": "open, TP1 hit",
+   "result_r": 1.43,
+   "result_pct": 4.3
   },
   {
    "id": "scalp-SOL-SP-B-1796406300000",
@@ -666,8 +666,8 @@
    "time_ist": "05 Dec 2026, 01:42 IST",
    "t_ms": 1796415123532,
    "status": "open",
-   "result_r": 0.06,
-   "result_pct": 0.8
+   "result_r": 0.23,
+   "result_pct": 3.33
   },
   {
    "id": "scalp-SOL-SP-B-1796414400000",
@@ -683,9 +683,9 @@
    "note": null,
    "time_ist": "05 Dec 2026, 01:45 IST",
    "t_ms": 1796415300000,
-   "status": "open",
-   "result_r": 0.7,
-   "result_pct": 1.88
+   "status": "TP1 hit",
+   "result_r": 2.0,
+   "result_pct": 5.37
   }
  ]
 }
