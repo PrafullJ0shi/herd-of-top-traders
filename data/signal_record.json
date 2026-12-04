@@ -1,20 +1,20 @@
 {
- "built_at_ist": "05 Dec 2026, 04:46 IST",
+ "built_at_ist": "05 Dec 2026, 04:57 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 24,
   "void": 2,
-  "open": 3,
-  "closed": 19,
-  "wins": 14,
+  "open": 2,
+  "closed": 20,
+  "wins": 15,
   "losses": 5,
-  "net_r": 11.11,
-  "r_counted": 17,
-  "net_pct": 43.8,
+  "net_r": 12.11,
+  "r_counted": 18,
+  "net_pct": 46.8,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 43.52,
-  "wins_after_costs": 14
+  "net_pct_after_costs": 46.52,
+  "wins_after_costs": 15
  },
  "totals_scalp": {
   "signals": 11,
@@ -612,8 +612,8 @@
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
    "status": "open",
-   "result_r": 1.61,
-   "result_pct": 15.64
+   "result_r": 1.47,
+   "result_pct": 14.28
   },
   {
    "id": "HYPE-20261204-1636",
@@ -629,9 +629,9 @@
    "note": null,
    "time_ist": "04 Dec 2026, 22:06 IST",
    "t_ms": 1796402215985,
-   "status": "open, TP1 hit",
-   "result_r": 1.33,
-   "result_pct": 3.98
+   "status": "TP1 hit, rest at entry",
+   "result_r": 1.0,
+   "result_pct": 3.0
   },
   {
    "id": "scalp-SOL-SP-B-1796406300000",
@@ -666,8 +666,8 @@
    "time_ist": "05 Dec 2026, 01:42 IST",
    "t_ms": 1796415123532,
    "status": "open",
-   "result_r": 0.19,
-   "result_pct": 2.69
+   "result_r": 0.08,
+   "result_pct": 1.15
   },
   {
    "id": "scalp-SOL-SP-B-1796414400000",
