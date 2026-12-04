@@ -1,11 +1,11 @@
 {
- "built_at_ist": "05 Dec 2026, 01:37 IST",
+ "built_at_ist": "05 Dec 2026, 01:43 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
-  "signals": 23,
+  "signals": 24,
   "void": 2,
-  "open": 4,
+  "open": 5,
   "closed": 17,
   "wins": 12,
   "losses": 5,
@@ -522,8 +522,8 @@
    "time_ist": "03 Dec 2026, 21:38 IST",
    "t_ms": 1796314111524,
    "status": "open, TP1 hit",
-   "result_r": 2.15,
-   "result_pct": 9.69
+   "result_r": 2.11,
+   "result_pct": 9.49
   },
   {
    "id": "BBC-HYPE-20261203-1612",
@@ -594,8 +594,8 @@
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
    "status": "open",
-   "result_r": 1.66,
-   "result_pct": 7.47
+   "result_r": 1.57,
+   "result_pct": 7.05
   },
   {
    "id": "FZE-SOL-20261204-1229",
@@ -612,8 +612,8 @@
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
    "status": "open",
-   "result_r": 0.77,
-   "result_pct": 7.47
+   "result_r": 0.73,
+   "result_pct": 7.05
   },
   {
    "id": "HYPE-20261204-1636",
@@ -630,8 +630,8 @@
    "time_ist": "04 Dec 2026, 22:06 IST",
    "t_ms": 1796402215985,
    "status": "open",
-   "result_r": 0.04,
-   "result_pct": 0.11
+   "result_r": -0.14,
+   "result_pct": -0.43
   },
   {
    "id": "scalp-SOL-SP-B-1796406300000",
@@ -650,6 +650,24 @@
    "status": "TP1 hit",
    "result_r": 2.0,
    "result_pct": 2.68
+  },
+  {
+   "id": "FZE-HYPE-20261204-2012",
+   "group": "call",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "source": "live call (1-hour limit order)",
+   "entry": 62.703,
+   "stop": 71.61246428571428,
+   "tp1": 35.97460714285716,
+   "tp2": null,
+   "exit": null,
+   "note": null,
+   "time_ist": "05 Dec 2026, 01:42 IST",
+   "t_ms": 1796415123532,
+   "status": "open",
+   "result_r": null,
+   "result_pct": null
   }
  ]
 }
