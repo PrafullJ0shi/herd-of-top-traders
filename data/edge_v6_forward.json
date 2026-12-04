@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-04 16:01 UTC",
+ "built_utc": "2026-12-04 22:07 UTC",
  "prereg": "research/prereg/edge-v6-prereg.md",
  "prereg_commit": "a275a7b",
  "window_start_utc": "2026-11-18 00:00",
@@ -8,25 +8,25 @@
  "min_closed_trades": 30,
  "read_status": "before first read: numbers are a log, not a result",
  "price_data_end_utc": {
-  "HYPE": "2026-12-04 16:00",
-  "SOL": "2026-12-04 16:00"
+  "HYPE": "2026-12-04 22:00",
+  "SOL": "2026-12-04 22:00"
  },
  "coverage_hours": {
   "HYPE": {
-   "za": 400,
-   "zt": 400,
-   "oi_pct": 400,
-   "liq_pct": 400,
-   "fund_spread_pct": 400,
-   "decision_hours": 400
+   "za": 406,
+   "zt": 406,
+   "oi_pct": 406,
+   "liq_pct": 406,
+   "fund_spread_pct": 406,
+   "decision_hours": 406
   },
   "SOL": {
-   "za": 400,
-   "zt": 400,
-   "oi_pct": 400,
-   "liq_pct": 400,
-   "fund_spread_pct": 400,
-   "decision_hours": 400
+   "za": 406,
+   "zt": 406,
+   "oi_pct": 406,
+   "liq_pct": 406,
+   "fund_spread_pct": 406,
+   "decision_hours": 406
   }
  },
  "variants": {
@@ -59,7 +59,7 @@
   },
   "X2": {
    "stats": {
-    "signals": 28,
+    "signals": 29,
     "closed": 14,
     "open": 0,
     "pending": 0,
@@ -230,13 +230,13 @@
   "X3": {
    "stats": {
     "signals": 7,
-    "closed": 3,
-    "open": 2,
+    "closed": 4,
+    "open": 1,
     "pending": 0,
     "hit": 0.0,
-    "mean_R": -1.0475175600153106,
-    "total_R": -3.142552680045932,
-    "net_pct_total": -7.650623997470039
+    "mean_R": -1.0452870510413883,
+    "total_R": -4.181148204165553,
+    "net_pct_total": -10.72929062162726
    },
    "closed": [
     {
@@ -271,6 +271,17 @@
      "exit": "2026-12-03 09:45 UTC",
      "R": -1.0541185807965037,
      "net_pct": -2.1346847098608004
+    },
+    {
+     "coin": "SOL",
+     "side": "long",
+     "decision": "2026-12-04 14:15 UTC",
+     "fill": "2026-12-04 14:45 UTC",
+     "fill_day": "2026-12-04",
+     "atr": 1.2893867358186315,
+     "exit": "2026-12-04 18:15 UTC",
+     "R": -1.0385955241196214,
+     "net_pct": -3.078666624157222
     }
    ],
    "open": [
@@ -281,14 +292,6 @@
      "fill": "2026-12-03 17:30 UTC",
      "fill_day": "2026-12-03",
      "atr": 1.7139721775946195
-    },
-    {
-     "coin": "SOL",
-     "side": "long",
-     "decision": "2026-12-04 14:15 UTC",
-     "fill": "2026-12-04 14:45 UTC",
-     "fill_day": "2026-12-04",
-     "atr": 1.2893867358186315
     }
    ],
    "pending": []
