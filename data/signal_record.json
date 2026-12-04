@@ -1,5 +1,5 @@
 {
- "built_at_ist": "04 Dec 2026, 21:33 IST",
+ "built_at_ist": "04 Dec 2026, 21:37 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
@@ -9,11 +9,11 @@
   "closed": 17,
   "wins": 12,
   "losses": 5,
-  "net_r": 5.16,
+  "net_r": 5.18,
   "r_counted": 15,
-  "net_pct": 17.29,
+  "net_pct": 17.52,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 17.01,
+  "net_pct_after_costs": 17.24,
   "wins_after_costs": 12
  },
  "totals_scalp": {
@@ -522,8 +522,8 @@
    "time_ist": "03 Dec 2026, 21:38 IST",
    "t_ms": 1796314111524,
    "status": "open",
-   "result_r": 1.42,
-   "result_pct": 6.4
+   "result_r": 1.37,
+   "result_pct": 6.17
   },
   {
    "id": "BBC-HYPE-20261203-1612",
@@ -540,8 +540,8 @@
    "time_ist": "03 Dec 2026, 21:42 IST",
    "t_ms": 1796314357857,
    "status": "time stop",
-   "result_r": -0.43,
-   "result_pct": -4.66
+   "result_r": -0.41,
+   "result_pct": -4.43
   },
   {
    "id": "scalp-SOL-SP-A-1796321700000",
@@ -594,8 +594,8 @@
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
    "status": "open",
-   "result_r": 0.75,
-   "result_pct": 3.36
+   "result_r": 0.69,
+   "result_pct": 3.13
   },
   {
    "id": "FZE-SOL-20261204-1229",
@@ -612,8 +612,8 @@
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
    "status": "open",
-   "result_r": 0.35,
-   "result_pct": 3.36
+   "result_r": 0.32,
+   "result_pct": 3.13
   }
  ]
 }
