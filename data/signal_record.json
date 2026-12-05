@@ -1,20 +1,20 @@
 {
- "built_at_ist": "06 Dec 2026, 01:27 IST",
+ "built_at_ist": "06 Dec 2026, 01:38 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 27,
   "void": 2,
-  "open": 2,
-  "closed": 23,
-  "wins": 17,
+  "open": 1,
+  "closed": 24,
+  "wins": 18,
   "losses": 6,
-  "net_r": 14.06,
-  "r_counted": 21,
-  "net_pct": 64.26,
+  "net_r": 14.38,
+  "r_counted": 22,
+  "net_pct": 68.8,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 63.98,
-  "wins_after_costs": 17
+  "net_pct_after_costs": 68.52,
+  "wins_after_costs": 18
  },
  "totals_scalp": {
   "signals": 14,
@@ -665,9 +665,9 @@
    "note": null,
    "time_ist": "05 Dec 2026, 01:42 IST",
    "t_ms": 1796415123532,
-   "status": "open",
-   "result_r": 0.4,
-   "result_pct": 5.72
+   "status": "time stop",
+   "result_r": 0.32,
+   "result_pct": 4.54
   },
   {
    "id": "scalp-SOL-SP-B-1796414400000",
@@ -702,8 +702,8 @@
    "time_ist": "05 Dec 2026, 05:39 IST",
    "t_ms": 1796429353568,
    "status": "open, TP1 hit",
-   "result_r": 1.67,
-   "result_pct": 5.0
+   "result_r": 1.47,
+   "result_pct": 4.4
   },
   {
    "id": "SOL-20261205-0150",
