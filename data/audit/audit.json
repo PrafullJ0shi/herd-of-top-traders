@@ -1,5 +1,5 @@
 {
- "ts": 1796511954.097484,
+ "ts": 1796513956.5408473,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,13 +355,13 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 19588,
+  "wallets_with_cached_fills": 19589,
   "old_pass_approx": 573,
   "new_pass": 2201,
   "old_first_reason": {
    "fill_rate>100": 705,
    "market_maker": 3926,
-   "too_few_trades": 9981,
+   "too_few_trades": 9982,
    "maker_share>0.5": 1148,
    "pass": 573,
    "api_sizes": 178,
@@ -375,7 +375,7 @@
   "new_reason": {
    "low_quality": 3695,
    "pass": 2201,
-   "not_profitable": 12758,
+   "not_profitable": 12759,
    "scheduled_bot": 105,
    "low_human_prob": 416,
    "mm_tiny_edge": 118,
@@ -385,12 +385,12 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1569,
-   "cash_flow": 3771,
+   "cash_flow": 3772,
    "market_maker": 3926,
    "maker_share>0.5": 4676,
-   "too_few_trades": 12256,
-   "short_record": 13029,
-   "not_profitable": 13164,
+   "too_few_trades": 12257,
+   "short_record": 13030,
+   "not_profitable": 13165,
    "no_sleep_gap": 1706,
    "one_hit": 5014,
    "api_sizes": 349,
@@ -434,7 +434,7 @@
     "old_pass": 312
    },
    "trades": {
-    "screened": 9203,
+    "screened": 9208,
     "new_pass": 1770,
     "old_pass": 473
    },
@@ -454,8 +454,8 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 2150,
-    "new_pass": 497,
+    "screened": 2153,
+    "new_pass": 498,
     "old_pass": 80
    },
    "holders:UBTC": {
@@ -533,12 +533,12 @@
     "new_pass": 24,
     "old_pass": 4
    },
-   "hypurrscan": {
+   "social:hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
    },
-   "social:hypurrscan": {
+   "hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
