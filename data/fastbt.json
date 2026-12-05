@@ -1,5 +1,5 @@
 {
- "built_at_unix": 1796389763.2032819,
+ "built_at_unix": 1796431609.9435396,
  "spec": {
   "stop": 3.0,
   "tps": [
@@ -35,13 +35,13 @@
   ],
   "FRESH": [
    "18 Nov 00:00",
-   "04 Dec 13:00"
+   "05 Dec 00:30"
   ]
  },
  "herd_sizes": {
   "v1": 509,
   "v2": 806,
-  "expanded": 1907
+  "expanded": 1910
  },
  "herd_note": "v1/v2 are the live filters (maker-based / maker-neutral) applied to today's universe, so the sizes differ from the 44 and 123 that were live on 29 Nov 2026. expanded = verified plus probable.",
  "lookahead_note": "Herd members were chosen with the whole 19 Oct - 17 Nov window in view, so IS and OOS both carry selection look-ahead; FRESH (after 17 Nov, positions from the API) is the only clean segment.",
@@ -98,7 +98,7 @@
     "stop": 6,
     "breakeven": 2,
     "time": 6,
-    "open": 1,
+    "open": 2,
     "gross": 3.65
    }
   },
@@ -154,7 +154,7 @@
     "stop": 6,
     "breakeven": 2,
     "time": 6,
-    "open": 1,
+    "open": 2,
     "gross": 3.65
    }
   },
@@ -210,7 +210,7 @@
     "stop": 6,
     "breakeven": 2,
     "time": 6,
-    "open": 1,
+    "open": 2,
     "gross": 3.65
    }
   },
@@ -266,7 +266,7 @@
     "stop": 6,
     "breakeven": 2,
     "time": 6,
-    "open": 1,
+    "open": 2,
     "gross": -1.42
    }
   },
@@ -378,7 +378,7 @@
     "stop": 9,
     "breakeven": 0,
     "time": 6,
-    "open": 0,
+    "open": 2,
     "gross": -4.03
    }
   },
@@ -429,7 +429,7 @@
     "stop": 9,
     "breakeven": 0,
     "time": 6,
-    "open": 0,
+    "open": 2,
     "gross": -4.03
    }
   },
@@ -541,7 +541,7 @@
     "stop": 7,
     "breakeven": 1,
     "time": 6,
-    "open": 0,
+    "open": 2,
     "gross": -1.94
    }
   },
@@ -592,7 +592,7 @@
     "stop": 7,
     "breakeven": 1,
     "time": 6,
-    "open": 0,
+    "open": 2,
     "gross": -1.94
    }
   },
@@ -648,7 +648,7 @@
     "stop": 4,
     "breakeven": 0,
     "time": 4,
-    "open": 0,
+    "open": 2,
     "gross": -4.18
    }
   },
@@ -704,7 +704,7 @@
     "stop": 4,
     "breakeven": 0,
     "time": 4,
-    "open": 0,
+    "open": 2,
     "gross": -4.18
    }
   },
@@ -760,7 +760,7 @@
     "stop": 4,
     "breakeven": 0,
     "time": 4,
-    "open": 0,
+    "open": 2,
     "gross": -4.18
    }
   },
@@ -816,7 +816,7 @@
     "stop": 3,
     "breakeven": 0,
     "time": 9,
-    "open": 1,
+    "open": 2,
     "gross": -9.09
    }
   },
@@ -872,7 +872,7 @@
     "stop": 2,
     "breakeven": 0,
     "time": 12,
-    "open": 1,
+    "open": 2,
     "gross": 7.83
    }
   },
@@ -928,7 +928,7 @@
     "stop": 2,
     "breakeven": 0,
     "time": 12,
-    "open": 0,
+    "open": 1,
     "gross": 6.72
    }
   },
@@ -984,7 +984,7 @@
     "stop": 2,
     "breakeven": 0,
     "time": 12,
-    "open": 0,
+    "open": 1,
     "gross": 6.72
    }
   },
@@ -1040,7 +1040,7 @@
     "stop": 7,
     "breakeven": 0,
     "time": 8,
-    "open": 1,
+    "open": 2,
     "gross": -7.99
    }
   },
@@ -1096,7 +1096,7 @@
     "stop": 8,
     "breakeven": 0,
     "time": 7,
-    "open": 0,
+    "open": 1,
     "gross": -16.47
    }
   },
@@ -1152,7 +1152,7 @@
     "stop": 8,
     "breakeven": 0,
     "time": 7,
-    "open": 0,
+    "open": 1,
     "gross": -16.47
    }
   }
@@ -1173,13 +1173,13 @@
    "best_variant": "SOL|v2|herd_follow"
   },
   "FRESH": {
-   "p": 0.7626,
-   "best_mean_usd_per_day": 0.421,
-   "n_days": 17,
+   "p": 0.765,
+   "best_mean_usd_per_day": 0.398,
+   "n_days": 18,
    "variants": 20,
    "best_variant": "SOL|v1|herd_follow"
   }
  },
  "verdict": "EDGE NOT SHOWN: the best variant does not beat the reality check out of sample",
- "seconds": 12.94
+ "seconds": 23.91
 }

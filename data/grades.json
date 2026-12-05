@@ -266,7 +266,7 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796387386370,
-   "graded_ms": 1796428037918,
+   "graded_ms": 1796429353568,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -282,7 +282,7 @@
    "coin": "HYPE",
    "side": "SHORT",
    "created_ms": 1796415123532,
-   "graded_ms": 1796428037918,
+   "graded_ms": 1796429353568,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -292,15 +292,26 @@
    "note": "filled, trade still running; only closed results are scored",
    "ret": null,
    "roi_usd": null
+  },
+  "HYPE-20261205-0009": {
+   "id": "HYPE-20261205-0009",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "created_ms": 1796429353568,
+   "graded_ms": 1796429353568,
+   "status": "open",
+   "final": false,
+   "phase": "waiting",
+   "note": "waiting for the first candle after the call"
   }
  },
  "stats": {
   "rule": null,
-  "calls": 16,
+  "calls": 17,
   "graded": 14,
   "traded": 12,
   "no_fill": 2,
-  "open": 2,
+  "open": 3,
   "wins": 5,
   "losses": 7,
   "win_rate": 0.4166666666666667,
@@ -359,15 +370,15 @@
    ]
   ]
  },
- "updated_ms": 1796428037918,
+ "updated_ms": 1796429353568,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
-   "calls": 9,
+   "calls": 10,
    "graded": 9,
    "traded": 7,
    "no_fill": 2,
-   "open": 0,
+   "open": 1,
    "wins": 3,
    "losses": 4,
    "win_rate": 0.42857142857142855,
