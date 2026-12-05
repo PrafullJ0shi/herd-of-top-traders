@@ -46,7 +46,7 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 05 Dec, 16:44 IST. Label: **paper / untested, not advice**.
+Built 05 Dec, 16:48 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
