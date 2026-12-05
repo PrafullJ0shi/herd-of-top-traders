@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-05 16:25 UTC",
+ "built_utc": "2026-12-05 22:27 UTC",
  "prereg": "research/prereg/edge-v6-prereg.md",
  "prereg_commit": "a275a7b",
  "window_start_utc": "2026-11-18 00:00",
@@ -8,25 +8,25 @@
  "min_closed_trades": 30,
  "read_status": "before first read: numbers are a log, not a result",
  "price_data_end_utc": {
-  "HYPE": "2026-12-05 16:15",
-  "SOL": "2026-12-05 16:15"
+  "HYPE": "2026-12-05 22:15",
+  "SOL": "2026-12-05 22:15"
  },
  "coverage_hours": {
   "HYPE": {
-   "za": 425,
-   "zt": 425,
-   "oi_pct": 425,
-   "liq_pct": 425,
-   "fund_spread_pct": 425,
-   "decision_hours": 425
+   "za": 431,
+   "zt": 431,
+   "oi_pct": 431,
+   "liq_pct": 431,
+   "fund_spread_pct": 431,
+   "decision_hours": 431
   },
   "SOL": {
-   "za": 425,
-   "zt": 425,
-   "oi_pct": 425,
-   "liq_pct": 425,
-   "fund_spread_pct": 425,
-   "decision_hours": 425
+   "za": 431,
+   "zt": 431,
+   "oi_pct": 431,
+   "liq_pct": 431,
+   "fund_spread_pct": 431,
+   "decision_hours": 431
   }
  },
  "variants": {
@@ -229,7 +229,7 @@
   },
   "X3": {
    "stats": {
-    "signals": 7,
+    "signals": 9,
     "closed": 5,
     "open": 0,
     "pending": 0,
@@ -303,7 +303,7 @@
     "signals": 11,
     "closed": 6,
     "open": 0,
-    "pending": 1,
+    "pending": 0,
     "hit": 0.5,
     "mean_R": 0.8534328734851053,
     "total_R": 5.120597240910632,
@@ -378,13 +378,7 @@
     }
    ],
    "open": [],
-   "pending": [
-    {
-     "coin": "SOL",
-     "side": "long",
-     "decision": "2026-12-05 16:15 UTC"
-    }
-   ]
+   "pending": []
   },
   "X5": {
    "stats": {
@@ -512,7 +506,7 @@
   },
   "X6": {
    "stats": {
-    "signals": 45,
+    "signals": 46,
     "closed": 15,
     "open": 2,
     "pending": 0,
