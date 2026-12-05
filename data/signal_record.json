@@ -1,19 +1,19 @@
 {
- "built_at_ist": "05 Dec 2026, 11:44 IST",
+ "built_at_ist": "05 Dec 2026, 11:58 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 27,
   "void": 2,
-  "open": 5,
-  "closed": 20,
+  "open": 4,
+  "closed": 21,
   "wins": 15,
-  "losses": 5,
-  "net_r": 12.11,
-  "r_counted": 18,
-  "net_pct": 46.8,
+  "losses": 6,
+  "net_r": 11.11,
+  "r_counted": 19,
+  "net_pct": 42.3,
   "net_r_after_costs": 0,
-  "net_pct_after_costs": 46.52,
+  "net_pct_after_costs": 42.02,
   "wins_after_costs": 15
  },
  "totals_scalp": {
@@ -612,8 +612,8 @@
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
    "status": "open",
-   "result_r": 1.38,
-   "result_pct": 13.41
+   "result_r": 1.37,
+   "result_pct": 13.31
   },
   {
    "id": "HYPE-20261204-1636",
@@ -666,8 +666,8 @@
    "time_ist": "05 Dec 2026, 01:42 IST",
    "t_ms": 1796415123532,
    "status": "open",
-   "result_r": 0.38,
-   "result_pct": 5.4
+   "result_r": 0.37,
+   "result_pct": 5.25
   },
   {
    "id": "scalp-SOL-SP-B-1796414400000",
@@ -702,8 +702,8 @@
    "time_ist": "05 Dec 2026, 05:39 IST",
    "t_ms": 1796429353568,
    "status": "open, TP1 hit",
-   "result_r": 1.61,
-   "result_pct": 4.84
+   "result_r": 1.59,
+   "result_pct": 4.77
   },
   {
    "id": "SOL-20261205-0150",
@@ -719,9 +719,9 @@
    "note": null,
    "time_ist": "05 Dec 2026, 07:20 IST",
    "t_ms": 1796435423792,
-   "status": "open",
-   "result_r": -0.91,
-   "result_pct": -4.1
+   "status": "stopped",
+   "result_r": -1.0,
+   "result_pct": -4.5
   },
   {
    "id": "HYPE-1796449040800",
@@ -738,8 +738,8 @@
    "time_ist": "05 Dec 2026, 11:07 IST",
    "t_ms": 1796449040800,
    "status": "open",
-   "result_r": 0.47,
-   "result_pct": 1.41
+   "result_r": 0.42,
+   "result_pct": 1.26
   }
  ]
 }
