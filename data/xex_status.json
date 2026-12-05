@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-05 10:19 UTC",
+ "built_utc": "2026-12-05 16:23 UTC",
  "db": "data/xex/xex.sqlite",
  "unreachable_from_box": {
   "binance": "HTTP 451 restricted location",
@@ -13,10 +13,10 @@
    "metric": "account-long-short:longShortAccountRatio",
    "period": "5m",
    "first_utc": "2026-12-01 06:40",
-   "last_utc": "2026-12-05 10:10",
-   "days": 4.1,
-   "rows": 886,
-   "stale_min": 10
+   "last_utc": "2026-12-05 16:15",
+   "days": 4.4,
+   "rows": 959,
+   "stale_min": 8
   },
   {
    "src": "bitget",
@@ -24,10 +24,10 @@
    "metric": "funding",
    "period": "settle",
    "first_utc": "2026-11-14 20:00",
-   "last_utc": "2026-12-05 08:00",
-   "days": 20.5,
-   "rows": 124,
-   "stale_min": 140
+   "last_utc": "2026-12-05 16:00",
+   "days": 20.8,
+   "rows": 126,
+   "stale_min": 23
   },
   {
    "src": "bitget",
@@ -35,10 +35,10 @@
    "metric": "long-short:longShortRatio",
    "period": "5m",
    "first_utc": "2026-12-01 06:40",
-   "last_utc": "2026-12-05 10:10",
-   "days": 4.1,
-   "rows": 885,
-   "stale_min": 10
+   "last_utc": "2026-12-05 16:15",
+   "days": 4.4,
+   "rows": 958,
+   "stale_min": 8
   },
   {
    "src": "bitget",
@@ -46,10 +46,10 @@
    "metric": "oi_snapshot",
    "period": "snap",
    "first_utc": "2026-12-01 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.0,
-   "rows": 863,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 935,
+   "stale_min": 3
   },
   {
    "src": "bitget",
@@ -57,10 +57,10 @@
    "metric": "position-long-short:longShortPositionRatio",
    "period": "5m",
    "first_utc": "2026-12-01 06:40",
-   "last_utc": "2026-12-05 10:10",
-   "days": 4.1,
-   "rows": 886,
-   "stale_min": 10
+   "last_utc": "2026-12-05 16:15",
+   "days": 4.4,
+   "rows": 959,
+   "stale_min": 8
   },
   {
    "src": "bitget",
@@ -68,10 +68,10 @@
    "metric": "taker-buy-sell:buyVolume",
    "period": "5m",
    "first_utc": "2026-12-01 06:45",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 887,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.4,
+   "rows": 960,
+   "stale_min": 3
   },
   {
    "src": "bitget",
@@ -79,10 +79,10 @@
    "metric": "taker-buy-sell:sellVolume",
    "period": "5m",
    "first_utc": "2026-12-01 06:45",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 887,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.4,
+   "rows": 960,
+   "stale_min": 3
   },
   {
    "src": "bitget",
@@ -90,10 +90,10 @@
    "metric": "account-long-short:longShortAccountRatio",
    "period": "5m",
    "first_utc": "2026-12-01 06:40",
-   "last_utc": "2026-12-05 10:10",
-   "days": 4.1,
-   "rows": 1022,
-   "stale_min": 10
+   "last_utc": "2026-12-05 16:15",
+   "days": 4.4,
+   "rows": 1095,
+   "stale_min": 8
   },
   {
    "src": "bitget",
@@ -101,10 +101,10 @@
    "metric": "funding",
    "period": "settle",
    "first_utc": "2026-10-29 08:00",
-   "last_utc": "2026-12-05 08:00",
-   "days": 37.0,
-   "rows": 112,
-   "stale_min": 140
+   "last_utc": "2026-12-05 16:00",
+   "days": 37.3,
+   "rows": 113,
+   "stale_min": 23
   },
   {
    "src": "bitget",
@@ -112,10 +112,10 @@
    "metric": "long-short:longShortRatio",
    "period": "5m",
    "first_utc": "2026-12-01 06:40",
-   "last_utc": "2026-12-05 10:10",
-   "days": 4.1,
-   "rows": 1022,
-   "stale_min": 10
+   "last_utc": "2026-12-05 16:15",
+   "days": 4.4,
+   "rows": 1095,
+   "stale_min": 8
   },
   {
    "src": "bitget",
@@ -123,10 +123,10 @@
    "metric": "oi_snapshot",
    "period": "snap",
    "first_utc": "2026-12-01 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.0,
-   "rows": 866,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 938,
+   "stale_min": 3
   },
   {
    "src": "bitget",
@@ -134,10 +134,10 @@
    "metric": "position-long-short:longShortPositionRatio",
    "period": "5m",
    "first_utc": "2026-12-01 06:40",
-   "last_utc": "2026-12-05 10:10",
-   "days": 4.1,
-   "rows": 1022,
-   "stale_min": 10
+   "last_utc": "2026-12-05 16:15",
+   "days": 4.4,
+   "rows": 1095,
+   "stale_min": 8
   },
   {
    "src": "bitget",
@@ -145,10 +145,10 @@
    "metric": "taker-buy-sell:buyVolume",
    "period": "5m",
    "first_utc": "2026-12-01 06:45",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 1021,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.4,
+   "rows": 1094,
+   "stale_min": 3
   },
   {
    "src": "bitget",
@@ -156,10 +156,10 @@
    "metric": "taker-buy-sell:sellVolume",
    "period": "5m",
    "first_utc": "2026-12-01 06:45",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 1021,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.4,
+   "rows": 1094,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -167,10 +167,10 @@
    "metric": "funding",
    "period": "settle",
    "first_utc": "2026-06-05 12:00",
-   "last_utc": "2026-12-05 08:00",
-   "days": 182.8,
-   "rows": 1098,
-   "stale_min": 140
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 1100,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -178,10 +178,10 @@
    "metric": "long_liq_size",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -189,10 +189,10 @@
    "metric": "long_liq_size",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -200,10 +200,10 @@
    "metric": "long_liq_usd",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -211,10 +211,10 @@
    "metric": "long_liq_usd",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -222,10 +222,10 @@
    "metric": "lsr_account",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -233,10 +233,10 @@
    "metric": "lsr_account",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -244,10 +244,10 @@
    "metric": "lsr_taker",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -255,10 +255,10 @@
    "metric": "lsr_taker",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -266,10 +266,10 @@
    "metric": "mark_price",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -277,10 +277,10 @@
    "metric": "mark_price",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -288,10 +288,10 @@
    "metric": "open_interest",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -299,10 +299,10 @@
    "metric": "open_interest",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -310,10 +310,10 @@
    "metric": "open_interest_usd",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -321,10 +321,10 @@
    "metric": "open_interest_usd",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -332,10 +332,10 @@
    "metric": "short_liq_size",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -343,10 +343,10 @@
    "metric": "short_liq_size",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -354,10 +354,10 @@
    "metric": "short_liq_usd",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -365,10 +365,10 @@
    "metric": "short_liq_usd",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -376,10 +376,10 @@
    "metric": "top_lsr_account",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -387,10 +387,10 @@
    "metric": "top_lsr_account",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -398,10 +398,10 @@
    "metric": "top_lsr_size",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -409,10 +409,10 @@
    "metric": "top_lsr_size",
    "period": "5m",
    "first_utc": "2026-06-10 18:30",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51164,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51237,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -420,10 +420,10 @@
    "metric": "funding",
    "period": "settle",
    "first_utc": "2026-06-05 16:00",
-   "last_utc": "2026-12-05 08:00",
-   "days": 182.7,
-   "rows": 549,
-   "stale_min": 140
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.0,
+   "rows": 550,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -431,10 +431,10 @@
    "metric": "long_liq_size",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -442,10 +442,10 @@
    "metric": "long_liq_size",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -453,10 +453,10 @@
    "metric": "long_liq_usd",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -464,10 +464,10 @@
    "metric": "long_liq_usd",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -475,10 +475,10 @@
    "metric": "lsr_account",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -486,10 +486,10 @@
    "metric": "lsr_account",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -497,10 +497,10 @@
    "metric": "lsr_taker",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -508,10 +508,10 @@
    "metric": "lsr_taker",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -519,10 +519,10 @@
    "metric": "mark_price",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -530,10 +530,10 @@
    "metric": "mark_price",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -541,10 +541,10 @@
    "metric": "open_interest",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -552,10 +552,10 @@
    "metric": "open_interest",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -563,10 +563,10 @@
    "metric": "open_interest_usd",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -574,10 +574,10 @@
    "metric": "open_interest_usd",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -585,10 +585,10 @@
    "metric": "short_liq_size",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -596,10 +596,10 @@
    "metric": "short_liq_size",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -607,10 +607,10 @@
    "metric": "short_liq_usd",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -618,10 +618,10 @@
    "metric": "short_liq_usd",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -629,10 +629,10 @@
    "metric": "top_lsr_account",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -640,10 +640,10 @@
    "metric": "top_lsr_account",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "gate",
@@ -651,10 +651,10 @@
    "metric": "top_lsr_size",
    "period": "1H",
    "first_utc": "2026-06-05 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 183.0,
-   "rows": 4393,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 183.2,
+   "rows": 4399,
+   "stale_min": 23
   },
   {
    "src": "gate",
@@ -662,10 +662,10 @@
    "metric": "top_lsr_size",
    "period": "5m",
    "first_utc": "2026-06-10 18:35",
-   "last_utc": "2026-12-05 10:15",
-   "days": 177.7,
-   "rows": 51163,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 177.9,
+   "rows": 51236,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -673,10 +673,10 @@
    "metric": "dayNtlVlm",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -684,10 +684,10 @@
    "metric": "funding",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -695,10 +695,10 @@
    "metric": "funding_hist",
    "period": "1H",
    "first_utc": "2025-10-27 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 404.0,
-   "rows": 9697,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 404.2,
+   "rows": 9703,
+   "stale_min": 23
   },
   {
    "src": "hl",
@@ -706,10 +706,10 @@
    "metric": "markPx",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -717,10 +717,10 @@
    "metric": "oi_usd",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -728,10 +728,10 @@
    "metric": "openInterest",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -739,10 +739,10 @@
    "metric": "oraclePx",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -750,10 +750,10 @@
    "metric": "premium",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -761,10 +761,10 @@
    "metric": "dayNtlVlm",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -772,10 +772,10 @@
    "metric": "funding",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -783,10 +783,10 @@
    "metric": "funding_hist",
    "period": "1H",
    "first_utc": "2025-10-27 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 404.0,
-   "rows": 9697,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 404.2,
+   "rows": 9703,
+   "stale_min": 23
   },
   {
    "src": "hl",
@@ -794,10 +794,10 @@
    "metric": "markPx",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -805,10 +805,10 @@
    "metric": "oi_usd",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -816,10 +816,10 @@
    "metric": "openInterest",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -827,10 +827,10 @@
    "metric": "oraclePx",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -838,10 +838,10 @@
    "metric": "premium",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -849,10 +849,10 @@
    "metric": "HlPerp:interval_h",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -860,10 +860,10 @@
    "metric": "HlPerp:rate",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -871,10 +871,10 @@
    "metric": "BinPerp:interval_h",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 903,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 975,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -882,10 +882,10 @@
    "metric": "BinPerp:rate",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 903,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 975,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -893,10 +893,10 @@
    "metric": "BybitPerp:interval_h",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -904,10 +904,10 @@
    "metric": "BybitPerp:rate",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -915,10 +915,10 @@
    "metric": "HlPerp:interval_h",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "hl_pred",
@@ -926,10 +926,10 @@
    "metric": "HlPerp:rate",
    "period": "snap",
    "first_utc": "2026-12-01 09:00",
-   "last_utc": "2026-12-05 10:15",
-   "days": 4.1,
-   "rows": 904,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.3,
+   "rows": 976,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -937,10 +937,10 @@
    "metric": "acct_ratio",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -948,10 +948,10 @@
    "metric": "acct_ratio",
    "period": "5m",
    "first_utc": "2026-11-26 09:05",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2607,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2680,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -959,10 +959,10 @@
    "metric": "funding",
    "period": "settle",
    "first_utc": "2026-09-01 16:00",
-   "last_utc": "2026-12-05 08:00",
-   "days": 94.7,
-   "rows": 285,
-   "stale_min": 140
+   "last_utc": "2026-12-05 16:00",
+   "days": 95.0,
+   "rows": 286,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -970,10 +970,10 @@
    "metric": "oi_ccy",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -981,10 +981,10 @@
    "metric": "oi_ccy",
    "period": "5m",
    "first_utc": "2026-11-26 09:05",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2607,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2680,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -992,10 +992,10 @@
    "metric": "oi_contracts",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1003,10 +1003,10 @@
    "metric": "oi_contracts",
    "period": "5m",
    "first_utc": "2026-11-26 09:05",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2607,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2680,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1014,10 +1014,10 @@
    "metric": "oi_usd",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1025,10 +1025,10 @@
    "metric": "oi_usd",
    "period": "5m",
    "first_utc": "2026-11-26 09:05",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2607,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2680,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1036,10 +1036,10 @@
    "metric": "taker_buy",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1047,10 +1047,10 @@
    "metric": "taker_buy",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1058,10 +1058,10 @@
    "metric": "taker_sell",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1069,10 +1069,10 @@
    "metric": "taker_sell",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1080,10 +1080,10 @@
    "metric": "top_acct_ratio",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1091,10 +1091,10 @@
    "metric": "top_acct_ratio",
    "period": "5m",
    "first_utc": "2026-11-26 09:05",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2607,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2680,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1102,10 +1102,10 @@
    "metric": "top_pos_ratio",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1113,10 +1113,10 @@
    "metric": "top_pos_ratio",
    "period": "5m",
    "first_utc": "2026-11-26 09:05",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2607,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2680,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1124,10 +1124,10 @@
    "metric": "acct_ratio",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1135,10 +1135,10 @@
    "metric": "acct_ratio",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1146,10 +1146,10 @@
    "metric": "funding",
    "period": "settle",
    "first_utc": "2026-09-01 16:00",
-   "last_utc": "2026-12-05 08:00",
-   "days": 94.7,
-   "rows": 285,
-   "stale_min": 140
+   "last_utc": "2026-12-05 16:00",
+   "days": 95.0,
+   "rows": 286,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1157,10 +1157,10 @@
    "metric": "oi_ccy",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1168,10 +1168,10 @@
    "metric": "oi_ccy",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1179,10 +1179,10 @@
    "metric": "oi_contracts",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1190,10 +1190,10 @@
    "metric": "oi_contracts",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1201,10 +1201,10 @@
    "metric": "oi_usd",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1212,10 +1212,10 @@
    "metric": "oi_usd",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1223,10 +1223,10 @@
    "metric": "taker_buy",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1234,10 +1234,10 @@
    "metric": "taker_buy",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1245,10 +1245,10 @@
    "metric": "taker_sell",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1256,10 +1256,10 @@
    "metric": "taker_sell",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1267,10 +1267,10 @@
    "metric": "top_acct_ratio",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1278,10 +1278,10 @@
    "metric": "top_acct_ratio",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "okx",
@@ -1289,10 +1289,10 @@
    "metric": "top_pos_ratio",
    "period": "1H",
    "first_utc": "2026-10-02 10:00",
-   "last_utc": "2026-12-05 10:00",
-   "days": 64.0,
-   "rows": 1537,
-   "stale_min": 20
+   "last_utc": "2026-12-05 16:00",
+   "days": 64.2,
+   "rows": 1543,
+   "stale_min": 23
   },
   {
    "src": "okx",
@@ -1300,10 +1300,10 @@
    "metric": "top_pos_ratio",
    "period": "5m",
    "first_utc": "2026-11-26 09:10",
-   "last_utc": "2026-12-05 10:15",
-   "days": 9.0,
-   "rows": 2606,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:20",
+   "days": 9.3,
+   "rows": 2679,
+   "stale_min": 3
   },
   {
    "src": "hl",
@@ -1311,10 +1311,10 @@
    "metric": "candles",
    "period": "15m",
    "first_utc": "2026-10-10 07:15",
-   "last_utc": "2026-12-05 10:15",
-   "days": 56.1,
-   "rows": 5389,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:15",
+   "days": 56.4,
+   "rows": 5413,
+   "stale_min": 8
   },
   {
    "src": "hl",
@@ -1322,10 +1322,10 @@
    "metric": "candles",
    "period": "15m",
    "first_utc": "2026-10-10 07:15",
-   "last_utc": "2026-12-05 10:15",
-   "days": 56.1,
-   "rows": 5389,
-   "stale_min": 5
+   "last_utc": "2026-12-05 16:15",
+   "days": 56.4,
+   "rows": 5413,
+   "stale_min": 8
   },
   {
    "src": "okx",
@@ -1333,9 +1333,9 @@
    "metric": "liquidation_orders",
    "period": "event",
    "first_utc": "2026-11-30 23:07",
-   "last_utc": "2026-12-05 09:22",
-   "days": 4.4,
-   "rows": 1648
+   "last_utc": "2026-12-05 15:55",
+   "days": 4.7,
+   "rows": 1928
   },
   {
    "src": "okx",
@@ -1343,9 +1343,9 @@
    "metric": "liquidation_orders",
    "period": "event",
    "first_utc": "2026-12-01 02:20",
-   "last_utc": "2026-12-05 10:18",
-   "days": 4.3,
-   "rows": 6671
+   "last_utc": "2026-12-05 16:20",
+   "days": 4.6,
+   "rows": 7725
   }
  ],
  "errors_last_24h": 1

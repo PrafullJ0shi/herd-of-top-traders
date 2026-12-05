@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-05 10:21 UTC",
+ "built_utc": "2026-12-05 16:25 UTC",
  "prereg": "research/prereg/edge-v6-prereg.md",
  "prereg_commit": "a275a7b",
  "window_start_utc": "2026-11-18 00:00",
@@ -8,25 +8,25 @@
  "min_closed_trades": 30,
  "read_status": "before first read: numbers are a log, not a result",
  "price_data_end_utc": {
-  "HYPE": "2026-12-05 10:15",
-  "SOL": "2026-12-05 10:15"
+  "HYPE": "2026-12-05 16:15",
+  "SOL": "2026-12-05 16:15"
  },
  "coverage_hours": {
   "HYPE": {
-   "za": 419,
-   "zt": 419,
-   "oi_pct": 419,
-   "liq_pct": 419,
-   "fund_spread_pct": 419,
-   "decision_hours": 419
+   "za": 425,
+   "zt": 425,
+   "oi_pct": 425,
+   "liq_pct": 425,
+   "fund_spread_pct": 425,
+   "decision_hours": 425
   },
   "SOL": {
-   "za": 419,
-   "zt": 419,
-   "oi_pct": 419,
-   "liq_pct": 419,
-   "fund_spread_pct": 419,
-   "decision_hours": 419
+   "za": 425,
+   "zt": 425,
+   "oi_pct": 425,
+   "liq_pct": 425,
+   "fund_spread_pct": 425,
+   "decision_hours": 425
   }
  },
  "variants": {
@@ -230,13 +230,13 @@
   "X3": {
    "stats": {
     "signals": 7,
-    "closed": 4,
-    "open": 1,
+    "closed": 5,
+    "open": 0,
     "pending": 0,
-    "hit": 0.0,
-    "mean_R": -1.0452870510413883,
-    "total_R": -4.181148204165553,
-    "net_pct_total": -10.72929062162726
+    "hit": 0.2,
+    "mean_R": -0.23759775587583637,
+    "total_R": -1.187988779379182,
+    "net_pct_total": 0.9903453613377797
    },
    "closed": [
     {
@@ -273,6 +273,17 @@
      "net_pct": -2.1346847098608004
     },
     {
+     "coin": "HYPE",
+     "side": "short",
+     "decision": "2026-12-03 17:15 UTC",
+     "fill": "2026-12-03 17:30 UTC",
+     "fill_day": "2026-12-03",
+     "atr": 1.7139721775946195,
+     "exit": "2026-12-05 10:45 UTC",
+     "R": 2.9931594247863713,
+     "net_pct": 11.719635982965041
+    },
+    {
      "coin": "SOL",
      "side": "long",
      "decision": "2026-12-04 14:15 UTC",
@@ -284,28 +295,19 @@
      "net_pct": -3.078666624157222
     }
    ],
-   "open": [
-    {
-     "coin": "HYPE",
-     "side": "short",
-     "decision": "2026-12-03 17:15 UTC",
-     "fill": "2026-12-03 17:30 UTC",
-     "fill_day": "2026-12-03",
-     "atr": 1.7139721775946195
-    }
-   ],
+   "open": [],
    "pending": []
   },
   "X4": {
    "stats": {
-    "signals": 9,
-    "closed": 5,
-    "open": 1,
-    "pending": 0,
-    "hit": 0.6,
-    "mean_R": 1.2294512120409447,
-    "total_R": 6.1472560602047235,
-    "net_pct_total": 20.22571345721025
+    "signals": 11,
+    "closed": 6,
+    "open": 0,
+    "pending": 1,
+    "hit": 0.5,
+    "mean_R": 0.8534328734851053,
+    "total_R": 5.120597240910632,
+    "net_pct_total": 14.639975698713549
    },
    "closed": [
     {
@@ -362,19 +364,27 @@
      "exit": "2026-12-04 23:00 UTC",
      "R": -1.0325765332451458,
      "net_pct": -3.4653884169946956
-    }
-   ],
-   "open": [
+    },
     {
      "coin": "HYPE",
      "side": "long",
      "decision": "2026-12-05 01:15 UTC",
      "fill": "2026-12-05 01:30 UTC",
      "fill_day": "2026-12-05",
-     "atr": 2.153881643299118
+     "atr": 2.153881643299118,
+     "exit": "2026-12-05 10:45 UTC",
+     "R": -1.026658819294092,
+     "net_pct": -5.585737758496702
     }
    ],
-   "pending": []
+   "open": [],
+   "pending": [
+    {
+     "coin": "SOL",
+     "side": "long",
+     "decision": "2026-12-05 16:15 UTC"
+    }
+   ]
   },
   "X5": {
    "stats": {
@@ -502,9 +512,9 @@
   },
   "X6": {
    "stats": {
-    "signals": 44,
+    "signals": 45,
     "closed": 15,
-    "open": 1,
+    "open": 2,
     "pending": 0,
     "hit": 0.4666666666666667,
     "mean_R": 0.37046088221902235,
@@ -686,6 +696,14 @@
      "fill": "2026-12-04 08:45 UTC",
      "fill_day": "2026-12-04",
      "atr": 1.6868742539263921
+    },
+    {
+     "coin": "SOL",
+     "side": "short",
+     "decision": "2026-12-05 14:15 UTC",
+     "fill": "2026-12-05 14:30 UTC",
+     "fill_day": "2026-12-05",
+     "atr": 1.8375991770295141
     }
    ],
    "pending": []
