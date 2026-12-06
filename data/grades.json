@@ -338,14 +338,26 @@
    "fees_usd": 0.008445356262401543
   }
  },
- "open": {},
+ "open": {
+  "SOL-20261206-2227": {
+   "id": "SOL-20261206-2227",
+   "coin": "SOL",
+   "side": "LONG",
+   "created_ms": 1796596079387,
+   "graded_ms": 1796596079387,
+   "status": "open",
+   "final": false,
+   "phase": "waiting",
+   "note": "waiting for the first candle after the call"
+  }
+ },
  "stats": {
   "rule": null,
-  "calls": 18,
+  "calls": 19,
   "graded": 18,
   "traded": 16,
   "no_fill": 2,
-  "open": 0,
+  "open": 1,
   "wins": 8,
   "losses": 8,
   "win_rate": 0.5,
@@ -420,15 +432,15 @@
    ]
   ]
  },
- "updated_ms": 1796592301899,
+ "updated_ms": 1796596079387,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
-   "calls": 11,
+   "calls": 12,
    "graded": 11,
    "traded": 9,
    "no_fill": 2,
-   "open": 0,
+   "open": 1,
    "wins": 4,
    "losses": 5,
    "win_rate": 0.4444444444444444,
