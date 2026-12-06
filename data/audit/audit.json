@@ -1,5 +1,5 @@
 {
- "ts": 1796555151.9065616,
+ "ts": 1796557070.1089077,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,27 +355,27 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 19640,
+  "wallets_with_cached_fills": 19644,
   "old_pass_approx": 574,
   "new_pass": 2203,
   "old_first_reason": {
    "fill_rate>100": 705,
-   "market_maker": 3932,
-   "too_few_trades": 10024,
+   "market_maker": 3933,
+   "too_few_trades": 10026,
    "maker_share>0.5": 1149,
    "pass": 574,
    "api_sizes": 178,
    "not_profitable": 745,
    "short_record": 372,
    "no_sleep_gap": 683,
-   "one_hit": 881,
+   "one_hit": 882,
    "cash_flow": 374,
    "regular_timing": 23
   },
   "new_reason": {
-   "low_quality": 3699,
+   "low_quality": 3701,
    "pass": 2203,
-   "not_profitable": 12804,
+   "not_profitable": 12806,
    "scheduled_bot": 105,
    "low_human_prob": 416,
    "mm_tiny_edge": 118,
@@ -385,14 +385,14 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1569,
-   "cash_flow": 3804,
-   "market_maker": 3932,
-   "maker_share>0.5": 4683,
-   "too_few_trades": 12305,
-   "short_record": 13078,
-   "not_profitable": 13210,
+   "cash_flow": 3807,
+   "market_maker": 3933,
+   "maker_share>0.5": 4684,
+   "too_few_trades": 12308,
+   "short_record": 13081,
+   "not_profitable": 13212,
    "no_sleep_gap": 1706,
-   "one_hit": 5018,
+   "one_hit": 5020,
    "api_sizes": 349,
    "regular_timing": 48
   },
@@ -401,10 +401,10 @@
   "old_only": 79,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 3932,
-   "median_fills_per_day": 7.55,
-   "share_below_300_fills_per_day": 0.9605798575788402,
-   "share_below_100_fills_per_day": 0.7993387589013224
+   "n": 3933,
+   "median_fills_per_day": 7.533333333333333,
+   "share_below_300_fills_per_day": 0.9605898804983474,
+   "share_below_100_fills_per_day": 0.7993897787948131
   },
   "strict_checks_with_maker_neutral": 907,
   "per_source_screened_new_old": {
@@ -434,7 +434,7 @@
     "old_pass": 312
    },
    "trades": {
-    "screened": 9307,
+    "screened": 9316,
     "new_pass": 1775,
     "old_pass": 476
    },
@@ -454,8 +454,8 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 2207,
-    "new_pass": 507,
+    "screened": 2209,
+    "new_pass": 508,
     "old_pass": 80
    },
    "holders:UBTC": {
@@ -533,12 +533,12 @@
     "new_pass": 24,
     "old_pass": 4
    },
-   "hypurrscan": {
+   "social:hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
    },
-   "social:hypurrscan": {
+   "hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
