@@ -277,6 +277,25 @@
    "exit": 57.864860658,
    "exit_reason": "stop",
    "fees_usd": 0.00026666666666666673
+  },
+  "HYPE-20261205-0009": {
+   "id": "HYPE-20261205-0009",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "created_ms": 1796429353568,
+   "graded_ms": 1796522332769,
+   "status": "expired_after_tp1",
+   "final": true,
+   "phase": "closed",
+   "ret": 0.031582445594815704,
+   "roi_usd": 3.1582445594815702,
+   "tp_hits": 1,
+   "r_multiple": 1.5791222797407851,
+   "t_in": 1796429700000,
+   "t_out": 1796517000000,
+   "exit": 59.4538308,
+   "exit_reason": "time stop",
+   "fees_usd": 0.0002999999999999999
   }
  },
  "open": {
@@ -285,7 +304,7 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796387386370,
-   "graded_ms": 1796516498454,
+   "graded_ms": 1796522332769,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -301,7 +320,7 @@
    "coin": "HYPE",
    "side": "SHORT",
    "created_ms": 1796415123532,
-   "graded_ms": 1796516498454,
+   "graded_ms": 1796522332769,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -311,41 +330,21 @@
    "note": "filled, trade still running; only closed results are scored",
    "ret": null,
    "roi_usd": null
-  },
-  "HYPE-20261205-0009": {
-   "id": "HYPE-20261205-0009",
-   "coin": "HYPE",
-   "side": "SHORT",
-   "created_ms": 1796429353568,
-   "graded_ms": 1796516498454,
-   "status": "open",
-   "final": false,
-   "phase": "tp1_be",
-   "ret": null,
-   "roi_usd": null,
-   "tp_hits": 1,
-   "r_multiple": 1.6863268654218992,
-   "t_in": 1796429700000,
-   "t_out": 1796516100000,
-   "exit": 59.057711999999995,
-   "exit_reason": "time stop",
-   "fees_usd": 0.0002999999999999999,
-   "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
   }
  },
  "stats": {
   "rule": null,
   "calls": 18,
-  "graded": 15,
-  "traded": 13,
+  "graded": 16,
+  "traded": 14,
   "no_fill": 2,
-  "open": 3,
-  "wins": 5,
+  "open": 2,
+  "wins": 6,
   "losses": 8,
-  "win_rate": 0.38461538461538464,
-  "roi_total_pct": 8.228798414852289,
-  "final_balance": 108.22879841485229,
-  "avg_roi_usd": 0.6542849085828887,
+  "win_rate": 0.42857142857142855,
+  "roi_total_pct": 11.646928552581649,
+  "final_balance": 111.64692855258164,
+  "avg_roi_usd": 0.8331391693613659,
   "max_drawdown_pct": 7.80834116960648,
   "curve": [
    [
@@ -399,24 +398,28 @@
    [
     1796452200000,
     108.2288
+   ],
+   [
+    1796517000000,
+    111.6469
    ]
   ]
  },
- "updated_ms": 1796516498454,
+ "updated_ms": 1796522332769,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
    "calls": 11,
-   "graded": 10,
-   "traded": 8,
+   "graded": 11,
+   "traded": 9,
    "no_fill": 2,
-   "open": 1,
-   "wins": 3,
+   "open": 0,
+   "wins": 4,
    "losses": 5,
-   "win_rate": 0.375,
-   "roi_total_pct": 3.552730995107156,
-   "final_balance": 103.55273099510715,
-   "avg_roi_usd": 0.482157945024583,
+   "win_rate": 0.4444444444444444,
+   "roi_total_pct": 6.8231794879547225,
+   "final_balance": 106.82317948795472,
+   "avg_roi_usd": 0.7795009021864705,
    "max_drawdown_pct": 6.20311092167306,
    "curve": [
     [
@@ -450,6 +453,10 @@
     [
      1796452200000,
      103.5527
+    ],
+    [
+     1796517000000,
+     106.8232
     ]
    ],
    "name": "Funding + herd fade",
