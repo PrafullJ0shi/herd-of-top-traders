@@ -1,6 +1,6 @@
 {
- "updated_ms": 1796547586019,
- "updated_ist": "06 Dec 2026, 14:29 IST",
+ "updated_ms": 1796548824229,
+ "updated_ist": "06 Dec 2026, 14:50 IST",
  "coins": {
   "HYPE": {
    "levels": {
@@ -9,20 +9,20 @@
     "today_high": 61.671,
     "today_low": 58.682,
     "swing_high_1h": 61.671,
-    "swing_low_1h": 54.592,
-    "price": 60.256,
+    "swing_low_1h": 56.25,
+    "price": 60.639,
     "round_below": 60.0,
     "round_above": 65.0,
     "ema": {
      "1h": {
-      "20": 59.53705703442863,
-      "50": 60.234984921334586,
-      "200": 62.751732924797295
+      "20": 59.64088380212452,
+      "50": 60.25033006534449,
+      "200": 62.67939818141363
      },
      "4h": {
-      "20": 61.258413765055536,
-      "50": 62.86742017158655,
-      "200": 67.5788470495305
+      "20": 61.29488995553173,
+      "50": 62.88243977942969,
+      "200": 67.58265799480414
      }
     },
     "swing_high_4h": 67.01,
@@ -32,26 +32,26 @@
    "walls": {
     "bid": [
      {
-      "px": 60.232,
-      "ntl": 21338,
-      "x_median": 29.5
+      "px": 60.638,
+      "ntl": 20900,
+      "x_median": 25.0
      },
      {
-      "px": 60.233,
-      "ntl": 18511,
-      "x_median": 25.6
+      "px": 60.62,
+      "ntl": 20251,
+      "x_median": 24.3
      }
     ],
     "ask": [
      {
-      "px": 60.282,
-      "ntl": 20162,
-      "x_median": 34.1
+      "px": 60.639,
+      "ntl": 25997,
+      "x_median": 48.5
      },
      {
-      "px": 60.288,
-      "ntl": 18540,
-      "x_median": 31.4
+      "px": 60.646,
+      "ntl": 4208,
+      "x_median": 7.9
      }
     ]
    },
@@ -125,88 +125,88 @@
    },
    "pools": [
     {
-     "px": 60.232,
-     "label": "resting bids wall (29.5x median)",
+     "px": 60.639,
+     "label": "resting asks wall (48.5x median)",
      "kind": "wall",
-     "dist_pct": -0.03983005841742271
+     "dist_pct": 0.0
     },
     {
-     "px": 60.282,
-     "label": "resting asks wall (34.1x median)",
+     "px": 60.638,
+     "label": "resting bids wall (25.0x median)",
      "kind": "wall",
-     "dist_pct": 0.043149229952188506
+     "dist_pct": -0.0016491037121424412
     },
     {
      "px": 60.0,
      "label": "round number",
      "kind": "stops",
-     "dist_pct": -0.4248539564524645
+     "dist_pct": -1.0537772720526473
     },
     {
      "px": 61.671,
      "label": "today's high",
      "kind": "stops",
-     "dist_pct": 2.3483138608603182
-    },
-    {
-     "px": 58.682,
-     "label": "today's low",
-     "kind": "stops",
-     "dist_pct": -2.6121879978757256
+     "dist_pct": 1.7018750309206965
     },
     {
      "px": 62.38,
      "label": "prior-day high",
      "kind": "stops",
-     "dist_pct": 3.5249601699415933
+     "dist_pct": 2.871089562822604
+    },
+    {
+     "px": 58.682,
+     "label": "today's low",
+     "kind": "stops",
+     "dist_pct": -3.2272959646432176
     },
     {
      "px": 65.0,
      "label": "round number",
      "kind": "stops",
-     "dist_pct": 7.873074880509834
+     "dist_pct": 7.191741288609643
     },
     {
      "px": 54.592,
      "label": "prior-day low",
      "kind": "stops",
-     "dist_pct": -9.399893786510894
+     "dist_pct": -9.972130147264968
     },
     {
      "px": 54.592,
      "label": "4h swing low (equal lows)",
      "kind": "stops",
-     "dist_pct": -9.399893786510894
+     "dist_pct": -9.972130147264968
     },
     {
      "px": 67.01,
      "label": "4h swing high (equal highs)",
      "kind": "stops",
-     "dist_pct": 11.208842272968678
+     "dist_pct": 10.506439749995877
     },
     {
      "px": 51.680238,
      "label": "long liquidations cluster (1 wallets)",
      "kind": "liq",
-     "dist_pct": -14.232212559745083
+     "dist_pct": -14.773927670311181
     },
     {
      "px": 83.649874,
      "label": "short liquidations cluster (3 wallets)",
      "kind": "liq",
-     "dist_pct": 38.82414033457249
+     "dist_pct": 37.947317732812216
     },
     {
      "px": 18.989483,
      "label": "long liquidations cluster (1 wallets)",
      "kind": "liq",
-     "dist_pct": -68.48532428305896
+     "dist_pct": -68.68437309322384
     },
     {
      "px": 133.647499,
      "label": "short liquidations cluster (1 wallets)",
      "kind": "liq",
-     "dist_pct": 121.7994871879979
+     "dist_pct": 120.39858671811872
     }
    ]
   },
@@ -217,49 +217,49 @@
     "today_high": 59.783,
     "today_low": 56.487,
     "swing_high_1h": 59.783,
-    "swing_low_1h": 53.043,
-    "price": 58.956,
+    "swing_low_1h": 53.788,
+    "price": 59.13,
     "round_below": 55.0,
     "round_above": 60.0,
     "ema": {
      "1h": {
-      "20": 58.023024636343784,
-      "50": 59.67378179595515,
-      "200": 66.0425823712289
+      "20": 58.12836469365333,
+      "50": 59.65241544591133,
+      "200": 65.95106048231987
      },
      "4h": {
-      "20": 61.425096484441816,
-      "50": 65.81799665512972,
-      "200": 75.71108118776895
+      "20": 61.44166791301325,
+      "50": 65.82482018454148,
+      "200": 75.71281253105253
      }
     },
     "swing_high_4h": 71.388,
     "swing_low_4h": 51.969,
-    "atr_4h": 3.045428571428572
+    "atr_4h": 3.061428571428572
    },
    "walls": {
     "bid": [
      {
-      "px": 58.945,
-      "ntl": 199815,
-      "x_median": 36.2
+      "px": 59.114,
+      "ntl": 241145,
+      "x_median": 43.8
      },
      {
-      "px": 58.946,
-      "ntl": 113790,
-      "x_median": 20.6
+      "px": 59.11,
+      "ntl": 147446,
+      "x_median": 26.8
      }
     ],
     "ask": [
      {
-      "px": 58.979,
-      "ntl": 136430,
-      "x_median": 16.6
+      "px": 59.128,
+      "ntl": 55279,
+      "x_median": 8.7
      },
      {
-      "px": 58.956,
-      "ntl": 43775,
-      "x_median": 5.3
+      "px": 59.144,
+      "ntl": 22219,
+      "x_median": 3.5
      }
     ]
    },
@@ -333,88 +333,88 @@
    },
    "pools": [
     {
-     "px": 58.945,
-     "label": "resting bids wall (36.2x median)",
+     "px": 59.128,
+     "label": "resting asks wall (8.7x median)",
      "kind": "wall",
-     "dist_pct": -0.01865798222403514
+     "dist_pct": -0.0033823778116004455
     },
     {
-     "px": 58.979,
-     "label": "resting asks wall (16.6x median)",
+     "px": 59.114,
+     "label": "resting bids wall (43.8x median)",
      "kind": "wall",
-     "dist_pct": 0.03901214465023006
+     "dist_pct": -0.02705902249282577
     },
     {
      "px": 59.783,
      "label": "today's high",
      "kind": "stops",
-     "dist_pct": 1.402741027206722
-    },
-    {
-     "px": 58.12,
-     "label": "prior-day high",
-     "kind": "stops",
-     "dist_pct": -1.4180066490264043
+     "dist_pct": 1.1043463554879063
     },
     {
      "px": 60.0,
      "label": "round number",
      "kind": "stops",
-     "dist_pct": 1.77081213108079
+     "dist_pct": 1.4713343480466712
+    },
+    {
+     "px": 58.12,
+     "label": "prior-day high",
+     "kind": "stops",
+     "dist_pct": -1.7081007948587912
     },
     {
      "px": 56.487,
      "label": "today's low",
      "kind": "stops",
-     "dist_pct": -4.187868919193982
+     "dist_pct": -4.46981227803146
     },
     {
      "px": 55.0,
      "label": "round number",
      "kind": "stops",
-     "dist_pct": -6.710088879842601
+     "dist_pct": -6.984610180957218
     },
     {
      "px": 53.043,
      "label": "prior-day low",
      "kind": "stops",
-     "dist_pct": -10.02951353551802
+     "dist_pct": -10.294266869609336
     },
     {
      "px": 52.842496,
      "label": "long liquidations cluster (1 wallets)",
      "kind": "liq",
-     "dist_pct": -10.369604450776858
+     "dist_pct": -10.633357009978027
     },
     {
      "px": 51.969,
      "label": "4h swing low (equal lows)",
      "kind": "stops",
-     "dist_pct": -11.85121107266436
+     "dist_pct": -12.110603754439374
     },
     {
      "px": 49.775744,
      "label": "long liquidations cluster (2 wallets)",
      "kind": "liq",
-     "dist_pct": -15.57136847818712
+     "dist_pct": -15.819813969220364
     },
     {
      "px": 71.388,
      "label": "4h swing high (equal highs)",
      "kind": "stops",
-     "dist_pct": 21.086912273559943
+     "dist_pct": 20.730593607305934
     },
     {
      "px": 156.404352,
      "label": "short liquidations cluster (1 wallets)",
      "kind": "liq",
-     "dist_pct": 165.28996539792385
+     "dist_pct": 164.5093049213597
     },
     {
      "px": 232.601344,
      "label": "short liquidations cluster (1 wallets)",
      "kind": "liq",
-     "dist_pct": 294.53379469434833
+     "dist_pct": 293.37281244715035
     }
    ]
   }
