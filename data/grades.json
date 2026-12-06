@@ -296,31 +296,35 @@
    "exit": 59.4538308,
    "exit_reason": "time stop",
    "fees_usd": 0.0002999999999999999
-  }
- },
- "open": {
+  },
   "FZE-SOL-20261204-1229": {
    "id": "FZE-SOL-20261204-1229",
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796387386370,
-   "graded_ms": 1796555832016,
+   "graded_ms": 1796559526034,
    "rule": "FZE",
-   "status": "open",
-   "final": false,
-   "phase": "open",
+   "status": "expired",
+   "final": true,
+   "phase": "closed",
+   "ret": 0.01845192059232775,
+   "roi_usd": 1.845192059232775,
+   "tp_hits": 0,
+   "r_multiple": 0.9225960296163874,
    "t_in": 1796387400000,
-   "entry_px": 66.56,
-   "note": "filled, trade still running; only closed results are scored",
-   "ret": null,
-   "roi_usd": null
-  },
+   "t_out": 1796559300000,
+   "exit": 60.561,
+   "exit_reason": "time stop",
+   "fees_usd": 0.012347021476287759
+  }
+ },
+ "open": {
   "FZE-HYPE-20261204-2012": {
    "id": "FZE-HYPE-20261204-2012",
    "coin": "HYPE",
    "side": "SHORT",
    "created_ms": 1796415123532,
-   "graded_ms": 1796555832016,
+   "graded_ms": 1796559526034,
    "rule": "FZE",
    "status": "open",
    "final": false,
@@ -335,16 +339,16 @@
  "stats": {
   "rule": null,
   "calls": 18,
-  "graded": 16,
-  "traded": 14,
+  "graded": 17,
+  "traded": 15,
   "no_fill": 2,
-  "open": 2,
-  "wins": 6,
+  "open": 1,
+  "wins": 7,
   "losses": 8,
-  "win_rate": 0.42857142857142855,
-  "roi_total_pct": 11.646928552581649,
-  "final_balance": 111.64692855258164,
-  "avg_roi_usd": 0.8331391693613659,
+  "win_rate": 0.4666666666666667,
+  "roi_total_pct": 13.707028812611167,
+  "final_balance": 113.70702881261116,
+  "avg_roi_usd": 0.9006093620194597,
   "max_drawdown_pct": 7.80834116960648,
   "curve": [
    [
@@ -402,10 +406,14 @@
    [
     1796517000000,
     111.6469
+   ],
+   [
+    1796559300000,
+    113.707
    ]
   ]
  },
- "updated_ms": 1796555832016,
+ "updated_ms": 1796559526034,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
@@ -500,21 +508,25 @@
   "FZE": {
    "rule": "FZE",
    "calls": 3,
-   "graded": 1,
-   "traded": 1,
+   "graded": 2,
+   "traded": 2,
    "no_fill": 0,
-   "open": 2,
-   "wins": 1,
+   "open": 1,
+   "wins": 2,
    "losses": 0,
    "win_rate": 1.0,
-   "roi_total_pct": 2.3861755964038833,
-   "final_balance": 102.38617559640389,
-   "avg_roi_usd": 2.38617559640388,
+   "roi_total_pct": 4.275397178260842,
+   "final_balance": 104.27539717826085,
+   "avg_roi_usd": 2.1156838278183274,
    "max_drawdown_pct": 0.0,
    "curve": [
     [
      1796316300000,
      102.3862
+    ],
+    [
+     1796559300000,
+     104.2754
     ]
    ],
    "name": "Funding-extreme fade with the 4h EMA 200",
