@@ -1,20 +1,20 @@
 {
- "built_at_ist": "06 Dec 2026, 11:09 IST",
+ "built_at_ist": "06 Dec 2026, 11:19 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
   "signals": 27,
   "void": 2,
-  "open": 0,
-  "closed": 25,
-  "wins": 19,
-  "losses": 6,
-  "net_r": 16.16,
-  "r_counted": 23,
-  "net_pct": 75.17,
-  "net_r_after_costs": 0,
-  "net_pct_after_costs": 74.89,
-  "wins_after_costs": 19
+  "open": 2,
+  "closed": 23,
+  "wins": 15,
+  "losses": 8,
+  "net_r": 16.96,
+  "r_counted": 21,
+  "net_pct": 63.01,
+  "net_r_after_costs": 16.54,
+  "net_pct_after_costs": 60.02,
+  "wins_after_costs": 15
  },
  "totals_scalp": {
   "signals": 16,
@@ -23,11 +23,11 @@
   "closed": 15,
   "wins": 4,
   "losses": 11,
-  "net_r": -5.39,
+  "net_r": -5.11,
   "r_counted": 15,
-  "net_pct": -2.3,
-  "net_r_after_costs": -7.49,
-  "net_pct_after_costs": -3.08,
+  "net_pct": -1.21,
+  "net_r_after_costs": -7.78,
+  "net_pct_after_costs": -3.1,
   "wins_after_costs": 4
  },
  "rows": [
@@ -251,7 +251,8 @@
    "exit_time_ist": "30 Nov 2026, 19:34 IST",
    "status": "closed",
    "result_r": 0.33,
-   "result_pct": 1.01
+   "result_pct": 1.01,
+   "net_pct": 0.89
   },
   {
    "id": "chat-SOL-SELL-20261130-2053",
@@ -270,7 +271,8 @@
    "exit_time_ist": "30 Nov 2026, 21:06 IST",
    "status": "closed",
    "result_r": 0.22,
-   "result_pct": 0.7
+   "result_pct": 0.7,
+   "net_pct": 0.57
   },
   {
    "id": "HYPE-20261130-1611",
@@ -286,9 +288,12 @@
    "note": null,
    "time_ist": "30 Nov 2026, 21:41 IST",
    "t_ms": 1796055083343,
-   "status": "TP1 hit, time stop",
-   "result_r": 2.11,
-   "result_pct": 6.32
+   "status": "time stop",
+   "result_r": 1.55,
+   "result_pct": 4.65,
+   "net_r": 1.5,
+   "net_pct": 4.51,
+   "exit_time_ist": "02 Dec 2026, 21:45 IST"
   },
   {
    "id": "chat-SOL-SELL-20261201-0454",
@@ -307,7 +312,8 @@
    "exit_time_ist": "01 Dec 2026, 09:26 IST",
    "status": "closed",
    "result_r": -0.76,
-   "result_pct": -2.4
+   "result_pct": -2.4,
+   "net_pct": -2.53
   },
   {
    "id": "BBC-HYPE-20261201-0033",
@@ -324,8 +330,11 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "time stop",
-   "result_r": 0.06,
-   "result_pct": 0.46
+   "result_r": -0.6,
+   "result_pct": -4.62,
+   "net_r": -0.62,
+   "net_pct": -4.77,
+   "exit_time_ist": "03 Dec 2026, 06:05 IST"
   },
   {
    "id": "BBC-SOL-20261201-0033",
@@ -342,8 +351,11 @@
    "time_ist": "01 Dec 2026, 06:03 IST",
    "t_ms": 1796085225912,
    "status": "time stop",
-   "result_r": 0.17,
-   "result_pct": 0.82
+   "result_r": -0.36,
+   "result_pct": -1.74,
+   "net_r": -0.38,
+   "net_pct": -1.87,
+   "exit_time_ist": "03 Dec 2026, 06:05 IST"
   },
   {
    "id": "SOL-20261201-0757",
@@ -360,8 +372,11 @@
    "time_ist": "01 Dec 2026, 13:27 IST",
    "t_ms": 1796111835638,
    "status": "time stop",
-   "result_r": 0.2,
-   "result_pct": 0.6
+   "result_r": 2.42,
+   "result_pct": 7.19,
+   "net_r": 2.38,
+   "net_pct": 7.07,
+   "exit_time_ist": "03 Dec 2026, 13:30 IST"
   },
   {
    "id": "scalp-SOL-SP-C-1796114700000",
@@ -379,7 +394,10 @@
    "t_ms": 1796115600000,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -0.26
+   "result_pct": -0.26,
+   "net_r": -1.5,
+   "net_pct": -0.39,
+   "exit_time_ist": "01 Dec 2026, 14:30 IST"
   },
   {
    "id": "SOL-1796137884260",
@@ -395,9 +413,12 @@
    "note": null,
    "time_ist": "01 Dec 2026, 20:41 IST",
    "t_ms": 1796137884260,
-   "status": "TP2 hit",
+   "status": "TP2",
    "result_r": 3.0,
-   "result_pct": 7.94
+   "result_pct": 7.94,
+   "net_r": 2.96,
+   "net_pct": 7.83,
+   "exit_time_ist": "03 Dec 2026, 15:05 IST"
   },
   {
    "id": "FZE-SOL-20261201-1630",
@@ -414,8 +435,11 @@
    "time_ist": "01 Dec 2026, 22:00 IST",
    "t_ms": 1796142619404,
    "status": "time stop",
-   "result_r": 0.2,
-   "result_pct": 1.11
+   "result_r": 1.16,
+   "result_pct": 6.33,
+   "net_r": 1.14,
+   "net_pct": 6.2,
+   "exit_time_ist": "03 Dec 2026, 22:05 IST"
   },
   {
    "id": "HYPE-1796160436943",
@@ -431,9 +455,12 @@
    "note": null,
    "time_ist": "02 Dec 2026, 02:57 IST",
    "t_ms": 1796160436943,
-   "status": "TP2 hit",
+   "status": "TP2",
    "result_r": 3.0,
-   "result_pct": 9.0
+   "result_pct": 9.0,
+   "net_r": 2.96,
+   "net_pct": 8.88,
+   "exit_time_ist": "03 Dec 2026, 15:05 IST"
   },
   {
    "id": "HYPE-20261202-1251",
@@ -451,7 +478,10 @@
    "t_ms": 1796215865051,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -3.0
+   "result_pct": -3.0,
+   "net_r": -1.05,
+   "net_pct": -3.15,
+   "exit_time_ist": "03 Dec 2026, 04:40 IST"
   },
   {
    "id": "SOL-20261203-0111",
@@ -469,7 +499,10 @@
    "t_ms": 1796260283979,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -2.75
+   "result_pct": -2.75,
+   "net_r": -1.05,
+   "net_pct": -2.88,
+   "exit_time_ist": "03 Dec 2026, 10:55 IST"
   },
   {
    "id": "HYPE-20261203-0354",
@@ -487,7 +520,10 @@
    "t_ms": 1796270067875,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -3.0
+   "result_pct": -3.0,
+   "net_r": -1.05,
+   "net_pct": -3.15,
+   "exit_time_ist": "03 Dec 2026, 10:45 IST"
   },
   {
    "id": "BBC-SOL-20261203-0854",
@@ -503,9 +539,12 @@
    "note": null,
    "time_ist": "03 Dec 2026, 14:24 IST",
    "t_ms": 1796288062333,
-   "status": "time stop",
-   "result_r": 0.06,
-   "result_pct": 0.37
+   "status": "TP1",
+   "result_r": 3.0,
+   "result_pct": 18.17,
+   "net_r": 2.98,
+   "net_pct": 18.06,
+   "exit_time_ist": "05 Dec 2026, 04:15 IST"
   },
   {
    "id": "SOL-1796314111524",
@@ -521,9 +560,12 @@
    "note": null,
    "time_ist": "03 Dec 2026, 21:38 IST",
    "t_ms": 1796314111524,
-   "status": "TP2 hit",
+   "status": "TP2",
    "result_r": 3.0,
-   "result_pct": 13.5
+   "result_pct": 13.5,
+   "net_r": 2.98,
+   "net_pct": 13.39,
+   "exit_time_ist": "05 Dec 2026, 04:15 IST"
   },
   {
    "id": "BBC-HYPE-20261203-1612",
@@ -539,9 +581,12 @@
    "note": null,
    "time_ist": "03 Dec 2026, 21:42 IST",
    "t_ms": 1796314357857,
-   "status": "time stop",
-   "result_r": -0.48,
-   "result_pct": -5.15
+   "status": "stopped",
+   "result_r": -1.0,
+   "result_pct": -10.74,
+   "net_r": -1.01,
+   "net_pct": -10.89,
+   "exit_time_ist": "05 Dec 2026, 04:15 IST"
   },
   {
    "id": "scalp-SOL-SP-A-1796321700000",
@@ -559,7 +604,10 @@
    "t_ms": 1796322600000,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -1.37
+   "result_pct": -1.37,
+   "net_r": -1.09,
+   "net_pct": -1.5,
+   "exit_time_ist": "04 Dec 2026, 00:10 IST"
   },
   {
    "id": "asym-SOL-AS-1-1796322600000",
@@ -577,7 +625,10 @@
    "t_ms": 1796322600000,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -0.82
+   "result_pct": -0.82,
+   "net_r": -1.16,
+   "net_pct": -0.95,
+   "exit_time_ist": "04 Dec 2026, 00:05 IST"
   },
   {
    "id": "SOL-20261204-1229",
@@ -593,9 +644,12 @@
    "note": null,
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
-   "status": "TP2 hit",
+   "status": "TP2",
    "result_r": 3.0,
-   "result_pct": 13.5
+   "result_pct": 13.5,
+   "net_r": 2.98,
+   "net_pct": 13.39,
+   "exit_time_ist": "05 Dec 2026, 04:15 IST"
   },
   {
    "id": "FZE-SOL-20261204-1229",
@@ -611,9 +665,11 @@
    "note": null,
    "time_ist": "04 Dec 2026, 17:59 IST",
    "t_ms": 1796387386370,
-   "status": "time stop",
-   "result_r": 1.95,
-   "result_pct": 18.96
+   "status": "open",
+   "result_r": 1.2,
+   "result_pct": 11.64,
+   "net_r": 1.19,
+   "net_pct": 11.57
   },
   {
    "id": "HYPE-20261204-1636",
@@ -629,9 +685,12 @@
    "note": null,
    "time_ist": "04 Dec 2026, 22:06 IST",
    "t_ms": 1796402215985,
-   "status": "TP1 hit, rest at entry",
+   "status": "TP1 then breakeven",
    "result_r": 1.0,
-   "result_pct": 3.0
+   "result_pct": 3.0,
+   "net_r": 0.95,
+   "net_pct": 2.87,
+   "exit_time_ist": "05 Dec 2026, 04:45 IST"
   },
   {
    "id": "scalp-SOL-SP-B-1796406300000",
@@ -647,9 +706,12 @@
    "note": null,
    "time_ist": "04 Dec 2026, 23:30 IST",
    "t_ms": 1796407200000,
-   "status": "TP1 hit",
+   "status": "TP1",
    "result_r": 2.0,
-   "result_pct": 2.68
+   "result_pct": 2.68,
+   "net_r": 1.92,
+   "net_pct": 2.57,
+   "exit_time_ist": "05 Dec 2026, 00:30 IST"
   },
   {
    "id": "FZE-HYPE-20261204-2012",
@@ -665,9 +727,11 @@
    "note": null,
    "time_ist": "05 Dec 2026, 01:42 IST",
    "t_ms": 1796415123532,
-   "status": "time stop",
-   "result_r": 0.41,
-   "result_pct": 5.83
+   "status": "open",
+   "result_r": 0.31,
+   "result_pct": 4.36,
+   "net_r": 0.3,
+   "net_pct": 4.28
   },
   {
    "id": "scalp-SOL-SP-B-1796414400000",
@@ -683,9 +747,12 @@
    "note": null,
    "time_ist": "05 Dec 2026, 01:45 IST",
    "t_ms": 1796415300000,
-   "status": "TP1 hit",
+   "status": "TP1",
    "result_r": 2.0,
-   "result_pct": 5.37
+   "result_pct": 5.37,
+   "net_r": 1.96,
+   "net_pct": 5.26,
+   "exit_time_ist": "05 Dec 2026, 04:15 IST"
   },
   {
    "id": "HYPE-20261205-0009",
@@ -701,9 +768,12 @@
    "note": null,
    "time_ist": "05 Dec 2026, 05:39 IST",
    "t_ms": 1796429353568,
-   "status": "TP1 hit, time stop",
-   "result_r": 1.69,
-   "result_pct": 5.08
+   "status": "TP1 then breakeven",
+   "result_r": 1.0,
+   "result_pct": 3.0,
+   "net_r": 0.95,
+   "net_pct": 2.87,
+   "exit_time_ist": "06 Dec 2026, 09:05 IST"
   },
   {
    "id": "SOL-20261205-0150",
@@ -721,7 +791,10 @@
    "t_ms": 1796435423792,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -4.5
+   "result_pct": -4.5,
+   "net_r": -1.03,
+   "net_pct": -4.63,
+   "exit_time_ist": "05 Dec 2026, 11:45 IST"
   },
   {
    "id": "HYPE-1796449040800",
@@ -737,9 +810,12 @@
    "note": null,
    "time_ist": "05 Dec 2026, 11:07 IST",
    "t_ms": 1796449040800,
-   "status": "TP1 hit, rest at entry",
+   "status": "TP1 then breakeven",
    "result_r": 1.0,
-   "result_pct": 3.0
+   "result_pct": 3.0,
+   "net_r": 0.95,
+   "net_pct": 2.87,
+   "exit_time_ist": "05 Dec 2026, 23:15 IST"
   },
   {
    "id": "scalp-SOL-SP-B-1796472900000",
@@ -756,8 +832,11 @@
    "time_ist": "05 Dec 2026, 18:00 IST",
    "t_ms": 1796473800000,
    "status": "time stop",
-   "result_r": 0.11,
-   "result_pct": 0.44
+   "result_r": 0.39,
+   "result_pct": 1.53,
+   "net_r": 0.35,
+   "net_pct": 1.4,
+   "exit_time_ist": "05 Dec 2026, 22:00 IST"
   },
   {
    "id": "scalp-SOL-SP-B-1796474700000",
@@ -775,7 +854,10 @@
    "t_ms": 1796475600000,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -4.62
+   "result_pct": -4.62,
+   "net_r": -1.03,
+   "net_pct": -4.75,
+   "exit_time_ist": "05 Dec 2026, 19:45 IST"
   },
   {
    "id": "asym-SOL-AS-1-1796481900000",
@@ -793,7 +875,10 @@
    "t_ms": 1796481900000,
    "status": "stopped",
    "result_r": -1.0,
-   "result_pct": -1.32
+   "result_pct": -1.32,
+   "net_r": -1.1,
+   "net_pct": -1.45,
+   "exit_time_ist": "05 Dec 2026, 22:50 IST"
   },
   {
    "id": "scalp-SOL-SP-C-1796525100000",
@@ -810,8 +895,10 @@
    "time_ist": "06 Dec 2026, 08:30 IST",
    "t_ms": 1796526000000,
    "status": "open",
-   "result_r": 0.58,
-   "result_pct": 0.72
+   "result_r": 0.36,
+   "result_pct": 0.45,
+   "net_r": 0.3,
+   "net_pct": 0.38
   },
   {
    "id": "scalp-SOL-SP-C-1796527800000",
@@ -827,9 +914,12 @@
    "note": null,
    "time_ist": "06 Dec 2026, 09:15 IST",
    "t_ms": 1796528700000,
-   "status": "TP1 hit",
+   "status": "TP1",
    "result_r": 1.5,
-   "result_pct": 1.18
+   "result_pct": 1.18,
+   "net_r": 1.36,
+   "net_pct": 1.07,
+   "exit_time_ist": "06 Dec 2026, 10:10 IST"
   }
  ]
 }
