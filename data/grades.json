@@ -316,39 +316,42 @@
    "exit": 60.561,
    "exit_reason": "time stop",
    "fees_usd": 0.012347021476287759
-  }
- },
- "open": {
+  },
   "FZE-HYPE-20261204-2012": {
    "id": "FZE-HYPE-20261204-2012",
    "coin": "HYPE",
    "side": "SHORT",
    "created_ms": 1796415123532,
-   "graded_ms": 1796586321125,
+   "graded_ms": 1796589774037,
    "rule": "FZE",
-   "status": "open",
-   "final": false,
-   "phase": "open",
+   "status": "expired",
+   "final": true,
+   "phase": "closed",
+   "ret": 0.00087477551779054,
+   "roi_usd": 0.087477551779054,
+   "tp_hits": 0,
+   "r_multiple": 0.043738775889527,
    "t_in": 1796415300000,
-   "entry_px": 62.703,
-   "note": "filled, trade still running; only closed results are scored",
-   "ret": null,
-   "roi_usd": null
+   "t_out": 1796588100000,
+   "exit": 62.31,
+   "exit_reason": "time stop",
+   "fees_usd": 0.008445356262401543
   }
  },
+ "open": {},
  "stats": {
   "rule": null,
   "calls": 18,
-  "graded": 17,
-  "traded": 15,
+  "graded": 18,
+  "traded": 16,
   "no_fill": 2,
-  "open": 1,
-  "wins": 7,
+  "open": 0,
+  "wins": 8,
   "losses": 8,
-  "win_rate": 0.4666666666666667,
-  "roi_total_pct": 13.707028812611167,
-  "final_balance": 113.70702881261116,
-  "avg_roi_usd": 0.9006093620194597,
+  "win_rate": 0.5,
+  "roi_total_pct": 13.80649693761713,
+  "final_balance": 113.80649693761713,
+  "avg_roi_usd": 0.8497886238794344,
   "max_drawdown_pct": 7.80834116960648,
   "curve": [
    [
@@ -410,10 +413,14 @@
    [
     1796559300000,
     113.707
+   ],
+   [
+    1796588100000,
+    113.8065
    ]
   ]
  },
- "updated_ms": 1796586321125,
+ "updated_ms": 1796589774037,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
@@ -508,16 +515,16 @@
   "FZE": {
    "rule": "FZE",
    "calls": 3,
-   "graded": 2,
-   "traded": 2,
+   "graded": 3,
+   "traded": 3,
    "no_fill": 0,
-   "open": 1,
-   "wins": 2,
+   "open": 0,
+   "wins": 3,
    "losses": 0,
    "win_rate": 1.0,
-   "roi_total_pct": 4.275397178260842,
-   "final_balance": 104.27539717826085,
-   "avg_roi_usd": 2.1156838278183274,
+   "roi_total_pct": 4.366614742820252,
+   "final_balance": 104.36661474282026,
+   "avg_roi_usd": 1.4396150691385696,
    "max_drawdown_pct": 0.0,
    "curve": [
     [
@@ -527,6 +534,10 @@
     [
      1796559300000,
      104.2754
+    ],
+    [
+     1796588100000,
+     104.3666
     ]
    ],
    "name": "Funding-extreme fade with the 4h EMA 200",
