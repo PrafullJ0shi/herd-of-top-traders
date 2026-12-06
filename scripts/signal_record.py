@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the public signal record: every signal sent in chat, every meter BUY/SELL,
-every logged call and every automatic scalp setup, graded from public Hyperliquid candles.
+every logged call, graded from public Hyperliquid candles.
 
 Writes data/signal_record.json and .csv (and copies both to site/data/).
 Prices, times, R and percent only: no sizes, balances or account details.
@@ -123,12 +123,6 @@ def main():
             row.update(status="void", note="The limit price was not reached within the hour, so no trade (order never filled, not a win or a loss).")
         sigs.append(row)
 
-    # automatic scalp setups (logged, not sent in chat)
-    for r in load("scalp_log.json", {"rows": []})["rows"]:
-        sigs.append({"id": r["id"], "group": "scalp", "t_ms": r["t_ms"], "coin": r["coin"], "side": r["side"],
-                     "source": f"automatic scalp setup {r.get('variant', '')}".strip(), "entry": r["entry"], "stop": r["stop"],
-                     "tp1": r["tp1"], "tp2": None, "time_stop_h": 4, "interval": "15m"})
-
     own = {r["id"]: r for r in load("own_calls_grade.json", {"rows": []}).get("rows", [])}
     _r = lambda x: None if x is None else round(x, 2)
     out = []
@@ -187,8 +181,8 @@ def main():
 
     sent = [x for x in out if x["group"] in ("chat", "meter", "call")]
     rec = {"built_at_ist": ist(time.time() * 1000), "label": "paper / untested, not advice",
-           "method": "Graded on public Hyperliquid candles (1h; 15m for scalp setups) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 4h for scalp setups). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
-           "totals": totals(sent), "totals_scalp": totals([x for x in out if x["group"] == "scalp"]), "rows": out}
+           "method": "Graded on public Hyperliquid candles (1h) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 24h for live calls). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
+           "totals": totals(sent), "rows": out}
     cols = ["time_ist", "group", "coin", "side", "source", "entry", "stop", "tp1", "tp2", "exit", "status", "result_r", "result_pct", "net_r", "net_pct", "note", "id"]
     for base in (D(), os.path.join(ROOT, "site", "data")):
         with open(os.path.join(base, "signal_record.json"), "w") as f:
@@ -197,7 +191,7 @@ def main():
             w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
             w.writeheader()
             w.writerows(out)
-    print(json.dumps(rec["totals"]), json.dumps(rec["totals_scalp"]))
+    print(json.dumps(rec["totals"]))
 
 
 if __name__ == "__main__":
