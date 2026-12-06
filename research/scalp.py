@@ -2,7 +2,7 @@
 
   python -m research.scalp --bias     point-in-time persistent-herd bias per 15 minute bar -> data/wf/scalp_bias.npz (needs data/wf)
   python -m research.scalp --run      the single preregistered backtest -> data/scalp_wf.json
-Live: `live_setups()` is called by research/signals_now.py; `score_log()` replays the exits on later candles for data/scalp_log.json.
+Live logging is retired: `live_setups()` and `update_log()` are no longer called from research/signals_now.py, and results are not published to the site.
 """
 from __future__ import annotations
 import argparse, bisect, json, sys, time
@@ -169,7 +169,7 @@ def run_all():
            "control": {v: {"mean_total_usd": round(float(np.mean(ctl_tot[v])), 2), "p95_total_usd": round(float(np.percentile(ctl_tot[v], 95)), 2), "p5_total_usd": round(float(np.percentile(ctl_tot[v], 5)), 2), "runs": 200, "share_runs_below_strategy": round(float(np.mean(np.array(ctl_tot[v]) < out_v[v]["summary"]["total_usd"])), 3)} for v in VARIANTS},
            "reality_check": rc, "pass_rule": {"best_variant": best, **crit, "passed": all(crit.values())}, "seconds": round(time.time() - t0, 1)}
     out["verdict"] = (f"{best} passes the preregistered rule; it becomes a forward paper rule only (herd scalp), not a proven edge." if out["pass_rule"]["passed"] else "No variant passes the preregistered rule. The live setups stay labelled untested and no rule is added.")
-    (ROOT / "data/scalp_wf.json").write_text(json.dumps(out, indent=1)); (ROOT / "site/data/scalp_wf.json").write_text(json.dumps(out, separators=(",", ":")))
+    (ROOT / "data/scalp_wf.json").write_text(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k not in ("variants",)}, indent=1))
     for v, r in out_v.items(): print(v, r["summary"], r["thirds_usd"], r["max_drawdown_usd"])
 
@@ -281,7 +281,7 @@ def update_log(setups, now):
                         "by_kind": {k: {"logged": sum(1 for r in log["rows"] if r.get("kind", "scalp") == k), "filled": sum(1 for r in fl if r.get("kind", "scalp") == k), "wins": sum(1 for r in fl if r.get("kind", "scalp") == k and r["result"]["pnl_usd"] > 0), "total_usd": round(sum(r["result"]["pnl_usd"] for r in fl if r.get("kind", "scalp") == k), 2)} for k in ("scalp", "asym")},
                         "by_variant": {v: {"logged": sum(1 for r in log["rows"] if r["variant"] == v), "filled": sum(1 for r in fl if r["variant"] == v), "total_usd": round(sum(r["result"]["pnl_usd"] for r in fl if r["variant"] == v), 2)} for v in VARIANTS + ("AS-1", "AS-2", "AS-3")}}
     log["note"] = "Append-only: rows are added when a herd-scalp setup triggers and never edited; each result is written once, after the limit window and 4 hour time stop have passed. Forward evaluation: 28 Feb 2027 or 60 filled, whichever is later (docs/herd-scalp-prereg.md). Paper and untested, not financial advice."
-    LOG.write_text(json.dumps(log, indent=1)); (ROOT / "site/data/scalp_log.json").write_text(json.dumps(log, separators=(",", ":"))); return log["scorecard"]
+    LOG.write_text(json.dumps(log, indent=1)); return log["scorecard"]
 
 
 def main():

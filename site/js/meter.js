@@ -47,7 +47,7 @@ function gauge(coin, r, th, w = 480) {
 
 /* contributions: one row per input, short to the left of the midline, long to the right; inputs without data this cycle are listed in grey */
 function bars(coin, r, w = 480) {
-  const rows = r.inputs, rh = 20, top = 8, h = top + rows.length * rh + 18, lw = 190, mid = lw + (w - lw) / 2, half = (w - lw) / 2 - 8;
+  const rows = (r.inputs || []).filter((x) => x.key !== "scalp_trigger" && !/scalp/i.test(x.name || "")), rh = 20, top = 8, h = top + rows.length * rh + 18, lw = 190, mid = lw + (w - lw) / 2, half = (w - lw) / 2 - 8;
   const mx = Math.max(10, ...rows.map((x) => Math.abs(x.contribution || 0)));
   let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="mb-${coin}-t mb-${coin}-d"><title id="mb-${coin}-t">${esc(coin)}: what each input adds to the score</title>`
     + `<desc id="mb-${coin}-d">Bars to the right of the midline point long, bars to the left point short. Inputs in grey had no data this cycle and are left out of the average.</desc>`;
@@ -69,7 +69,7 @@ function planTable(p) {
 }
 
 function coinBlock(coin, r, th) {
-  const why = [...(r.reasons_for || []).map((x) => `<li>${esc(x)}</li>`), ...(r.reasons_against || []).map((x) => `<li>Against: ${esc(x)}</li>`)].join("");
+  const why = [...(r.reasons_for || []).filter((x) => !/scalp/i.test(x)).map((x) => `<li>${esc(x)}</li>`), ...(r.reasons_against || []).filter((x) => !/scalp/i.test(x)).map((x) => `<li>Against: ${esc(x)}</li>`)].join("");
   return `<div class="mt-coin"><div class="mt-head"><span>${esc(coin)}</span><span class="mt-label">${esc(r.label)}</span><span class="mt-score">score ${num(r.score)} · ${r.inputs_used} of ${r.inputs_total} inputs had data · mark ${pxf(r.mark)}${r.high_volatility ? " · high volatility, score × 0.75" : ""}</span></div>`
     + gauge(coin, r, th) + `<ul class="mt-why">${why || "<li>No input is strong enough to name.</li>"}</ul>`
     + `<p class="mt-sub">What each input adds</p>` + bars(coin, r) + `<p class="mt-sub">Trade plan</p>` + planTable(r.plan) + `</div>`;
@@ -94,7 +94,7 @@ function testsBlock(b, sc) {
       + `<tr><td>Deflated Sharpe ratio at least 0.95</td><td>${b.dsr ?? "–"}</td><td>${ok("dsr_ge_0.95")}</td></tr>`
       + `<tr><td>Reality check over the 3 thresholds below 0.05</td><td>${b.reality_check_p ?? "–"}</td><td>${ok("reality_check_p_lt_0.05")}</td></tr>`
       + `</tbody></table></div>`
-      + `<p class="mt-cap">${esc(b.verdict)} Tested inputs: ${esc(b.inputs_tested.join(", "))}. No history, so not tested: ${esc(b.inputs_not_testable.join(", "))}. Costs: ${esc(b.costs)}.</p>`;
+      + `<p class="mt-cap">${esc(b.verdict)} Tested inputs: ${esc((b.inputs_tested || []).filter((n) => !/scalp/i.test(n)).join(", "))}. No history, so not tested: ${esc((b.inputs_not_testable || []).filter((n) => !/scalp/i.test(n)).join(", "))}. Costs: ${esc(b.costs)}.</p>`;
   }
   if (sc) {
     const rec = (sc.recent || []).map((e) => `<tr><td>${esc(e.time_ist)}</td><td>${esc(e.coin)}</td><td>${esc(e.side)}</td><td class="r">${num(e.score)}</td><td class="r">${pxf(e.mark)}</td><td class="r">${pxf(e.stop)}</td><td class="r">${pxf(e.tp1)}</td><td>${e.status === "closed" ? `${esc(e.exit)}, ${num(e.R, 2)}R` : e.tp1_hit ? "open, TP1 reached" : "open"}</td></tr>`).join("");

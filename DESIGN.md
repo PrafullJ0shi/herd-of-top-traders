@@ -116,10 +116,10 @@ Text at least 4.5:1 on its ground. Glossary terms are focusable and show their t
 - Text on paper (cards, sheets, the notebook) uses ink or `--muted`; links on paper use `--accent`. Stage text styles (`.lede`, `--text-d`) must never reach paper: `.nb .lede` is pinned to ink. Every text node passes WCAG AA (4.5:1, 3:1 for large text) at 320, 390, 768 and 1440 px.
 - The notebook has one inner padding for every band (top bar, charts, tabs, panels), and its handwritten tabs wrap to a second row on phones instead of being cut off.
 - "Our signals" sits right under the first screen. It comes from `data/signal_record.json` (built by `scripts/signal_record.py` on every publish):
-  - chat signals (`data/signal_manual.json`, real values only; null = not recorded), meter BUY/SELL (`data/meter_log.json`), live calls (`calls.json` + `grades.json`) and the automatic scalp setups;
+  - chat signals (`data/signal_manual.json`, real values only; null = not recorded), meter BUY/SELL (`data/meter_log.json`), live calls (`calls.json` + `grades.json`);
   - graded on public Hyperliquid candles; after-cost results come from `data/own_calls_grade.json`;
   - prices, R and % only. No sizes, balances or account details.
-  - headline totals for sent signals sit beside a second row for automatic scalp setups (logged, not sent); a status of void is shown as "order never filled".
+  - headline totals are for sent signals, meter calls and live calls; a status of void is shown as "order never filled".
 
 ## Funnel fold ("Who gets left out, and why?")
 
