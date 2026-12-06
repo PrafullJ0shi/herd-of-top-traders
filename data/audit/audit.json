@@ -1,5 +1,5 @@
 {
- "ts": 1796597399.4640727,
+ "ts": 1796599312.462942,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,12 +355,12 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 19696,
+  "wallets_with_cached_fills": 19697,
   "old_pass_approx": 574,
   "new_pass": 2203,
   "old_first_reason": {
    "fill_rate>100": 705,
-   "market_maker": 3940,
+   "market_maker": 3941,
    "too_few_trades": 10069,
    "maker_share>0.5": 1151,
    "pass": 574,
@@ -373,7 +373,7 @@
    "regular_timing": 23
   },
   "new_reason": {
-   "low_quality": 3704,
+   "low_quality": 3705,
    "pass": 2203,
    "not_profitable": 12855,
    "scheduled_bot": 105,
@@ -385,14 +385,14 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1569,
-   "cash_flow": 3834,
-   "market_maker": 3940,
-   "maker_share>0.5": 4693,
-   "too_few_trades": 12359,
-   "short_record": 13132,
+   "cash_flow": 3835,
+   "market_maker": 3941,
+   "maker_share>0.5": 4694,
+   "too_few_trades": 12360,
+   "short_record": 13133,
    "not_profitable": 13261,
    "no_sleep_gap": 1706,
-   "one_hit": 5024,
+   "one_hit": 5025,
    "api_sizes": 349,
    "regular_timing": 48
   },
@@ -401,10 +401,10 @@
   "old_only": 79,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 3940,
+   "n": 3941,
    "median_fills_per_day": 7.5,
-   "share_below_300_fills_per_day": 0.9606598984771574,
-   "share_below_100_fills_per_day": 0.799746192893401
+   "share_below_300_fills_per_day": 0.9606698807409287,
+   "share_below_100_fills_per_day": 0.7997970058360823
   },
   "strict_checks_with_maker_neutral": 907,
   "per_source_screened_new_old": {
@@ -434,7 +434,7 @@
     "old_pass": 312
    },
    "trades": {
-    "screened": 9417,
+    "screened": 9418,
     "new_pass": 1780,
     "old_pass": 477
    },
@@ -454,8 +454,8 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 2258,
-    "new_pass": 518,
+    "screened": 2261,
+    "new_pass": 519,
     "old_pass": 81
    },
    "holders:UBTC": {
