@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-06 04:47 UTC",
+ "built_utc": "2026-12-06 10:53 UTC",
  "prereg": "research/prereg/edge-v6-prereg.md",
  "prereg_commit": "a275a7b",
  "window_start_utc": "2026-11-18 00:00",
@@ -8,25 +8,25 @@
  "min_closed_trades": 30,
  "read_status": "before first read: numbers are a log, not a result",
  "price_data_end_utc": {
-  "HYPE": "2026-12-06 04:45",
-  "SOL": "2026-12-06 04:45"
+  "HYPE": "2026-12-06 10:45",
+  "SOL": "2026-12-06 10:45"
  },
  "coverage_hours": {
   "HYPE": {
-   "za": 437,
-   "zt": 437,
-   "oi_pct": 437,
-   "liq_pct": 437,
-   "fund_spread_pct": 437,
-   "decision_hours": 437
+   "za": 443,
+   "zt": 443,
+   "oi_pct": 443,
+   "liq_pct": 443,
+   "fund_spread_pct": 443,
+   "decision_hours": 443
   },
   "SOL": {
-   "za": 437,
-   "zt": 437,
-   "oi_pct": 437,
-   "liq_pct": 437,
-   "fund_spread_pct": 437,
-   "decision_hours": 437
+   "za": 443,
+   "zt": 443,
+   "oi_pct": 443,
+   "liq_pct": 443,
+   "fund_spread_pct": 443,
+   "decision_hours": 443
   }
  },
  "variants": {
@@ -508,14 +508,14 @@
   },
   "X6": {
    "stats": {
-    "signals": 47,
-    "closed": 16,
+    "signals": 48,
+    "closed": 17,
     "open": 1,
     "pending": 0,
-    "hit": 0.4375,
-    "mean_R": 0.2835223427924525,
-    "total_R": 4.53635748467924,
-    "net_pct_total": 12.766359208929213
+    "hit": 0.47058823529411764,
+    "mean_R": 0.35900780543559374,
+    "total_R": 6.103132692405094,
+    "net_pct_total": 19.04189907733073
    },
    "closed": [
     {
@@ -684,6 +684,17 @@
      "net_pct": 2.987208569401459
     },
     {
+     "coin": "HYPE",
+     "side": "short",
+     "decision": "2026-12-04 08:15 UTC",
+     "fill": "2026-12-04 08:45 UTC",
+     "fill_day": "2026-12-04",
+     "atr": 1.6868742539263921,
+     "exit": "2026-12-06 08:30 UTC",
+     "R": 1.566775207725853,
+     "net_pct": 6.275539868401518
+    },
+    {
      "coin": "SOL",
      "side": "short",
      "decision": "2026-12-05 14:15 UTC",
@@ -697,12 +708,12 @@
    ],
    "open": [
     {
-     "coin": "HYPE",
+     "coin": "SOL",
      "side": "short",
-     "decision": "2026-12-04 08:15 UTC",
-     "fill": "2026-12-04 08:45 UTC",
-     "fill_day": "2026-12-04",
-     "atr": 1.6868742539263921
+     "decision": "2026-12-06 07:15 UTC",
+     "fill": "2026-12-06 07:45 UTC",
+     "fill_day": "2026-12-06",
+     "atr": 1.2976739498245777
     }
    ],
    "pending": []
