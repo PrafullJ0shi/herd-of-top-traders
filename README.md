@@ -23,12 +23,12 @@ It reads public data only. No keys, no wallet connection, no orders. Python rese
 ## Live numbers
 
 <!--STATS-->
-Updated 07 Dec, 06:37 IST. Refreshed from `site/data/` on every publish.
+Updated 07 Dec, 07:14 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,893,850 |
-| Screened so far | 1,893,850 (0 still in the queue) |
+| Addresses collected | 1,893,909 |
+| Screened so far | 1,893,909 (0 still in the queue) |
 | Real traders (strict + probable) | **1,913** (807 strict, 1,106 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
@@ -46,12 +46,12 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 07 Dec, 06:58 IST. Label: **paper / untested, not advice**.
+Built 07 Dec, 07:20 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **SELL** | -32.2 | 13 of 16 | Entries of $100k+, last 60 min: short $594k by a persistent wallet at 07 Dec, 06:37 IST (points short, -8) | short at 60.84, stop 62.66, TP1 57.19, TP2 53.54 |
-| SOL | **NEUTRAL** | -24.2 | 12 of 16 | Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $2k in total (points short, -6) | none (neutral band) |
+| HYPE | **SELL** | -32.9 | 13 of 16 | Entries of $100k+, last 60 min: short $594k by a persistent wallet at 07 Dec, 06:37 IST (points short, -8) | short at 61.08, stop 62.91, TP1 57.41, TP2 53.75 |
+| SOL | **NEUTRAL** | -20.3 | 11 of 16 | Named public wallets: 2 named people hold SOL: $0 long vs $8.33M short (points short, -7) | none (neutral band) |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 6 calls logged, 5 resolved, average +1.77R.
 <!--/METER-->
