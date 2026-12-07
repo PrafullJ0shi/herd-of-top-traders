@@ -23,12 +23,12 @@ It reads public data only. No keys, no wallet connection, no orders. Python rese
 ## Live numbers
 
 <!--STATS-->
-Updated 07 Dec, 23:52 IST. Refreshed from `site/data/` on every publish.
+Updated 08 Dec, 00:11 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,897,613 |
-| Screened so far | 1,897,613 (0 still in the queue) |
+| Addresses collected | 1,897,707 |
+| Screened so far | 1,897,707 (0 still in the queue) |
 | Real traders (strict + probable) | **1,913** (807 strict, 1,106 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
@@ -46,12 +46,12 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 07 Dec, 23:58 IST. Label: **paper / untested, not advice**.
+Built 08 Dec, 00:17 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | +2.1 | 12 of 16 | Named public wallets: 2 named people hold HYPE: $1.48M long vs $0 short (points long, +6) | none (neutral band) |
-| SOL | **NEUTRAL** | -8.4 | 13 of 16 | Herd entry vs mark: persistent traders lean short from 82.19, +25.9% in profit (points short, -8) | none (neutral band) |
+| HYPE | **NEUTRAL** | +2.6 | 12 of 16 | Named public wallets: 2 named people hold HYPE: $1.57M long vs $0 short (points long, +6) | none (neutral band) |
+| SOL | **NEUTRAL** | -15.2 | 14 of 16 | Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $19k in total (points short, -7) | none (neutral band) |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 7 calls logged, 6 resolved, average +1.30R.
 <!--/METER-->
