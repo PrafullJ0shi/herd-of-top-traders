@@ -382,11 +382,20 @@
    "coin": "SOL",
    "side": "SHORT",
    "created_ms": 1796685269152,
-   "graded_ms": 1796685269152,
+   "graded_ms": 1796686526441,
    "status": "open",
    "final": false,
-   "phase": "waiting",
-   "note": "waiting for the first candle after the call"
+   "phase": "open",
+   "ret": null,
+   "roi_usd": null,
+   "tp_hits": 0,
+   "r_multiple": -0.10679190452620418,
+   "t_in": 1796685300000,
+   "t_out": 1796686200000,
+   "exit": 59.4338844,
+   "exit_reason": "time stop",
+   "fees_usd": 0.0002734492657977225,
+   "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
   }
  },
  "stats": {
@@ -478,7 +487,7 @@
    ]
   ]
  },
- "updated_ms": 1796685269152,
+ "updated_ms": 1796686526441,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
