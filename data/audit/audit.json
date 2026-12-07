@@ -1,5 +1,5 @@
 {
- "ts": 1796645341.7834644,
+ "ts": 1796647201.6536305,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,13 +355,13 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 19738,
+  "wallets_with_cached_fills": 19740,
   "old_pass_approx": 574,
   "new_pass": 2203,
   "old_first_reason": {
    "fill_rate>100": 705,
-   "market_maker": 3947,
-   "too_few_trades": 10102,
+   "market_maker": 3948,
+   "too_few_trades": 10103,
    "maker_share>0.5": 1152,
    "pass": 574,
    "api_sizes": 178,
@@ -375,7 +375,7 @@
   "new_reason": {
    "low_quality": 3707,
    "pass": 2203,
-   "not_profitable": 12894,
+   "not_profitable": 12896,
    "scheduled_bot": 105,
    "low_human_prob": 416,
    "mm_tiny_edge": 118,
@@ -385,12 +385,12 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1569,
-   "cash_flow": 3867,
-   "market_maker": 3947,
-   "maker_share>0.5": 4701,
-   "too_few_trades": 12398,
-   "short_record": 13172,
-   "not_profitable": 13300,
+   "cash_flow": 3869,
+   "market_maker": 3948,
+   "maker_share>0.5": 4702,
+   "too_few_trades": 12400,
+   "short_record": 13174,
+   "not_profitable": 13302,
    "no_sleep_gap": 1707,
    "one_hit": 5028,
    "api_sizes": 349,
@@ -401,10 +401,10 @@
   "old_only": 79,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 3947,
+   "n": 3948,
    "median_fills_per_day": 7.433333333333334,
-   "share_below_300_fills_per_day": 0.9607296681023563,
-   "share_below_100_fills_per_day": 0.800101342791994
+   "share_below_300_fills_per_day": 0.9607396149949341,
+   "share_below_100_fills_per_day": 0.8001519756838906
   },
   "strict_checks_with_maker_neutral": 907,
   "per_source_screened_new_old": {
@@ -434,8 +434,8 @@
     "old_pass": 312
    },
    "trades": {
-    "screened": 9495,
-    "new_pass": 1781,
+    "screened": 9502,
+    "new_pass": 1782,
     "old_pass": 479
    },
    "hf:account_values": {
@@ -454,7 +454,7 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 2311,
+    "screened": 2312,
     "new_pass": 530,
     "old_pass": 85
    },
@@ -533,12 +533,12 @@
     "new_pass": 24,
     "old_pass": 4
    },
-   "social:hypurrscan": {
+   "hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
    },
-   "hypurrscan": {
+   "social:hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
