@@ -355,43 +355,41 @@
    "exit": 60.661116204,
    "exit_reason": "stop",
    "fees_usd": 0.00039999999999999986
-  }
- },
- "open": {
+  },
   "SOL-20261206-2227": {
    "id": "SOL-20261206-2227",
    "coin": "SOL",
    "side": "LONG",
    "created_ms": 1796596079387,
-   "graded_ms": 1796680139175,
-   "status": "open",
-   "final": false,
-   "phase": "open",
-   "ret": null,
-   "roi_usd": null,
+   "graded_ms": 1796683884331,
+   "status": "expired",
+   "final": true,
+   "phase": "closed",
+   "ret": -0.01452473208925281,
+   "roi_usd": -1.452473208925281,
    "tp_hits": 0,
-   "r_multiple": -0.8254182020635604,
+   "r_multiple": -0.7262366044626405,
    "t_in": 1796596200000,
-   "t_out": 1796679900000,
-   "exit": 59.1871602,
+   "t_out": 1796683500000,
+   "exit": 59.462105199999996,
    "exit_reason": "time stop",
-   "fees_usd": 0.0002666666666666666,
-   "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
+   "fees_usd": 0.0002666666666666666
   }
  },
+ "open": {},
  "stats": {
   "rule": null,
   "calls": 20,
-  "graded": 19,
-  "traded": 17,
+  "graded": 20,
+  "traded": 18,
   "no_fill": 2,
-  "open": 1,
+  "open": 0,
   "wins": 8,
-  "losses": 9,
-  "win_rate": 0.47058823529411764,
-  "roi_total_pct": 11.465710599334011,
-  "final_balance": 111.46571059933402,
-  "avg_roi_usd": 0.678812082866919,
+  "losses": 10,
+  "win_rate": 0.4444444444444444,
+  "roi_total_pct": 9.8467010157405,
+  "final_balance": 109.8467010157405,
+  "avg_roi_usd": 0.5604073444340191,
   "max_drawdown_pct": 7.80834116960648,
   "curve": [
    [
@@ -461,24 +459,28 @@
    [
     1796645700000,
     111.4657
+   ],
+   [
+    1796683500000,
+    109.8467
    ]
   ]
  },
- "updated_ms": 1796680139175,
+ "updated_ms": 1796683884331,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
    "calls": 13,
-   "graded": 12,
-   "traded": 10,
+   "graded": 13,
+   "traded": 11,
    "no_fill": 2,
-   "open": 1,
+   "open": 0,
    "wins": 4,
-   "losses": 6,
-   "win_rate": 0.4,
-   "roi_total_pct": 4.626026901012037,
-   "final_balance": 104.62602690101204,
-   "avg_roi_usd": 0.4958695546344907,
+   "losses": 7,
+   "win_rate": 0.36363636363636365,
+   "roi_total_pct": 3.106361890711873,
+   "final_balance": 103.10636189071188,
+   "avg_roi_usd": 0.318747485219966,
    "max_drawdown_pct": 6.20311092167306,
    "curve": [
     [
@@ -520,6 +522,10 @@
     [
      1796645700000,
      104.626
+    ],
+    [
+     1796683500000,
+     103.1064
     ]
    ],
    "name": "Funding + herd fade",
