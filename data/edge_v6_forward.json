@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-08 17:36 UTC",
+ "built_utc": "2026-12-08 23:43 UTC",
  "prereg": "research/prereg/edge-v6-prereg.md",
  "prereg_commit": "a275a7b",
  "window_start_utc": "2026-11-18 00:00",
@@ -8,25 +8,25 @@
  "min_closed_trades": 30,
  "read_status": "before first read: numbers are a log, not a result",
  "price_data_end_utc": {
-  "HYPE": "2026-12-08 17:30",
-  "SOL": "2026-12-08 17:30"
+  "HYPE": "2026-12-08 23:30",
+  "SOL": "2026-12-08 23:30"
  },
  "coverage_hours": {
   "HYPE": {
-   "za": 498,
-   "zt": 498,
-   "oi_pct": 498,
-   "liq_pct": 498,
-   "fund_spread_pct": 498,
-   "decision_hours": 498
+   "za": 504,
+   "zt": 504,
+   "oi_pct": 504,
+   "liq_pct": 504,
+   "fund_spread_pct": 504,
+   "decision_hours": 504
   },
   "SOL": {
-   "za": 498,
-   "zt": 498,
-   "oi_pct": 498,
-   "liq_pct": 498,
-   "fund_spread_pct": 498,
-   "decision_hours": 498
+   "za": 504,
+   "zt": 504,
+   "oi_pct": 504,
+   "liq_pct": 504,
+   "fund_spread_pct": 504,
+   "decision_hours": 504
   }
  },
  "variants": {
@@ -60,13 +60,13 @@
   "X2": {
    "stats": {
     "signals": 36,
-    "closed": 16,
-    "open": 1,
+    "closed": 17,
+    "open": 0,
     "pending": 0,
-    "hit": 0.25,
-    "mean_R": -0.19514092920816206,
-    "total_R": -3.122254867330593,
-    "net_pct_total": -7.922455111753406
+    "hit": 0.23529411764705882,
+    "mean_R": -0.2455685327369239,
+    "total_R": -4.174665056527706,
+    "net_pct_total": -10.320713722836395
    },
    "closed": [
     {
@@ -244,18 +244,20 @@
      "exit": "2026-12-08 10:00 UTC",
      "R": -1.0361194240346554,
      "net_pct": -3.1002840441508974
-    }
-   ],
-   "open": [
+    },
     {
      "coin": "HYPE",
      "side": "short",
      "decision": "2026-12-08 16:15 UTC",
      "fill": "2026-12-08 17:15 UTC",
      "fill_day": "2026-12-08",
-     "atr": 0.888393811687053
+     "atr": 0.888393811687053,
+     "exit": "2026-12-08 18:15 UTC",
+     "R": -1.052410189197113,
+     "net_pct": -2.398258611082989
     }
    ],
+   "open": [],
    "pending": []
   },
   "X3": {
