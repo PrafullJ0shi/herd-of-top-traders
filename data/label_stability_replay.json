@@ -1,0 +1,74 @@
+{
+ "label": "paper / untested, not advice",
+ "rule": {
+  "enter": 30.0,
+  "exit": 15.0,
+  "confirm_minutes": 60
+ },
+ "period": [
+  "2025-12-18",
+  "2026-11-17"
+ ],
+ "coins": {
+  "HYPE": {
+   "before": {
+    "label_changes": 596,
+    "flipflops_6h": 161,
+    "episodes": 298,
+    "median_episode_hours": 2.0,
+    "hours_in_signal": 1352,
+    "hours": 8040,
+    "trades": 119,
+    "trade_hit_rate": 0.37,
+    "avg_R": -0.017,
+    "total_R": -2.0,
+    "dir24_n": 1352,
+    "dir24_hit": 0.462
+   },
+   "after": {
+    "label_changes": 198,
+    "flipflops_6h": 19,
+    "episodes": 99,
+    "median_episode_hours": 14.0,
+    "hours_in_signal": 1905,
+    "hours": 8040,
+    "trades": 72,
+    "trade_hit_rate": 0.347,
+    "avg_R": -0.096,
+    "total_R": -6.95,
+    "dir24_n": 1904,
+    "dir24_hit": 0.47
+   }
+  },
+  "SOL": {
+   "before": {
+    "label_changes": 602,
+    "flipflops_6h": 134,
+    "episodes": 301,
+    "median_episode_hours": 2.0,
+    "hours_in_signal": 1159,
+    "hours": 8040,
+    "trades": 116,
+    "trade_hit_rate": 0.431,
+    "avg_R": 0.017,
+    "total_R": 1.99,
+    "dir24_n": 1156,
+    "dir24_hit": 0.523
+   },
+   "after": {
+    "label_changes": 198,
+    "flipflops_6h": 12,
+    "episodes": 99,
+    "median_episode_hours": 8.0,
+    "hours_in_signal": 1475,
+    "hours": 8040,
+    "trades": 67,
+    "trade_hit_rate": 0.388,
+    "avg_R": -0.073,
+    "total_R": -4.92,
+    "dir24_n": 1472,
+    "dir24_hit": 0.499
+   }
+  }
+ }
+}

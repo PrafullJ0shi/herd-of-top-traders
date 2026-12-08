@@ -43,3 +43,16 @@ def test_v2_weights_and_combine():
     assert w["good"] == 1.0 and w["bad"] == -1.0 and w["noise"] == 0.0
     s, cb = V.combine_w({"good": 0.5, "bad": -0.5, "noise": 1.0}, w, False); assert abs(s - 50) < 1e-9 and "noise" not in cb
     s, cb = V.combine_w({"good": 0.5}, {"good": 0.0}, False); assert s == 0.0 and cb == {}
+
+
+def test_label_stability_debounce_and_hysteresis():
+    from research import label_stability as LS
+    H = 3_600_000
+    # a score hovering around -30 flips the raw label every read; the stable label enters after 60 min and stays until the score is inside +-15
+    sc = [-31, -29, -32, -28, -33, -34, -35, -36, -37, -31, -29, -20, -16, -14]
+    t = [i * 15 * 60_000 for i in range(len(sc))]
+    raw = [M.label(x) for x in sc]; st = LS.replay(sc, t)
+    assert sum(a != b for a, b in zip(raw, raw[1:])) == 5
+    assert st[:8] == ["NEUTRAL"] * 8 and st[8:13] == ["SELL"] * 5 and st[-1] == "NEUTRAL"
+    assert sum(a != b for a, b in zip(st, st[1:])) == 2
+    assert LS.replay([None, 40, 40], [0, 0, H])[-1] == "BUY" and LS.replay([40, 10, 40], [0, H, 2 * H])[-1] == "NEUTRAL"

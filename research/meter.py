@@ -445,6 +445,21 @@ def live():
         readings[c] = {"coin": c, "mark": mk, "score": round(score, 1), "label": lab, "inputs_used": len(cb), "inputs_total": len(ORDER) if live_v.startswith("v1") else len(all_keys), "high_volatility": hi,
                        "atr_1h": round(atr, 4), "reasons_for": agree, "reasons_against": against, "inputs": inputs, "plan": _plan(c, lab, mk, atr),
                        "version": live_v.split("-30")[0], "shadow_v2": {"score": round(s2, 1), "label": label(s2), "inputs_used": len(cb2), "inputs_total": len(all_keys), "label_note": LABEL_UNTESTED}}
+    try:                       # debounced label beside the raw one (research/label_stability.py); the raw score, label and scorecard are unchanged
+        import research.label_stability as LS
+        stf = ROOT / "data/meter_label_state.json"; stl = ROOT / "data/meter_label_log.jsonl"
+        stt = json.loads(stf.read_text()) if stf.exists() else {}
+        for c in COINS:
+            ns = LS.step(stt.get(c), readings[c]["score"], now); rd = readings[c]
+            rd["stable_label"] = ns["label"]; rd["stable_since_ist"] = ist(ns["since_ms"]) if ns.get("since_ms") else None
+            rd["stable_plan"] = _plan(c, ns["label"], rd["mark"], rd["atr_1h"]) if ns["label"] != "NEUTRAL" else None
+            rd["stable_pending"] = ns.get("pending")
+            if ns["changed"]:
+                with stl.open("a") as f: f.write(json.dumps({"t": now, "coin": c, "to": ns["label"], "score": rd["score"], "raw_label": rd["label"], "mark": rd["mark"]}) + "\n")
+            ns.pop("changed", None); stt[c] = ns
+        stf.write_text(json.dumps(stt, indent=1))
+    except Exception as e:  # noqa: BLE001
+        print("label stability skipped:", type(e).__name__, e)
     sc = scorecard(readings, mkt, now); btsum = None
     try:                       # v3 (docs/meter-v3-prereg.md): real human traders only, shown beside v1, never the live meter until its forward test passes
         import research.meter_v3 as V3; v3 = V3.build(now, sn["marks"], {c: readings[c]["atr_1h"] for c in COINS}, mkt)
