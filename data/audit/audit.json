@@ -1,5 +1,5 @@
 {
- "ts": 1796770457.1294525,
+ "ts": 1796772314.8044345,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,13 +355,13 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 19832,
+  "wallets_with_cached_fills": 19833,
   "old_pass_approx": 574,
   "new_pass": 2205,
   "old_first_reason": {
    "fill_rate>100": 705,
    "market_maker": 3968,
-   "too_few_trades": 10173,
+   "too_few_trades": 10174,
    "maker_share>0.5": 1153,
    "pass": 574,
    "api_sizes": 178,
@@ -375,7 +375,7 @@
   "new_reason": {
    "low_quality": 3720,
    "pass": 2205,
-   "not_profitable": 12971,
+   "not_profitable": 12972,
    "scheduled_bot": 107,
    "low_human_prob": 416,
    "mm_tiny_edge": 118,
@@ -385,12 +385,12 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1569,
-   "cash_flow": 3931,
+   "cash_flow": 3932,
    "market_maker": 3968,
    "maker_share>0.5": 4723,
-   "too_few_trades": 12488,
-   "short_record": 13261,
-   "not_profitable": 13378,
+   "too_few_trades": 12489,
+   "short_record": 13262,
+   "not_profitable": 13379,
    "no_sleep_gap": 1708,
    "one_hit": 5043,
    "api_sizes": 349,
@@ -434,7 +434,7 @@
     "old_pass": 312
    },
    "trades": {
-    "screened": 9672,
+    "screened": 9673,
     "new_pass": 1790,
     "old_pass": 481
    },
@@ -454,7 +454,7 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 2443,
+    "screened": 2444,
     "new_pass": 556,
     "old_pass": 96
    },
@@ -533,12 +533,12 @@
     "new_pass": 24,
     "old_pass": 4
    },
-   "hypurrscan": {
+   "social:hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
    },
-   "social:hypurrscan": {
+   "hypurrscan": {
     "screened": 46,
     "new_pass": 0,
     "old_pass": 0
