@@ -23,12 +23,12 @@ It reads public data only. No keys, no wallet connection, no orders. Python rese
 ## Live numbers
 
 <!--STATS-->
-Updated 08 Dec, 17:53 IST. Refreshed from `site/data/` on every publish.
+Updated 08 Dec, 18:29 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,900,834 |
-| Screened so far | 1,900,834 (0 still in the queue) |
+| Addresses collected | 1,900,986 |
+| Screened so far | 1,900,986 (0 still in the queue) |
 | Real traders (strict + probable) | **1,915** (807 strict, 1,108 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
@@ -46,12 +46,12 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 08 Dec, 17:58 IST. Label: **paper / untested, not advice**.
+Built 08 Dec, 18:43 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
-| HYPE | **NEUTRAL** | -12.7 | 13 of 16 | Persistent traders, size: $2.02M net short ($242k long vs $2.26M short) (points short, -6) | none (neutral band) |
-| SOL | **SELL** | -32.9 | 13 of 16 | Herd entry vs mark: persistent traders lean short from 72.31, +16.5% in profit (points short, -8) | short at 60.38, stop 62.12, TP1 56.91, TP2 53.44 |
+| HYPE | **NEUTRAL** | -11.9 | 13 of 16 | Fresh entries, last 60 min: 3 fresh entries (0 long, 3 short), $414k in total (points short, -8) | none (neutral band) |
+| SOL | **SELL** | -31.0 | 13 of 16 | Herd entry vs mark: persistent traders lean short from 72.31, +17.2% in profit (points short, -8) | short at 59.88, stop 61.71, TP1 56.21, TP2 52.53 |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 7 calls logged, 6 resolved, average +1.30R.
 <!--/METER-->
