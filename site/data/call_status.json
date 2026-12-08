@@ -1,6 +1,6 @@
 {
- "updated_ms": 1796762405104,
- "updated_ist": "09 Dec 2026, 02:10 IST",
+ "updated_ms": 1796765748249,
+ "updated_ist": "09 Dec 2026, 03:05 IST",
  "coins": {
   "HYPE": {
    "call": "HYPE-20261208-0137",
@@ -10,21 +10,21 @@
    "BBC": {
     "HYPE": {
      "call": null,
-     "reason": "the last 4h bar moved 0.8 ATR; the rule needs 1.5 or more"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
     },
     "SOL": {
      "call": null,
-     "reason": "the last 4h bar moved 0.7 ATR; the rule needs 1.5 or more"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
     }
    },
    "FZE": {
     "HYPE": {
      "call": null,
-     "reason": "funding z-score is -0.10; the rule needs 1.5 or more either way"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
     },
     "SOL": {
      "call": null,
-     "reason": "funding z-score is +0.52; the rule needs 1.5 or more either way"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
     }
    }
   },
