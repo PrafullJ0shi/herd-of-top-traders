@@ -1,5 +1,5 @@
 {
- "built_utc": "2026-12-08 05:26 UTC",
+ "built_utc": "2026-12-08 11:36 UTC",
  "prereg": "research/prereg/edge-v6-prereg.md",
  "prereg_commit": "a275a7b",
  "window_start_utc": "2026-11-18 00:00",
@@ -8,25 +8,25 @@
  "min_closed_trades": 30,
  "read_status": "before first read: numbers are a log, not a result",
  "price_data_end_utc": {
-  "HYPE": "2026-12-08 05:15",
-  "SOL": "2026-12-08 05:15"
+  "HYPE": "2026-12-08 11:30",
+  "SOL": "2026-12-08 11:30"
  },
  "coverage_hours": {
   "HYPE": {
-   "za": 486,
-   "zt": 486,
-   "oi_pct": 486,
-   "liq_pct": 486,
-   "fund_spread_pct": 486,
-   "decision_hours": 486
+   "za": 492,
+   "zt": 492,
+   "oi_pct": 492,
+   "liq_pct": 492,
+   "fund_spread_pct": 492,
+   "decision_hours": 492
   },
   "SOL": {
-   "za": 486,
-   "zt": 486,
-   "oi_pct": 486,
-   "liq_pct": 486,
-   "fund_spread_pct": 486,
-   "decision_hours": 486
+   "za": 492,
+   "zt": 492,
+   "oi_pct": 492,
+   "liq_pct": 492,
+   "fund_spread_pct": 492,
+   "decision_hours": 492
   }
  },
  "variants": {
@@ -60,13 +60,13 @@
   "X2": {
    "stats": {
     "signals": 35,
-    "closed": 15,
-    "open": 1,
+    "closed": 16,
+    "open": 0,
     "pending": 0,
-    "hit": 0.26666666666666666,
-    "mean_R": -0.1390756962197292,
-    "total_R": -2.0861354432959383,
-    "net_pct_total": -4.822171067602507
+    "hit": 0.25,
+    "mean_R": -0.19514092920816206,
+    "total_R": -3.122254867330593,
+    "net_pct_total": -7.922455111753406
    },
    "closed": [
     {
@@ -233,18 +233,20 @@
      "exit": "2026-12-07 14:45 UTC",
      "R": -1.0360829978102104,
      "net_pct": -3.090420488281885
-    }
-   ],
-   "open": [
+    },
     {
      "coin": "HYPE",
      "side": "short",
      "decision": "2026-12-07 21:15 UTC",
      "fill": "2026-12-07 21:30 UTC",
      "fill_day": "2026-12-07",
-     "atr": 1.1599989502869419
+     "atr": 1.1599989502869419,
+     "exit": "2026-12-08 10:00 UTC",
+     "R": -1.0361194240346554,
+     "net_pct": -3.1002840441508974
     }
    ],
+   "open": [],
    "pending": []
   },
   "X3": {
@@ -537,9 +539,9 @@
   },
   "X6": {
    "stats": {
-    "signals": 51,
+    "signals": 52,
     "closed": 19,
-    "open": 0,
+    "open": 1,
     "pending": 0,
     "hit": 0.42105263157894735,
     "mean_R": 0.2122655377008292,
@@ -757,7 +759,16 @@
      "net_pct": -3.182786265277198
     }
    ],
-   "open": [],
+   "open": [
+    {
+     "coin": "SOL",
+     "side": "short",
+     "decision": "2026-12-08 10:15 UTC",
+     "fill": "2026-12-08 11:15 UTC",
+     "fill_day": "2026-12-08",
+     "atr": 0.7321400259350271
+    }
+   ],
    "pending": []
   }
  }
