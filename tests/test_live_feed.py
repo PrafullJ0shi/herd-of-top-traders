@@ -209,3 +209,17 @@ def test_tracked_of_placeholder_is_first_sighting():
     assert tracked_of({"src": "legacy", "t": 0.0, "pos": {"BTC": {"szi": 1}}}) == {"BTC", "HYPE", "SOL"}
     assert tracked_of({"src": "cache", "t": 100.0, "pos": {}}) == {"HYPE", "SOL"}
     assert tracked_of({"tracked": ["BTC"], "src": "cache", "t": 0.0}) == {"BTC"}
+
+
+def test_full_pass_counts_when_every_wallet_read_since_pass_start():
+    from research import live_feed as L
+    tiers = {f"0x{i}": "verified" for i in range(3)}
+    st = {"wallets": {a: {"t": 100.0 + i * 10} for i, a in enumerate(tiers)}}   # reads at 100, 110, 120
+    L.mark_full_passes(st, tiers, 130.0)
+    assert st["last_full_pass"]["verified"] == 120.0 and st["pass_start"]["verified"] == 120.0
+    st["wallets"]["0x0"]["t"] = 140.0                                             # one wallet re-read: pass not complete
+    L.mark_full_passes(st, tiers, 150.0)
+    assert st["last_full_pass"]["verified"] == 120.0
+    st["wallets"]["0x1"]["t"] = 150.0; st["wallets"]["0x2"]["t"] = 160.0          # all read again since 120
+    L.mark_full_passes(st, tiers, 170.0)
+    assert st["last_full_pass"]["verified"] == 160.0

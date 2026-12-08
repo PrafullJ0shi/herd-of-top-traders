@@ -454,9 +454,15 @@ def live():
             rd["stable_label"] = ns["label"]; rd["stable_since_ist"] = ist(ns["since_ms"]) if ns.get("since_ms") else None
             rd["stable_plan"] = _plan(c, ns["label"], rd["mark"], rd["atr_1h"]) if ns["label"] != "NEUTRAL" else None
             rd["stable_pending"] = ns.get("pending")
+            prev_raw = (stt.get(c) or {}).get("raw_label")
+            if prev_raw is not None and prev_raw != rd["label"]:   # every raw flip is logged too, with the stable label beside it
+                with stl.open("a") as f: f.write(json.dumps({"t": now, "time_ist": ist(now), "coin": c, "kind": "raw", "from": prev_raw, "to": rd["label"], "score": rd["score"],
+                                                              "raw_label": rd["label"], "stable_label": ns["label"], "mark": rd["mark"], "plan": rd["plan"]}) + "\n")
             if ns["changed"]:
-                with stl.open("a") as f: f.write(json.dumps({"t": now, "coin": c, "to": ns["label"], "score": rd["score"], "raw_label": rd["label"], "mark": rd["mark"]}) + "\n")
-            ns.pop("changed", None); stt[c] = ns
+                with stl.open("a") as f: f.write(json.dumps({"t": now, "time_ist": ist(now), "coin": c, "kind": "stable", "from": (stt.get(c) or {}).get("label"), "to": ns["label"], "score": rd["score"],
+                                                              "raw_label": rd["label"], "stable_label": ns["label"], "mark": rd["mark"],
+                                                              "plan": _plan(c, ns["label"], rd["mark"], rd["atr_1h"]) if ns["label"] != "NEUTRAL" else None}) + "\n")
+            ns.pop("changed", None); ns["raw_label"] = rd["label"]; stt[c] = ns
         stf.write_text(json.dumps(stt, indent=1))
     except Exception as e:  # noqa: BLE001
         print("label stability skipped:", type(e).__name__, e)

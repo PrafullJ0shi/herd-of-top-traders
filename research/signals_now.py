@@ -152,6 +152,37 @@ async def open_orders(addrs: list[str]) -> dict:
                 res[a] = None
     return res
 
+ENTRY_COPY_FLOOR_USD = 100_000   # fixed before the replay in data/entry_copy_floor_replay.json (docs/entry-copy-floor.md)
+
+
+def stable_meter(coin: str) -> str | None:
+    try:
+        return (json.loads((ROOT / "data/meter_label_state.json").read_text()).get(coin) or {}).get("label")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def entry_copy_floor(coin: str, side: str, combined_usd: float, n_wallets: int) -> dict:
+    """Floor fixed before testing: combined fresh notional >= $100k, at least 1 persistent or verified wallet (every entry_copy wallet is one),
+    and the stable meter label does not point the other way. Paper / untested, not advice."""
+    st = stable_meter(coin)
+    conflict = (st == "BUY" and side == "SHORT") or (st == "SELL" and side == "LONG")
+    checks = {"combined_usd_ge_100k": combined_usd >= ENTRY_COPY_FLOOR_USD, "persistent_or_verified_ge_1": n_wallets >= 1, "no_stable_conflict": not conflict}
+    return {"passes": all(checks.values()), "checks": checks, "stable_label": st,
+            "rule": "combined fresh notional >= $100k, >= 1 persistent or verified wallet, stable meter label not opposite"}
+
+
+def plan_text(p: dict | None) -> str:
+    if not p: return "not read"
+    return f"entry {price(p['entry'])}, stop {price(p['stop'])}, TP1 {price(p['tp1'])}, TP2 {price(p['tp2'])}; take half at TP1, then move the stop to entry (paper / untested, not advice)"
+
+
+def plan_from_levels(lv: dict | None) -> dict | None:
+    """The meter trade plan (research/meter.py _plan): entry at the mark, stop 3 x ATR(1h) capped inside the liquidation distance, TP1 2R, TP2 4R."""
+    if not lv: return None
+    return {"side": lv["side"], "entry": lv["entry"], "stop": lv["stop"], "tp1": lv["tp1"], "tp2": lv["tp2"], "stop_pct": lv["stop_pct"],
+            "rule": "Entry at the mark. Stop 3 x ATR(1h), capped inside the liquidation distance. Take half at TP1 (2R), then move the stop to entry; the rest runs to TP2 (4R). Time stop 48 hours. Paper / untested, not advice."}
+
 
 def levels(coin: str, side: str, mark: float, atr: float | None) -> dict | None:
     """Suggested paper levels with the live-call spec: limit at the last close, stop 3 ATR(1h) capped at 0.6 of the liquidation distance, targets 2R and 4R."""
@@ -382,7 +413,7 @@ def build_signals(out: dict, herd: dict, calls: list, ver: list, pers: set, now:
                 thesis={"who": f"wallet {e['who']} ({e['tier']}) went from flat to {e['side'].lower()}", "size": f"{usd(e['usd'])} notional", "split": f"persistent traders now {split_counts(ps)}" + (f"; {holders_lean(ps, c)}" if holders_lean(ps, c) else ""), "avg_entry": f"about the mark when noticed ({price(mk[c])})", "stops_tps": "not read for single entries", "funding": funding_txt(c), "why": f"a fresh position by a {e['tier']} wallet; the entry-copy rule looks for two or more on the same side within an hour", "levels": levels(c, e["side"], mk[c], atr.get(c)), "levels_note": None})
     for a in out["alerts"]:
         if a["kind"] == "entry_copy":
-            c = a["coin"]; add("entry_copy", c, a["side"], a["text"] + ".", thesis={"who": a["text"], "size": "see the fresh entries below", "split": f"persistent traders {split_counts(out['coins'][c]['persistent'])}" + (f"; {holders_lean(out['coins'][c]['persistent'], c)}" if holders_lean(out['coins'][c]['persistent'], c) else ""), "avg_entry": f"about the mark ({price(mk[c])})", "stops_tps": "not read", "funding": funding_txt(c), "why": "entry-copy trigger of the preregistered E2 / PV idea (not shown to work on 335 days)", "levels": levels(c, a["side"], mk[c], atr.get(c)), "levels_note": None})
+            c = a["coin"]; add("entry_copy", c, a["side"], a["text"] + ".", thesis={"who": a["text"], "size": "see the fresh entries below", "split": f"persistent traders {split_counts(out['coins'][c]['persistent'])}" + (f"; {holders_lean(out['coins'][c]['persistent'], c)}" if holders_lean(out['coins'][c]['persistent'], c) else ""), "avg_entry": f"about the mark ({price(mk[c])})", "stops_tps": plan_text(a.get("plan")), "funding": funding_txt(c), "why": "entry-copy trigger of the preregistered E2 / PV idea (not shown to work on 335 days)", "levels": levels(c, a["side"], mk[c], atr.get(c)), "levels_note": None})
     return sig
 
 
@@ -512,7 +543,11 @@ def main(fill_only: bool = False, per_min: int = SNAP_PER_MIN, deadline_sec: flo
             same = {e["a"] for e in recent if e["side"] == side}; opp = {e["a"] for e in recent if e["side"] != side}
             if len(same) >= 2 and not opp:
                 n_p = sum(1 for a in same if a in pers)
-                out["alerts"].append({"kind": "entry_copy", "coin": c, "side": side, "text": f"{len(same)} verified traders ({n_p} persistent) opened {side} {c} within 60 minutes" + (" (E2/PV trigger)" if n_p >= 2 or len(same) >= 2 else ""), "label": LABEL})
+                tot = sum(max(abs(float(e["usd"])) for e in recent if e["a"] == a and e["side"] == side) for a in same)
+                fl = entry_copy_floor(c, side, tot, len(same))
+                out["alerts"].append({"kind": "entry_copy", "coin": c, "side": side, "text": f"{len(same)} verified traders ({n_p} persistent) opened {side} {c} within 60 minutes" + (" (E2/PV trigger)" if n_p >= 2 or len(same) >= 2 else "")
+                                      + f"; combined {usd(tot)}" + ("" if fl["passes"] else "; below the floor, not a signal"), "label": LABEL,
+                                      "combined_usd": round(tot), "floor": fl, "plan": plan_from_levels(levels(c, side, marks[c], atr1h.get(c)))})
         ps = out["coins"][c]["persistent"]
         if ps["voters"] >= 3 and ps["p_long"] is not None and (ps["p_long"] >= 0.7 or ps["p_long"] <= 0.3):
             hold = holders_lean(ps, c)

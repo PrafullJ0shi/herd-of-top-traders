@@ -1,0 +1,71 @@
+{
+ "before_all": {
+  "alerts": 67,
+  "4h_scored": 65,
+  "4h_hit": 0.446,
+  "4h_mean_ret_pct": -0.333,
+  "24h_scored": 56,
+  "24h_hit": 0.5,
+  "24h_mean_ret_pct": -1.071
+ },
+ "size_floor_only": {
+  "alerts": 18,
+  "4h_scored": 17,
+  "4h_hit": 0.294,
+  "4h_mean_ret_pct": -1.122,
+  "24h_scored": 15,
+  "24h_hit": 0.467,
+  "24h_mean_ret_pct": -1.496
+ },
+ "tier_only": {
+  "alerts": 67,
+  "4h_scored": 65,
+  "4h_hit": 0.446,
+  "4h_mean_ret_pct": -0.333,
+  "24h_scored": 56,
+  "24h_hit": 0.5,
+  "24h_mean_ret_pct": -1.071
+ },
+ "no_conflict_only": {
+  "alerts": 66,
+  "4h_scored": 64,
+  "4h_hit": 0.453,
+  "4h_mean_ret_pct": -0.302,
+  "24h_scored": 55,
+  "24h_hit": 0.509,
+  "24h_mean_ret_pct": -0.837
+ },
+ "after_floor": {
+  "alerts": 18,
+  "4h_scored": 17,
+  "4h_hit": 0.294,
+  "4h_mean_ret_pct": -1.122,
+  "24h_scored": 15,
+  "24h_hit": 0.467,
+  "24h_mean_ret_pct": -1.496
+ },
+ "after_floor_and_agrees": {
+  "alerts": 1,
+  "4h_scored": 1,
+  "4h_hit": 0.0,
+  "4h_mean_ret_pct": -0.114,
+  "24h_scored": 1,
+  "24h_hit": 1.0,
+  "24h_mean_ret_pct": 5.766
+ },
+ "stable_at_alert": {
+  "None vs LONG": 2,
+  "None vs SHORT": 1,
+  "NEUTRAL vs LONG": 50,
+  "NEUTRAL vs SHORT": 10,
+  "SELL vs SHORT": 3,
+  "SELL vs LONG": 1
+ },
+ "stable_unknown": 3,
+ "rule": {
+  "floor_usd": 100000,
+  "min_persistent_or_verified": 1,
+  "direction": "stable label must not conflict"
+ },
+ "label": "paper / untested, not advice"
+}

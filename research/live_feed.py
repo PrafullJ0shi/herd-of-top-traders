@@ -241,6 +241,7 @@ def save_state(path: Path, state: dict) -> None:
         "wallets": state.get("wallets") or {},
         "last_full_pass": state.get("last_full_pass") or {},
         "last_cache_t": state.get("last_cache_t") or 0.0,
+        "pass_start": state.get("pass_start") or {},
     }
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(out, separators=(",", ":")))
@@ -602,25 +603,33 @@ def merge_cache(
 
 
 def mark_full_passes(state: dict, tiers: dict[str, str], now: float) -> None:
+    """A full pass of a tier is complete when every wallet in the tier has been read at least once since the pass started.
+
+    pass_start[tier] is when the current pass began. When the oldest read in the tier is newer than pass_start, every wallet
+    was read during this pass: the pass is recorded as finished at the newest read, and the next pass starts there.
+    The old rule asked for every wallet to be read within 2 x TTL (30 min for verified), but a verified cycle takes about
+    30 to 50 min, so it could never complete and the site said "No full verified pass yet."
+    Paper / untested, not advice. The 1.8M-wallet universe is never claimed as a live full pass.
+    """
     wallets = state.get("wallets") or {}
     last = state.setdefault("last_full_pass", {})
+    starts = state.setdefault("pass_start", {})
     by = {"verified": [], "good": [], "universe": []}
     for addr, tier in tiers.items():
         by[tier].append(addr)
     for tier, addrs in by.items():
-        if not addrs:
-            if tier != "universe":
-                last[tier] = now
-            continue
-        # A "full pass" is complete when every wallet in the tier has a read no older than 2× TTL
-        # for hot tiers, or has been read at least once for universe (too large to require 2× TTL).
         if tier == "universe":
-            # Never claim a live full pass of the 1.8M-wallet universe.
             continue
-        horizon = 2 * TTL[tier]
-        ts = [float((wallets.get(a) or {}).get("t") or 0.0) for a in addrs]
-        if ts and min(ts) > 0 and (now - min(ts)) <= horizon:
+        if not addrs:
             last[tier] = now
+            continue
+        ts = [float((wallets.get(a) or {}).get("t") or 0.0) for a in addrs]
+        if tier not in starts:
+            # First run under this rule: the pass starts at the oldest read on record, so a rotation already finished counts.
+            starts[tier] = min([t for t in ts if t > 0] or [now]) - 1e-3
+        if all(t > float(starts[tier]) for t in ts):
+            last[tier] = max(ts)
+            starts[tier] = max(ts)
         elif tier not in last:
             last[tier] = None
 
