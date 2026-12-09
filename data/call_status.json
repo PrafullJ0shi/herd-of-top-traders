@@ -1,6 +1,6 @@
 {
- "updated_ms": 1796834769783,
- "updated_ist": "09 Dec 2026, 22:16 IST",
+ "updated_ms": 1796836090061,
+ "updated_ist": "09 Dec 2026, 22:38 IST",
  "coins": {
   "HYPE": {
    "call": "HYPE-20261209-0055",
@@ -10,27 +10,27 @@
    "BBC": {
     "HYPE": {
      "call": null,
-     "reason": "the last 4h bar moved 1.3 ATR; the rule needs 1.5 or more"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
     },
     "SOL": {
      "call": null,
-     "reason": "the last 4h bar moved 1.4 ATR; the rule needs 1.5 or more"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on (it only looks at a bar that has just closed)"
     }
    },
    "FZE": {
     "HYPE": {
      "call": null,
-     "reason": "funding z-score is +0.29; the rule needs 1.5 or more either way"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
     },
     "SOL": {
      "call": null,
-     "reason": "funding z-score is -0.44; the rule needs 1.5 or more either way"
+     "reason": "no 4h bar closed in the last 60 minutes, so this rule has nothing to act on"
     }
    }
   },
   "SOL": {
    "call": null,
-   "reason": "funding is not at an extreme (it sits at the 11th percentile of its own last 7 days; the rule needs 90 or above with longs paying, or 10 or below with shorts paying)"
+   "reason": "funding is extreme (shorts pay) but the herd is on the other side (77% long), so the crowd is not stacked"
   }
  },
  "spec": {
