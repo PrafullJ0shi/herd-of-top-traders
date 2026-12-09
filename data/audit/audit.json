@@ -1,5 +1,5 @@
 {
- "ts": 1796786244.8417492,
+ "ts": 1796788187.4923985,
  "ground_truth": {
   "humans": {
    "n": 9,
@@ -355,12 +355,12 @@
   "auc_new_human_prob": 0.8333333333333334
  },
  "bulk": {
-  "wallets_with_cached_fills": 19843,
+  "wallets_with_cached_fills": 19844,
   "old_pass_approx": 574,
   "new_pass": 2205,
   "old_first_reason": {
    "fill_rate>100": 705,
-   "market_maker": 3969,
+   "market_maker": 3970,
    "too_few_trades": 10183,
    "maker_share>0.5": 1153,
    "pass": 574,
@@ -373,7 +373,7 @@
    "regular_timing": 23
   },
   "new_reason": {
-   "low_quality": 3720,
+   "low_quality": 3721,
    "pass": 2205,
    "not_profitable": 12982,
    "scheduled_bot": 107,
@@ -385,11 +385,11 @@
   },
   "old_failing_any_check": {
    "fill_rate>100": 1569,
-   "cash_flow": 3940,
-   "market_maker": 3969,
-   "maker_share>0.5": 4724,
-   "too_few_trades": 12499,
-   "short_record": 13272,
+   "cash_flow": 3941,
+   "market_maker": 3970,
+   "maker_share>0.5": 4725,
+   "too_few_trades": 12500,
+   "short_record": 13273,
    "not_profitable": 13389,
    "no_sleep_gap": 1708,
    "one_hit": 5044,
@@ -401,10 +401,10 @@
   "old_only": 79,
   "note": "old pass is reproduced from cached stats without live hedge, unrealised and wash inputs, so it can differ by a few wallets from the published census",
   "old_market_maker_rejects": {
-   "n": 3969,
-   "median_fills_per_day": 7.333333333333333,
-   "share_below_300_fills_per_day": 0.9609473418997229,
-   "share_below_100_fills_per_day": 0.8012093726379441
+   "n": 3970,
+   "median_fills_per_day": 7.316666666666666,
+   "share_below_300_fills_per_day": 0.9609571788413098,
+   "share_below_100_fills_per_day": 0.8012594458438287
   },
   "strict_checks_with_maker_neutral": 907,
   "per_source_screened_new_old": {
@@ -434,9 +434,9 @@
     "old_pass": 312
    },
    "trades": {
-    "screened": 9690,
-    "new_pass": 1792,
-    "old_pass": 481
+    "screened": 9695,
+    "new_pass": 1795,
+    "old_pass": 482
    },
    "hf:account_values": {
     "screened": 7310,
@@ -454,7 +454,7 @@
     "old_pass": 78
    },
    "explorer": {
-    "screened": 2450,
+    "screened": 2453,
     "new_pass": 558,
     "old_pass": 97
    },
