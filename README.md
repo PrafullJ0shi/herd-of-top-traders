@@ -23,12 +23,12 @@ It reads public data only. No keys, no wallet connection, no orders. Python rese
 ## Live numbers
 
 <!--STATS-->
-Updated 09 Dec, 14:28 IST. Refreshed from `site/data/` on every publish.
+Updated 09 Dec, 14:48 IST. Refreshed from `site/data/` on every publish.
 
 | Measure | Value |
 |---|---|
-| Addresses collected | 1,904,460 |
-| Screened so far | 1,904,460 (0 still in the queue) |
+| Addresses collected | 1,904,513 |
+| Screened so far | 1,904,513 (0 still in the queue) |
 | Real traders (strict + probable) | **1,915** (807 strict, 1,108 probable), 0.10% of all addresses |
 | Real traders with 30-day fill data | 1,097: 92.0% in profit after fees, median +$3,288, median 30-day ROI 20.3% |
 | Every wallet with a Hyperliquid perp fill (2026-10-19 to 2026-11-17) | 257,982 with ≥1 fill, 24.54% profitable after fees; 180,353 with ≥5 fills, 25.72% profitable after fees (see docs/hl-active-30d.md) |
@@ -46,12 +46,12 @@ One reading per coin, BUY, SELL or NEUTRAL, built from every input the project h
 The site also has a **Live feed** of opens, closes, flips, adds and cuts among wallets in our database (verified traders first, then wallets that passed a profit screen, then as much of the wider universe as leftover public API weight allows). It is paper / untested, not advice, and is not a live tape of every wallet.
 
 <!--METER-->
-Built 09 Dec, 14:36 IST. Label: **paper / untested, not advice**.
+Built 09 Dec, 14:54 IST. Label: **paper / untested, not advice**.
 
 | Coin | Reading | Score | Inputs with data | Strongest reason | Trade plan |
 |---|---|---|---|---|---|
 | HYPE | **NEUTRAL** | +0.7 | 12 of 16 | Fresh entries, last 60 min: 3 fresh entries (3 long, 0 short), $19k in total (points long, +8) | none (neutral band) |
-| SOL | **NEUTRAL** | -28.1 | 15 of 16 | Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $120k in total (points short, -7) | none (neutral band) |
+| SOL | **SELL** | -31.6 | 15 of 16 | Fresh entries, last 60 min: 1 fresh entry (0 long, 1 short), $120k in total (points short, -7) | short at 60.47, stop 62.25, TP1 56.92, TP2 53.37 |
 
 Backtest of the 7 inputs that have history (2025-12-18 to 2026-11-17, costs included): 264 trades, hit rate 40%, -0.022R per trade; does not pass the preregistered rule. Live scorecard: 8 calls logged, 7 resolved, average +1.25R.
 <!--/METER-->
