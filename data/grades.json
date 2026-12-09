@@ -427,14 +427,26 @@
    "note": "entry never filled inside the hour, call void"
   }
  },
- "open": {},
+ "open": {
+  "SOL-20261209-2215": {
+   "id": "SOL-20261209-2215",
+   "coin": "SOL",
+   "side": "LONG",
+   "created_ms": 1796854538823,
+   "graded_ms": 1796854538823,
+   "status": "open",
+   "final": false,
+   "phase": "waiting",
+   "note": "waiting for the first candle after the call"
+  }
+ },
  "stats": {
   "rule": null,
-  "calls": 23,
+  "calls": 24,
   "graded": 23,
   "traded": 20,
   "no_fill": 3,
-  "open": 0,
+  "open": 1,
   "wins": 8,
   "losses": 12,
   "win_rate": 0.4,
@@ -525,15 +537,15 @@
    ]
   ]
  },
- "updated_ms": 1796853221566,
+ "updated_ms": 1796854538823,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
-   "calls": 16,
+   "calls": 17,
    "graded": 16,
    "traded": 13,
    "no_fill": 3,
-   "open": 0,
+   "open": 1,
    "wins": 4,
    "losses": 9,
    "win_rate": 0.3076923076923077,
