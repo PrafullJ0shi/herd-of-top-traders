@@ -412,30 +412,29 @@
    "exit": 59.9139804,
    "exit_reason": "time stop",
    "fees_usd": 0.0002734492657977225
-  }
- },
- "open": {
+  },
   "HYPE-20261209-0055": {
    "id": "HYPE-20261209-0055",
    "coin": "HYPE",
    "side": "SHORT",
    "created_ms": 1796777716744,
-   "graded_ms": 1796781528597,
-   "status": "open",
-   "final": false,
-   "phase": "waiting",
-   "roi_usd": null,
-   "ret": null,
-   "note": "limit order still live"
+   "graded_ms": 1796782857679,
+   "status": "no_fill",
+   "final": true,
+   "phase": "closed",
+   "roi_usd": 0.0,
+   "ret": 0.0,
+   "note": "entry never filled inside the hour, call void"
   }
  },
+ "open": {},
  "stats": {
   "rule": null,
   "calls": 23,
-  "graded": 22,
+  "graded": 23,
   "traded": 20,
-  "no_fill": 2,
-  "open": 1,
+  "no_fill": 3,
+  "open": 0,
   "wins": 8,
   "losses": 12,
   "win_rate": 0.4,
@@ -526,15 +525,15 @@
    ]
   ]
  },
- "updated_ms": 1796781528597,
+ "updated_ms": 1796782857679,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
    "calls": 16,
-   "graded": 15,
+   "graded": 16,
    "traded": 13,
-   "no_fill": 2,
-   "open": 1,
+   "no_fill": 3,
+   "open": 0,
    "wins": 4,
    "losses": 9,
    "win_rate": 0.3076923076923077,
