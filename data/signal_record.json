@@ -1,11 +1,11 @@
 {
- "built_at_ist": "11 Dec 2026, 00:24 IST",
+ "built_at_ist": "11 Dec 2026, 00:38 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 24h for live calls). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
-  "signals": 37,
+  "signals": 38,
   "void": 3,
-  "open": 3,
+  "open": 4,
   "closed": 31,
   "wins": 16,
   "losses": 15,
@@ -749,8 +749,26 @@
    "time_ist": "10 Dec 2026, 05:56 IST",
    "t_ms": 1796862413104,
    "status": "open",
-   "result_r": 1.09,
-   "result_pct": 4.9
+   "result_r": 1.06,
+   "result_pct": 4.78
+  },
+  {
+   "id": "HYPE-1796929720250",
+   "group": "meter",
+   "coin": "HYPE",
+   "side": "LONG",
+   "source": "meter BUY (score 37.2)",
+   "entry": 61.258,
+   "stop": 59.4203,
+   "tp1": 64.9335,
+   "tp2": 68.609,
+   "exit": null,
+   "note": null,
+   "time_ist": "11 Dec 2026, 00:38 IST",
+   "t_ms": 1796929720250,
+   "status": "open",
+   "result_r": null,
+   "result_pct": null
   }
  ]
 }
