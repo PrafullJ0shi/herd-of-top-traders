@@ -1,5 +1,5 @@
 {
- "built_at_unix": 1796780152.655369,
+ "built_at_unix": 1796863363.1413863,
  "spec": {
   "stop": 3.0,
   "tps": [
@@ -35,13 +35,13 @@
   ],
   "FRESH": [
    "18 Nov 00:00",
-   "09 Dec 01:15"
+   "10 Dec 00:30"
   ]
  },
  "herd_sizes": {
   "v1": 510,
   "v2": 807,
-  "expanded": 1915
+  "expanded": 1916
  },
  "herd_note": "v1/v2 are the live filters (maker-based / maker-neutral) applied to today's universe, so the sizes differ from the 44 and 123 that were live on 29 Nov 2026. expanded = verified plus probable.",
  "lookahead_note": "Herd members were chosen with the whole 19 Oct - 17 Nov window in view, so IS and OOS both carry selection look-ahead; FRESH (after 17 Nov, positions from the API) is the only clean segment.",
@@ -84,22 +84,22 @@
     "gross": 6.06
    },
    "FRESH": {
-    "signals": 18,
-    "filled": 17,
+    "signals": 19,
+    "filled": 18,
     "void": 1,
-    "void_rate": 0.056,
-    "mean_usd": 0.624,
-    "total_usd": 10.61,
-    "win_rate": 0.529,
-    "pf": 1.53,
+    "void_rate": 0.053,
+    "mean_usd": 0.475,
+    "total_usd": 8.56,
+    "win_rate": 0.5,
+    "pf": 1.39,
     "max_dd_usd": 11.6,
-    "t": 0.77,
+    "t": 0.61,
     "tp2": 0,
-    "stop": 6,
+    "stop": 7,
     "breakeven": 2,
     "time": 8,
     "open": 2,
-    "gross": 11.2
+    "gross": 9.2
    }
   },
   "HYPE|v2|live": {
@@ -140,22 +140,22 @@
     "gross": 6.06
    },
    "FRESH": {
-    "signals": 18,
-    "filled": 17,
+    "signals": 19,
+    "filled": 18,
     "void": 1,
-    "void_rate": 0.056,
-    "mean_usd": 0.624,
-    "total_usd": 10.61,
-    "win_rate": 0.529,
-    "pf": 1.53,
+    "void_rate": 0.053,
+    "mean_usd": 0.475,
+    "total_usd": 8.56,
+    "win_rate": 0.5,
+    "pf": 1.39,
     "max_dd_usd": 11.6,
-    "t": 0.77,
+    "t": 0.61,
     "tp2": 0,
-    "stop": 6,
+    "stop": 7,
     "breakeven": 2,
     "time": 8,
     "open": 2,
-    "gross": 11.2
+    "gross": 9.2
    }
   },
   "HYPE|expanded|live": {
@@ -196,22 +196,22 @@
     "gross": 6.06
    },
    "FRESH": {
-    "signals": 18,
-    "filled": 17,
+    "signals": 19,
+    "filled": 18,
     "void": 1,
-    "void_rate": 0.056,
-    "mean_usd": 0.624,
-    "total_usd": 10.61,
-    "win_rate": 0.529,
-    "pf": 1.53,
+    "void_rate": 0.053,
+    "mean_usd": 0.475,
+    "total_usd": 8.56,
+    "win_rate": 0.5,
+    "pf": 1.39,
     "max_dd_usd": 11.6,
-    "t": 0.77,
+    "t": 0.61,
     "tp2": 0,
-    "stop": 6,
+    "stop": 7,
     "breakeven": 2,
     "time": 8,
     "open": 2,
-    "gross": 11.2
+    "gross": 9.2
    }
   },
   "HYPE|none|fund_only": {
@@ -252,22 +252,22 @@
     "gross": 6.48
    },
    "FRESH": {
-    "signals": 20,
-    "filled": 19,
+    "signals": 21,
+    "filled": 20,
     "void": 1,
-    "void_rate": 0.05,
-    "mean_usd": 0.072,
-    "total_usd": 1.37,
-    "win_rate": 0.421,
-    "pf": 1.05,
+    "void_rate": 0.048,
+    "mean_usd": -0.034,
+    "total_usd": -0.69,
+    "win_rate": 0.4,
+    "pf": 0.97,
     "max_dd_usd": 11.21,
-    "t": 0.1,
+    "t": -0.05,
     "tp2": 0,
-    "stop": 8,
+    "stop": 9,
     "breakeven": 2,
     "time": 8,
     "open": 2,
-    "gross": 2.13
+    "gross": 0.13
    }
   },
   "HYPE|v1|herd_follow": {
@@ -308,22 +308,22 @@
     "gross": -24.99
    },
    "FRESH": {
-    "signals": 17,
-    "filled": 17,
+    "signals": 18,
+    "filled": 18,
     "void": 0,
     "void_rate": 0.0,
-    "mean_usd": -0.14,
-    "total_usd": -2.38,
-    "win_rate": 0.353,
-    "pf": 0.88,
+    "mean_usd": -0.02,
+    "total_usd": -0.37,
+    "win_rate": 0.389,
+    "pf": 0.98,
     "max_dd_usd": 8.41,
-    "t": -0.24,
+    "t": -0.04,
     "tp2": 0,
     "stop": 9,
     "breakeven": 1,
-    "time": 7,
-    "open": 1,
-    "gross": -1.31
+    "time": 8,
+    "open": 0,
+    "gross": 0.78
    }
   },
   "HYPE|v2|herd_follow": {
@@ -471,22 +471,22 @@
     "gross": 4.81
    },
    "FRESH": {
-    "signals": 17,
-    "filled": 17,
+    "signals": 18,
+    "filled": 18,
     "void": 0,
     "void_rate": 0.0,
-    "mean_usd": -0.492,
-    "total_usd": -8.37,
-    "win_rate": 0.353,
-    "pf": 0.68,
+    "mean_usd": -0.579,
+    "total_usd": -10.41,
+    "win_rate": 0.333,
+    "pf": 0.63,
     "max_dd_usd": 18.62,
-    "t": -0.67,
+    "t": -0.83,
     "tp2": 0,
-    "stop": 9,
+    "stop": 10,
     "breakeven": 1,
     "time": 6,
-    "open": 1,
-    "gross": -7.65
+    "open": 0,
+    "gross": -9.65
    }
   },
   "HYPE|v2|herd_fade": {
@@ -648,7 +648,7 @@
     "stop": 6,
     "breakeven": 0,
     "time": 6,
-    "open": 0,
+    "open": 2,
     "gross": -9.22
    }
   },
@@ -704,7 +704,7 @@
     "stop": 6,
     "breakeven": 0,
     "time": 6,
-    "open": 0,
+    "open": 2,
     "gross": -9.22
    }
   },
@@ -760,7 +760,7 @@
     "stop": 6,
     "breakeven": 0,
     "time": 6,
-    "open": 0,
+    "open": 2,
     "gross": -9.22
    }
   },
@@ -816,7 +816,7 @@
     "stop": 5,
     "breakeven": 0,
     "time": 11,
-    "open": 0,
+    "open": 2,
     "gross": -6.06
    }
   },
@@ -872,7 +872,7 @@
     "stop": 3,
     "breakeven": 0,
     "time": 15,
-    "open": 1,
+    "open": 2,
     "gross": 13.23
    }
   },
@@ -928,7 +928,7 @@
     "stop": 3,
     "breakeven": 0,
     "time": 15,
-    "open": 1,
+    "open": 2,
     "gross": 5.55
    }
   },
@@ -984,7 +984,7 @@
     "stop": 3,
     "breakeven": 0,
     "time": 15,
-    "open": 1,
+    "open": 2,
     "gross": 5.55
    }
   },
@@ -1040,7 +1040,7 @@
     "stop": 8,
     "breakeven": 0,
     "time": 11,
-    "open": 1,
+    "open": 2,
     "gross": -6.98
    }
   },
@@ -1096,7 +1096,7 @@
     "stop": 9,
     "breakeven": 0,
     "time": 10,
-    "open": 1,
+    "open": 2,
     "gross": -16.82
    }
   },
@@ -1152,7 +1152,7 @@
     "stop": 9,
     "breakeven": 0,
     "time": 10,
-    "open": 1,
+    "open": 2,
     "gross": -16.82
    }
   }
@@ -1173,13 +1173,13 @@
    "best_variant": "SOL|v2|herd_follow"
   },
   "FRESH": {
-   "p": 0.5291,
-   "best_mean_usd_per_day": 0.565,
-   "n_days": 22,
+   "p": 0.5255,
+   "best_mean_usd_per_day": 0.54,
+   "n_days": 23,
    "variants": 20,
    "best_variant": "SOL|v1|herd_follow"
   }
  },
  "verdict": "EDGE NOT SHOWN: the best variant does not beat the reality check out of sample",
- "seconds": 8.24
+ "seconds": 12.02
 }
