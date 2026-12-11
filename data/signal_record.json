@@ -1,11 +1,11 @@
 {
- "built_at_ist": "11 Dec 2026, 10:11 IST",
+ "built_at_ist": "11 Dec 2026, 10:14 IST",
  "label": "paper / untested, not advice",
  "method": "Graded on public Hyperliquid candles (1h) that open after the signal. If a candle touches the stop and a target, the stop counts first. Half comes off at TP1 and the stop moves to entry; the rest runs to TP2 or the time stop (48h for meter calls, 24h for live calls). R = move divided by the entry-to-stop distance. % = price move in the signal's direction. R and % are shown before costs and, where graded, after costs (net: taker fees 0.045% a side, slippage, real funding; 5-minute candles). Chat trades without a recorded stop show % only. Open signals are marked to the last candle close and are not in the totals.",
  "totals": {
-  "signals": 39,
+  "signals": 40,
   "void": 3,
-  "open": 4,
+  "open": 5,
   "closed": 32,
   "wins": 16,
   "losses": 16,
@@ -749,8 +749,8 @@
    "time_ist": "10 Dec 2026, 05:56 IST",
    "t_ms": 1796862413104,
    "status": "open",
-   "result_r": 1.41,
-   "result_pct": 6.34
+   "result_r": 1.46,
+   "result_pct": 6.59
   },
   {
    "id": "HYPE-1796929720250",
@@ -785,8 +785,26 @@
    "time_ist": "11 Dec 2026, 01:59 IST",
    "t_ms": 1796934558058,
    "status": "open",
-   "result_r": -0.7,
-   "result_pct": -2.11
+   "result_r": -0.71,
+   "result_pct": -2.13
+  },
+  {
+   "id": "SOL-20261211-0443",
+   "group": "call",
+   "coin": "SOL",
+   "side": "LONG",
+   "source": "live call (1-hour limit order)",
+   "entry": 58.235,
+   "stop": 56.15642857142857,
+   "tp1": 62.39214285714285,
+   "tp2": 66.5492857142857,
+   "exit": null,
+   "note": null,
+   "time_ist": "11 Dec 2026, 10:13 IST",
+   "t_ms": 1796964232989,
+   "status": "open",
+   "result_r": null,
+   "result_pct": null
   }
  ]
 }
