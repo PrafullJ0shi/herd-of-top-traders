@@ -452,17 +452,17 @@
    "coin": "HYPE",
    "side": "LONG",
    "created_ms": 1796934558058,
-   "graded_ms": 1796964232989,
+   "graded_ms": 1796965458298,
    "status": "open",
    "final": false,
    "phase": "open",
    "ret": null,
    "roi_usd": null,
    "tp_hits": 0,
-   "r_multiple": -0.7477601847177864,
+   "r_multiple": -0.8640107469469595,
    "t_in": 1796934600000,
-   "t_out": 1796963400000,
-   "exit": 59.448160200000004,
+   "t_out": 1796965200000,
+   "exit": 59.2362238,
    "exit_reason": "time stop",
    "fees_usd": 0.00039999999999999915,
    "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
@@ -472,11 +472,20 @@
    "coin": "SOL",
    "side": "LONG",
    "created_ms": 1796964232989,
-   "graded_ms": 1796964232989,
+   "graded_ms": 1796965458298,
    "status": "open",
    "final": false,
-   "phase": "waiting",
-   "note": "waiting for the first candle after the call"
+   "phase": "open",
+   "ret": null,
+   "roi_usd": null,
+   "tp_hits": 0,
+   "r_multiple": -0.1585374432989676,
+   "t_in": 1796964300000,
+   "t_out": 1796965200000,
+   "exit": 57.9404096,
+   "exit_reason": "time stop",
+   "fees_usd": 0.00033620206185567,
+   "note": "filled, trade still running; mark-to-market not shown, only closed results are scored"
   }
  },
  "stats": {
@@ -580,7 +589,7 @@
    ]
   ]
  },
- "updated_ms": 1796964232989,
+ "updated_ms": 1796965458298,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
