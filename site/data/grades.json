@@ -503,14 +503,26 @@
    "fees_usd": 0.0004000000000000003
   }
  },
- "open": {},
+ "open": {
+  "HYPE-20261212-0732": {
+   "id": "HYPE-20261212-0732",
+   "coin": "HYPE",
+   "side": "SHORT",
+   "created_ms": 1797060746223,
+   "graded_ms": 1797060746223,
+   "status": "open",
+   "final": false,
+   "phase": "waiting",
+   "note": "waiting for the first candle after the call"
+  }
+ },
  "stats": {
   "rule": null,
-  "calls": 27,
+  "calls": 28,
   "graded": 27,
   "traded": 24,
   "no_fill": 3,
-  "open": 0,
+  "open": 1,
   "wins": 8,
   "losses": 16,
   "win_rate": 0.3333333333333333,
@@ -617,15 +629,15 @@
    ]
   ]
  },
- "updated_ms": 1797059504094,
+ "updated_ms": 1797060746223,
  "by_rule": {
   "FHF": {
    "rule": "FHF",
-   "calls": 20,
+   "calls": 21,
    "graded": 20,
    "traded": 17,
    "no_fill": 3,
-   "open": 0,
+   "open": 1,
    "wins": 4,
    "losses": 13,
    "win_rate": 0.23529411764705882,
