@@ -7611,6 +7611,269 @@
     "note": "A tag on signal quality from the checks above. It is not a win probability: neither rule is a proven edge."
    },
    "headline": true
+  },
+  {
+   "id": "FZE-SOL-20261212-1211",
+   "rule": "FZE",
+   "rule_name": "Funding-extreme fade with the 4h EMA 200",
+   "frozen_params": "funding z-score of at least 1.5 (24h mean funding against the prior 30 days of the same series) on a just-closed 4h bar: fade it, only WITH the 4h EMA 200 trend (short below it, long above it). Post-only limit at the last close, valid 24h, unfilled = no trade. Stop 2.5 ATR(14, 4h), single target 3R, 48h time limit, 2% risk, notional capped at 3x. Frozen 29 Nov 2026 after a 2-year backtest on 20 coins that did NOT pass the reality check; this is its forward test, starting from zero.",
+   "coin": "SOL",
+   "created_ms": 1797077473442,
+   "created_ist": "12 Dec 2026, 17:41 IST",
+   "day_utc": 20799,
+   "side": "SHORT",
+   "leverage": 10,
+   "account_usd": 100.0,
+   "ref": 57.989,
+   "atr_1h": 1.1489999999999998,
+   "atr_4h": 1.1489999999999998,
+   "entry": 57.989,
+   "entry_zone": [
+    57.989,
+    57.989
+   ],
+   "sl": 60.8615,
+   "tp1": 49.3715,
+   "tp2": null,
+   "split": [
+    1.0
+   ],
+   "breakeven_after_tp1": false,
+   "stop_pct": 0.049535256686612975,
+   "notional_usd": 40.37528285465623,
+   "margin_usd": 4.037528285465623,
+   "risk_usd": 2.0,
+   "reward_tp1_usd": 6.0,
+   "reward_tp2_usd": 0.0,
+   "reward_if_all_usd": 6.0,
+   "rr": 3.0,
+   "fees_usd_worst": 0.012112584856396868,
+   "entry_valid_until_ms": 1797163873442,
+   "expires_ms": 1797336673442,
+   "validity": "Post-only limit, valid for 24 hours. If it is not filled by then, cancel it: the call is void and is not graded as a win or a loss. Do not chase.",
+   "invalidation": "Void if the limit is not filled in 24 hours. After a fill the stop is the only invalidation. Not re-entered after a stop.",
+   "why": {
+    "funding_z": 1.5512541611218609,
+    "ema200_4h": 71.03186260581354,
+    "bar_close": 57.989
+   },
+   "evidence": {
+    "n": 493,
+    "win": 0.4908722109533469,
+    "avg_R": 0.1243704585942238,
+    "mean_pnl_pct": 0.24874091718844765,
+    "ci95": [
+     0.057580254049258976,
+     0.42298824144375075
+    ]
+   },
+   "expected_roi_usd": 0.24874091718844765,
+   "probability_win": 0.4908722109533469,
+   "spec": {
+    "entry": "post-only limit at the last close, 24h",
+    "stop_atr": 2.5,
+    "tp1_r": 3.0,
+    "split": [
+     1.0
+    ],
+    "expiry_hours": 48,
+    "leverage": 10
+   },
+   "context": {
+    "ema": {
+     "aligned": true,
+     "ema200_4h": 70.52773227405392,
+     "text": "price 57.94 is below the 4h EMA 200 at 70.53: this trade is with the trend"
+    },
+    "trap": {
+     "flag": false
+    },
+    "pools": [
+     {
+      "px": 57.949,
+      "label": "resting asks wall (5.3x median)",
+      "kind": "wall",
+      "dist_pct": 0.022438552885950536
+     },
+     {
+      "px": 57.92,
+      "label": "resting bids wall (5.9x median)",
+      "kind": "wall",
+      "dist_pct": -0.02761668047500665
+     },
+     {
+      "px": 58.142,
+      "label": "today's high",
+      "kind": "stops",
+      "dist_pct": 0.355564761115712
+     },
+     {
+      "px": 57.266,
+      "label": "today's low",
+      "kind": "stops",
+      "dist_pct": -1.156448494890916
+     },
+     {
+      "px": 58.721,
+      "label": "prior-day high",
+      "kind": "stops",
+      "dist_pct": 1.3549433858050186
+     },
+     {
+      "px": 55.949,
+      "label": "prior-day low",
+      "kind": "stops",
+      "dist_pct": -3.429646506489925
+     },
+     {
+      "px": 55.949,
+      "label": "4h swing low (equal lows)",
+      "kind": "stops",
+      "dist_pct": -3.429646506489925
+     },
+     {
+      "px": 60.0,
+      "label": "round number",
+      "kind": "stops",
+      "dist_pct": 3.562551781275891
+     }
+    ],
+    "walls": {
+     "bid": [
+      {
+       "px": 57.92,
+       "ntl": 108799,
+       "x_median": 5.9
+      },
+      {
+       "px": 57.921,
+       "ntl": 104840,
+       "x_median": 5.7
+      }
+     ],
+     "ask": [
+      {
+       "px": 57.949,
+       "ntl": 27290,
+       "x_median": 5.3
+      }
+     ]
+    },
+    "liq_map": {
+     "long": [
+      {
+       "px": 49.853664,
+       "ntl": 2039205,
+       "n": 2
+      },
+      {
+       "px": 53.08492,
+       "ntl": 2005248,
+       "n": 1
+      },
+      {
+       "px": 46.1608,
+       "ntl": 1038352,
+       "n": 2
+      },
+      {
+       "px": 39.005876,
+       "ntl": 852814,
+       "n": 3
+      },
+      {
+       "px": 3.923668,
+       "ntl": 550080,
+       "n": 1
+      },
+      {
+       "px": 45.237584,
+       "ntl": 524878,
+       "n": 1
+      }
+     ],
+     "short": [
+      {
+       "px": 163.409232,
+       "ntl": 15579281,
+       "n": 1
+      },
+      {
+       "px": 99.24572,
+       "ntl": 7459873,
+       "n": 1
+      },
+      {
+       "px": 134.558732,
+       "ntl": 7146111,
+       "n": 1
+      },
+      {
+       "px": 201.9535,
+       "ntl": 4408771,
+       "n": 2
+      },
+      {
+       "px": 87.243912,
+       "ntl": 3448846,
+       "n": 1
+      },
+      {
+       "px": 69.702808,
+       "ntl": 3123065,
+       "n": 1
+      }
+     ],
+     "wallets": 249,
+     "bin_pct": 0.4
+    },
+    "levels": {
+     "prev_day_high": 58.721,
+     "prev_day_low": 55.949,
+     "today_high": 58.142,
+     "today_low": 57.266,
+     "swing_high_1h": 58.142,
+     "swing_low_1h": 55.963,
+     "price": 57.936,
+     "round_below": 55.0,
+     "round_above": 60.0,
+     "ema": {
+      "1h": {
+       "20": 57.648200342657965,
+       "50": 58.040790274506286,
+       "200": 60.75728164526412
+      },
+      "4h": {
+       "20": 58.479846702478476,
+       "50": 60.624366666059046,
+       "200": 70.52773227405392
+      }
+     },
+     "swing_high_4h": 63.223,
+     "swing_low_4h": 55.949,
+     "atr_4h": 1.106714285714285
+    }
+   },
+   "confidence": {
+    "level": "Weak",
+    "score": "2 of 3",
+    "reasons": [
+     {
+      "ok": false,
+      "text": "funding z-score is between 1.5 and 2"
+     },
+     {
+      "ok": true,
+      "text": "with the 4h EMA 200 trend"
+     },
+     {
+      "ok": true,
+      "text": "no big pool right ahead"
+     }
+    ],
+    "note": "A tag on signal quality from the checks above. It is not a win probability: neither rule is a proven edge."
+   },
+   "headline": true
   }
  ]
 }
